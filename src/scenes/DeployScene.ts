@@ -53,12 +53,15 @@ export function profileOf(d: UnitDef, l: Loadout, vet = 0): Profile {
   }
   // Nur Boni gegen Grundtypen, je Waffe
   const extras: string[] = [];
-  const bonusOf = (w: WeaponId) => BASE_ORDER.filter((b) => (WEAPONS[w].bonusVs[b] ?? 100) !== 100)
-    .map((b) => `${WEAPONS[w].bonusVs[b]! > 100 ? '+' : ''}${WEAPONS[w].bonusVs[b]! - 100} % gegen ${BASE_LABEL[b]}`);
-  for (const [label, w] of [[l.base === 'geraet' ? 'Maschine' : 'Nahkampf', l.weapon], ['Fernkampf', l.ranged]] as const) {
-    if (!w) continue;
-    const b = bonusOf(w);
-    if (b.length) extras.push(`${label}: ${b.join(', ')}`);
+  const bonusText = (bv: Partial<Record<BaseType, number>>) => BASE_ORDER.filter((b) => (bv[b] ?? 100) !== 100)
+    .map((b) => `${bv[b]! > 100 ? '+' : ''}${bv[b]! - 100} % gegen ${BASE_LABEL[b]}`);
+  const meleeAtk = l.ranged && d.melee ? d.melee : l.base === 'geraet' ? null : d;
+  const parts: [string, Partial<Record<BaseType, number>>, number][] = l.base === 'geraet'
+    ? [['Maschine', WEAPONS[l.weapon].bonusVs, WEAPONS[l.weapon].splash]]
+    : [['Nahkampf', meleeAtk!.bonusVs, meleeAtk!.splash], ...(l.ranged ? [['Fernkampf', WEAPONS[l.ranged].bonusVs, WEAPONS[l.ranged].splash] as [string, Partial<Record<BaseType, number>>, number]] : [])];
+  for (const [label, bv, splash] of parts) {
+    const t = [...(splash ? ['Flächenschaden'] : []), ...bonusText(bv)];
+    if (t.length) extras.push(`${label}: ${t.join(', ')}`);
   }
   if (l.offhand) extras.push(`Zweitwaffe: +${Math.trunc((WEAPONS[l.offhand].damage * OFFHAND_PCT) / 100)} Schaden je Hieb`);
   if (l.shield) extras.push(`Schild: −${100 - SHIELD_RANGED_PCT} % Schaden durch Fernkampf`);
@@ -519,7 +522,7 @@ export class DeployScene extends Phaser.Scene {
 
     // Zweitwaffe (nur bei einhändiger Nahkampfwaffe; schließt den Schild aus)
     if (offList.length) {
-      heading('Zweitwaffe', `+${OFFHAND_PCT} % ihres Schadens je Hieb · statt Schild`);
+      heading('Zweitwaffe', `+${OFFHAND_PCT} % ihres Schadens, ihr Bonus zählt dazu · statt Schild`);
       grid(offList, (oid, bx, by) => {
         const cur = (oid ?? undefined) === l.offhand;
         const change = { offhand: oid ?? undefined };

@@ -188,6 +188,10 @@ describe('Schild und Zweitwaffe', () => {
     expect(sh.rangedTakenPct).toBe(75);
     const dual = u.unitDef({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' });
     expect(dual.damage).toBe(17 + 6);
+    expect(u.unitDef({ base: 'fuss', weapon: 'axt', offhand: 'axt', armor: 'leicht' }).bonusVs).toEqual({ fuss: 150 });
+    expect(dual.bonusVs).toEqual({ fuss: 125 });
+    expect(u.unitDef({ base: 'fuss', weapon: 'schwert', offhand: 'schwert', armor: 'leicht' }).bonusVs).toEqual({});
+    expect(u.unitDef({ base: 'fuss', weapon: 'speer', offhand: 'speer', armor: 'leicht' }).bonusVs).toEqual({ reiter: 150 });
     expect(u.loadoutCost({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' }))
       .toBe(u.loadoutCost({ base: 'fuss', weapon: 'axt', armor: 'leicht' }) + 15);
     expect(u.isValidLoadout({ base: 'fuss', weapon: 'pike', armor: 'leicht', shield: true })).toBe(false);

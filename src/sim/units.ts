@@ -123,7 +123,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   schwert: W({ id: 'schwert', base: 'fuss', name: 'Schwert', desc: 'Standardwaffe ohne Bonus.', cost: 0, damage: 13, cooldown: 20, range: 200, role: 'nahkampf' }),
   speer: W({ id: 'speer', base: 'fuss', name: 'Speer', desc: 'Hält Reiter auf Abstand.', cost: 25, damage: 11, cooldown: 20, range: 320, bonusVs: { reiter: 125 }, role: 'nahkampf' }),
   pike: W({ id: 'pike', base: 'fuss', name: 'Pike', desc: 'Sehr lang. Reiter verlieren ihren Ansturm und erleiden doppelten Schaden.', cost: 35, damage: 10, cooldown: 24, range: 480, speedPct: 85, bonusVs: { reiter: 200 }, antiCharge: true, twoHanded: true, role: 'nahkampf' }),
-  zweihaender: W({ id: 'zweihaender', base: 'fuss', name: 'Zweihänder', desc: 'Langsame, gewaltige Hiebe, die mehrere Gegner treffen.', cost: 50, damage: 28, cooldown: 32, range: 260, speedPct: 90, splash: 550, bonusVs: { fuss: 125 }, twoHanded: true, role: 'nahkampf' }),
+  zweihaender: W({ id: 'zweihaender', base: 'fuss', name: 'Zweihänder', desc: 'Langsame, gewaltige Hiebe, die mehrere Gegner treffen.', cost: 50, damage: 28, cooldown: 32, range: 260, speedPct: 90, splash: 550, bonusVs: { fuss: 150 }, twoHanded: true, role: 'nahkampf' }),
   // ---- Fußtruppen, Fernkampf ----
   schleuder: W({ id: 'schleuder', base: 'fuss', name: 'Schleuder', desc: 'Sehr billig. Steinhagel gegen leicht gerüstete Ziele.', cost: 10, damage: 9, cooldown: 28, range: 5200, projectile: 'stone', projSpeed: 380, role: 'fernkampf' }),
   langbogen: W({ id: 'langbogen', base: 'fuss', name: 'Bogen', desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.', cost: 45, damage: 14, cooldown: 30, range: 8500, projectile: 'arrow', projSpeed: 440, bonusVs: { fuss: 125 }, twoHanded: true, role: 'fernkampf' }),
@@ -266,10 +266,20 @@ export interface Attack {
   bonusVs: Partial<Record<BaseType, number>>;
 }
 
+/** Boni von Haupt- und Zweitwaffe addieren sich (zwei Äxte: +25 % und +25 % = +50 % gegen Fußtruppen). */
+function addBonus(a: Partial<Record<BaseType, number>>, b: Partial<Record<BaseType, number>>): Partial<Record<BaseType, number>> {
+  const out: Partial<Record<BaseType, number>> = {};
+  for (const k of BASE_ORDER) {
+    const v = (a[k] ?? 100) + (b[k] ?? 100) - 100;
+    if (v !== 100) out[k] = v;
+  }
+  return out;
+}
+
 function attackOf(w: WeaponDef, off?: WeaponDef): Attack {
   return {
     weapon: w, damage: w.damage + (off ? Math.trunc((off.damage * OFFHAND_PCT) / 100) : 0), cooldown: w.cooldown, range: w.range, minRange: w.minRange,
-    projectile: w.projectile, projSpeed: w.projSpeed, splash: w.splash, charge: w.charge, bonusVs: w.bonusVs,
+    projectile: w.projectile, projSpeed: w.projSpeed, splash: w.splash, charge: w.charge, bonusVs: off ? addBonus(w.bonusVs, off.bonusVs) : w.bonusVs,
   };
 }
 
@@ -354,7 +364,7 @@ export function unitDef(l: Loadout): UnitDef {
     projSpeed: w.projSpeed,
     splash: w.splash,
     charge: w.charge,
-    bonusVs: w.bonusVs,
+    bonusVs: r ? r.bonusVs : mAtk.bonusVs,
     rangedTakenPct: l.shield ? SHIELD_RANGED_PCT : 100,
   };
   cache.set(key, def);

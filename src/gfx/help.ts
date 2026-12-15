@@ -33,7 +33,7 @@ const PAGES: Page[] = [
       'Ansturm: Reiter und Streitwagen, die eine Weile Anlauf genommen haben, treffen den ersten Schlag mit Ansturm-Bonus. Piken stoppen den Ansturm, Wald und Sumpf verhindern ihn.',
       'Flächenschaden: Zweihänder, Steinschleuder und Streitwagen-Ansturm treffen mehrere Gegner. Die Speerschleuder durchschlägt eine ganze Reihe.',
       'Schild: +1 Rüstung und 25 % weniger Fernkampfschaden. Nur mit einhändiger Nahkampfwaffe (Schwert, Axt, Speer, Säbel, Lanze) und ohne Bogen oder Armbrust.',
-      'Zweitwaffe: Ohne Schild kann ein Trupp mit einhändiger Waffe eine zweite einhändige Waffe führen. Jeder Hieb macht zusätzlich die Hälfte ihres Schadens. Preis: Waffe + 15 Gold.',
+      'Zweitwaffe: Ohne Schild kann ein Trupp mit einhändiger Waffe eine zweite einhändige Waffe führen. Jeder Hieb macht zusätzlich die Hälfte ihres Schadens, und ihr Bonus zählt zum Bonus der Hauptwaffe (zwei Äxte: +50 % gegen Fußtruppen, Schwert und Axt: +25 %). Preis: Waffe + 15 Gold.',
       '',
       'Zwei Waffen: Jeder Fußtrupp und Reiter trägt immer eine Nahkampfwaffe und kann zusätzlich eine Fernkampfwaffe bekommen. Ein Schützentrupp schießt, bis ein Teil von ihm im Nahkampf angegriffen wird. Dann zieht der ganze Trupp die Nahkampfwaffe und kämpft, bis kein Feind mehr näher als 1 Feld steht.',
       'Kriegsgerät mit Fernkampf wehrt sich im Nahkampf mit seiner Mannschaft. Die Steinschleuder trifft nichts, was näher als 3,5 Felder ist.',
