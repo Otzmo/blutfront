@@ -263,15 +263,6 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
       });
       hand();
       break;
-    case 'hellebarde':
-      rot(ctx, hx, hy, a * 0.95, () => {
-        line(ctx, hx, hy + 22, hx, hy - 32, P.wood, 3);
-        poly(ctx, [hx, hy - 30, hx + 8, hy - 32, hx + 9, hy - 21, hx, hy - 22], grad(ctx, hx, hy - 32, hx + 9, hy - 21, P.metalL, P.metalD));
-        poly(ctx, [hx - 2, hy - 30, hx, hy - 38, hx + 2, hy - 30], P.metalL, 1.5);
-        poly(ctx, [hx, hy - 28, hx - 5, hy - 25, hx, hy - 23], P.metal, 1.5);
-      });
-      hand();
-      break;
     case 'pike':
       // sehr lang, schräg nach vorne
       rot(ctx, hx, hy, 0.35 + a * 0.7, () => {
@@ -289,14 +280,6 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
       ell(ctx, hx - 5, hy + 1, 3, 3, P.skin, 1.5);
       hand();
       break;
-    case 'hammer':
-      rot(ctx, hx, hy, a * 1.3, () => {
-        line(ctx, hx, hy + 6, hx + 2, hy - 26, P.wood, 3);
-        rect(ctx, hx - 4, hy - 32, 13, 8, grad(ctx, hx - 4, hy - 32, hx + 9, hy - 24, P.metalL, P.metalD));
-        poly(ctx, [hx + 9, hy - 30, hx + 13, hy - 28, hx + 9, hy - 26], P.metal, 1);
-      });
-      hand();
-      break;
     case 'schleuder':
       rot(ctx, hx - 2, hy - 4, a * 2.2 - 0.4, () => {
         line(ctx, hx - 2, hy - 4, hx + 6, hy - 18, '#6a5a44', 1.2, false);
@@ -305,9 +288,8 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
       });
       ell(ctx, hx - 2, hy - 4, 3, 3, P.skin, 1.5);
       break;
-    case 'kurzbogen':
     case 'langbogen': {
-      const big = w === 'langbogen';
+      const big = true;
       const r = big ? 22 : 14;
       const bx = hx + 2;
       const by = big ? hy - 8 : hy - 6;
@@ -324,9 +306,8 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
       ell(ctx, tx - pull, by, 2.5, 2.5, P.skin, 1.2);
       break;
     }
-    case 'armbrust':
-    case 'schwere_armbrust': {
-      const heavy = w === 'schwere_armbrust';
+    case 'armbrust': {
+      const heavy = false as boolean;
       shift(ctx, a ? -3 : 0, a ? -1 : 0, () => {
         line(ctx, 14, 38, heavy ? 46 : 43, 35, P.wood, heavy ? 4 : 3);
         const tip = heavy ? 46 : 43;
@@ -359,11 +340,10 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
 
 /** Nahkampfwaffe eines Schützen: Stangenwaffen auf dem Rücken, sonst am Gürtel. */
 function sidearm(ctx: Ctx, P: Pal, w: WeaponId) {
-  if (w === 'speer' || w === 'hellebarde' || w === 'pike') {
+  if (w === 'speer' || w === 'pike') {
     const top = w === 'pike' ? 0 : 6;
     line(ctx, 30, 54, 17, top, P.wood, 2);
     poly(ctx, [17, top - 5, 19.5, top + 1, 14.5, top + 1], P.metalL, 1);
-    if (w === 'hellebarde') poly(ctx, [15, top + 2, 10, top + 5, 16, top + 7], P.metal, 1);
     return;
   }
   if (w === 'zweihaender') {
@@ -371,7 +351,7 @@ function sidearm(ctx: Ctx, P: Pal, w: WeaponId) {
     line(ctx, 13, 16, 20, 11, P.woodD, 2);
     return;
   }
-  if (w === 'axt' || w === 'hammer') {
+  if (w === 'axt') {
     line(ctx, 15, 42, 13, 54, P.wood, 2);
     if (w === 'axt') poly(ctx, [13, 50, 8, 48, 8, 56, 13, 54], P.metal, 1);
     else poly(ctx, [10, 50, 16, 50, 16, 54, 10, 54], P.metal, 1);
@@ -386,7 +366,7 @@ function drawFoot(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
   shadow(ctx, 24, 60, P.orc ? 15 : 13, 4);
   if (l.ranged) sidearm(ctx, P, l.weapon);
   footLegs(ctx, P, l.armor, p.s);
-  if (!P.orc && l.armor !== 'schwer' && (l.ranged === 'armbrust' || l.ranged === 'schwere_armbrust')) {
+  if (!P.orc && l.armor !== 'schwer' && l.ranged === 'armbrust') {
     poly(ctx, [12, 26, 22, 26, 19, 52, 10, 49], grad(ctx, 10, 26, 22, 52, P.cloth, P.clothD)); // Umhang
   }
   const shielded = !l.ranged && (l.weapon === 'schwert' || l.weapon === 'speer');

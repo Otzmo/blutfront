@@ -74,7 +74,7 @@ function counterWeight(l: Loadout, sc: Scout): number {
   if (l.armor === 'schwer' && l.base === 'fuss') k += Math.floor(sc.schuetzen / 2);
   if ((w.bonusVs.geraet ?? 100) >= 150 || d.hunter) k += sc.geraet * 2;
   if (w.splash || (d.bonusVs.fuss ?? 100) > 100 || l.base === 'geraet' && d.splash) k += sc.fuss;
-  if (l.ranged === 'armbrust' || l.ranged === 'schwere_armbrust' || l.weapon === 'hammer') k += sc.schwer;
+  if (l.ranged === 'armbrust') k += sc.schwer;
   return k;
 }
 

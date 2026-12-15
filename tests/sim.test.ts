@@ -82,7 +82,7 @@ describe('Befehle', () => {
 
 describe('Zweitwaffe', () => {
   it('Schützen schießen und wechseln im Nahkampf auf die Nahkampfwaffe', () => {
-    const archers = { base: 'fuss', weapon: 'axt', ranged: 'kurzbogen', armor: 'leicht' } as const;
+    const archers = { base: 'fuss', weapon: 'axt', ranged: 'langbogen', armor: 'leicht' } as const;
     const foot = { base: 'fuss', weapon: 'axt', armor: 'schwer' } as const;
     const r = simulate({ seed: 3, sides: [[{ unit: archers, cx: 5, cy: 10, orders: { target: 'naechster', strict: false, move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]] });
     let shots = 0, melee = 0;

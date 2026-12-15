@@ -2,7 +2,7 @@
 import { hashInts, randomSeed } from '../sim/rng';
 import { DEFAULT_GROUP, DEFAULT_ORDERS, GRID, MAX_GROUPS, PLAYER_ROWS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import {
-  ARMORS, BASES, RANGED_ORDER, WEAPON_ORDER, WEAPONS, defaultLoadout, isValidLoadout, loadoutCost, migrateLoadout, otherFaction,
+  ARMORS, BASES, RANGED_ORDER, WEAPON_ORDER, WEAPONS, defaultLoadout, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund,
   type ArmorId, type BaseType, type Faction, type Loadout, type WeaponId,
 } from '../sim/units';
 
@@ -264,7 +264,11 @@ export function loadRun(): RunState | null {
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
     if (run.version !== 2) return null;
-    for (const q of run.squads) q.unit = migrateLoadout(q.unit);
+    for (const q of run.squads) {
+      run.gold += removedRefund(q.unit);
+      q.unit = migrateLoadout(q.unit);
+    }
+    if (run.scouted) run.scouted = run.scouted.map(migrateLoadout).filter((l) => isValidLoadout(l));
     run.squads = run.squads.filter((q) => isValidLoadout(q.unit));
     // Felder außerhalb der eigenen Reihen (z. B. nach geänderter Kartenaufteilung) neu aufstellen lassen
     const seen = new Set<string>();

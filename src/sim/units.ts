@@ -10,9 +10,9 @@ export type Projectile = 'none' | 'arrow' | 'bolt' | 'spear' | 'stone' | 'boulde
 
 export type WeaponId =
   // Fußtruppen, Nahkampf
-  | 'kurzschwert' | 'axt' | 'schwert' | 'speer' | 'hellebarde' | 'pike' | 'zweihaender' | 'hammer'
+  | 'kurzschwert' | 'axt' | 'schwert' | 'speer' | 'pike' | 'zweihaender'
   // Fußtruppen, Fernkampf
-  | 'schleuder' | 'kurzbogen' | 'langbogen' | 'armbrust' | 'schwere_armbrust' | 'wurfspeer'
+  | 'schleuder' | 'langbogen' | 'armbrust' | 'wurfspeer'
   // Reiter
   | 'lanze' | 'saebel' | 'reiterbogen' | 'reiterarmbrust'
   // Kriegsgerät
@@ -117,16 +117,12 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   axt: W({ id: 'axt', base: 'fuss', name: 'Axt', desc: 'Wuchtige Hiebe ohne Spezialisierung.', cost: 25, damage: 17, cooldown: 20, range: 200, role: 'nahkampf' }),
   schwert: W({ id: 'schwert', base: 'fuss', name: 'Schwert & Schild', desc: 'Allrounder. Schild gibt +1 Rüstung. Bonus gegen Fußtruppen.', cost: 30, damage: 13, cooldown: 20, range: 200, shield: 1, bonusVs: { fuss: 125 }, role: 'nahkampf' }),
   speer: W({ id: 'speer', base: 'fuss', name: 'Speer & Schild', desc: 'Hält Reiter auf Abstand. Schild gibt +1 Rüstung.', cost: 25, damage: 11, cooldown: 20, range: 320, shield: 1, bonusVs: { reiter: 175 }, role: 'nahkampf' }),
-  hellebarde: W({ id: 'hellebarde', base: 'fuss', name: 'Hellebarde', desc: 'Stangenwaffe mit Wucht. Stark gegen Reiter.', cost: 35, damage: 15, cooldown: 22, range: 320, speedPct: 95, bonusVs: { reiter: 175 }, role: 'nahkampf' }),
   pike: W({ id: 'pike', base: 'fuss', name: 'Pike', desc: 'Sehr lang. Reiter verlieren ihren Ansturm und erleiden mehr als doppelten Schaden.', cost: 35, damage: 10, cooldown: 24, range: 480, speedPct: 85, bonusVs: { reiter: 225 }, antiCharge: true, role: 'nahkampf' }),
   zweihaender: W({ id: 'zweihaender', base: 'fuss', name: 'Zweihänder', desc: 'Langsame, gewaltige Hiebe, die mehrere Gegner treffen.', cost: 50, damage: 28, cooldown: 32, range: 260, speedPct: 90, splash: 550, bonusVs: { fuss: 120 }, role: 'nahkampf' }),
-  hammer: W({ id: 'hammer', base: 'fuss', name: 'Kriegshammer', desc: 'Zerschlägt Kriegsgerät (mehr als doppelter Schaden).', cost: 40, damage: 22, cooldown: 26, range: 200, speedPct: 92, bonusVs: { geraet: 225 }, role: 'nahkampf' }),
   // ---- Fußtruppen, Fernkampf ----
   schleuder: W({ id: 'schleuder', base: 'fuss', name: 'Schleuder', desc: 'Sehr billig. Steinhagel gegen leicht gerüstete Ziele.', cost: 10, damage: 9, cooldown: 28, range: 5200, projectile: 'stone', projSpeed: 380, role: 'fernkampf' }),
-  kurzbogen: W({ id: 'kurzbogen', base: 'fuss', name: 'Kurzbogen', desc: 'Schnelle Pfeile auf mittlere Distanz.', cost: 25, damage: 11, cooldown: 24, range: 6000, projectile: 'arrow', projSpeed: 420, role: 'fernkampf' }),
-  langbogen: W({ id: 'langbogen', base: 'fuss', name: 'Langbogen', desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.', cost: 45, damage: 14, cooldown: 30, range: 8500, projectile: 'arrow', projSpeed: 440, bonusVs: { fuss: 120 }, role: 'fernkampf' }),
-  armbrust: W({ id: 'armbrust', base: 'fuss', name: 'Armbrust', desc: 'Harte Einzelschüsse, gut gegen hohe Rüstung. In schwerer Rüstung mit Pavese.', cost: 40, damage: 26, cooldown: 46, range: 7000, projectile: 'bolt', projSpeed: 480, role: 'fernkampf' }),
-  schwere_armbrust: W({ id: 'schwere_armbrust', base: 'fuss', name: 'Schwere Armbrust', desc: 'Sehr langsam, sehr hart. Holt Reiter aus dem Sattel. In schwerer Rüstung mit Pavese.', cost: 55, damage: 40, cooldown: 64, range: 7500, speedPct: 90, projectile: 'bolt', projSpeed: 520, bonusVs: { reiter: 140 }, role: 'fernkampf' }),
+  langbogen: W({ id: 'langbogen', base: 'fuss', name: 'Bogen', desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.', cost: 45, damage: 14, cooldown: 30, range: 8500, projectile: 'arrow', projSpeed: 440, bonusVs: { fuss: 120 }, role: 'fernkampf' }),
+  armbrust: W({ id: 'armbrust', base: 'fuss', name: 'Armbrust', desc: 'Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer. In schwerer Rüstung mit Pavese.', cost: 40, damage: 26, cooldown: 46, range: 7000, projectile: 'bolt', projSpeed: 480, role: 'fernkampf' }),
   wurfspeer: W({ id: 'wurfspeer', base: 'fuss', name: 'Wurfspeer', desc: 'Kurze Reichweite, schwere Speere. Gut gegen Reiter.', cost: 30, damage: 22, cooldown: 40, range: 3600, speedPct: 108, projectile: 'spear', projSpeed: 340, bonusVs: { reiter: 140 }, role: 'fernkampf' }),
   // ---- Reiter ----
   saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 20, damage: 19, cooldown: 18, range: 200, charge: 160, speedPct: 108, hunter: true, role: 'kavallerie' }),
@@ -158,14 +154,14 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
 
 /** Nahkampfwaffen je Grundtyp (beim Kriegsgerät: die Maschinen). */
 export const WEAPON_ORDER: Record<BaseType, WeaponId[]> = {
-  fuss: ['kurzschwert', 'axt', 'schwert', 'speer', 'hellebarde', 'pike', 'zweihaender', 'hammer'],
+  fuss: ['kurzschwert', 'axt', 'schwert', 'speer', 'pike', 'zweihaender'],
   reiter: ['saebel', 'lanze'],
   geraet: ['steinschleuder', 'speerschleuder', 'kriegswagen', 'streitwagen'],
 };
 
 /** Zusätzliche Fernkampfwaffen je Grundtyp. */
 export const RANGED_ORDER: Record<BaseType, WeaponId[]> = {
-  fuss: ['schleuder', 'kurzbogen', 'langbogen', 'armbrust', 'schwere_armbrust', 'wurfspeer'],
+  fuss: ['schleuder', 'langbogen', 'armbrust', 'wurfspeer'],
   reiter: ['reiterbogen', 'reiterarmbrust'],
   geraet: [],
 };
@@ -210,7 +206,7 @@ export function armorLabel(base: BaseType, a: ArmorId): string {
 
 /** Pavese: Armbrustschützen in schwerer Rüstung stehen hinter großen Standschilden. */
 export function hasPavise(l: Loadout): boolean {
-  return l.base === 'fuss' && l.armor === 'schwer' && (l.ranged === 'armbrust' || l.ranged === 'schwere_armbrust');
+  return l.base === 'fuss' && l.armor === 'schwer' && l.ranged === 'armbrust';
 }
 
 /** Angriffswerte einer Waffe. */
@@ -323,9 +319,25 @@ export function isValidLoadout(l: Loadout | undefined | null): l is Loadout {
     && (l.ranged === undefined || RANGED_ORDER[l.base].includes(l.ranged));
 }
 
-/** Alte Spielstände: eine Fernkampfwaffe im Feld `weapon` wird zur Zweitwaffe neben der Standard-Nahkampfwaffe. */
+/** Gestrichene Waffen: Ersatz und Rückerstattung des Preisunterschieds in Gold. */
+const REMOVED: Record<string, [WeaponId, number]> = {
+  hellebarde: ['speer', 10], hammer: ['axt', 15], schwere_armbrust: ['armbrust', 15], kurzbogen: ['langbogen', 0],
+};
+
+/** Gold, das beim Umstellen gestrichener Waffen erstattet wird. */
+export function removedRefund(l: Loadout): number {
+  return (REMOVED[l.weapon]?.[1] ?? 0) + (l.ranged ? REMOVED[l.ranged]?.[1] ?? 0 : 0);
+}
+
+/**
+ * Alte Spielstände: eine Fernkampfwaffe im Feld `weapon` wird zur Zweitwaffe neben der Standard-Nahkampfwaffe,
+ * gestrichene Waffen werden durch ihren Ersatz getauscht.
+ */
 export function migrateLoadout(l: Loadout): Loadout {
-  if (l && l.base !== 'geraet' && l.weapon in WEAPONS && isRangedWeapon(l.weapon)) {
+  if (!l) return l;
+  const swap = (w: WeaponId) => REMOVED[w]?.[0] ?? w;
+  l = { ...l, weapon: swap(l.weapon), ...(l.ranged ? { ranged: swap(l.ranged) } : {}) };
+  if (l.base !== 'geraet' && l.weapon in WEAPONS && isRangedWeapon(l.weapon)) {
     return { base: l.base, weapon: BASES[l.base].defaultWeapon, ranged: l.weapon, armor: l.armor };
   }
   return l;
@@ -353,7 +365,7 @@ export function allLoadouts(full = false): Loadout[] {
   return out;
 }
 
-/** Waffenname, z. B. „Langbogen + Axt“ oder „Pike“. */
+/** Waffenname, z. B. „Bogen + Axt“ oder „Pike“. */
 export function weaponsName(l: Loadout): string {
   return l.ranged ? `${WEAPONS[l.ranged].name} + ${WEAPONS[l.weapon].name}` : WEAPONS[l.weapon].name;
 }
