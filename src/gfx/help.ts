@@ -31,7 +31,7 @@ const PAGES: Page[] = [
       'Rüstung: Jeder Rüstungspunkt zieht 2 Schaden ab. Mindestens ein Fünftel des Schadens kommt immer durch.',
       '',
       'Ansturm: Säbelreiter und Streitwagen, die eine Weile Anlauf genommen haben, treffen den ersten Schlag mit Ansturm-Bonus. Wald und Sumpf verhindern ihn.',
-      'Flächenschaden: Steinschleuder und Streitwagen-Ansturm treffen mehrere Gegner. Die Speerschleuder durchschlägt eine ganze Reihe.',
+      'Flächenschaden: Steinschleuder, Kriegswagen und Streitwagen treffen mehrere Gegner. Die Speerschleuder durchschlägt eine ganze Reihe.',
       'Schild: +1 Rüstung und 25 % weniger Fernkampfschaden. Nur mit einhändiger Nahkampfwaffe (Schwert, Axt, Speer, Säbel, Lanze) und ohne Bogen oder Armbrust.',
       'Zweitwaffe: Ohne Schild kann ein Trupp mit einhändiger Waffe eine zweite einhändige Waffe führen. Jeder Hieb macht zusätzlich die Hälfte ihres Schadens, und ihr Bonus zählt zum Bonus der Hauptwaffe (zwei Äxte: +50 % gegen Fußtruppen, Schwert und Axt: +25 %). Preis: Waffe + 30 Gold.',
       '',

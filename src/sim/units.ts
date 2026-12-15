@@ -141,14 +141,14 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     hp: 230, speed: 30, armor: 1, radius: 480, role: 'schwer',
   }),
   kriegswagen: W({
-    id: 'kriegswagen', base: 'geraet', name: 'Kriegswagen', desc: 'Rollende Festung mit viel Leben. Schützen feuern von der Brüstung.',
-    cost: 140, damage: 15, cooldown: 14, range: 5500, projectile: 'bolt', projSpeed: 460,
+    id: 'kriegswagen', base: 'geraet', name: 'Kriegswagen', desc: 'Rollende Festung mit viel Leben. Schützen feuern Salven von der Brüstung, die mehrere Gegner treffen.',
+    cost: 140, damage: 45, cooldown: 20, range: 5500, projectile: 'bolt', projSpeed: 460, splash: 600,
     hp: 900, speed: 30, armor: 3, radius: 650, role: 'nahkampf',
   }),
   streitwagen: W({
-    id: 'streitwagen', base: 'geraet', name: 'Streitwagen', desc: 'Schneller Wagen mit Sicheln. Sein Ansturm trifft alle Gegner im Umkreis.',
-    cost: 130, damage: 30, cooldown: 22, range: 300, charge: 250, breakthrough: 900,
-    hp: 520, speed: 140, armor: 2, radius: 600, role: 'kavallerie',
+    id: 'streitwagen', base: 'geraet', name: 'Streitwagen', desc: 'Schneller Wagen mit Sicheln. Jeder Angriff trifft mehrere Gegner, der Ansturm alle im Umkreis.',
+    cost: 130, damage: 35, cooldown: 22, range: 300, splash: 600, charge: 250, breakthrough: 900,
+    hp: 650, speed: 140, armor: 2, radius: 600, role: 'kavallerie',
   }),
 };
 
