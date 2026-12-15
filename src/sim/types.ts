@@ -29,7 +29,7 @@ export interface SquadPlacement {
   guard?: number;
 }
 
-/** Verhalten eines Verbands; beliebig kombinierbar. */
+/** Verhalten eines Verbands; beliebig kombinierbar. In jedem Verband enden Warten und Hinterhalt für alle, sobald einer kämpft. */
 export interface GroupOrders {
   /** Wird ein Trupp angegriffen (auch beschossen), greifen alle den Angreifer an. */
   beistand: boolean;
@@ -37,11 +37,9 @@ export interface GroupOrders {
   geschlossen: boolean;
   /** Alle greifen den Feind an, der der Mitte des Verbands am nächsten ist. */
   ziel: boolean;
-  /** Warten und Hinterhalt enden für alle, sobald einer kämpft. */
-  ausloeser: boolean;
 }
-export const GROUP_FLAGS: readonly (keyof GroupOrders)[] = ['beistand', 'geschlossen', 'ziel', 'ausloeser'];
-export const DEFAULT_GROUP: GroupOrders = { beistand: true, geschlossen: false, ziel: false, ausloeser: false };
+export const GROUP_FLAGS: readonly (keyof GroupOrders)[] = ['beistand', 'geschlossen', 'ziel'];
+export const DEFAULT_GROUP: GroupOrders = { beistand: true, geschlossen: false, ziel: false };
 export const MAX_GROUPS = 6;
 
 /** Zielbefehl: welche Feinde ein Trupp zuerst angreift. */

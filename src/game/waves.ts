@@ -119,9 +119,8 @@ function enemyGroups(rng: Rng, squads: SquadPlacement[], wave: number): SquadPla
       beistand: k !== 'schuetzen' ? rng.int(100) < 75 : rng.int(100) < 35,
       geschlossen: k === 'fuss' ? rng.int(100) < 45 : false,
       ziel: k === 'schuetzen' ? rng.int(100) < 70 : rng.int(100) < 25,
-      ausloeser: rng.int(100) < 50,
     };
-    if (!go.beistand && !go.geschlossen && !go.ziel && !go.ausloeser) go.beistand = true;
+    if (!go.beistand && !go.geschlossen && !go.ziel) go.beistand = true;
     for (const q of pick) { q.group = g; q.groupOrders = go; }
   }
   // Leibwache: ein Nahkampftrupp ohne Verband schützt Kriegsgerät oder Schützen.

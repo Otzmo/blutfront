@@ -116,7 +116,7 @@ describe('Verbände und Leibwache', () => {
   };
   // Spieler: Trupp A (id 1) wird angegriffen, Trupp B (id 2) steht weit weg. Beide halten.
   const scene = (grouped: boolean, guard = false): BattleSetup => {
-    const g = grouped ? { group: 1, groupOrders: { beistand: true, geschlossen: false, ziel: false, ausloeser: false } } : {};
+    const g = grouped ? { group: 1, groupOrders: { beistand: true, geschlossen: false, ziel: false } } : {};
     return {
       seed: 5,
       sides: [
@@ -153,7 +153,7 @@ describe('Verbände und Leibwache', () => {
 
   it('Geschlossen vorrücken hält Reiter beim Fußvolk', () => {
     const horse = { base: 'reiter', weapon: 'saebel', armor: 'leicht' } as const;
-    const go = { beistand: false, geschlossen: true, ziel: false, ausloeser: false };
+    const go = { beistand: false, geschlossen: true, ziel: false };
     const mk = (closed: boolean): BattleSetup => ({
       seed: 9,
       sides: [

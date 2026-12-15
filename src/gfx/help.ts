@@ -4,8 +4,8 @@ import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { button, COLOR, panel, text, title } from './ui';
 import { TERRAIN } from '../sim/terrain';
-import { GROUP_LABEL, GUARD_TEXT, MOVE_LABEL, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL } from '../game/orderText';
-import { GROUP_FLAGS, MOVE_ORDERS, TARGET_ORDERS } from '../sim/types';
+import { GROUP_LABEL, GROUP_TRIGGER_TEXT, GUARD_TEXT, MOVE_LABEL, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL } from '../game/orderText';
+import { GROUP_FLAGS, TARGET_ORDERS } from '../sim/types';
 
 interface Page { name: string; body: () => string }
 
@@ -67,11 +67,11 @@ const PAGES: Page[] = [
   {
     name: 'Befehle',
     body: () => {
-      const out = ['Jeder Trupp bekommt einen Ziel- und einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen den Befehl. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht.', '', 'ZIEL'];
+      const out = ['Jeder Trupp bekommt einen Ziel- und einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen Bewegung und Ziel, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht.', '', 'ZIEL'];
       for (const t of TARGET_ORDERS) out.push(`• ${TARGET_LABEL[t][1]}`);
-      out.push(`• ${PREFER_TEXT}`, `• ${STRICT_TEXT}`, '', 'BEWEGUNG');
-      for (const m of MOVE_ORDERS) out.push(`• ${MOVE_LABEL[m][1]}`);
-      out.push('', 'VERBÄNDE (mehrere Trupps wählen → Reiter „Verband“ → „Verband bilden“, bis 6 je Heer, Verhalten kombinierbar)');
+      out.push(`• ${STRICT_TEXT}`, `• ${PREFER_TEXT}`, '', 'BEWEGUNG');
+      for (const m of ['vorruecken', 'halten', 'stellung', 'warten', 'hinterhalt', 'flanke', 'abstand'] as const) out.push(`• ${MOVE_LABEL[m][1]}`);
+      out.push('', 'VERBÄNDE (mehrere Trupps wählen → „Verband bilden“, bis 6 je Heer, Verhalten kombinierbar)', `• ${GROUP_TRIGGER_TEXT}`);
       for (const f of GROUP_FLAGS) out.push(`• ${GROUP_LABEL[f][1]}`);
       out.push(`• ${GUARD_TEXT}`);
       return out.join('\n');

@@ -132,8 +132,8 @@ export function simulate(setup: BattleSetup): BattleResult {
           if (go.beistand) gBeistand[gk] = 1;
           if (go.geschlossen) gGeschl[gk] = 1;
           if (go.ziel) gZiel[gk] = 1;
-          if (go.ausloeser) gAusl[gk] = 1;
         }
+        gAusl[gk] = 1; // gemeinsamer Auslöser gilt in jedem Verband
         grpMinSpeed[gk] = Math.min(grpMinSpeed[gk], def.speed);
       }
       const o = sq.orders;
