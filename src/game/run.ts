@@ -9,7 +9,7 @@ import {
 export const START_GOLD = 500;
 export const GOLD_PER_WIN = 250;
 /** Beim Umrüsten oder Entlassen gibt es diesen Anteil zurück (Prozent). */
-export const REFUND_PCT = 50;
+export const REFUND_PCT = 100;
 
 export interface Squad {
   id: number;

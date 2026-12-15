@@ -24,7 +24,7 @@ Antworten an den Nutzer immer auf Deutsch.
 - `src/sim/` – deterministische Simulation, ohne Phaser. Läuft im Web Worker (`worker.ts`), Fallback im Hauptthread.
 - `src/sim/units.ts` – Grundtypen (Fußtrupp, Reiter, Kriegsgerät), 22 Waffen, 3 Rüstungen. Ein Trupp ist ein `Loadout` {base, weapon, armor}; `unitDef()` berechnet daraus die Werte. Rüstung ist reine Verteidigung, Boni gegen Grundtypen über `bonusVs`.
 - `src/sim/terrain.ts` – 6 Geländearten je Rasterzelle (Wald, Sumpf, Hügel, Fluss, Furt, Ruinen), zufällig pro Welle.
-- `src/game/` – Feldzug: `run.ts` (Gold, Anwerben, Umrüsten mit 50 % Erstattung, Spielstand `blutfront.run.v2`, Profil mit bester Welle je Fraktion), `waves.ts` (endlose Wellen, Gegner-Gold wächst jede Welle, max. 36 Trupps, Restgold wird Veteranen-Bonus), `autoplace.ts`.
+- `src/game/` – Feldzug: `run.ts` (Gold, Anwerben, Umrüsten und Entlassen mit voller Erstattung, Spielstand `blutfront.run.v2`, Profil mit bester Welle je Fraktion), `waves.ts` (endlose Wellen, Gegner-Gold wächst jede Welle, max. 36 Trupps, Restgold wird Veteranen-Bonus), `autoplace.ts`.
 - `src/gfx/` – isometrische Projektion, prozedurale Canvas-Texturen (`textures.ts` für Boden, Gelände, Geschosse, Effekte; `unitArt.ts` setzt Figuren aus Körper, Rüstung und Waffe zusammen, erzeugt bei Bedarf `u_<fraktion>_<waffe>_<rüstung>` plus `_anim` mit idle/w1/w2/atk), `terrainView.ts`, UI-Helfer.
 - `src/audio/sfx.ts` – Web-Audio-Synthese für Effekte und Musik. Freigabe nach dem ersten Klick, Stummschalten mit M bzw. Knopf oben links neben „Menü“.
 - `src/scenes/` – Boot, Menu, Deploy (Feldlager: anwerben, ausrüsten, aufstellen; Klick zeigt Reichweite bzw. Geländewirkung), Battle (spielt das vorberechnete Ergebnis ab), End.

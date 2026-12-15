@@ -266,7 +266,7 @@ export class DeployScene extends Phaser.Scene {
 
     // Waffen
     add(text(this, px + 16, y, l.base === 'geraet' ? 'Maschine' : 'Waffe', 15, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
-    add(text(this, px + PW - 16, y + 2, 'Umrüsten erstattet die Hälfte', 12, COLOR.dim, { fontStyle: 'italic' }).setOrigin(1, 0).setDepth(D + 1));
+    add(text(this, px + PW - 16, y + 2, 'Umrüsten und Entlassen erstatten alles', 12, COLOR.dim, { fontStyle: 'italic' }).setOrigin(1, 0).setDepth(D + 1));
     y += 20;
     weapons.forEach((wid, i) => {
       const bx = px + 16 + (i % 2) * 176 + 85;
