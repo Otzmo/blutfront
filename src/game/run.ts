@@ -115,6 +115,14 @@ export function changeArmor(run: RunState, sq: Squad, armor: ArmorId): boolean {
   return true;
 }
 
+/** Alle Trupps entlassen; gibt das erstattete Gold zurück. */
+export function dismissAll(run: RunState): number {
+  const gold = run.squads.reduce((sum, q) => sum + dismissValue(q), 0);
+  run.gold += gold;
+  run.squads = [];
+  return gold;
+}
+
 export function dismissValue(sq: Squad): number {
   return refund(loadoutCost(sq.unit));
 }

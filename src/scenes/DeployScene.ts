@@ -17,7 +17,7 @@ import {
 } from '../sim/units';
 import { autoPlace } from '../game/autoplace';
 import {
-  armorChangeCost, baseCost, changeArmor, changeRanged, changeWeapon, dismiss, dismissValue, duplicate, isPlayerCell, loadRun, recruit,
+  armorChangeCost, baseCost, changeArmor, changeRanged, changeWeapon, dismiss, dismissAll, dismissValue, duplicate, isPlayerCell, loadRun, recruit,
   rangedChangeCost, saveRun, sameLoadout, setOrders, squadOrders, weaponChangeCost, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
@@ -109,6 +109,8 @@ export class DeployScene extends Phaser.Scene {
   private fight!: Button;
   private info!: ReturnType<typeof terrainInfo>;
   private confirmDismiss = false;
+  private confirmAll = false;
+  private dismissAllBtn!: Button;
   private tab: 'equip' | 'orders' = 'equip';
   private ordersNote = '';
   private noteFor: Squad | null = null;
@@ -127,6 +129,7 @@ export class DeployScene extends Phaser.Scene {
     this.panelObjs = [];
     this.recruitBtns = [];
     this.confirmDismiss = false;
+    this.confirmAll = false;
     this.cameras.main.fadeIn(300, 0, 0, 0);
     this.input.mouse?.disableContextMenu();
 
@@ -182,7 +185,16 @@ export class DeployScene extends Phaser.Scene {
       btn.container.addAt([icon, label], 2);
       this.recruitBtns.push([b, btn]);
     });
-    button(this, 204, 252, 200, 26, 'Auto-Aufstellung', () => { autoPlace(this.run, true); this.changed(); }, { size: 13 });
+    button(this, 116, 252, 168, 26, 'Auto-Aufstellung', () => { autoPlace(this.run, true); this.changed(); }, { size: 13 });
+    this.dismissAllBtn = button(this, 292, 252, 168, 26, 'Alle entlassen', () => {
+      if (!this.run.squads.length) return;
+      if (!this.confirmAll) { this.confirmAll = true; this.refreshCamp(); return; }
+      this.confirmAll = false;
+      dismissAll(this.run);
+      sfx.play('pick');
+      this.sel = null;
+      this.changed();
+    }, { size: 13 });
     this.fight = button(this, 1160, 670, 200, 54, 'Zum Kampf!', () => {
       if (!this.run.squads.length) return;
       saveRun(this.run);
@@ -200,6 +212,9 @@ export class DeployScene extends Phaser.Scene {
     this.armyText.setText(`${run.squads.length} / ${MAX_SQUADS} Trupps · Heereswert ${value}`);
     for (const [b, btn] of this.recruitBtns) btn.setEnabled(run.gold >= baseCost(b) && run.squads.length < MAX_SQUADS);
     this.fight.setEnabled(run.squads.length > 0);
+    const back = run.squads.reduce((sum, q) => sum + dismissValue(q), 0);
+    this.dismissAllBtn.setLabel(this.confirmAll ? `Wirklich? +${back}g` : 'Alle entlassen');
+    this.dismissAllBtn.setEnabled(run.squads.length > 0);
   }
 
   private recruit(b: BaseType) {
@@ -513,6 +528,7 @@ export class DeployScene extends Phaser.Scene {
 
   // ---------------- Trupps ----------------
   private changed() {
+    this.confirmAll = false;
     saveRun(this.run);
     this.renderSquads();
     this.refreshCamp();
