@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { cellCorners, H, screenToCell, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, panel, text, title } from '../gfx/ui';
@@ -7,7 +8,8 @@ import { GRID, PLAYER_ROWS, type UnitMods } from '../sim/types';
 import { FACTION_NAMES, UNITS, type UnitKind } from '../sim/units';
 import { autoPlace } from '../game/autoplace';
 import { isBoss, isPlayerCell, loadRun, modsFor, saveRun, TOTAL_WAVES, type RunState, type Squad } from '../game/run';
-import { generateWave, type Wave } from '../game/waves';
+import { currentWave, type Wave } from '../game/waves';
+import { RELICS } from '../game/relics';
 import { DIFFICULTY_NAMES } from './MenuScene';
 
 const TRAY = { x: 16, y: 556, w: 410, h: 148 };
@@ -21,13 +23,17 @@ export function statLine(kind: UnitKind, mods: UnitMods): string {
   return `${d.squadSize + mods.extra}× · LP ${hp} · Schaden ${dmg} · Rüstung ${d.armor + mods.armor} · ${range}`;
 }
 
+const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
 export function modsLine(mods: UnitMods): string {
   const parts: string[] = [];
-  if (mods.hpPct !== 100) parts.push(`+${mods.hpPct - 100}% LP`);
-  if (mods.dmgPct !== 100) parts.push(`+${mods.dmgPct - 100}% Schaden`);
-  if (mods.armor) parts.push(`+${mods.armor} Rüstung`);
-  if (mods.speedPct !== 100) parts.push(`+${mods.speedPct - 100}% Tempo`);
-  if (mods.extra) parts.push(`+${mods.extra} Krieger`);
+  if (mods.hpPct !== 100) parts.push(`${sign(mods.hpPct - 100)}% LP`);
+  if (mods.dmgPct !== 100) parts.push(`${sign(mods.dmgPct - 100)}% Schaden`);
+  if (mods.armor) parts.push(`${sign(mods.armor)} Rüstung`);
+  if (mods.speedPct !== 100) parts.push(`${sign(mods.speedPct - 100)}% Tempo`);
+  if (mods.extra) parts.push(`${sign(mods.extra)} Krieger`);
+  if ((mods.rangePct ?? 100) !== 100) parts.push(`${sign((mods.rangePct ?? 100) - 100)}% Reichweite`);
+  if (mods.chargePct) parts.push(`${sign(mods.chargePct)}% Ansturm`);
   return parts.join(', ');
 }
 
@@ -46,6 +52,7 @@ export class DeployScene extends Phaser.Scene {
   constructor() { super('Deploy'); }
 
   create() {
+    sfx.music('menu');
     const run = loadRun();
     if (!run) { this.scene.start('Menu'); return; }
     this.run = run;
@@ -56,7 +63,7 @@ export class DeployScene extends Phaser.Scene {
     this.input.mouse?.disableContextMenu();
 
     drawField(this);
-    this.wave = generateWave(run.seed, run.wave, run.difficulty, run.enemyFaction);
+    this.wave = currentWave(run);
 
     // Raster der eigenen Hälfte
     const grid = this.add.graphics().setDepth(-19000);
@@ -83,23 +90,41 @@ export class DeployScene extends Phaser.Scene {
     const boss = isBoss(run.wave);
 
     // Eigenes Heer (oben links)
-    panel(this, 16, 16, 370, 268);
-    title(this, 32, 26, `Welle ${run.wave} / ${TOTAL_WAVES}`, 26);
-    text(this, 32, 62, `${FACTION_NAMES[run.faction]} · ${DIFFICULTY_NAMES[run.difficulty]}`, 15, COLOR.dim);
+    const relics = run.relics ?? [];
     const counts = new Map<UnitKind, number>();
     for (const s of run.squads) counts.set(s.kind, (counts.get(s.kind) ?? 0) + 1);
+    const panelH = 104 + counts.size * 26 + (relics.length ? 44 : 0);
+    panel(this, 16, 16, 370, panelH);
+    title(this, 32, 26, `Welle ${run.wave} / ${TOTAL_WAVES}`, 26);
+    text(this, 32, 62, `${FACTION_NAMES[run.faction]} · ${DIFFICULTY_NAMES[run.difficulty]}`, 15, COLOR.dim);
     let y = 90;
     text(this, 32, y, 'Dein Heer', 17, COLOR.gold, { fontFamily: 'Cinzel, serif' });
+    text(this, 372, y + 3, 'Maus drüber: Werte', 12, COLOR.dim, { fontStyle: 'italic' }).setOrigin(1, 0);
     y += 26;
     for (const [kind, n] of counts) {
-      const img = this.add.image(46, y + 16, kind).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
-      img.setScale(Math.min(0.5, 30 / img.height));
-      text(this, 66, y, `${n}× ${UNITS[kind].name}`, 16);
-      const ml = modsLine(modsFor(run, kind));
-      if (ml) text(this, 66, y + 17, ml, 13, COLOR.good);
-      y += ml ? 38 : 26;
+      const img = this.add.image(46, y + 22, kind).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
+      img.setScale(Math.min(0.5, 24 / img.height));
+      const mods = modsFor(run, kind);
+      const ml = modsLine(mods);
+      text(this, 66, y + 2, `${n}× ${UNITS[kind].name}`, 16, ml ? COLOR.good : COLOR.text);
+      if (ml) text(this, 372, y + 4, '▲', 13, COLOR.good).setOrigin(1, 0);
+      const rowY = y;
+      const zone = this.add.zone(24, y, 354, 24).setOrigin(0).setInteractive().setDepth(DEPTH_UI + 3);
+      zone.on('pointerover', () => this.showTip(kind, mods, 394, rowY - 10, false, ml));
+      zone.on('pointerout', () => this.tip.setVisible(false));
+      y += 26;
     }
-    button(this, 316, 258, 120, 30, 'Menü', () => fadeTo(this, 'Menu'), { size: 14 });
+    if (relics.length) {
+      y += 6;
+      text(this, 32, y + 8, 'Relikte', 14, COLOR.gold, { fontFamily: 'Cinzel, serif' });
+      relics.forEach((id, i) => {
+        const ix = 112 + i * 32;
+        const icon = this.add.image(ix, y + 16, `relic_${id}`).setScale(0.7).setDepth(DEPTH_UI + 2).setInteractive();
+        icon.on('pointerover', () => this.showTextTip(`${RELICS[id].name}\n${RELICS[id].desc}`, ix + 20, y + 20));
+        icon.on('pointerout', () => this.tip.setVisible(false));
+      });
+    }
+    button(this, 330, 40, 90, 28, 'Menü', () => fadeTo(this, 'Menu'), { size: 13 });
 
     // Gegner (oben rechts)
     panel(this, 880, 16, 384, 182);
@@ -110,9 +135,9 @@ export class DeployScene extends Phaser.Scene {
     let ex = 900;
     for (const [kind, n] of ec) {
       const img = this.add.image(ex + 22, 122, kind).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2).setFlipX(true);
-      img.setScale(Math.min(0.75, 48 / img.height));
+      img.setScale(Math.min(0.75, 48 / img.height, 52 / img.width));
       text(this, ex + 22, 126, `${n}×`, 16).setOrigin(0.5, 0);
-      ex += 70;
+      ex += 60;
     }
     const em = this.wave.squads[0]?.mods;
     if (em) {
@@ -201,9 +226,13 @@ export class DeployScene extends Phaser.Scene {
     this.tip = this.add.container(0, 0, [this.tipBg, this.tipText]).setDepth(DEPTH_UI + 20).setVisible(false);
   }
 
-  private showTip(kind: UnitKind, mods: UnitMods, x: number, y: number, enemy = false) {
+  private showTip(kind: UnitKind, mods: UnitMods, x: number, y: number, enemy = false, extra = '') {
     const d = UNITS[kind];
-    this.tipText.setText(`${d.name}${enemy ? ' (Feind)' : ''}\n${statLine(kind, mods)}\n${d.desc}`);
+    this.showTextTip(`${d.name}${enemy ? ' (Feind)' : ''}\n${statLine(kind, mods)}\n${d.desc}${extra ? `\nVerbessert: ${extra}` : ''}`, x, y, enemy);
+  }
+
+  private showTextTip(str: string, x: number, y: number, enemy = false) {
+    this.tipText.setText(str);
     const w = this.tipText.width + 20;
     const h = this.tipText.height + 16;
     this.tipBg.clear().fillStyle(0x0c0909, 0.95).fillRoundedRect(0, 0, w, h, 4)

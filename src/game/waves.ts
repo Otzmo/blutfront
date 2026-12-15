@@ -2,7 +2,7 @@
 import { hashInts, Rng } from '../sim/rng';
 import { ENEMY_ROWS, GRID, type SquadPlacement, type UnitMods } from '../sim/types';
 import { FACTION_UNITS, UNITS, type Faction, type Role, type UnitKind } from '../sim/units';
-import { isBoss } from './run';
+import { isBoss, type RunState } from './run';
 
 type Archetype = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'schwer';
 
@@ -32,7 +32,7 @@ export interface Wave {
 export function waveBudget(wave: number, difficulty: number): number {
   const base = 260 + (wave - 1) * 75 + Math.round(Math.pow(wave, 1.5) * 6);
   const diff = 1 + 0.12 * (difficulty - 1);
-  const boss = isBoss(wave) ? 1.35 : 1;
+  const boss = isBoss(wave) ? (wave === 5 ? 1.15 : 1.3) : 1;
   return Math.round(base * diff * boss);
 }
 
@@ -41,7 +41,7 @@ export function waveMods(wave: number, difficulty: number): UnitMods {
   return { hpPct: 100 + growth, dmgPct: 100 + growth, armor: difficulty >= 4 && wave >= 5 ? 1 : 0, speedPct: 100, extra: 0 };
 }
 
-export function generateWave(seed: number, wave: number, difficulty: number, faction: Faction): Wave {
+export function generateWave(seed: number, wave: number, difficulty: number, faction: Faction, buff = 0): Wave {
   const rng = new Rng(hashInts(seed, wave, 0x3a7e));
   const boss = isBoss(wave);
   const kinds = FACTION_UNITS[faction];
@@ -65,6 +65,7 @@ export function generateWave(seed: number, wave: number, difficulty: number, fac
       if (d.cost > left) return false;
       if (d.role === 'schwer' && wave < 3) return false;
       if (d.role === 'kavallerie' && wave < 2) return false;
+      if (d.cost >= 150 && wave < 2) return false;
       return true;
     });
     if (avail.length === 0) break;
@@ -74,6 +75,8 @@ export function generateWave(seed: number, wave: number, difficulty: number, fac
   }
 
   const mods = waveMods(wave, difficulty);
+  mods.hpPct += buff;
+  mods.dmgPct += buff;
   const squads = placeEnemy(rng, chosen).map((p) => ({ ...p, mods }));
   return {
     name: boss ? (wave === 10 ? 'Der Kriegsherr' : 'Vorhut des Kriegsherrn') : ARCHETYPE_NAMES[arch],
@@ -132,4 +135,9 @@ function placeEnemy(rng: Rng, kinds: UnitKind[]): Omit<SquadPlacement, 'mods'>[]
     }
   }
   return out;
+}
+
+/** Die Welle, gegen die der Feldzug als Nächstes kämpft. */
+export function currentWave(run: RunState): Wave {
+  return generateWave(run.seed, run.wave, run.difficulty, run.enemyFaction, run.nextWaveBuff ?? 0);
 }

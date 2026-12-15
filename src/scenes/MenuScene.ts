@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_UI } from '../gfx/field';
 import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, panel, text, title, type Button } from '../gfx/ui';
@@ -10,8 +11,8 @@ import { clearRun, loadProfile, loadRun, MAX_DIFFICULTY, newRun, saveRun, TOTAL_
 export const DIFFICULTY_NAMES = ['', 'Rekrut', 'Söldner', 'Veteran', 'Schlächter', 'Blutgott'];
 
 const FACTION_TEXT: Record<Faction, string> = {
-  menschen: 'Die letzten Fürstentümer, gehüllt in Stahl und Gebet.\nDisziplin, Armbrüste und schwere Reiterei.',
-  orks: 'Die Horden aus den Aschebergen.\nÜbermacht, Wolfsreiter und Höhlentrolle.',
+  menschen: 'Die letzten Fürstentümer, gehüllt in Stahl und Gebet.\nDisziplin, Armbrüste, Feuerpriester und schwere Reiterei.',
+  orks: 'Die Horden aus den Aschebergen.\nÜbermacht, Blutschamanen, Wolfsreiter und Trolle.',
 };
 
 export class MenuScene extends Phaser.Scene {
@@ -21,6 +22,7 @@ export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create() {
+    sfx.music('menu');
     this.cameras.main.fadeIn(400, 0, 0, 0);
     drawField(this);
     // Zwei Heere stehen sich gegenüber
@@ -49,11 +51,14 @@ export class MenuScene extends Phaser.Scene {
       const sel = this.add.graphics().setDepth(DEPTH_UI + 1);
       cards[f] = sel;
       title(this, x + w / 2, y + 26, FACTION_NAMES[f], 28, idx === 0 ? '#c8ccd2' : '#8fb05a').setOrigin(0.5);
+      const nameLine = text(this, x + w / 2, y + 140, '', 14, COLOR.dim).setOrigin(0.5, 0);
       FACTION_UNITS[f].forEach((k, i) => {
-        const ix = x + 56 + i * 96;
-        const img = this.add.image(ix, y + 125, k).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
-        img.setScale(Math.min(1.1, 70 / img.height));
-        text(this, ix, y + 130, UNITS[k].name, 13, COLOR.dim, { align: 'center', wordWrap: { width: 92 } }).setOrigin(0.5, 0);
+        const ix = x + 45 + i * 62;
+        const img = this.add.image(ix, y + 130, k).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
+        img.setScale(Math.min(1, 66 / img.height, 60 / img.width));
+        img.setInteractive({ useHandCursor: true });
+        img.on('pointerover', () => nameLine.setText(UNITS[k].name).setColor(COLOR.text));
+        img.on('pointerout', () => nameLine.setText('').setColor(COLOR.dim));
       });
       text(this, x + w / 2, y + 172, FACTION_TEXT[f], 15, COLOR.text, { align: 'center' }).setOrigin(0.5, 0);
       const zone = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
@@ -108,9 +113,9 @@ export class MenuScene extends Phaser.Scene {
     }, { primary: true, size: 20 });
 
     if (saved) {
-      const label = saved.pendingRewards ? 'Beute wählen' : `Welle ${saved.wave}/${TOTAL_WAVES}`;
+      const label = saved.pendingRewards ? 'Beute wählen' : saved.pendingEvent ? 'Ereignis' : `Welle ${saved.wave}/${TOTAL_WAVES}`;
       button(this, W / 2, 625, 280, 44, 'Feldzug fortsetzen', () => {
-        fadeTo(this, saved.pendingRewards ? 'Reward' : 'Deploy');
+        fadeTo(this, saved.pendingRewards ? 'Reward' : saved.pendingEvent ? 'Event' : 'Deploy');
       });
       text(this, W / 2, 656, `${FACTION_NAMES[saved.faction]} · ${DIFFICULTY_NAMES[saved.difficulty]} · ${label}`, 14, COLOR.dim).setOrigin(0.5, 0);
     }

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sfx } from '../audio/sfx';
 import { drawField } from '../gfx/field';
 import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, text, title } from '../gfx/ui';
@@ -10,6 +11,7 @@ export class EndScene extends Phaser.Scene {
   constructor() { super('End'); }
 
   create(data: { victory: boolean; wave: number; faction: Faction; difficulty?: number }) {
+    sfx.music('menu');
     this.cameras.main.fadeIn(500, 0, 0, 0);
     drawField(this, { dim: 0.65 });
     const profile = loadProfile();

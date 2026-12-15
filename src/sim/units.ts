@@ -3,11 +3,11 @@
 
 export type Faction = 'menschen' | 'orks';
 export type UnitKind =
-  | 'h_halberd' | 'h_xbow' | 'h_knight' | 'h_mortar'
-  | 'o_warrior' | 'o_thrower' | 'o_wolf' | 'o_troll';
+  | 'h_halberd' | 'h_xbow' | 'h_knight' | 'h_mortar' | 'h_guard' | 'h_priest'
+  | 'o_warrior' | 'o_thrower' | 'o_wolf' | 'o_troll' | 'o_brute' | 'o_shaman';
 export type Role = 'nahkampf' | 'fernkampf' | 'kavallerie' | 'schwer';
 export type ArmorClass = 'leicht' | 'schwer' | 'monster' | 'geraet';
-export type Projectile = 'none' | 'bolt' | 'spear' | 'shell';
+export type Projectile = 'none' | 'bolt' | 'spear' | 'shell' | 'fire' | 'hex';
 
 export interface UnitDef {
   kind: UnitKind;
@@ -39,7 +39,7 @@ export const UNITS: Record<UnitKind, UnitDef> = {
     kind: 'h_halberd', faction: 'menschen', name: 'Hellebardiere',
     desc: 'Diszipliniertes Fußvolk. Doppelter Schaden gegen Reiter und Monster.',
     role: 'nahkampf', armorClass: 'leicht', squadSize: 8, cost: 100,
-    hp: 100, armor: 2, damage: 14, cooldown: 20, range: 200, minRange: 0,
+    hp: 96, armor: 2, damage: 13, cooldown: 20, range: 200, minRange: 0,
     speed: 60, radius: 300, projectile: 'none', projSpeed: 0, splash: 0,
     charge: 0, regen: 0, bonusVs: { schwer: 200, monster: 180 },
   },
@@ -63,8 +63,24 @@ export const UNITS: Record<UnitKind, UnitDef> = {
     kind: 'h_mortar', faction: 'menschen', name: 'Höllenmörser',
     desc: 'Feuert Brandgranaten über das Feld. Flächenschaden, aber Mindestreichweite.',
     role: 'schwer', armorClass: 'geraet', squadSize: 1, cost: 175,
-    hp: 150, armor: 1, damage: 70, cooldown: 100, range: 12000, minRange: 3000,
+    hp: 190, armor: 1, damage: 85, cooldown: 90, range: 12000, minRange: 3000,
     speed: 35, radius: 450, projectile: 'shell', projSpeed: 250, splash: 1300,
+    charge: 0, regen: 0, bonusVs: {},
+  },
+  h_guard: {
+    kind: 'h_guard', faction: 'menschen', name: 'Henkersgarde',
+    desc: 'Elitekämpfer mit Zweihandschwertern. Wenige, aber schwer gerüstet und tödlich.',
+    role: 'nahkampf', armorClass: 'leicht', squadSize: 5, cost: 150,
+    hp: 150, armor: 4, damage: 28, cooldown: 26, range: 250, minRange: 0,
+    speed: 55, radius: 330, projectile: 'none', projSpeed: 0, splash: 0,
+    charge: 0, regen: 0, bonusVs: { leicht: 125 },
+  },
+  h_priest: {
+    kind: 'h_priest', faction: 'menschen', name: 'Flammenpriester',
+    desc: 'Eiferer, die Feuer auf dichte Haufen schleudern. Flächenschaden auf mittlere Distanz.',
+    role: 'fernkampf', armorClass: 'leicht', squadSize: 3, cost: 150,
+    hp: 95, armor: 0, damage: 36, cooldown: 50, range: 4500, minRange: 0,
+    speed: 50, radius: 300, projectile: 'fire', projSpeed: 350, splash: 1100,
     charge: 0, regen: 0, bonusVs: {},
   },
   o_warrior: {
@@ -87,7 +103,7 @@ export const UNITS: Record<UnitKind, UnitDef> = {
     kind: 'o_wolf', faction: 'orks', name: 'Wolfsreiter',
     desc: 'Schnelle Reiter auf Riesenwölfen. Fallen Schützen in die Flanke.',
     role: 'kavallerie', armorClass: 'schwer', squadSize: 4, cost: 150,
-    hp: 210, armor: 2, damage: 24, cooldown: 18, range: 200, minRange: 0,
+    hp: 240, armor: 2, damage: 27, cooldown: 18, range: 200, minRange: 0,
     speed: 150, radius: 420, projectile: 'none', projSpeed: 0, splash: 0,
     charge: 200, regen: 0, bonusVs: {},
   },
@@ -99,11 +115,27 @@ export const UNITS: Record<UnitKind, UnitDef> = {
     speed: 50, radius: 700, projectile: 'none', projSpeed: 0, splash: 1000,
     charge: 0, regen: 2, bonusVs: {},
   },
+  o_brute: {
+    kind: 'o_brute', faction: 'orks', name: 'Schwarzork-Brecher',
+    desc: 'Riesige Orks in Eisenplatten. Brechen Schildwälle und schwere Panzer.',
+    role: 'nahkampf', armorClass: 'leicht', squadSize: 6, cost: 150,
+    hp: 150, armor: 3, damage: 22, cooldown: 24, range: 250, minRange: 0,
+    speed: 58, radius: 340, projectile: 'none', projSpeed: 0, splash: 0,
+    charge: 0, regen: 0, bonusVs: { schwer: 150, geraet: 150 },
+  },
+  o_shaman: {
+    kind: 'o_shaman', faction: 'orks', name: 'Blutschamanen',
+    desc: 'Werfen grüne Flüche, die Gruppen zerfressen. Flächenschaden auf mittlere Distanz.',
+    role: 'fernkampf', armorClass: 'leicht', squadSize: 3, cost: 150,
+    hp: 105, armor: 0, damage: 31, cooldown: 52, range: 4500, minRange: 0,
+    speed: 52, radius: 300, projectile: 'hex', projSpeed: 300, splash: 1000,
+    charge: 0, regen: 0, bonusVs: {},
+  },
 };
 
 export const FACTION_UNITS: Record<Faction, UnitKind[]> = {
-  menschen: ['h_halberd', 'h_xbow', 'h_knight', 'h_mortar'],
-  orks: ['o_warrior', 'o_thrower', 'o_wolf', 'o_troll'],
+  menschen: ['h_halberd', 'h_guard', 'h_xbow', 'h_priest', 'h_knight', 'h_mortar'],
+  orks: ['o_warrior', 'o_brute', 'o_thrower', 'o_shaman', 'o_wolf', 'o_troll'],
 };
 
 export const FACTION_NAMES: Record<Faction, string> = {

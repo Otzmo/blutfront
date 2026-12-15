@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH_UI } from './field';
+import { sfx } from '../audio/sfx';
 
 export const FONT_TITLE = 'Cinzel, Georgia, serif';
 export const FONT_BODY = '"EB Garamond", Georgia, serif';
@@ -92,7 +93,7 @@ export function button(
   c.add(zone);
   zone.on('pointerover', () => { hover = true; draw(); });
   zone.on('pointerout', () => { hover = false; draw(); });
-  zone.on('pointerup', () => { if (enabled) onClick(); });
+  zone.on('pointerup', () => { if (enabled) { sfx.play('click'); onClick(); } });
   return {
     container: c,
     setEnabled(v) { enabled = v; draw(); },

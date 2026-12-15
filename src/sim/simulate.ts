@@ -5,8 +5,8 @@
 import { formation } from './formation';
 import { Rng } from './rng';
 import {
-  EV_BOLT, EV_CLEAVE, EV_MELEE, EV_SHELL, EV_SPEAR, EV_STRIDE, FIELD, MAX_TICKS, SCALE,
-  type BattleResult, type BattleSetup, type Side, type UnitMeta,
+  EV_BOLT, EV_CLEAVE, EV_FIRE, EV_HEX, EV_MELEE, EV_SHELL, EV_SPEAR, EV_STRIDE, FIELD, MAX_TICKS, SCALE,
+  type BattleResult, type BattleSetup, type Side, type SquadStats, type UnitMeta,
 } from './types';
 import { UNITS, type UnitDef } from './units';
 
@@ -53,6 +53,10 @@ export function simulate(setup: BattleSetup): BattleResult {
   const speeds: number[] = [];
   const sides: Side[] = [];
   const values: number[] = [];
+  const ranges: number[] = [];
+  const charges: number[] = [];
+  const squadOf: number[] = [];
+  const squadInfo: SquadStats[] = [];
 
   let squadIndex = 0;
   // Trupps beider Seiten abwechselnd anlegen, damit keine Seite systematisch zuerst handelt.
@@ -65,6 +69,7 @@ export function simulate(setup: BattleSetup): BattleResult {
       const n = def.squadSize + sq.mods.extra;
       const hp = idiv(def.hp * sq.mods.hpPct, 100);
       const pos = formation(n, sq.cx, sq.cy);
+      squadInfo.push({ side, kind: sq.kind, size: n, lost: 0, dealt: 0, taken: 0, kills: 0 });
       for (let m = 0; m < n; m++) {
         metas.push({ kind: sq.kind, side, maxHp: hp, squad: squadIndex });
         defs.push(def);
@@ -77,6 +82,9 @@ export function simulate(setup: BattleSetup): BattleResult {
         speeds.push(idiv(def.speed * sq.mods.speedPct, 100));
         sides.push(side);
         values.push(idiv(def.cost * 1000, def.squadSize));
+        ranges.push(def.projectile === 'none' ? def.range : idiv(def.range * (sq.mods.rangePct ?? 100), 100));
+        charges.push(def.charge > 0 ? def.charge + (sq.mods.chargePct ?? 0) : 0);
+        squadOf.push(squadIndex);
       }
       squadIndex++;
     }
@@ -97,6 +105,14 @@ export function simulate(setup: BattleSetup): BattleResult {
   const events: number[] = [];
   const pending: Pending[] = [];
   const dmgAcc = new Int32Array(n);
+  const lastHit = new Int32Array(n).fill(-1);
+
+  const hit = (attacker: number, victim: number, dmg: number) => {
+    dmgAcc[victim] += dmg;
+    squadInfo[squadOf[attacker]].dealt += dmg;
+    squadInfo[squadOf[victim]].taken += dmg;
+    lastHit[victim] = attacker;
+  };
 
   const record = (t: number) => {
     const base = t * n * 3;
@@ -165,14 +181,14 @@ export function simulate(setup: BattleSetup): BattleResult {
       const dy = ys[tg] - ys[i];
       const dist = isqrt(dx * dx + dy * dy);
       const reach = def.projectile === 'none'
-        ? def.range + def.radius + defs[tg].radius
-        : def.range + defs[tg].radius;
+        ? ranges[i] + def.radius + defs[tg].radius
+        : ranges[i] + defs[tg].radius;
 
       if (dist <= reach && dist >= def.minRange) {
         if (cd[i] === 0) {
           cd[i] = def.cooldown;
           let base = dmgs[i];
-          if (def.charge > 0 && moveTicks[i] >= CHARGE_TICKS) base = idiv(base * def.charge, 100);
+          if (charges[i] > 0 && moveTicks[i] >= CHARGE_TICKS) base = idiv(base * charges[i], 100);
           moveTicks[i] = 0;
           if (def.projectile === 'none') {
             if (def.splash > 0) {
@@ -180,11 +196,11 @@ export function simulate(setup: BattleSetup): BattleResult {
               pending.push({ arrive: t, attacker: i, target: -1, x: xs[tg], y: ys[tg], dmg: base, splash: def.splash, side: sides[i] });
             } else {
               events.push(t, i, EV_MELEE, xs[tg], ys[tg], t);
-              dmgAcc[tg] += computeDamage(i, tg, base);
+              hit(i, tg, computeDamage(i, tg, base));
             }
           } else {
             const flight = Math.max(1, Math.ceil(dist / def.projSpeed));
-            const type = def.projectile === 'bolt' ? EV_BOLT : def.projectile === 'spear' ? EV_SPEAR : EV_SHELL;
+            const type = def.projectile === 'bolt' ? EV_BOLT : def.projectile === 'spear' ? EV_SPEAR : def.projectile === 'fire' ? EV_FIRE : def.projectile === 'hex' ? EV_HEX : EV_SHELL;
             if (def.splash > 0) {
               events.push(t, i, type, xs[tg], ys[tg], t + flight);
               pending.push({ arrive: t + flight, attacker: i, target: -1, x: xs[tg], y: ys[tg], dmg: base, splash: def.splash, side: sides[i] });
@@ -213,7 +229,7 @@ export function simulate(setup: BattleSetup): BattleResult {
       if (pr.arrive > t) continue;
       pending.splice(p, 1);
       if (pr.target >= 0) {
-        if (alive[pr.target]) dmgAcc[pr.target] += computeDamage(pr.attacker, pr.target, pr.dmg);
+        if (alive[pr.target]) hit(pr.attacker, pr.target, computeDamage(pr.attacker, pr.target, pr.dmg));
       } else {
         const r2 = pr.splash * pr.splash;
         const half2 = idiv(r2, 4);
@@ -224,7 +240,7 @@ export function simulate(setup: BattleSetup): BattleResult {
           const d2 = dx * dx + dy * dy;
           if (d2 > r2) continue;
           const base = d2 <= half2 ? pr.dmg : idiv(pr.dmg, 2);
-          dmgAcc[j] += computeDamage(pr.attacker, j, base);
+          hit(pr.attacker, j, computeDamage(pr.attacker, j, base));
         }
       }
     }
@@ -236,6 +252,8 @@ export function simulate(setup: BattleSetup): BattleResult {
       if (hps[i] <= 0) {
         hps[i] = 0;
         alive[i] = 0;
+        squadInfo[squadOf[i]].lost++;
+        if (lastHit[i] >= 0) squadInfo[squadOf[lastHit[i]]].kills++;
       }
     }
 
@@ -335,7 +353,7 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   return {
     winner, timeout, ticks, units: metas, frames: outFrames, events: outEvents,
-    survivors, checksum: h >>> 0,
+    survivors, squads: squadInfo, checksum: h >>> 0,
   };
 }
 

@@ -2,6 +2,7 @@ import { hashInts, randomSeed } from '../sim/rng';
 import { NO_MODS, PLAYER_ROWS, GRID, type SquadPlacement, type UnitMods } from '../sim/types';
 import { FACTION_UNITS, UNITS, otherFaction, unitsOfRole, type Faction, type UnitKind } from '../sim/units';
 import type { Reward } from './rewards';
+import { applyRelics, type RelicId } from './relics';
 
 export const TOTAL_WAVES = 10;
 export const BOSS_WAVES = [5, 10];
@@ -26,6 +27,10 @@ export interface RunState {
   nextId: number;
   pendingRewards: Reward[] | null;
   battles: number;
+  relics?: RelicId[];
+  pendingEvent?: string | null;
+  seenEvents?: string[];
+  nextWaveBuff?: number; // Prozent, um den die nächste Welle stärker ist
 }
 
 export function isBoss(wave: number): boolean {
@@ -61,8 +66,14 @@ export function addSquad(run: RunState, kind: UnitKind, cx: number | null = null
   return sq;
 }
 
+/** Nur die gekauften Verbesserungen, ohne Relikte. */
+export function upgradeMods(run: RunState, kind: UnitKind): UnitMods {
+  return { ...NO_MODS, ...(run.upgrades[kind] ?? {}) };
+}
+
+/** Verbesserungen plus Relikte: das, was in der Schlacht gilt. */
 export function modsFor(run: RunState, kind: UnitKind): UnitMods {
-  return run.upgrades[kind] ?? { ...NO_MODS };
+  return applyRelics(run.relics ?? [], kind, upgradeMods(run, kind));
 }
 
 export function placements(run: RunState): SquadPlacement[] {

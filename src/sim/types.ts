@@ -17,9 +17,11 @@ export interface UnitMods {
   armor: number;
   speedPct: number;
   extra: number; // zusätzliche Trupp-Mitglieder
+  rangePct?: number; // Reichweite in Prozent (Fernkampf)
+  chargePct?: number; // zusätzlicher Ansturm-Bonus in Prozentpunkten
 }
 
-export const NO_MODS: UnitMods = { hpPct: 100, dmgPct: 100, armor: 0, speedPct: 100, extra: 0 };
+export const NO_MODS: UnitMods = { hpPct: 100, dmgPct: 100, armor: 0, speedPct: 100, extra: 0, rangePct: 100, chargePct: 0 };
 
 export interface SquadPlacement {
   kind: UnitKind;
@@ -46,7 +48,19 @@ export const EV_BOLT = 1;
 export const EV_SPEAR = 2;
 export const EV_SHELL = 3;
 export const EV_CLEAVE = 4;
+export const EV_FIRE = 5;
+export const EV_HEX = 7;
 export const EV_STRIDE = 6; // Ints pro Ereignis: tick, attacker, type, tx, ty, arriveTick
+
+export interface SquadStats {
+  side: Side;
+  kind: UnitKind;
+  size: number;
+  lost: number;
+  dealt: number;
+  taken: number;
+  kills: number;
+}
 
 export interface BattleResult {
   winner: -1 | 0 | 1;
@@ -56,5 +70,6 @@ export interface BattleResult {
   frames: Int32Array; // (ticks + 1) * units.length * 3 : x, y, hp
   events: Int32Array;
   survivors: [number, number];
+  squads: SquadStats[];
   checksum: number;
 }

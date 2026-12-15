@@ -1,6 +1,7 @@
 // Spielt viele Runs automatisch durch, um die Balance grob zu prüfen.
 import { simulate } from '../src/sim/simulate';
-import { generateWave } from '../src/game/waves';
+import { currentWave } from '../src/game/waves';
+import { eventById, eventOptions, rollEvent } from '../src/game/events';
 import { battleSeed, newRun, placements, TOTAL_WAVES } from '../src/game/run';
 import { applyReward, rollRewards } from '../src/game/rewards';
 import { autoPlace } from '../src/game/autoplace';
@@ -18,14 +19,21 @@ for (const faction of ['menschen', 'orks'] as Faction[]) {
     run.seed = 1000 + r;
     while (run.wave <= TOTAL_WAVES) {
       autoPlace(run, true);
-      const w = generateWave(run.seed, run.wave, run.difficulty, run.enemyFaction);
+      const w = currentWave(run);
       const t0 = performance.now();
       const res = simulate({ seed: battleSeed(run), sides: [placements(run), w.squads] });
       ms = Math.max(ms, performance.now() - t0);
       if (res.winner !== 0) break;
       run.wave++;
+      run.nextWaveBuff = 0;
       const rw = rollRewards(run);
       applyReward(run, rw[pick.int(rw.length)]);
+      const evId = rollEvent(run);
+      if (evId) {
+        run.seenEvents = [...(run.seenEvents ?? []), evId];
+        const opts = eventOptions(run, eventById(evId)!);
+        opts[pick.int(opts.length)].apply(run);
+      }
     }
     reached[run.wave]++;
   }
