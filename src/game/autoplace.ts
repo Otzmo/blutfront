@@ -1,5 +1,5 @@
 import { GRID, PLAYER_ROWS } from '../sim/types';
-import { UNITS, type Role } from '../sim/units';
+import { unitDef, type Role } from '../sim/units';
 import type { RunState } from './run';
 
 // Spielerreihen von vorne (Zeile 8) nach hinten (Zeile 13).
@@ -31,10 +31,9 @@ export function autoPlace(run: RunState, all = false) {
   const cols = centerColumns();
   const todo = run.squads
     .filter((s) => s.cx === null)
-    .sort((a, b) => ORDER.indexOf(UNITS[a.kind].role) - ORDER.indexOf(UNITS[b.kind].role));
+    .sort((a, b) => ORDER.indexOf(unitDef(a.unit).role) - ORDER.indexOf(unitDef(b.unit).role));
   for (const s of todo) {
-    const role = UNITS[s.kind].role;
-    // Mörser hinten.
+    const role = unitDef(s.unit).role;
     const prefs = ROW_PREF[role];
     const colOrder = role === 'kavallerie' ? [...cols].reverse() : cols;
     let done = false;

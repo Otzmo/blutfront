@@ -1,4 +1,5 @@
-import type { UnitKind } from './units';
+import type { TerrainId } from './terrain';
+import type { Loadout } from './units';
 
 export const TICK_RATE = 20;
 export const MAX_TICKS = 90 * TICK_RATE;
@@ -11,50 +12,45 @@ export const ENEMY_ROWS = [0, 1, 2, 3, 4, 5]; // Zeile 5 = vorderste
 
 export type Side = 0 | 1; // 0 = Spieler (unten), 1 = Gegner (oben)
 
-export interface UnitMods {
-  hpPct: number;
-  dmgPct: number;
-  armor: number;
-  speedPct: number;
-  extra: number; // zusätzliche Trupp-Mitglieder
-  rangePct?: number; // Reichweite in Prozent (Fernkampf)
-  chargePct?: number; // zusätzlicher Ansturm-Bonus in Prozentpunkten
-}
-
-export const NO_MODS: UnitMods = { hpPct: 100, dmgPct: 100, armor: 0, speedPct: 100, extra: 0, rangePct: 100, chargePct: 0 };
-
 export interface SquadPlacement {
-  kind: UnitKind;
+  unit: Loadout;
   cx: number;
   cy: number;
-  mods: UnitMods;
+  /** Veteranenbonus in Prozent auf Lebenspunkte und Schaden (nur Gegner, wenn er mehr Gold hat, als er ausgeben kann). */
+  vet?: number;
 }
+
+/** Höchstzahl an Trupps je Seite im Feld. */
+export const MAX_SQUADS = 36;
 
 export interface BattleSetup {
   seed: number;
   sides: [SquadPlacement[], SquadPlacement[]];
+  /** GRID × GRID Geländearten; fehlt es, ist alles Ebene. */
+  terrain?: TerrainId[];
 }
 
 export interface UnitMeta {
-  kind: UnitKind;
+  unit: Loadout;
   side: Side;
   maxHp: number;
   squad: number;
 }
 
-// Ereignistypen im Ereignisstrom
+// Ereignisstrom: je Ereignis EV_STRIDE Ganzzahlen: tick, attacker, type, a, b, arriveTick
+// EV_MELEE / EV_CLEAVE: a, b = Zielpunkt
+// EV_SHOT + Geschoss-Code: a = Zieleinheit, b = -1
+// EV_LOB + Geschoss-Code: a, b = Zielpunkt (Flächenschaden, Durchschlag)
 export const EV_MELEE = 0;
-export const EV_BOLT = 1;
-export const EV_SPEAR = 2;
-export const EV_SHELL = 3;
-export const EV_CLEAVE = 4;
-export const EV_FIRE = 5;
-export const EV_HEX = 7;
-export const EV_STRIDE = 6; // Ints pro Ereignis: tick, attacker, type, tx, ty, arriveTick
+export const EV_CLEAVE = 1;
+export const EV_SHOT = 10;
+export const EV_LOB = 20;
+export const EV_STRIDE = 6;
+export const PROJ_CODES = ['none', 'arrow', 'bolt', 'spear', 'stone', 'boulder', 'ballbolt'] as const;
 
 export interface SquadStats {
   side: Side;
-  kind: UnitKind;
+  unit: Loadout;
   size: number;
   lost: number;
   dealt: number;

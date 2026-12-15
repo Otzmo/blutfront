@@ -62,14 +62,14 @@ export interface Button {
 
 export function button(
   scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string,
-  onClick: () => void, opts: { primary?: boolean; size?: number } = {},
+  onClick: () => void, opts: { primary?: boolean; size?: number; onHover?: (on: boolean) => void; font?: 'title' | 'body' } = {},
 ): Button {
   const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
   const g = scene.add.graphics();
   const t = scene.add.text(0, 0, label, {
-    fontFamily: FONT_TITLE,
+    fontFamily: opts.font === 'body' ? FONT_BODY : FONT_TITLE,
     fontSize: `${opts.size ?? 17}px`,
-    fontStyle: '700',
+    fontStyle: opts.font === 'body' ? '600' : '700',
     color: opts.primary ? '#f0d9a8' : COLOR.text,
     stroke: '#000',
     strokeThickness: 3,
@@ -91,8 +91,8 @@ export function button(
   draw();
   const zone = scene.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
   c.add(zone);
-  zone.on('pointerover', () => { hover = true; draw(); });
-  zone.on('pointerout', () => { hover = false; draw(); });
+  zone.on('pointerover', () => { hover = true; draw(); opts.onHover?.(true); });
+  zone.on('pointerout', () => { hover = false; draw(); opts.onHover?.(false); });
   zone.on('pointerup', () => { if (enabled) { sfx.play('click'); onClick(); } });
   return {
     container: c,

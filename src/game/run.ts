@@ -1,85 +1,107 @@
+// Spielstand eines Feldzugs: Gold, Trupps mit Ausrüstung, aktuelle Welle.
 import { hashInts, randomSeed } from '../sim/rng';
-import { NO_MODS, PLAYER_ROWS, GRID, type SquadPlacement, type UnitMods } from '../sim/types';
-import { FACTION_UNITS, UNITS, otherFaction, unitsOfRole, type Faction, type UnitKind } from '../sim/units';
-import type { Reward } from './rewards';
-import { applyRelics, type RelicId } from './relics';
+import { GRID, PLAYER_ROWS, type SquadPlacement } from '../sim/types';
+import {
+  ARMORS, BASES, WEAPONS, defaultLoadout, isValidLoadout, loadoutCost, otherFaction,
+  type ArmorId, type BaseType, type Faction, type Loadout, type WeaponId,
+} from '../sim/units';
 
-export const TOTAL_WAVES = 10;
-export const BOSS_WAVES = [5, 10];
-export const MAX_DIFFICULTY = 5;
+export const START_GOLD = 500;
+export const GOLD_PER_WIN = 250;
+/** Beim Umrüsten oder Entlassen gibt es diesen Anteil zurück (Prozent). */
+export const REFUND_PCT = 50;
 
 export interface Squad {
   id: number;
-  kind: UnitKind;
+  unit: Loadout;
   cx: number | null;
   cy: number | null;
 }
 
 export interface RunState {
-  version: 1;
+  version: 2;
   faction: Faction;
   enemyFaction: Faction;
-  difficulty: number;
   seed: number;
   wave: number; // nächste zu schlagende Welle, 1-basiert
+  gold: number;
   squads: Squad[];
-  upgrades: Partial<Record<UnitKind, UnitMods>>;
   nextId: number;
-  pendingRewards: Reward[] | null;
   battles: number;
-  relics?: RelicId[];
-  pendingEvent?: string | null;
-  seenEvents?: string[];
-  nextWaveBuff?: number; // Prozent, um den die nächste Welle stärker ist
 }
 
-export function isBoss(wave: number): boolean {
-  return BOSS_WAVES.includes(wave);
-}
-
-export function newRun(faction: Faction, difficulty: number): RunState {
-  const run: RunState = {
-    version: 1,
+export function newRun(faction: Faction): RunState {
+  return {
+    version: 2,
     faction,
     enemyFaction: otherFaction(faction),
-    difficulty,
     seed: randomSeed(),
     wave: 1,
+    gold: START_GOLD,
     squads: [],
-    upgrades: {},
     nextId: 1,
-    pendingRewards: null,
     battles: 0,
   };
-  const melee = unitsOfRole(faction, 'nahkampf');
-  const ranged = unitsOfRole(faction, 'fernkampf');
-  addSquad(run, melee, 6, 8);
-  addSquad(run, melee, 7, 8);
-  addSquad(run, ranged, 6, 10);
-  addSquad(run, ranged, 7, 10);
-  return run;
 }
 
-export function addSquad(run: RunState, kind: UnitKind, cx: number | null = null, cy: number | null = null): Squad {
-  const sq: Squad = { id: run.nextId++, kind, cx, cy };
+const refund = (v: number) => Math.floor((v * REFUND_PCT) / 100);
+
+/** Neuen Trupp mit Grundausrüstung anwerben. Gibt null zurück, wenn das Gold fehlt. */
+export function recruit(run: RunState, base: BaseType): Squad | null {
+  const unit = defaultLoadout(base);
+  const cost = loadoutCost(unit);
+  if (run.gold < cost) return null;
+  run.gold -= cost;
+  const sq: Squad = { id: run.nextId++, unit, cx: null, cy: null };
   run.squads.push(sq);
   return sq;
 }
 
-/** Nur die gekauften Verbesserungen, ohne Relikte. */
-export function upgradeMods(run: RunState, kind: UnitKind): UnitMods {
-  return { ...NO_MODS, ...(run.upgrades[kind] ?? {}) };
+/** Preis für den Wechsel auf eine andere Waffe (neue Waffe minus halber Wert der alten). */
+export function weaponChangeCost(sq: Squad, weapon: WeaponId): number {
+  return WEAPONS[weapon].cost - refund(WEAPONS[sq.unit.weapon].cost);
 }
 
-/** Verbesserungen plus Relikte: das, was in der Schlacht gilt. */
-export function modsFor(run: RunState, kind: UnitKind): UnitMods {
-  return applyRelics(run.relics ?? [], kind, upgradeMods(run, kind));
+export function armorChangeCost(sq: Squad, armor: ArmorId): number {
+  const b = sq.unit.base;
+  return ARMORS[armor].cost[b] - refund(ARMORS[sq.unit.armor].cost[b]);
+}
+
+export function changeWeapon(run: RunState, sq: Squad, weapon: WeaponId): boolean {
+  if (weapon === sq.unit.weapon || WEAPONS[weapon].base !== sq.unit.base) return false;
+  const cost = weaponChangeCost(sq, weapon);
+  if (run.gold < cost) return false;
+  run.gold -= cost;
+  sq.unit = { ...sq.unit, weapon };
+  return true;
+}
+
+export function changeArmor(run: RunState, sq: Squad, armor: ArmorId): boolean {
+  if (armor === sq.unit.armor) return false;
+  const cost = armorChangeCost(sq, armor);
+  if (run.gold < cost) return false;
+  run.gold -= cost;
+  sq.unit = { ...sq.unit, armor };
+  return true;
+}
+
+export function dismissValue(sq: Squad): number {
+  return refund(loadoutCost(sq.unit));
+}
+
+export function dismiss(run: RunState, sq: Squad) {
+  run.gold += dismissValue(sq);
+  run.squads = run.squads.filter((s) => s.id !== sq.id);
+}
+
+export function armyValue(run: RunState): number {
+  return run.squads.reduce((sum, s) => sum + loadoutCost(s.unit), 0);
 }
 
 export function placements(run: RunState): SquadPlacement[] {
   return run.squads
     .filter((s) => s.cx !== null && s.cy !== null)
-    .map((s) => ({ kind: s.kind, cx: s.cx!, cy: s.cy!, mods: modsFor(run, s.kind) }));
+    .map((s) => ({ unit: s.unit, cx: s.cx!, cy: s.cy! }));
 }
 
 export function battleSeed(run: RunState): number {
@@ -90,22 +112,20 @@ export function isPlayerCell(cx: number, cy: number): boolean {
   return cx >= 0 && cx < GRID && PLAYER_ROWS.includes(cy);
 }
 
-export function armyValue(run: RunState): number {
-  return run.squads.reduce((sum, s) => sum + UNITS[s.kind].cost, 0);
+export function baseCost(base: BaseType): number {
+  return loadoutCost(defaultLoadout(base));
 }
 
-export function factionKinds(run: RunState): UnitKind[] {
-  return FACTION_UNITS[run.faction];
-}
+export { BASES };
 
 // ---------- Speichern ----------
-const RUN_KEY = 'blutfront.run.v1';
-const PROFILE_KEY = 'blutfront.profile.v1';
+const RUN_KEY = 'blutfront.run.v2';
+const PROFILE_KEY = 'blutfront.profile.v2';
 
 export interface Profile {
-  unlocked: number; // höchste freigeschaltete Schwierigkeit
-  victories: number;
-  bestWave: number;
+  /** Höchste erreichte Welle je Fraktion. */
+  best: Record<Faction, number>;
+  campaigns: number;
 }
 
 export function saveRun(run: RunState) {
@@ -117,11 +137,8 @@ export function loadRun(): RunState | null {
     const raw = localStorage.getItem(RUN_KEY);
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
-    if (run.version !== 1) return null;
-    // Entfernte Einheitenarten aus alten Spielständen streichen
-    run.squads = run.squads.filter((q) => q.kind in UNITS);
-    for (const k of Object.keys(run.upgrades)) if (!(k in UNITS)) delete run.upgrades[k as UnitKind];
-    if (run.pendingRewards?.some((r) => r.type !== 'relic' && !(r.kind in UNITS))) run.pendingRewards = null;
+    if (run.version !== 2) return null;
+    run.squads = run.squads.filter((q) => isValidLoadout(q.unit));
     return run;
   } catch {
     return null;
@@ -129,15 +146,22 @@ export function loadRun(): RunState | null {
 }
 
 export function clearRun() {
-  try { localStorage.removeItem(RUN_KEY); } catch { /* egal */ }
+  try {
+    localStorage.removeItem(RUN_KEY);
+    localStorage.removeItem('blutfront.run.v1');
+  } catch { /* egal */ }
 }
 
 export function loadProfile(): Profile {
+  const empty: Profile = { best: { menschen: 0, orks: 0 }, campaigns: 0 };
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) return { unlocked: 1, victories: 0, bestWave: 0, ...JSON.parse(raw) };
+    if (raw) {
+      const p = JSON.parse(raw) as Partial<Profile>;
+      return { best: { ...empty.best, ...(p.best ?? {}) }, campaigns: p.campaigns ?? 0 };
+    }
   } catch { /* egal */ }
-  return { unlocked: 1, victories: 0, bestWave: 0 };
+  return empty;
 }
 
 export function saveProfile(p: Profile) {

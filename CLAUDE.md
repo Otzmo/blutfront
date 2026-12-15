@@ -17,20 +17,21 @@ Antworten an den Nutzer immer auf Deutsch.
 - `npm run dev` – Entwicklungsserver
 - `npm test` – Vitest (Determinismus der Simulation)
 - `npm run build` – Typprüfung + Vite-Build nach `dist/`
-- `npm run balance -- <runs> <stufe>` – Bot spielt Feldzüge durch (Verteilung der Welle, in der ein Feldzug endet; letzter Wert = Sieg)
-- `npx vite-node scripts/matchup.ts` – Einheiten gegeneinander bei gleichen Kosten
+- `npm run balance -- <runs> <versuche>` – Bot kauft pro Welle mehrere zufällige Heere gegen die bekannte Welle und nimmt das beste; zeigt die erreichte Welle
 
 ## Architektur
 
 - `src/sim/` – deterministische Simulation, ohne Phaser. Läuft im Web Worker (`worker.ts`), Fallback im Hauptthread.
-- `src/game/` – Feldzug: `run.ts` (Spielstand in localStorage), `waves.ts` (Budget-Generator), `rewards.ts`, `relics.ts`, `events.ts`, `autoplace.ts`.
-- `src/gfx/` – isometrische Projektion, prozedurale Canvas-Texturen (`textures.ts`; jede Einheit hat `kind` als Standbild und `kind_anim` mit den Frames idle/w1/w2/atk), UI-Helfer.
-- `src/audio/sfx.ts` – Web-Audio-Synthese für Effekte und Musik. Freigabe nach dem ersten Klick, Stummschalten mit M bzw. Knopf unten rechts.
-- `src/scenes/` – Boot, Menu, Deploy, Battle (spielt das vorberechnete Ergebnis ab), Reward, Event, End.
+- `src/sim/units.ts` – Grundtypen (Fußtrupp, Reiter, Kriegsgerät), 22 Waffen, 3 Rüstungen. Ein Trupp ist ein `Loadout` {base, weapon, armor}; `unitDef()` berechnet daraus die Werte. Rüstung ist reine Verteidigung, Boni gegen Grundtypen über `bonusVs`.
+- `src/sim/terrain.ts` – 6 Geländearten je Rasterzelle (Wald, Sumpf, Hügel, Fluss, Furt, Ruinen), zufällig pro Welle.
+- `src/game/` – Feldzug: `run.ts` (Gold, Anwerben, Umrüsten mit 50 % Erstattung, Spielstand `blutfront.run.v2`, Profil mit bester Welle je Fraktion), `waves.ts` (endlose Wellen, Gegner-Gold wächst jede Welle, max. 36 Trupps, Restgold wird Veteranen-Bonus), `autoplace.ts`.
+- `src/gfx/` – isometrische Projektion, prozedurale Canvas-Texturen (`textures.ts` für Boden, Gelände, Geschosse, Effekte; `unitArt.ts` setzt Figuren aus Körper, Rüstung und Waffe zusammen, erzeugt bei Bedarf `u_<fraktion>_<waffe>_<rüstung>` plus `_anim` mit idle/w1/w2/atk), `terrainView.ts`, UI-Helfer.
+- `src/audio/sfx.ts` – Web-Audio-Synthese für Effekte und Musik. Freigabe nach dem ersten Klick, Stummschalten mit M bzw. Knopf oben links neben „Menü“.
+- `src/scenes/` – Boot, Menu, Deploy (Feldlager: anwerben, ausrüsten, aufstellen; Klick zeigt Reichweite bzw. Geländewirkung), Battle (spielt das vorberechnete Ergebnis ab), End.
 
 ## Regeln für die Simulation
 
 - Nur Ganzzahlen (Milli-Kacheln, `SCALE = 1000`), fester Takt mit 20 Ticks/s. Kein `Math.random`, keine Gleitkommazahlen in der Logik. Wurzeln über `isqrt`.
 - Zufall nur über `Rng` (mulberry32) mit Seed. Schaden wird pro Tick gesammelt und gleichzeitig angewendet.
 - Nach Änderungen an `src/sim/` muss `npm test` grün bleiben.
-- Spielstände sind versioniert (`blutfront.run.v1`). Neue Felder optional anlegen, damit alte Spielstände weiter laden.
+- Spielstände sind versioniert (`blutfront.run.v2`). Neue Felder optional anlegen, damit alte Spielstände weiter laden.

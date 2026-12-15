@@ -1,0 +1,94 @@
+// Zeichnet das Gelände einer Welle: Bodentextur je Zelle und Requisiten, nach y sortiert.
+import Phaser from 'phaser';
+import { CELL, GRID } from '../sim/types';
+import { T_FORD, T_FOREST, T_HILL, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
+import { cellCorners, toScreen } from './iso';
+import { DEPTH_GROUND } from './field';
+
+const KEY: Record<number, string> = {
+  [T_FOREST]: 'ter_forest', [T_SWAMP]: 'ter_swamp', [T_HILL]: 'ter_hill',
+  [T_RIVER]: 'ter_river', [T_FORD]: 'ter_ford', [T_RUINS]: 'ter_ruins',
+};
+
+function hash(a: number, b: number, c: number): number {
+  let h = Math.imul(a * 374761393 + b * 668265263 + c * 2246822519, 1274126177);
+  h = (h ^ (h >>> 13)) >>> 0;
+  return h;
+}
+
+export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefined, ground?: Phaser.GameObjects.RenderTexture) {
+  const objs: Phaser.GameObjects.GameObject[] = [];
+  if (!terrain) return objs;
+  const rt = ground ?? scene.add.renderTexture(0, 0, scene.scale.width, scene.scale.height).setOrigin(0).setDepth(DEPTH_GROUND + 0.5);
+  if (!ground) objs.push(rt);
+  for (let cy = 0; cy < GRID; cy++) {
+    for (let cx = 0; cx < GRID; cx++) {
+      const t = terrain[cy * GRID + cx];
+      if (t === T_PLAIN) continue;
+      const top = toScreen(cx * CELL, cy * CELL);
+      const v = hash(cx, cy, 1) % 2;
+      rt.draw(`${KEY[t]}${v}`, top.x - 41, top.y);
+      // Requisiten
+      const n = t === T_FOREST ? 3 : t === T_SWAMP ? 3 : t === T_RUINS ? 2 : t === T_HILL ? 1 : t === T_FORD ? 4 : 0;
+      for (let i = 0; i < n; i++) {
+        const h = hash(cx, cy, 10 + i);
+        const wx = cx * CELL + 0.3 + (h % 140) / 100;
+        const wy = cy * CELL + 0.3 + ((h >>> 9) % 140) / 100;
+        const p = toScreen(wx, wy);
+        let key = '';
+        let alpha = 1;
+        let ground2 = false;
+        switch (t) {
+          case T_FOREST: key = i < 2 ? `prop_tree${h % 3}` : 'prop_stump'; break;
+          case T_SWAMP: key = i === 0 ? 'prop_bog' : 'prop_reeds'; ground2 = i === 0; break;
+          case T_RUINS: key = i === 0 ? (h % 2 ? 'prop_wall' : 'prop_pillar') : 'prop_rubble'; break;
+          case T_HILL: key = 'prop_boulder'; alpha = 0.9; break;
+          case T_FORD: key = 'prop_ford_stone'; ground2 = true; break;
+        }
+        if (!key) continue;
+        if (ground2) {
+          rt.draw(key, p.x - scene.textures.getFrame(key).width / 2, p.y - scene.textures.getFrame(key).height / 2);
+        } else {
+          if (t === T_FOREST && i < 2) alpha = 0.85;
+          const img = scene.add.image(p.x, p.y, key).setOrigin(0.5, 0.92).setDepth(p.y - 1).setAlpha(alpha);
+          if (t === T_FOREST && i < 2) img.setScale(0.75);
+          objs.push(img);
+        }
+      }
+    }
+  }
+  return objs;
+}
+
+/** Hält eine kleine Infotafel für eine Geländezelle bereit. */
+export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefined, depth: number) {
+  const g = scene.add.graphics().setDepth(depth);
+  const box = scene.add.container(0, 0).setDepth(depth + 1).setVisible(false);
+  const bg = scene.add.graphics();
+  const title = scene.add.text(10, 8, '', { fontFamily: 'Cinzel, serif', fontSize: '15px', color: '#e8d6a8', fontStyle: 'bold' });
+  const body = scene.add.text(10, 30, '', { fontFamily: '"EB Garamond", serif', fontSize: '14px', color: '#cfc2a8', lineSpacing: 2 });
+  box.add([bg, title, body]);
+  return {
+    show(cx: number, cy: number, px: number, py: number) {
+      const t = terrain ? terrain[cy * GRID + cx] : T_PLAIN;
+      const def = TERRAIN[t];
+      title.setText(def.name);
+      body.setText(def.lines.join('\n'));
+      const w = Math.max(title.width, body.width) + 20;
+      const h = 38 + body.height;
+      bg.clear();
+      bg.fillStyle(0x0d0a0a, 0.94).fillRoundedRect(0, 0, w, h, 6);
+      bg.lineStyle(1, 0x8a6a3a, 0.9).strokeRoundedRect(0, 0, w, h, 6);
+      const x = Math.min(scene.scale.width - w - 8, Math.max(8, px + 14));
+      const y = Math.min(scene.scale.height - h - 8, Math.max(8, py - h - 10));
+      box.setPosition(x, y).setVisible(true);
+      g.clear();
+      g.lineStyle(2, 0xe0c27a, 0.9);
+      g.strokePoints(cellCorners(cx, cy), true);
+    },
+    hide() {
+      box.setVisible(false);
+      g.clear();
+    },
+  };
+}

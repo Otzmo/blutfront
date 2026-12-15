@@ -3,23 +3,30 @@ import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx
 import { H, milliToScreen, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, panel, soundButton, text, title, type Button } from '../gfx/ui';
 import { unitImage } from '../gfx/units';
+import { ensureUnitTexture } from '../gfx/unitArt';
+import { screenToCell } from '../gfx/iso';
+import { terrainInfo } from '../gfx/terrainView';
 import { simulate } from '../sim/simulate';
 import {
-  EV_BOLT, EV_CLEAVE, EV_FIRE, EV_HEX, EV_MELEE, EV_SHELL, EV_SPEAR, EV_STRIDE, TICK_RATE,
-  type BattleResult, type BattleSetup, type SquadStats,
+  EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, PROJ_CODES, TICK_RATE,
+  type BattleResult, type BattleSetup, type Side, type SquadStats,
 } from '../sim/types';
-import { FACTION_NAMES, UNITS, type UnitKind } from '../sim/units';
+import { FACTION_NAMES, loadoutLongName, type Faction, type Loadout } from '../sim/units';
 import { sfx, type SoundName } from '../audio/sfx';
 import {
-  battleSeed, clearRun, loadProfile, loadRun, MAX_DIFFICULTY, placements, saveProfile, saveRun,
-  TOTAL_WAVES, type RunState,
+  battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, placements, saveProfile, saveRun, type RunState,
 } from '../game/run';
-import { rollRewards } from '../game/rewards';
 import { currentWave } from '../game/waves';
+
+type ProjName = (typeof PROJ_CODES)[number];
+const PROJ_KEY: Record<ProjName, string> = {
+  none: 'p_stone', arrow: 'p_arrow', bolt: 'p_bolt', spear: 'p_spear', stone: 'p_stone', boulder: 'p_boulder', ballbolt: 'p_ballbolt',
+};
+const PROJ_ARC: Record<ProjName, number> = { none: 0, arrow: 34, bolt: 8, spear: 24, stone: 16, boulder: 130, ballbolt: 10 };
 
 interface Proj {
   img: Phaser.GameObjects.Image;
-  type: number;
+  kind: ProjName;
   start: number;
   arrive: number;
   sx: number;
@@ -54,6 +61,7 @@ export class BattleScene extends Phaser.Scene {
   private totals: [number, number] = [0, 0];
   private speedBtns: Button[] = [];
   private loading!: Phaser.GameObjects.Text;
+  private winGold = 0;
 
   constructor() { super('Battle'); }
 
@@ -73,13 +81,22 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.music('battle');
 
-    drawField(this);
     const wave = currentWave(run);
-    const setup: BattleSetup = { seed: battleSeed(run), sides: [placements(run), wave.squads] };
+    drawField(this, { terrain: wave.terrain });
+    const setup: BattleSetup = { seed: battleSeed(run), sides: [placements(run), wave.squads], terrain: wave.terrain };
 
     title(this, 24, 16, `Welle ${run.wave}`, 26);
     soundButton(this, 190, 32, 28);
-    text(this, 26, 54, wave.name, 18, wave.boss ? COLOR.bad : COLOR.dim, { fontFamily: 'Cinzel, serif' });
+    text(this, 26, 54, wave.name, 18, COLOR.dim, { fontFamily: 'Cinzel, serif' });
+
+    // Gelände anklicken zeigt seine Wirkung
+    const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);
+    this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (over.length > 0 || this.ended) return;
+      const c = screenToCell(p.x, p.y);
+      if (c) info.show(c.cx, c.cy, p.x, p.y);
+      else info.hide();
+    });
     this.loading = title(this, W / 2, H / 2, 'Die Heere formieren sich …', 30, COLOR.text).setOrigin(0.5);
     this.createEmitters();
     this.buildHud();
@@ -105,21 +122,15 @@ export class BattleScene extends Phaser.Scene {
   private persistOutcome(r: BattleResult) {
     const run = this.run;
     const profile = loadProfile();
+    profile.best[run.faction] = Math.max(profile.best[run.faction] ?? 0, run.wave);
     if (r.winner === 0) {
       run.wave++;
-      run.nextWaveBuff = 0;
       run.battles++;
-      profile.bestWave = Math.max(profile.bestWave, run.wave - 1);
-      if (run.wave > TOTAL_WAVES) {
-        profile.victories++;
-        profile.unlocked = Math.max(profile.unlocked, Math.min(MAX_DIFFICULTY, run.difficulty + 1));
-        clearRun();
-      } else {
-        run.pendingRewards = rollRewards(run);
-        saveRun(run);
-      }
+      run.gold += GOLD_PER_WIN;
+      this.winGold = GOLD_PER_WIN;
+      saveRun(run);
     } else {
-      profile.bestWave = Math.max(profile.bestWave, run.wave - 1);
+      profile.campaigns++;
       clearRun();
     }
     saveProfile(profile);
@@ -189,7 +200,8 @@ export class BattleScene extends Phaser.Scene {
     for (let i = 0; i < n; i++) {
       const u = r.units[i];
       const p = milliToScreen(r.frames[i * 3], r.frames[i * 3 + 1]);
-      this.sprites.push(unitImage(this, u.kind, p.x, p.y, u.side).setTexture(`${u.kind}_anim`, 'idle'));
+      const key = ensureUnitTexture(this, this.factionOf(u.side), u.unit);
+      this.sprites.push(unitImage(this, this.factionOf(u.side), u.unit, p.x, p.y, u.side).setTexture(`${key}_anim`, 'idle'));
       this.lastHp[i] = r.frames[i * 3 + 2];
       this.prevX[i] = p.x;
       this.totals[u.side]++;
@@ -197,6 +209,10 @@ export class BattleScene extends Phaser.Scene {
     const banner = title(this, W / 2, H / 2 - 40, 'Zum Angriff!', 48, '#c9a45c').setOrigin(0.5).setAlpha(0);
     this.tweens.add({ targets: banner, alpha: 1, duration: 250, yoyo: true, hold: 700, onComplete: () => banner.destroy() });
     sfx.play('horn');
+  }
+
+  private factionOf(side: Side): Faction {
+    return side === 0 ? this.run.faction : this.run.enemyFaction;
   }
 
   /** Spielt einen Effekt, räumlich nach Bildschirmposition verteilt. */
@@ -255,7 +271,7 @@ export class BattleScene extends Phaser.Scene {
       if (hp < this.lastHp[i]) {
         this.flashUntil[i] = time + 90;
         s.setTint(0xff6a5a);
-        if (!this.skipping && UNITS[r.units[i].kind].armorClass !== 'geraet') this.emit.blood.explode(2, p.x, p.y - 10);
+        if (!this.skipping && r.units[i].unit.base !== 'geraet') this.emit.blood.explode(2, p.x, p.y - 10);
       }
       this.lastHp[i] = hp;
       if (hp <= 0) { this.kill(i, p.x, p.y); continue; }
@@ -321,26 +337,28 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.atkUntil[att] = time + 200;
-    const key = type === EV_BOLT ? 'bolt' : type === EV_SPEAR ? 'spear' : type === EV_FIRE ? 'fireball' : type === EV_HEX ? 'hexball' : 'shell';
-    const img = this.add.image(from.x, from.y + heightOff, key).setDepth(DEPTH_FX - 3);
-    const area = type === EV_SHELL || type === EV_FIRE || type === EV_HEX;
-    if (type === EV_SHELL) {
-      this.emit.fire.explode(4, from.x + (this.sprites[att].flipX ? -12 : 12), from.y - 18);
-      this.emit.smoke.explode(3, from.x, from.y - 18);
-      this.sfxAt('thud', from.x, 0.5);
-    } else if (type === EV_BOLT) {
-      this.sfxAt('bow', from.x, 0.5);
-    } else {
-      this.sfxAt('whoosh', from.x, type === EV_SPEAR ? 0.5 : 0.7);
+    const lob = type >= EV_LOB;
+    const kind = PROJ_CODES[type - (lob ? EV_LOB : EV_SHOT)] ?? 'stone';
+    const img = this.add.image(from.x, from.y + heightOff, PROJ_KEY[kind]).setDepth(DEPTH_FX - 3);
+    if (kind === 'boulder') {
+      this.emit.dust.explode(3, from.x, from.y - 6);
+      this.sfxAt('thud', from.x, 0.55);
+    } else if (kind === 'ballbolt') {
+      this.sfxAt('thud', from.x, 0.4);
+      this.sfxAt('whoosh', from.x, 0.6);
+    } else if (kind === 'arrow' || kind === 'bolt') {
+      if ((att + tick) % 2 === 0) this.sfxAt('bow', from.x, kind === 'bolt' ? 0.55 : 0.4);
+    } else if ((att + tick) % 2 === 0) {
+      this.sfxAt('whoosh', from.x, kind === 'spear' ? 0.5 : 0.3);
     }
-    if (area) img.setBlendMode(Phaser.BlendModes.ADD);
     this.projs.push({
-      img, type, start: tick, arrive: Math.max(arrive, tick + 1),
+      img, kind, start: tick, arrive: Math.max(arrive, tick + 1),
       sx: from.x, sy: from.y + heightOff,
-      target: area ? -1 : tx,
+      target: lob ? -1 : tx,
       tx, ty,
-      arc: type === EV_SHELL ? 110 : type === EV_FIRE || type === EV_HEX ? 45 : type === EV_SPEAR ? 26 : 10,
+      arc: PROJ_ARC[kind],
     });
+    void EV_SHOT;
   }
 
   private updateProjectiles() {
@@ -353,9 +371,9 @@ export class BattleScene extends Phaser.Scene {
       if (prog >= 1) {
         p.img.destroy();
         this.projs.splice(k, 1);
-        if (p.type === EV_SHELL) this.explode(ex, ey);
-        else if (p.type === EV_FIRE) this.burn(ex, ey);
-        else if (p.type === EV_HEX) this.hex(ex, ey);
+        if (p.kind === 'boulder') this.crash(ex, ey);
+        else if (p.kind === 'ballbolt') this.impale(ex, ey);
+        else if (p.kind === 'stone') this.emit.dust.explode(1, ex, ey);
         else this.emit.spark.explode(1, ex, ey);
         continue;
       }
@@ -369,34 +387,37 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  private explode(x: number, y: number) {
-    this.emit.fire.explode(14, x, y - 6);
-    this.emit.smoke.explode(7, x, y - 10);
-    this.emit.dust.explode(5, x, y);
-    this.add.image(x, y, 'scorch').setDepth(DEPTH_DECAL + y).setScale(Phaser.Math.FloatBetween(0.9, 1.3)).setAlpha(0.8);
+  /** Felsbrocken der Steinschleuder schlägt ein. */
+  private crash(x: number, y: number) {
+    this.emit.dust.explode(12, x, y - 4);
+    this.emit.smoke.explode(3, x, y - 6);
+    const ring = this.add.image(x, y, 'ring').setDepth(DEPTH_FX - 2).setScale(0.3).setAlpha(0.8);
+    this.tweens.add({ targets: ring, scale: 1.8, alpha: 0, duration: 420, onComplete: () => ring.destroy() });
+    this.add.image(x, y, 'scorch').setDepth(DEPTH_DECAL + y).setScale(Phaser.Math.FloatBetween(0.6, 0.9)).setAlpha(0.6);
+    if (!this.skipping) {
+      for (let k = 0; k < 5; k++) {
+        const d = this.add.image(x, y - 4, 'debris').setDepth(DEPTH_FX - 1).setRotation(Math.random() * 3);
+        this.tweens.add({
+          targets: d, x: x + Phaser.Math.Between(-26, 26), y: y + Phaser.Math.Between(-4, 8), angle: 360,
+          duration: 450, ease: 'Quad.easeOut', onComplete: () => d.destroy(),
+        });
+      }
+    }
     this.cameras.main.shake(140, 0.004);
-    this.sfxAt('boom', x);
+    this.sfxAt('boom', x, 0.8);
   }
 
-  private burn(x: number, y: number) {
-    if (this.skipping) return;
-    this.emit.fire.explode(9, x, y - 4);
-    this.emit.smoke.explode(2, x, y - 8);
-    this.sfxAt('fire', x, 0.8);
-  }
-
-  private hex(x: number, y: number) {
-    if (this.skipping) return;
-    const m = this.add.image(x, y - 4, 'hexmist').setDepth(DEPTH_FX - 2).setBlendMode(Phaser.BlendModes.ADD).setScale(0.5).setAlpha(0.95);
-    this.tweens.add({ targets: m, scale: 2.2, alpha: 0, duration: 600, ease: 'Quad.easeOut', onComplete: () => m.destroy() });
-    this.sfxAt('hex', x, 0.7);
+  /** Der große Bolzen der Speerschleuder bohrt sich in den Boden. */
+  private impale(x: number, y: number) {
+    this.emit.dust.explode(5, x, y);
+    this.emit.spark.explode(2, x, y - 4);
+    this.sfxAt('thud', x, 0.6);
   }
 
   private kill(i: number, x: number, y: number) {
     this.dead[i] = 1;
     const s = this.sprites[i];
-    const kind = this.res!.units[i].kind;
-    const mech = UNITS[kind].armorClass === 'geraet';
+    const mech = this.res!.units[i].unit.base === 'geraet';
     if (mech) {
       if (!this.skipping) { this.emit.fire.explode(8, x, y - 10); this.emit.smoke.explode(6, x, y - 10); }
     } else {
@@ -434,13 +455,12 @@ export class BattleScene extends Phaser.Scene {
   private showResult() {
     const r = this.res!;
     const win = r.winner === 0;
-    const victory = win && this.run.wave > TOTAL_WAVES;
     sfx.play(win ? 'victory' : 'defeat');
     const D = DEPTH_UI + 12;
     this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setDepth(DEPTH_UI + 10);
     const PW = 680;
-    const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => q.kind)).size);
-    const PH = 300 + rowCount * 34;
+    const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => loadoutLongName(q.unit))).size);
+    const PH = 316 + rowCount * 34;
     const top = H / 2 - PH / 2;
     panel(this, W / 2 - PW / 2, top, PW, PH, 0.96).setDepth(DEPTH_UI + 11);
     const t = title(this, W / 2, top + 50, win ? 'SIEG' : 'NIEDERLAGE', 54, win ? '#c9a45c' : '#b3241b').setOrigin(0.5).setDepth(D);
@@ -448,7 +468,7 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 400, ease: 'Back.easeOut' });
     let sub: string;
     if (win) {
-      sub = `${r.survivors[0]} deiner Krieger stehen noch.${r.timeout ? ' Der Feind zieht sich zurück.' : ''}`;
+      sub = `${r.survivors[0]} deiner Krieger stehen noch.${r.timeout ? ' Der Feind zieht sich zurück.' : ''}\nBeute: +${this.winGold} Gold. Dein ganzes Heer sammelt sich wieder.`;
     } else if (r.winner === -1) {
       sub = 'Beide Heere sind gefallen. Dein Feldzug endet in Asche.';
     } else {
@@ -458,19 +478,20 @@ export class BattleScene extends Phaser.Scene {
 
     // ---- Schlachtbericht ----
     const agg = (side: 0 | 1) => {
-      const m = new Map<UnitKind, SquadStats & { squads: number }>();
+      const m = new Map<string, SquadStats & { squads: number }>();
       for (const q of r.squads) {
         if (q.side !== side) continue;
-        const a = m.get(q.kind) ?? { ...q, size: 0, lost: 0, dealt: 0, taken: 0, kills: 0, squads: 0 };
+        const k = loadoutLongName(q.unit);
+        const a = m.get(k) ?? { ...q, size: 0, lost: 0, dealt: 0, taken: 0, kills: 0, squads: 0 };
         a.size += q.size; a.lost += q.lost; a.dealt += q.dealt; a.taken += q.taken; a.kills += q.kills; a.squads++;
-        m.set(q.kind, a);
+        m.set(k, a);
       }
       return [...m.values()].sort((x, y) => y.dealt - x.dealt);
     };
     const mine = agg(0);
     const foes = agg(1);
-    const y0 = top + 136;
-    const cols = [W / 2 - 300, W / 2 - 60, W / 2 + 40, W / 2 + 140, W / 2 + 240];
+    const y0 = top + 152;
+    const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
     const head = ['Truppe', 'Verluste', 'Schaden', 'Erlitten', 'Getötet'];
     head.forEach((h, i) => text(this, cols[i], y0, h, 13, COLOR.gold, { fontFamily: 'Cinzel, serif', fontStyle: '700' })
       .setOrigin(i === 0 ? 0 : 0.5, 0).setDepth(D));
@@ -480,9 +501,9 @@ export class BattleScene extends Phaser.Scene {
     const rows = mine.slice(0, 6);
     rows.forEach((q, i) => {
       const y = y0 + 32 + i * 34;
-      const icon = this.add.image(cols[0] + 14, y + 24, q.kind).setOrigin(0.5, 1).setDepth(D);
-      icon.setScale(Math.min(0.75, 30 / icon.height));
-      text(this, cols[0] + 36, y + 4, `${UNITS[q.kind].name}${q.squads > 1 ? ` ×${q.squads}` : ''}`, 16, COLOR.text).setDepth(D);
+      const icon = this.add.image(cols[0] + 14, y + 26, ensureUnitTexture(this, this.run.faction, q.unit)).setOrigin(0.5, 1).setDepth(D);
+      icon.setScale(Math.min(0.6, 30 / icon.height, 34 / icon.width));
+      text(this, cols[0] + 36, y + 5, `${shortName(q.unit)}${q.squads > 1 ? ` ×${q.squads}` : ''}`, 15, COLOR.text).setDepth(D);
       text(this, cols[1], y + 4, `${q.lost}/${q.size}`, 16, q.lost === q.size ? COLOR.bad : q.lost === 0 ? COLOR.good : COLOR.text).setOrigin(0.5, 0).setDepth(D);
       g.fillStyle(0x5a1410, 0.8).fillRect(cols[2] - 40, y + 24, 80 * q.dealt / maxDealt, 3);
       text(this, cols[2], y + 4, `${q.dealt}`, 16, COLOR.text).setOrigin(0.5, 0).setDepth(D);
@@ -493,19 +514,23 @@ export class BattleScene extends Phaser.Scene {
     const notes: string[] = [];
     if (mine.length) {
       const best = [...mine].sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
-      notes.push(`Held der Schlacht: ${UNITS[best.kind].name} (${best.kills} Feinde erschlagen)`);
+      notes.push(`Held der Schlacht: ${loadoutLongName(best.unit)} (${best.kills} Feinde erschlagen)`);
     }
     if (foes.length) {
       const worst = foes[0];
-      notes.push(`Gefährlichster Feind: ${UNITS[worst.kind].name} (${worst.dealt} Schaden, ${worst.kills} Opfer)`);
+      notes.push(`Gefährlichster Feind: ${loadoutLongName(worst.unit)} (${worst.dealt} Schaden, ${worst.kills} Opfer)`);
     }
     text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 }).setOrigin(0.5, 0).setDepth(D);
 
-    const b = button(this, W / 2, top + PH - 40, 220, 46, win ? (victory ? 'Triumph!' : 'Beute wählen') : 'Weiter', () => {
-      if (!win) fadeTo(this, 'End', { victory: false, wave: this.run.wave, faction: this.run.faction });
-      else if (victory) fadeTo(this, 'End', { victory: true, wave: TOTAL_WAVES, faction: this.run.faction, difficulty: this.run.difficulty });
-      else fadeTo(this, 'Reward');
+    const b = button(this, W / 2, top + PH - 40, 240, 46, win ? 'Ins Feldlager' : 'Weiter', () => {
+      if (!win) fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction });
+      else fadeTo(this, 'Deploy');
     }, { primary: true, size: 19 });
     b.container.setDepth(DEPTH_UI + 13);
   }
+}
+
+function shortName(l: Loadout): string {
+  const n = loadoutLongName(l);
+  return n.length > 34 ? `${n.slice(0, 33)}…` : n;
 }

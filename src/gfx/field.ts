@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { FIELD } from '../sim/types';
+import { CELL, FIELD, GRID } from '../sim/types';
+import type { TerrainId } from '../sim/terrain';
+import { drawTerrain } from './terrainView';
 import { H, W, toScreen } from './iso';
 
 export const DEPTH_BG = -40000;
@@ -15,7 +17,7 @@ function hash(x: number, y: number): number {
   return h;
 }
 
-export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: number } = {}) {
+export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: number; terrain?: TerrainId[] } = {}) {
   scene.add.image(0, 0, 'bg').setOrigin(0).setDepth(DEPTH_BG);
 
   const rt = scene.add.renderTexture(0, 0, W, H).setOrigin(0).setDepth(DEPTH_GROUND);
@@ -40,6 +42,14 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
     rt.draw(i % 3 === 0 ? 'scorch' : 'blood', p.x - 16, p.y - 8, 0.55);
   }
 
+  drawTerrain(scene, opts.terrain, rt);
+  const plainAt = (wx: number, wy: number) => {
+    if (!opts.terrain) return true;
+    const cx = Math.floor(wx / CELL);
+    const cy = Math.floor(wy / CELL);
+    return opts.terrain[cy * GRID + cx] === 0;
+  };
+
   const g = scene.add.graphics().setDepth(DEPTH_GROUND + 1);
   const c = [toScreen(0, 0), toScreen(FIELD, 0), toScreen(FIELD, FIELD), toScreen(0, FIELD)];
   g.lineStyle(3, 0x050404, 0.9);
@@ -58,6 +68,7 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
     const h = hash(i, 4242);
     const wx = 0.5 + (h % 2700) / 100;
     const wy = 12.3 + ((h >>> 11) % 340) / 100;
+    if (!plainAt(wx, wy)) continue;
     const p = toScreen(wx, wy);
     const key = decoKeys[h % decoKeys.length];
     scene.add.image(p.x, p.y, key).setOrigin(0.5, 0.9).setDepth(p.y - 0.5).setAlpha(0.9);

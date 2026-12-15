@@ -8,9 +8,7 @@ import { BootScene } from './scenes/BootScene';
 import { MenuScene } from './scenes/MenuScene';
 import { DeployScene } from './scenes/DeployScene';
 import { BattleScene } from './scenes/BattleScene';
-import { RewardScene } from './scenes/RewardScene';
 import { EndScene } from './scenes/EndScene';
-import { EventScene } from './scenes/EventScene';
 import { sfx } from './audio/sfx';
 
 async function start() {
@@ -31,7 +29,7 @@ async function start() {
     backgroundColor: '#050404',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true },
-    scene: [BootScene, MenuScene, DeployScene, BattleScene, RewardScene, EventScene, EndScene],
+    scene: [BootScene, MenuScene, DeployScene, BattleScene, EndScene],
   });
   (window as unknown as { __game: Phaser.Game }).__game = game;
 

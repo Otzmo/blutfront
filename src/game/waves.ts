@@ -1,17 +1,18 @@
-// Gegnerwellen aus einem Punktebudget erzeugen.
+// Gegnerwellen: die KI kauft mit ihrem Gold zufällig ausgerüstete Trupps.
 import { hashInts, Rng } from '../sim/rng';
-import { ENEMY_ROWS, GRID, type SquadPlacement, type UnitMods } from '../sim/types';
-import { FACTION_UNITS, UNITS, type Faction, type Role, type UnitKind } from '../sim/units';
-import { isBoss, type RunState } from './run';
+import { generateTerrain, type TerrainId } from '../sim/terrain';
+import { ENEMY_ROWS, GRID, MAX_SQUADS, type SquadPlacement } from '../sim/types';
+import { allLoadouts, loadoutCost, unitDef, type Faction, type Loadout, type Role } from '../sim/units';
+import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 
-type Archetype = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'schwer';
+type Archetype = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
 
 const ARCHETYPE_NAMES: Record<Archetype, string> = {
   horde: 'Sturmhaufen',
   schuetzen: 'Schützenlinie',
   sturm: 'Reiterangriff',
   gemischt: 'Kriegsschar',
-  schwer: 'Schweres Geschütz',
+  geschuetz: 'Belagerungstross',
 };
 
 const ARCHETYPE_WEIGHTS: Record<Archetype, Record<Role, number>> = {
@@ -19,71 +20,72 @@ const ARCHETYPE_WEIGHTS: Record<Archetype, Record<Role, number>> = {
   schuetzen: { nahkampf: 3, fernkampf: 6, kavallerie: 1, schwer: 1 },
   sturm: { nahkampf: 2, fernkampf: 2, kavallerie: 6, schwer: 1 },
   gemischt: { nahkampf: 4, fernkampf: 3, kavallerie: 2, schwer: 2 },
-  schwer: { nahkampf: 4, fernkampf: 2, kavallerie: 1, schwer: 4 },
+  geschuetz: { nahkampf: 4, fernkampf: 2, kavallerie: 1, schwer: 4 },
 };
 
 export interface Wave {
   name: string;
-  boss: boolean;
   budget: number;
   squads: SquadPlacement[];
+  terrain: TerrainId[];
 }
 
-export function waveBudget(wave: number, difficulty: number): number {
-  const base = 260 + (wave - 1) * 75 + Math.round(Math.pow(wave, 1.5) * 6);
-  const diff = 1 + 0.12 * (difficulty - 1);
-  const boss = isBoss(wave) ? (wave === 5 ? 1.15 : 1.3) : 1;
-  return Math.round(base * diff * boss);
+/** Gegner-Gold: in Welle 1 so viel wie der Spieler, danach wächst sein Einkommen jede Welle um 4 %. */
+export function enemyBudget(wave: number): number {
+  let b = START_GOLD;
+  for (let k = 1; k < wave; k++) b += Math.floor((GOLD_PER_WIN * (100 + 4 * k)) / 100);
+  return b;
 }
 
-export function waveMods(wave: number, difficulty: number): UnitMods {
-  const growth = (wave - 1) * difficulty;
-  return { hpPct: 100 + growth, dmgPct: 100 + growth, armor: difficulty >= 4 && wave >= 5 ? 1 : 0, speedPct: 100, extra: 0 };
+/** So viel Gold hat der Spieler insgesamt erhalten, wenn er Welle `wave` beginnt. */
+export function playerIncome(wave: number): number {
+  return START_GOLD + (wave - 1) * GOLD_PER_WIN;
 }
 
-export function generateWave(seed: number, wave: number, difficulty: number, faction: Faction, buff = 0): Wave {
+const ALL = allLoadouts();
+
+export function generateWave(seed: number, wave: number, _faction: Faction): Wave {
   const rng = new Rng(hashInts(seed, wave, 0x3a7e));
-  const boss = isBoss(wave);
-  const kinds = FACTION_UNITS[faction];
-  const archetypes: Archetype[] = wave <= 2 ? ['horde', 'schuetzen', 'gemischt'] : ['horde', 'schuetzen', 'sturm', 'gemischt', 'schwer'];
-  const arch = boss ? 'schwer' : rng.pick(archetypes);
+  const archetypes: Archetype[] = wave <= 2 ? ['horde', 'schuetzen', 'gemischt'] : ['horde', 'schuetzen', 'sturm', 'gemischt', 'geschuetz'];
+  const arch = rng.pick(archetypes);
   const weights = ARCHETYPE_WEIGHTS[arch];
-  const budget = waveBudget(wave, difficulty);
+  const budget = enemyBudget(wave);
+  // Mit steigender Welle wird die Ausrüstung im Schnitt teurer; bei viel Gold sowieso.
+  const targetCost = Math.min(280, Math.max(70 + wave * 9, Math.floor(budget / MAX_SQUADS)));
+  const maxMachines = wave < 3 ? 0 : 1 + Math.floor(wave / 5);
+  const maxSquads = MAX_SQUADS;
 
-  const chosen: UnitKind[] = [];
+  const chosen: Loadout[] = [];
   let left = budget;
-  if (boss) {
-    // Kern des Boss-Heeres: schwere Einheit, sonst die teuerste Truppe (zwei Trupps)
-    const heavy = kinds.find((k) => UNITS[k].role === 'schwer');
-    const core = heavy ?? kinds.reduce((a, b) => (UNITS[b].cost > UNITS[a].cost ? b : a));
-    for (let n = heavy ? 1 : 2; n > 0; n--) { chosen.push(core); left -= UNITS[core].cost; }
-  }
-  const minCost = Math.min(...kinds.map((k) => UNITS[k].cost));
-  while (left >= minCost) {
-    // Schwere Einheiten erst ab Welle 3, Reiter ab Welle 2.
-    const avail = kinds.filter((k) => {
-      const d = UNITS[k];
-      if (d.cost > left) return false;
-      if (d.role === 'schwer' && wave < 3) return false;
-      if (d.role === 'kavallerie' && wave < 2) return false;
-      if (d.cost >= 150 && wave < 2) return false;
+  let machines = 0;
+  while (chosen.length < maxSquads) {
+    const avail = ALL.filter((l) => {
+      const c = loadoutCost(l);
+      if (c > left) return false;
+      if (l.base === 'geraet' && machines >= maxMachines) return false;
+      if (l.base === 'reiter' && wave < 2) return false;
       return true;
     });
     if (avail.length === 0) break;
-    const k = rng.weighted(avail, avail.map((a) => weights[UNITS[a].role]));
-    chosen.push(k);
-    left -= UNITS[k].cost;
+    const w = avail.map((l) => {
+      const c = loadoutCost(l);
+      const near = Math.max(4, 100 - Math.abs(c - targetCost));
+      return weights[unitDef(l).role] * near;
+    });
+    const pick = rng.weighted(avail, w);
+    chosen.push(pick);
+    left -= loadoutCost(pick);
+    if (pick.base === 'geraet') machines++;
   }
 
-  const mods = waveMods(wave, difficulty);
-  mods.hpPct += buff;
-  mods.dmgPct += buff;
-  const squads = placeEnemy(rng, chosen).map((p) => ({ ...p, mods }));
+  // Übriges Gold (Heer voll) macht die Gegner zu Veteranen: mehr Leben und Schaden.
+  const spent = budget - left;
+  const vet = chosen.length >= maxSquads && spent > 0 ? Math.min(400, Math.floor((left * 100) / spent)) : 0;
   return {
-    name: boss ? (wave === 10 ? 'Der Kriegsherr' : 'Vorhut des Kriegsherrn') : ARCHETYPE_NAMES[arch],
-    boss,
+    name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
-    squads,
+    squads: placeEnemy(rng, chosen).map((s) => (vet > 0 ? { ...s, vet } : s)),
+    terrain: generateTerrain(seed, wave),
   };
 }
 
@@ -103,7 +105,7 @@ function columnsFromCenter(): number[] {
   return cols;
 }
 
-function placeEnemy(rng: Rng, kinds: UnitKind[]): Omit<SquadPlacement, 'mods'>[] {
+function placeEnemy(rng: Rng, units: Loadout[]): SquadPlacement[] {
   const used = new Set<string>();
   const center = columnsFromCenter();
   const preferredRows: Record<Role, number[]> = {
@@ -112,13 +114,13 @@ function placeEnemy(rng: Rng, kinds: UnitKind[]): Omit<SquadPlacement, 'mods'>[]
     fernkampf: [ENEMY_FRONT_TO_BACK[2], ENEMY_FRONT_TO_BACK[3], ENEMY_FRONT_TO_BACK[1]],
     schwer: [ENEMY_FRONT_TO_BACK[4], ENEMY_FRONT_TO_BACK[5], ENEMY_FRONT_TO_BACK[3]],
   };
-  const out: Omit<SquadPlacement, 'mods'>[] = [];
+  const out: SquadPlacement[] = [];
   // Ein Teil der Truppen leicht nach links oder rechts versetzen, für Abwechslung.
   const shift = rng.int(5) - 2;
   const flankCav = rng.int(2) === 0;
-  for (const kind of kinds) {
-    const def = UNITS[kind];
-    let rows = preferredRows[def.role];
+  for (const unit of units) {
+    const def = unitDef(unit);
+    const rows = preferredRows[def.role];
     let placed = false;
     const colOrder = def.role === 'kavallerie' && flankCav ? [...center].reverse() : center;
     for (const row of [...rows, ...ENEMY_FRONT_TO_BACK]) {
@@ -127,7 +129,7 @@ function placeEnemy(rng: Rng, kinds: UnitKind[]): Omit<SquadPlacement, 'mods'>[]
         const key = `${c},${row}`;
         if (used.has(key)) continue;
         used.add(key);
-        out.push({ kind, cx: c, cy: row });
+        out.push({ unit, cx: c, cy: row });
         placed = true;
         break;
       }
@@ -139,5 +141,5 @@ function placeEnemy(rng: Rng, kinds: UnitKind[]): Omit<SquadPlacement, 'mods'>[]
 
 /** Die Welle, gegen die der Feldzug als Nächstes kämpft. */
 export function currentWave(run: RunState): Wave {
-  return generateWave(run.seed, run.wave, run.difficulty, run.enemyFaction, run.nextWaveBuff ?? 0);
+  return generateWave(run.seed, run.wave, run.enemyFaction);
 }

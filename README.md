@@ -1,8 +1,10 @@
 # Blutfront
 
 Ein Auto-Battler mit Roguelike-Elementen für den Browser, im Dark-Fantasy-Stil: Menschen gegen Orks.
-Du stellst dein Heer auf einem Raster auf, danach kämpfen die Einheiten selbstständig.
-Ein Feldzug hat 10 Wellen mit Bossen in Welle 5 und 10. Nach jedem Sieg wählst du eine von drei Belohnungen.
+Im Feldlager wirbst du mit Gold Fußtruppen, Reiter und Kriegsgerät an und rüstest jeden Trupp mit Waffe und Rüstung aus.
+Danach stellst du das Heer auf einem Raster auf, und die Einheiten kämpfen selbstständig.
+Die Wellen gehen endlos weiter. Jeder Sieg bringt Gold, der Gegner wird jede Welle etwas stärker,
+und das Spiel merkt sich die höchste erreichte Welle. Gelände (Wald, Sumpf, Hügel, Fluss mit Furten, Ruinen) verändert jeden Kampf.
 
 ## Starten
 
@@ -24,8 +26,9 @@ https://otzmo.github.io/blutfront/
 - `src/sim/`: deterministische Kampfsimulation ohne Phaser.
   Sie rechnet nur mit Ganzzahlen, läuft mit festem Takt von 20 Ticks pro Sekunde
   und nutzt einen eigenen Zufallsgenerator mit Seed. Ein Web Worker rechnet den Kampf komplett vorab.
-- `src/game/`: Logik des Feldzugs, also Wellen-Generator, Belohnungen, Auto-Aufstellung und Speicherstand.
+- `src/game/`: Logik des Feldzugs, also Gold und Ausrüstung, Wellen-Generator, Auto-Aufstellung und Speicherstand.
 - `src/gfx/`: isometrische Projektion und Grafiken, die zur Laufzeit per Canvas gezeichnet werden.
-- `src/scenes/`: Phaser-Szenen für Menü, Aufstellung, Schlacht, Beute und Ende.
+  Jede Figur wird aus Körper, Rüstung und Waffe zusammengesetzt, für Menschen und Orks getrennt.
+- `src/scenes/`: Phaser-Szenen für Menü, Feldlager, Schlacht und Ende.
 
 Der Spielstand liegt im `localStorage` des Browsers.

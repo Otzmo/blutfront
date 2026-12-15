@@ -59,9 +59,6 @@ function line(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, color: s
   ctx.stroke();
 }
 
-function shadow(ctx: Ctx, x: number, y: number, rx: number, ry: number) {
-  ell(ctx, x, y, rx, ry, 'rgba(0,0,0,0.5)', 0);
-}
 
 function grad(ctx: Ctx, x0: number, y0: number, x1: number, y1: number, a: string, b: string) {
   const g = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -76,290 +73,6 @@ function radial(ctx: Ctx, x: number, y: number, r: number, stops: [number, strin
   return g;
 }
 
-function glow(ctx: Ctx, x: number, y: number, r: number, color: string) {
-  ctx.fillStyle = radial(ctx, x, y, r, [[0, color], [1, 'rgba(0,0,0,0)']]);
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
-}
-
-// ---------------- Posen ----------------
-// s: Schrittphase (-1, 0, 1), a: Angriff (0 oder 1)
-interface Pose { s: number; a: number }
-type UnitDraw = (ctx: Ctx, p: Pose) => void;
-
-function rot(ctx: Ctx, px: number, py: number, ang: number, fn: () => void) {
-  ctx.save();
-  ctx.translate(px, py);
-  ctx.rotate(ang);
-  ctx.translate(-px, -py);
-  fn();
-  ctx.restore();
-}
-
-function shift(ctx: Ctx, dx: number, dy: number, fn: () => void) {
-  ctx.save();
-  ctx.translate(dx, dy);
-  fn();
-  ctx.restore();
-}
-
-/** Zwei Beine mit Stiefeln, versetzt nach Schrittphase. */
-function legs(ctx: Ctx, s: number, x1: number, x2: number, y: number, h: number, w: number, color: string, boot: string) {
-  const lx = x1 + s * 2;
-  const rx = x2 - s * 2;
-  rect(ctx, lx, y - (s > 0 ? 1 : 0), w, h, color);
-  rect(ctx, rx, y - (s < 0 ? 1 : 0), w, h, color);
-  rect(ctx, lx - 2, y + h - 2 - (s > 0 ? 1 : 0), w + 3, 4, boot);
-  rect(ctx, rx, y + h - 2 - (s < 0 ? 1 : 0), w + 3, 4, boot);
-}
-
-// ---------------- Menschen ----------------
-const STEEL = '#7c838e';
-const STEEL_D = '#474c55';
-const SKIN_H = '#b8927a';
-const WOOD = '#5a3d24';
-
-const halberd: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 13, 4);
-  legs(ctx, p.s, 17, 25, 44, 13, 6, '#26242b', '#121114');
-  poly(ctx, [14, 28, 34, 28, 35, 46, 13, 46], grad(ctx, 13, 28, 35, 46, '#5a606a', '#33363d'));
-  poly(ctx, [18, 28, 30, 28, 31, 48, 24, 51, 17, 48], grad(ctx, 17, 28, 31, 50, '#7a1616', '#3e0a0a'));
-  line(ctx, 24, 32, 24, 45, '#140808', 2, false);
-  line(ctx, 20, 37, 28, 37, '#140808', 2, false);
-  ell(ctx, 15, 30, 5, 4, STEEL);
-  ell(ctx, 33, 30, 5, 4, STEEL);
-  poly(ctx, [31, 31, 38, 35, 37, 40, 30, 37], STEEL_D);
-  rot(ctx, 38, 38, p.a * 0.95, () => {
-    line(ctx, 38, 61, 38, 5, WOOD, 3);
-    poly(ctx, [38, 7, 46, 5, 47, 16, 38, 15], grad(ctx, 38, 5, 47, 16, '#c9cfd6', '#6a717b'));
-    poly(ctx, [36, 7, 38, 0, 40, 7], '#c9cfd6', 1.5);
-    poly(ctx, [38, 9, 33, 12, 38, 14], '#8d949e', 1.5);
-  });
-  ell(ctx, 38, 38, 3, 3, SKIN_H, 1.5);
-  ell(ctx, 24, 22, 6, 6, SKIN_H);
-  rect(ctx, 21, 22, 8, 2, '#1a1414', 0);
-  ell(ctx, 24, 18, 7, 5, grad(ctx, 17, 13, 31, 23, '#a3aab4', '#545a63'));
-  ell(ctx, 24, 21, 10, 2.5, '#8d949e');
-};
-
-const guard: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 14, 4);
-  legs(ctx, p.s, 16, 26, 44, 13, 7, '#3a3e46', '#0e0e10');
-  poly(ctx, [12, 27, 36, 27, 37, 47, 11, 47], grad(ctx, 11, 27, 37, 47, '#6a717b', '#2c2f35'));
-  poly(ctx, [17, 30, 31, 30, 31, 50, 24, 53, 17, 50], grad(ctx, 17, 30, 31, 52, '#1c1a1e', '#09080a'));
-  line(ctx, 17, 41, 31, 41, '#6a1010', 2, false);
-  ell(ctx, 13, 29, 6, 5, STEEL);
-  ell(ctx, 35, 29, 6, 5, STEEL);
-  // Henkerskapuze
-  poly(ctx, [17, 24, 18, 12, 24, 7, 30, 12, 31, 24, 24, 27], '#141216');
-  rect(ctx, 21, 15, 2.5, 2, '#d8c8a0', 0);
-  rect(ctx, 26, 15, 2.5, 2, '#d8c8a0', 0);
-  rot(ctx, 33, 38, p.a * 1.25, () => {
-    line(ctx, 33, 44, 33, 36, '#2a1a10', 3);
-    line(ctx, 27, 36, 39, 36, '#8a7a5a', 3);
-    poly(ctx, [31, 35, 35, 35, 35, 4, 33, 0, 31, 4], grad(ctx, 31, 0, 35, 35, '#d6dbe0', '#6a717b'), 1.5);
-  });
-  ell(ctx, 31, 39, 3, 3, '#3a3e46', 1.5);
-  ell(ctx, 35, 39, 3, 3, '#3a3e46', 1.5);
-};
-
-const crossbow: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 13, 4);
-  legs(ctx, p.s, 17, 25, 45, 12, 6, '#2e2620', '#121114');
-  poly(ctx, [12, 26, 22, 26, 19, 52, 10, 49], grad(ctx, 10, 26, 22, 52, '#5c1212', '#2a0808'));
-  poly(ctx, [15, 29, 33, 29, 34, 47, 14, 47], grad(ctx, 14, 29, 34, 47, '#4b3a2c', '#2b2119'));
-  line(ctx, 15, 42, 33, 42, '#1e1712', 3, false);
-  ell(ctx, 24, 21, 8, 8, grad(ctx, 16, 13, 32, 29, '#6a1616', '#300909'));
-  ell(ctx, 27, 23, 4, 5, SKIN_H, 1.5);
-  rect(ctx, 26, 21, 4, 1.5, '#1a1414', 0);
-  shift(ctx, p.a ? -3 : 0, p.a ? -1 : 0, () => {
-    line(ctx, 14, 38, 43, 35, WOOD, 3);
-    line(ctx, 41, 27, 43, 35, '#9aa2ad', 2);
-    line(ctx, 43, 35, 41, 43, '#9aa2ad', 2);
-    ctx.beginPath();
-    if (p.a) { ctx.moveTo(41, 27); ctx.lineTo(41, 43); } else { ctx.moveTo(41, 27); ctx.lineTo(33, 35); ctx.lineTo(41, 43); }
-    ctx.strokeStyle = '#d8d2c0'; ctx.lineWidth = 1; ctx.stroke();
-    ell(ctx, 20, 38, 3, 3, SKIN_H, 1.5);
-    ell(ctx, 34, 36, 3, 3, SKIN_H, 1.5);
-  });
-};
-
-const knight: UnitDraw = (ctx, p) => {
-  shadow(ctx, 36, 60, 25, 5);
-  line(ctx, 17, 38, 9, 50, '#0e0d10', 3);
-  const off = [p.s * 3, -p.s * 3, -p.s * 3, p.s * 3];
-  [[22, 19], [28, 30], [46, 43], [52, 56]].forEach(([x1, x2], i) => {
-    line(ctx, x1, 44, x2 + off[i], 58, '#16141a', 4);
-    rect(ctx, x2 + off[i] - 2, 57, 5, 3, '#070607', 0);
-  });
-  ell(ctx, 37, 40, 21, 10, grad(ctx, 16, 30, 58, 50, '#2a2730', '#0f0e12'));
-  poly(ctx, [50, 37, 58, 22, 66, 19, 69, 26, 62, 30, 58, 41], '#1c1a20');
-  ell(ctx, 63, 23, 1.5, 1.5, '#b01818', 0);
-  poly(ctx, [17, 36, 57, 36, 56, 50, 50, 47, 44, 51, 37, 47, 30, 51, 24, 47, 18, 50], grad(ctx, 17, 36, 57, 50, '#7a1414', '#3a0808'));
-  line(ctx, 37, 38, 37, 46, '#140808', 2, false);
-  line(ctx, 33, 41, 41, 41, '#140808', 2, false);
-  poly(ctx, [28, 16, 42, 16, 43, 34, 27, 34], grad(ctx, 27, 16, 43, 34, '#8d949e', '#3c4048'));
-  rect(ctx, 29, 3, 12, 13, grad(ctx, 29, 3, 41, 16, '#a3aab4', '#4b5058'));
-  rect(ctx, 34, 8, 7, 2, '#0a0a0a', 0);
-  poly(ctx, [31, 4, 24, 0, 20, 7, 30, 8], '#8a1414', 1.5);
-  rot(ctx, 22, 30, p.a * 0.22, () => {
-    line(ctx, 22, 30, 71, 15, WOOD, 3);
-    line(ctx, 62, 18, 71, 15, '#c9cfd6', 3);
-  });
-  poly(ctx, [25, 19, 34, 19, 34, 30, 29.5, 35, 25, 30], '#26262c');
-  line(ctx, 29.5, 20, 29.5, 33, '#7a1414', 2, false);
-};
-
-const mortar: UnitDraw = (ctx, p) => {
-  shadow(ctx, 32, 44, 26, 5);
-  for (const [x, y] of [[6, 40], [11, 42], [8, 36]]) ell(ctx, x, y, 3, 3, '#1b1b1f', 1.5);
-  poly(ctx, [10, 30, 46, 25, 51, 33, 14, 38], grad(ctx, 10, 25, 51, 38, '#5a3d24', '#2e1f12'));
-  shift(ctx, p.a ? -3 : 0, p.a ? 2 : 0, () => {
-    line(ctx, 24, 31, 48, 12, '#1d1d21', 10);
-    line(ctx, 30, 26, 33, 29, '#58585e', 2, false);
-    line(ctx, 40, 18, 43, 21, '#58585e', 2, false);
-    ell(ctx, 48, 12, 5.5, 4, '#0b0b0c');
-    glow(ctx, 48, 11, p.a ? 12 : 7, 'rgba(255,120,30,0.9)');
-  });
-  for (const [x, y] of [[18, 38], [40, 35]]) {
-    ell(ctx, x, y, 8, 8, '#3a2618');
-    rot(ctx, x, y, p.s * 0.5, () => {
-      line(ctx, x - 6, y, x + 6, y, '#24170e', 1.5, false);
-      line(ctx, x, y - 6, x, y + 6, '#24170e', 1.5, false);
-    });
-    ell(ctx, x, y, 2, 2, '#1a1a1a', 1);
-  }
-  rect(ctx, 54, 30 - Math.abs(p.s), 6, 10, '#3d2e24', 1.5);
-  ell(ctx, 57, 26 - Math.abs(p.s), 3.5, 3.5, SKIN_H, 1.5);
-  ell(ctx, 57, 24 - Math.abs(p.s), 4, 2.5, '#4e1010', 1.5);
-};
-
-// ---------------- Orks ----------------
-const SKIN_O = '#4f6b2a';
-const SKIN_O_D = '#2f4318';
-const LEATHER = '#4a3020';
-const BONE = '#d9cfb0';
-
-const orkWarrior: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 15, 4);
-  legs(ctx, p.s, 14, 26, 45, 12, 8, SKIN_O_D, '#1a120c');
-  poly(ctx, [13, 42, 35, 42, 33, 53, 26, 50, 22, 54, 15, 52], LEATHER);
-  poly(ctx, [10, 27, 33, 22, 37, 42, 12, 45], grad(ctx, 10, 22, 37, 45, '#5f7f33', SKIN_O_D));
-  ell(ctx, 23, 37, 8, 5, 'rgba(120,150,70,0.35)', 0);
-  ell(ctx, 13, 27, 7, 5, '#3a3a3a');
-  poly(ctx, [9, 24, 11, 15, 14, 24], BONE, 1.5);
-  poly(ctx, [14, 23, 17, 16, 19, 23], BONE, 1.5);
-  ell(ctx, 32, 23, 7.5, 6.5, grad(ctx, 25, 17, 39, 29, '#5f7f33', SKIN_O_D));
-  rect(ctx, 33, 19, 4, 2, '#ff2a1a', 0);
-  glow(ctx, 35, 20, 4, 'rgba(255,40,20,0.6)');
-  poly(ctx, [34, 27, 35, 23, 36.5, 27], BONE, 1);
-  poly(ctx, [37, 27, 38, 24, 39, 27], BONE, 1);
-  poly(ctx, [30, 28, 40, 33, 38, 38, 28, 33], SKIN_O);
-  rot(ctx, 40, 36, p.a * 1.2, () => {
-    line(ctx, 40, 37, 44, 14, LEATHER, 3);
-    poly(ctx, [40, 9, 48, 7, 48, 22, 42, 19], grad(ctx, 40, 7, 48, 22, '#8a8f96', '#4a3a30'));
-  });
-  ell(ctx, 40, 36, 3.5, 3.5, SKIN_O, 1.5);
-};
-
-const orkBrute: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 16, 4);
-  legs(ctx, p.s, 12, 26, 45, 12, 9, '#24301a', '#0f0c0a');
-  poly(ctx, [11, 42, 37, 42, 35, 54, 13, 54], '#2a2420');
-  poly(ctx, [7, 25, 35, 19, 39, 43, 10, 46], grad(ctx, 7, 19, 39, 46, '#3e5226', '#1c2812'));
-  // Eisenplatten
-  poly(ctx, [10, 28, 33, 24, 35, 36, 12, 39], grad(ctx, 10, 24, 35, 39, '#5a5e66', '#25272c'));
-  line(ctx, 14, 33, 32, 30, '#7a3a20', 1.5, false);
-  ell(ctx, 10, 25, 8, 6, '#4a4e56');
-  poly(ctx, [5, 22, 6, 12, 11, 22], '#8a8f96', 1.5);
-  ell(ctx, 32, 20, 8, 7, grad(ctx, 24, 13, 40, 27, '#3e5226', '#1c2812'));
-  poly(ctx, [25, 16, 32, 10, 39, 16], '#3a3c42', 1.5);
-  poly(ctx, [26, 13, 20, 4, 28, 12], BONE, 1);
-  rect(ctx, 33, 18, 4, 2, '#ff3a1a', 0);
-  glow(ctx, 35, 19, 4, 'rgba(255,60,20,0.6)');
-  poly(ctx, [35, 25, 36, 21, 37.5, 25], BONE, 1);
-  rot(ctx, 39, 35, p.a * 1.3, () => {
-    line(ctx, 39, 38, 41, 8, '#2a1a10', 3.5);
-    rect(ctx, 35, 4, 13, 9, grad(ctx, 35, 4, 48, 13, '#7a7f86', '#2e3036'));
-  });
-  ell(ctx, 39, 35, 4, 4, '#3e5226', 1.5);
-};
-
-const orkThrower: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 13, 4);
-  legs(ctx, p.s, 16, 26, 46, 11, 7, SKIN_O_D, '#1a120c');
-  poly(ctx, [14, 43, 34, 43, 32, 52, 16, 52], LEATHER);
-  poly(ctx, [14, 27, 31, 25, 33, 44, 15, 46], grad(ctx, 14, 25, 33, 46, '#5f7f33', SKIN_O_D));
-  poly(ctx, [11, 24, 25, 21, 23, 33, 10, 35], grad(ctx, 10, 21, 25, 35, '#6b5a44', '#3a2e22'));
-  ell(ctx, 27, 19, 6.5, 6, grad(ctx, 21, 13, 33, 25, '#5f7f33', SKIN_O_D));
-  rect(ctx, 28, 16, 4, 2, '#ff2a1a', 0);
-  poly(ctx, [29, 23, 30, 20, 31, 23], BONE, 1);
-  rot(ctx, 31, 27, p.a * 0.75, () => {
-    poly(ctx, [29, 27, 34, 12, 37, 13, 33, 29], SKIN_O);
-    if (!p.a) {
-      line(ctx, 12, 12, 46, 9, WOOD, 2.5);
-      poly(ctx, [43, 6, 48, 9, 43, 12], '#9aa2ad', 1.5);
-      line(ctx, 13, 12, 10, 8, '#7a1414', 2, false);
-      line(ctx, 14, 12, 12, 16, '#7a1414', 2, false);
-    }
-    ell(ctx, 35, 11, 3, 3, SKIN_O, 1.5);
-  });
-};
-
-const wolfRider: UnitDraw = (ctx, p) => {
-  shadow(ctx, 36, 60, 24, 5);
-  poly(ctx, [15, 38, 3, 32 + p.s * 2, 6, 42], '#3a322c');
-  const off = [p.s * 4, -p.s * 4, -p.s * 4, p.s * 4];
-  [[22, 18], [28, 30], [44, 42], [50, 55]].forEach(([x1, x2], i) => line(ctx, x1, 44, x2 + off[i], 58, '#2e2824', 4));
-  ell(ctx, 34, 42, 20, 9, grad(ctx, 14, 33, 54, 51, '#5a4e44', '#2a2420'));
-  poly(ctx, [18, 35, 22, 29, 25, 34, 29, 28, 32, 34, 36, 29, 39, 34], '#3a322c', 1.5);
-  shift(ctx, p.a ? 3 : 0, p.a ? 1 : 0, () => {
-    poly(ctx, [49, 34, 62, 29, 70, 34, 66, 38, 70, p.a ? 44 : 40, 62, 44, 51, 43], grad(ctx, 49, 29, 70, 44, '#5a4e44', '#2a2420'));
-    poly(ctx, [55, 31, 57, 24, 60, 30], '#3a322c', 1.5);
-    line(ctx, 62, 38, 69, 38, BONE, 1, false);
-    if (p.a) line(ctx, 62, 42, 69, 43, BONE, 1, false);
-    ell(ctx, 61, 33, 1.5, 1.5, '#ffcc33', 0);
-    glow(ctx, 61, 33, 4, 'rgba(255,200,40,0.6)');
-  });
-  poly(ctx, [27, 20, 40, 18, 42, 35, 27, 36], grad(ctx, 27, 18, 42, 36, '#5f7f33', SKIN_O_D));
-  ell(ctx, 41, 15, 5.5, 5, SKIN_O);
-  rect(ctx, 42, 13, 3, 1.5, '#ff2a1a', 0);
-  poly(ctx, [24, 22, 30, 18, 31, 26], '#3a3a3a', 1.5);
-  rot(ctx, 40, 24, p.a * 1.1, () => {
-    line(ctx, 40, 24, 50, 6, LEATHER, 2.5);
-    poly(ctx, [47, 3, 55, 4, 52, 14, 47, 11], '#8a8f96', 1.5);
-  });
-};
-
-
-export const POSES: Record<string, Pose> = {
-  idle: { s: 0, a: 0 },
-  w1: { s: 1, a: 0 },
-  w2: { s: -1, a: 0 },
-  atk: { s: 0, a: 1 },
-};
-
-/** Erzeugt `kind` (nur Standbild, für Menüs) und `kind_anim` mit den Posen als Frames. */
-function makeUnit(scene: Phaser.Scene, key: string, w: number, h: number, draw: UnitDraw) {
-  make(scene, key, w, h, (ctx) => draw(ctx, POSES.idle));
-  const animKey = `${key}_anim`;
-  if (scene.textures.exists(animKey)) return;
-  const names = Object.keys(POSES);
-  const tex = scene.textures.createCanvas(animKey, w * names.length, h)!;
-  const ctx = tex.getContext();
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  names.forEach((name, i) => {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(i * w, 0, w, h);
-    ctx.clip();
-    ctx.translate(i * w, 0);
-    draw(ctx, POSES[name]);
-    ctx.restore();
-    tex.add(name, 0, i * w, 0, w, h);
-  });
-  tex.refresh();
-}
 
 // ---------------- Boden und Effekte ----------------
 function tile(ctx: Ctx, base: [number, number, number], seed: number) {
@@ -391,44 +104,11 @@ function tile(ctx: Ctx, base: [number, number, number], seed: number) {
 }
 
 export function createTextures(scene: Phaser.Scene) {
-  makeUnit(scene, 'h_halberd', 48, 64, halberd);
-  makeUnit(scene, 'h_guard', 48, 64, guard);
-  makeUnit(scene, 'h_xbow', 48, 64, crossbow);
-  makeUnit(scene, 'h_knight', 72, 64, knight);
-  makeUnit(scene, 'h_mortar', 64, 48, mortar);
-  makeUnit(scene, 'o_warrior', 48, 64, orkWarrior);
-  makeUnit(scene, 'o_brute', 48, 64, orkBrute);
-  makeUnit(scene, 'o_thrower', 48, 64, orkThrower);
-  makeUnit(scene, 'o_wolf', 72, 64, wolfRider);
-  makeRelicIcons(scene);
-  make(scene, 'fireball', 16, 16, (ctx) => {
-    glow(ctx, 8, 8, 8, 'rgba(255,120,20,0.95)');
-    glow(ctx, 8, 8, 4, 'rgba(255,240,180,1)');
-  });
-  make(scene, 'hexball', 16, 16, (ctx) => {
-    glow(ctx, 8, 8, 8, 'rgba(80,255,60,0.9)');
-    glow(ctx, 8, 8, 4, 'rgba(220,255,200,1)');
-  });
-  make(scene, 'hexmist', 32, 32, (ctx) => {
-    ctx.fillStyle = radial(ctx, 16, 16, 16, [[0, 'rgba(120,255,90,0.8)'], [1, 'rgba(40,120,20,0)']]);
-    ctx.fillRect(0, 0, 32, 32);
-  });
-
   const tileColors: [number, number, number][] = [[42, 36, 32], [47, 41, 36], [38, 34, 33], [52, 44, 38], [36, 31, 28]];
   tileColors.forEach((c, i) => make(scene, `tile${i}`, 42, 22, (ctx) => tile(ctx, c, 1234 + i * 977)));
 
-  make(scene, 'bolt', 16, 4, (ctx) => {
-    line(ctx, 1, 2, 12, 2, '#5a3d24', 1.5, false);
-    poly(ctx, [11, 0.5, 16, 2, 11, 3.5], '#c9cfd6', 0);
-  });
-  make(scene, 'spear', 26, 5, (ctx) => {
-    line(ctx, 1, 2.5, 20, 2.5, '#5a3d24', 2, false);
-    poly(ctx, [19, 0, 26, 2.5, 19, 5], '#9aa2ad', 0);
-  });
-  make(scene, 'shell', 12, 12, (ctx) => {
-    glow(ctx, 6, 6, 6, 'rgba(255,140,40,0.9)');
-    ell(ctx, 6, 6, 3, 3, '#1a1a1a', 1);
-  });
+  makeProjectiles(scene);
+  makeTerrainTextures(scene);
   make(scene, 'spark', 16, 16, (ctx) => {
     ctx.fillStyle = radial(ctx, 8, 8, 8, [[0, 'rgba(255,255,230,1)'], [0.4, 'rgba(255,210,120,0.8)'], [1, 'rgba(255,120,0,0)']]);
     ctx.fillRect(0, 0, 16, 16);
@@ -526,33 +206,188 @@ export function createTextures(scene: Phaser.Scene) {
   });
 }
 
-export const UNIT_SCALE: Record<string, number> = {
-  h_halberd: 0.44, h_guard: 0.47, h_xbow: 0.44, h_knight: 0.5, h_mortar: 0.55,
-  o_warrior: 0.46, o_brute: 0.5, o_thrower: 0.44, o_wolf: 0.52,
-};
+const BONE = '#d9cfb0';
 
-export const UNIT_ORIGIN_Y: Record<string, number> = {
-  h_halberd: 60 / 64, h_guard: 60 / 64, h_xbow: 60 / 64, h_knight: 60 / 64, h_mortar: 44 / 48,
-  o_warrior: 60 / 64, o_brute: 60 / 64, o_thrower: 60 / 64, o_wolf: 60 / 64,
-};
-
-// ---------------- Relikt-Symbole ----------------
-function makeRelicIcons(scene: Phaser.Scene) {
-  const icon = (id: string, draw: (ctx: Ctx) => void) => make(scene, `relic_${id}`, 40, 40, (ctx) => {
-    ell(ctx, 20, 20, 18, 18, radial(ctx, 16, 14, 22, [[0, '#4a3a24'], [1, '#1a120c']]), 2);
-    ctx.beginPath(); ctx.arc(20, 20, 15.5, 0, Math.PI * 2);
-    ctx.strokeStyle = '#c9a45c'; ctx.lineWidth = 1.5; ctx.stroke();
-    draw(ctx);
+// ---------------- Geschosse ----------------
+function makeProjectiles(scene: Phaser.Scene) {
+  make(scene, 'p_arrow', 18, 4, (ctx) => {
+    line(ctx, 3, 2, 14, 2, '#6a4a2c', 1.2, false);
+    poly(ctx, [14, 0.5, 18, 2, 14, 3.5], '#b0b6be', 0);
+    poly(ctx, [0, 0.3, 4, 2, 0, 3.7], '#8a2a1a', 0);
   });
-  const G = '#e0c27a';
-  icon('banner', (c) => { line(c, 14, 31, 14, 9, '#8a6a3a', 2); poly(c, [14, 10, 28, 12, 24, 17, 28, 22, 14, 21], '#a3231a', 1.5); });
-  icon('schwur', (c) => poly(c, [12, 11, 28, 11, 28, 21, 20, 31, 12, 21], '#8d949e', 1.5));
-  icon('trommeln', (c) => { ell(c, 20, 15, 9, 3.5, '#c9b48a', 1.5); rect(c, 11, 15, 18, 12, '#6a1a12', 1.5); line(c, 11, 21, 29, 21, G, 1, false); });
-  icon('feldscher', (c) => { rect(c, 17, 10, 6, 20, '#d8d0c0', 1.5); rect(c, 10, 17, 20, 6, '#d8d0c0', 1.5); rect(c, 17.5, 17.5, 5, 5, '#a3231a', 0); });
-  icon('spitzen', (c) => { line(c, 11, 29, 25, 15, '#8a6a3a', 2); poly(c, [22, 12, 30, 10, 28, 18], '#c9cfd6', 1.5); });
-  icon('adler', (c) => { ell(c, 20, 20, 10, 6, '#d8d0c0', 1.5); ell(c, 20, 20, 4, 4, '#c9a45c', 1); ell(c, 20, 20, 1.8, 1.8, '#111', 0); });
-  icon('sturmhorn', (c) => { poly(c, [10, 26, 26, 12, 30, 14, 15, 29], '#d8c8a0', 1.5); ell(c, 28, 12, 3, 3, '#8a6a3a', 1); });
-  icon('veteranen', (c) => { line(c, 12, 12, 28, 28, '#c9cfd6', 2.5); line(c, 28, 12, 12, 28, '#c9cfd6', 2.5); line(c, 9, 27, 15, 31, '#8a6a3a', 2); line(c, 31, 27, 25, 31, '#8a6a3a', 2); });
-  icon('kasse', (c) => { ell(c, 20, 23, 9, 8, '#7a5a2a', 1.5); poly(c, [16, 13, 24, 13, 22, 16, 18, 16], '#7a5a2a', 1.5); ell(c, 20, 24, 3, 3, G, 1); });
-  icon('bollwerk', (c) => { rect(c, 13, 14, 14, 16, '#5a5e66', 1.5); for (const x of [13, 18, 23]) rect(c, x, 10, 4, 4, '#5a5e66', 1.5); rect(c, 18, 23, 4, 7, '#1a1a1a', 0); });
+  make(scene, 'p_bolt', 14, 4, (ctx) => {
+    line(ctx, 1, 2, 10, 2, '#4a3220', 2, false);
+    poly(ctx, [9, 0.3, 14, 2, 9, 3.7], '#c9cfd6', 0);
+  });
+  make(scene, 'p_spear', 26, 5, (ctx) => {
+    line(ctx, 1, 2.5, 20, 2.5, '#5a3d24', 2, false);
+    poly(ctx, [19, 0, 26, 2.5, 19, 5], '#9aa2ad', 0);
+  });
+  make(scene, 'p_stone', 8, 8, (ctx) => ell(ctx, 4, 4, 2.6, 2.4, '#8a8480', 1));
+  make(scene, 'p_boulder', 18, 18, (ctx) => {
+    poly(ctx, [3, 10, 5, 4, 11, 2, 16, 6, 15, 13, 9, 16, 4, 14], grad(ctx, 3, 2, 16, 16, '#7a746e', '#2a2624'), 1.5);
+    line(ctx, 7, 7, 11, 10, 'rgba(20,18,16,0.7)', 1, false);
+  });
+  make(scene, 'p_ballbolt', 34, 6, (ctx) => {
+    line(ctx, 1, 3, 27, 3, '#4a3220', 3, false);
+    poly(ctx, [26, 0, 34, 3, 26, 6], '#c9cfd6', 0.5);
+    poly(ctx, [0, 0, 6, 3, 0, 6], '#5a1a12', 0);
+  });
+  make(scene, 'debris', 6, 6, (ctx) => rect(ctx, 1, 1, 4, 3, '#5a524c', 0.5));
+  make(scene, 'splash', 32, 16, (ctx) => {
+    ctx.save(); ctx.scale(1, 0.5);
+    ctx.fillStyle = radial(ctx, 16, 16, 16, [[0, 'rgba(120,140,140,0.7)'], [1, 'rgba(40,60,60,0)']]);
+    ctx.fillRect(0, 0, 32, 32); ctx.restore();
+  });
+}
+
+// ---------------- Gelände ----------------
+const CW = 82;
+const CH = 42;
+
+function rng(seed: number) {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+/** Zellraute mit weichem Rand, gefüllt durch `paint` (innerhalb des Clips). */
+function cellTex(scene: Phaser.Scene, key: string, paint: (ctx: Ctx, rnd: () => number) => void, seed: number) {
+  make(scene, key, CW, CH, (ctx) => {
+    const rnd = rng(seed);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(CW / 2, 0); ctx.lineTo(CW, CH / 2); ctx.lineTo(CW / 2, CH); ctx.lineTo(0, CH / 2); ctx.closePath();
+    ctx.clip();
+    paint(ctx, rnd);
+    ctx.restore();
+  });
+}
+
+function speckle(ctx: Ctx, rnd: () => number, n: number, color: (r: number) => string, sw = 3, sh = 2) {
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = color(rnd());
+    ctx.fillRect(rnd() * CW, rnd() * CH, 1 + rnd() * sw, 1 + rnd() * sh);
+  }
+}
+
+function makeTerrainTextures(scene: Phaser.Scene) {
+  for (let v = 0; v < 2; v++) {
+    cellTex(scene, `ter_forest${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#1d1e16'; ctx.fillRect(0, 0, CW, CH);
+      speckle(ctx, rnd, 90, (r) => `rgba(${40 + r * 20},${44 + r * 20},${28},0.8)`);
+      speckle(ctx, rnd, 30, () => 'rgba(70,40,20,0.6)', 4, 1); // Laub
+    }, 311 + v * 97);
+    cellTex(scene, `ter_swamp${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#1a2018'; ctx.fillRect(0, 0, CW, CH);
+      for (let i = 0; i < 6; i++) {
+        const x = 12 + rnd() * 58; const y = 10 + rnd() * 22;
+        ell(ctx, x, y, 7 + rnd() * 10, 3 + rnd() * 4, 'rgba(14,26,22,0.95)', 0);
+        ell(ctx, x - 2, y - 1, 3 + rnd() * 4, 1, 'rgba(120,150,120,0.18)', 0);
+      }
+      speckle(ctx, rnd, 50, (r) => `rgba(${50 + r * 20},${62 + r * 20},${34},0.7)`);
+    }, 523 + v * 41);
+    cellTex(scene, `ter_hill${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#2e2822'; ctx.fillRect(0, 0, CW, CH);
+      const g = ctx.createRadialGradient(CW * 0.45, CH * 0.4, 2, CW / 2, CH / 2, CW * 0.5);
+      g.addColorStop(0, 'rgba(120,104,84,0.55)');
+      g.addColorStop(1, 'rgba(0,0,0,0.35)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+      for (const k of [0.75, 0.5]) {
+        ctx.beginPath(); ctx.ellipse(CW / 2, CH / 2, CW * 0.42 * k, CH * 0.42 * k, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(20,16,12,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      speckle(ctx, rnd, 40, (r) => `rgba(${90 + r * 30},${80 + r * 25},${66},0.5)`);
+    }, 733 + v * 13);
+    cellTex(scene, `ter_river${v}`, (ctx, rnd) => {
+      const g = ctx.createLinearGradient(0, 0, CW, CH);
+      g.addColorStop(0, '#0f1a1e'); g.addColorStop(1, '#0a1215');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+      ctx.strokeStyle = 'rgba(110,140,150,0.25)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 9; i++) {
+        const x = rnd() * CW; const y = rnd() * CH;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 5, y - 2, x + 10, y + 0.5); ctx.stroke();
+      }
+      speckle(ctx, rnd, 12, () => 'rgba(100,20,10,0.25)', 2, 1); // Blutschlieren
+    }, 919 + v * 7);
+    cellTex(scene, `ter_ford${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#1a2224'; ctx.fillRect(0, 0, CW, CH);
+      for (let i = 0; i < 14; i++) {
+        const x = 8 + rnd() * 66; const y = 6 + rnd() * 30;
+        ell(ctx, x, y, 3 + rnd() * 4, 2 + rnd() * 2, grad(ctx, x - 4, y - 3, x + 4, y + 3, '#6a6560', '#2c2826'), 1);
+      }
+      ctx.strokeStyle = 'rgba(140,170,180,0.25)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) { const x = rnd() * CW; const y = rnd() * CH; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 8, y + 1); ctx.stroke(); }
+    }, 1013 + v * 29);
+    cellTex(scene, `ter_ruins${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#2a2624'; ctx.fillRect(0, 0, CW, CH);
+      // alte Pflastersteine
+      ctx.strokeStyle = 'rgba(10,8,8,0.55)'; ctx.lineWidth = 1;
+      for (let y = 4; y < CH; y += 6) for (let x = (y % 12) ? 0 : 5; x < CW; x += 10) {
+        if (rnd() < 0.7) { ctx.fillStyle = `rgba(${70 + rnd() * 25},${66 + rnd() * 20},${62},0.6)`; ctx.fillRect(x, y, 9, 5); ctx.strokeRect(x, y, 9, 5); }
+      }
+      speckle(ctx, rnd, 30, () => 'rgba(20,18,16,0.7)', 3, 2);
+    }, 1201 + v * 53);
+  }
+
+  // Requisiten
+  const tree = (key: string, seed: number, h: number) => make(scene, key, 40, h, (ctx) => {
+    const rnd = rng(seed);
+    const c = '#14110e';
+    line(ctx, 20, h - 2, 20 + (rnd() - 0.5) * 4, h * 0.35, c, 4);
+    const top = h * 0.35;
+    for (let i = 0; i < 5; i++) {
+      const y = top + rnd() * h * 0.35;
+      const dir = i % 2 ? 1 : -1;
+      const x2 = 20 + dir * (6 + rnd() * 12);
+      const y2 = y - 6 - rnd() * 10;
+      line(ctx, 20, y, x2, y2, c, 2);
+      line(ctx, x2, y2, x2 + dir * 4, y2 - 5, c, 1);
+    }
+    line(ctx, 20, top, 21, 2, c, 1.5);
+  });
+  tree('prop_tree0', 7, 56);
+  tree('prop_tree1', 19, 48);
+  tree('prop_tree2', 31, 62);
+  make(scene, 'prop_stump', 16, 12, (ctx) => {
+    ell(ctx, 8, 9, 6, 2.5, '#1a1410', 1);
+    rect(ctx, 3, 4, 10, 5, '#2a2018', 1.2);
+    ell(ctx, 8, 4, 5, 2, '#4a3a2a', 1);
+  });
+  make(scene, 'prop_reeds', 20, 22, (ctx) => {
+    for (let i = 0; i < 7; i++) {
+      const x = 3 + i * 2.3;
+      line(ctx, x, 21, x + (i - 3) * 1.2, 4 + (i % 3) * 3, i % 2 ? '#3a4628' : '#4a5430', 1, false);
+    }
+    ell(ctx, 9, 6, 1.2, 3, '#3a2818', 0.5);
+    ell(ctx, 14, 9, 1.2, 3, '#3a2818', 0.5);
+  });
+  make(scene, 'prop_bog', 24, 14, (ctx) => {
+    ell(ctx, 12, 8, 10, 4, 'rgba(10,20,16,0.9)', 0);
+    ell(ctx, 9, 7, 2, 1.5, 'rgba(140,170,120,0.35)', 0);
+    ell(ctx, 15, 9, 1.4, 1, 'rgba(140,170,120,0.35)', 0);
+  });
+  make(scene, 'prop_boulder', 26, 18, (ctx) => {
+    poly(ctx, [2, 16, 4, 8, 11, 3, 20, 4, 24, 11, 22, 16], grad(ctx, 2, 3, 24, 16, '#6a625a', '#2a2624'), 1.5);
+    line(ctx, 10, 6, 13, 12, 'rgba(20,16,12,0.6)', 1, false);
+  });
+  make(scene, 'prop_wall', 40, 34, (ctx) => {
+    poly(ctx, [2, 32, 2, 14, 8, 10, 12, 16, 18, 6, 22, 12, 26, 9, 30, 18, 36, 16, 38, 32], grad(ctx, 0, 6, 40, 32, '#5a544e', '#24201e'), 1.5);
+    ctx.strokeStyle = 'rgba(10,8,8,0.6)'; ctx.lineWidth = 1;
+    for (let y = 18; y < 32; y += 5) { ctx.beginPath(); ctx.moveTo(3, y); ctx.lineTo(37, y); ctx.stroke(); }
+    for (let y = 18, o = 0; y < 32; y += 5, o ^= 1) for (let x = 6 + o * 4; x < 36; x += 8) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 5); ctx.stroke(); }
+  });
+  make(scene, 'prop_pillar', 16, 44, (ctx) => {
+    rect(ctx, 4, 8, 8, 34, grad(ctx, 4, 8, 12, 42, '#6a645e', '#2a2624'), 1.5);
+    poly(ctx, [3, 8, 13, 8, 12, 3, 8, 6, 5, 2], '#5a544e', 1.5);
+    rect(ctx, 2, 40, 12, 4, '#3a3430', 1.2);
+  });
+  make(scene, 'prop_rubble', 22, 12, (ctx) => {
+    for (const [x, y, w] of [[3, 7, 6], [9, 5, 7], [14, 8, 5], [6, 3, 4]] as const) rect(ctx, x, y, w, 3, '#4a4440', 1);
+  });
+  make(scene, 'prop_ford_stone', 12, 8, (ctx) => ell(ctx, 6, 4, 5, 2.8, grad(ctx, 1, 1, 11, 7, '#7a746e', '#3a3632'), 1));
+  make(scene, 'skull_small', 8, 7, (ctx) => {
+    ell(ctx, 4, 3, 3, 2.6, BONE, 0.8);
+    ell(ctx, 3, 3, 0.7, 0.8, '#111', 0);
+    ell(ctx, 5, 3, 0.7, 0.8, '#111', 0);
+  });
 }
