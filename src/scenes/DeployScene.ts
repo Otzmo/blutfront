@@ -63,6 +63,7 @@ export function profileOf(d: UnitDef, l: Loadout, vet = 0): Profile {
     const t = [...(splash ? ['Flächenschaden'] : []), ...bonusText(bv)];
     if (t.length) extras.push(`${label}: ${t.join(', ')}`);
   }
+  if (l.ranged && WEAPONS[l.ranged].move) extras.push(`Bewegung: ${WEAPONS[l.ranged].move}`);
   if (l.offhand) extras.push(`Zweitwaffe: +${Math.trunc((WEAPONS[l.offhand].damage * OFFHAND_PCT) / 100)} Schaden je Hieb`);
   if (l.shield) extras.push(`Schild: −${100 - SHIELD_RANGED_PCT} % Schaden durch Fernkampf`);
   if (vet) extras.push(`Veteranen: +${vet} % Leben und Schaden`);

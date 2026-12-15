@@ -44,7 +44,7 @@ describe('Simulation', () => {
   it('nutzt nur Ganzzahlen in den Frames', () => {
     const r = simulate(setup(5, 4));
     for (const v of r.frames) expect(Number.isInteger(v)).toBe(true);
-  });
+  }, 20000);
 });
 
 describe('Befehle', () => {

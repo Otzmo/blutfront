@@ -43,7 +43,7 @@ const PAGES: Page[] = [
     name: 'Einheiten',
     body: () => [
       'Fußtrupp (8 Krieger): billig und vielseitig. Nahkampfwaffen Schwert, Axt oder Speer, dazu optional Schleuder, Bogen oder Armbrust.',
-      'Reiter (3 Reiter): schnell und wuchtig. Säbel jagen Schützen und Kriegsgerät. Lanzen reiten nach jedem Ansturm zurück und stürmen erneut an. Reiterbogen schießen und weichen Nahkämpfern aus, die Reiterarmbrust hält die Stellung und ist stark gegen Reiter.',
+      'Reiter (3 Reiter): schnell und wuchtig. Säbel jagen Schützen und Kriegsgerät. Lanzen reiten nach jedem Ansturm zurück und stürmen erneut an. Reiterbogen weichen Nahkämpfern aus und schießen im Zurückreiten weiter, die Reiterarmbrust reitet auf Schussweite heran und bleibt dann stehen. Reiterwaffen haben keine Boni gegen Grundtypen.',
       'Kriegsgerät (1 Maschine): teuer und mächtig. Stein- und Speerschleuder schießen sehr weit, der Kriegswagen ist eine rollende Festung, der Streitwagen mäht durch Linien.',
       '',
       'Rüstung: Leicht (+0, schneller), Mittel (+2), Schwer (+4, langsamer), dazu wahlweise ein Schild (+1). Kriegsgerät kann beschlagen werden (+3).',
