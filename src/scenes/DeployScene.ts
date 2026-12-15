@@ -17,7 +17,7 @@ import {
 } from '../sim/units';
 import { autoPlace } from '../game/autoplace';
 import {
-  armorChangeCost, baseCost, changeArmor, changeWeapon, dismiss, dismissValue, isPlayerCell, loadRun, recruit,
+  armorChangeCost, baseCost, changeArmor, changeWeapon, dismiss, dismissValue, duplicate, isPlayerCell, loadRun, recruit,
   saveRun, sameLoadout, setOrders, squadOrders, weaponChangeCost, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
@@ -310,9 +310,16 @@ export class DeployScene extends Phaser.Scene {
       b.setActive(this.tab === tb);
       add(b.container).setDepth(D + 2);
     });
-    if (!ordersTab) {
-      add(text(this, px + PW - 16, y + 12, 'Umrüsten und Entlassen\nerstatten alles', 11, COLOR.dim, { fontStyle: 'italic', align: 'right', lineSpacing: -3 }).setOrigin(1, 0.5).setDepth(D + 1));
-    }
+    // Nochmal kaufen: gleiche Ausrüstung, gleiche Befehle
+    const price = loadoutCost(sq.unit);
+    const again = button(this, px + PW - 16 - 59, y + 12, 118, 24, `Nochmal ${price}g`, () => {
+      if (this.run.squads.length >= MAX_SQUADS || !duplicate(this.run, sq)) return;
+      autoPlace(this.run);
+      sfx.play('pick');
+      this.changed();
+    }, { size: 13, font: 'body' });
+    if (this.run.gold < price || this.run.squads.length >= MAX_SQUADS) again.setEnabled(false);
+    add(again.container).setDepth(D + 2);
     y += 30;
     if (ordersTab) { this.renderOrders(sq, px, y, PW, D, add, stats); return; }
 
@@ -352,7 +359,8 @@ export class DeployScene extends Phaser.Scene {
     y += 30;
 
     // Entlassen
-    const dis = button(this, px + PW / 2, y + 12, 230, 24, this.confirmDismiss ? 'Wirklich entlassen?' : `Entlassen (+${dismissValue(sq)} Gold)`, () => {
+    add(text(this, px + PW - 16, y + 12, 'Umrüsten und Entlassen\nerstatten alles', 11, COLOR.dim, { fontStyle: 'italic', align: 'right', lineSpacing: -3 }).setOrigin(1, 0.5).setDepth(D + 1));
+    const dis = button(this, px + 16 + 115, y + 12, 230, 24, this.confirmDismiss ? 'Wirklich entlassen?' : `Entlassen (+${dismissValue(sq)} Gold)`, () => {
       if (!this.confirmDismiss) { this.confirmDismiss = true; this.renderSelection(); return; }
       this.confirmDismiss = false;
       dismiss(this.run, sq);

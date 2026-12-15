@@ -59,6 +59,17 @@ export function recruit(run: RunState, base: BaseType): Squad | null {
   return sq;
 }
 
+/** Trupp mit gleicher Ausrüstung und gleichen Befehlen nochmal anwerben. */
+export function duplicate(run: RunState, src: Squad): Squad | null {
+  const cost = loadoutCost(src.unit);
+  if (run.gold < cost) return null;
+  run.gold -= cost;
+  const sq: Squad = { id: run.nextId++, unit: { ...src.unit }, cx: null, cy: null };
+  if (src.orders) sq.orders = { ...src.orders };
+  run.squads.push(sq);
+  return sq;
+}
+
 /** Preis für den Wechsel auf eine andere Waffe (neue Waffe minus halber Wert der alten). */
 export function weaponChangeCost(sq: Squad, weapon: WeaponId): number {
   return WEAPONS[weapon].cost - refund(WEAPONS[sq.unit.weapon].cost);
