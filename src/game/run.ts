@@ -1,6 +1,6 @@
 // Spielstand eines Feldzugs: Gold, Trupps mit Ausrüstung, aktuelle Welle.
 import { hashInts, randomSeed } from '../sim/rng';
-import { GRID, PLAYER_ROWS, type SquadPlacement } from '../sim/types';
+import { DEFAULT_ORDERS, GRID, PLAYER_ROWS, type Orders, type SquadPlacement } from '../sim/types';
 import {
   ARMORS, BASES, WEAPONS, defaultLoadout, isValidLoadout, loadoutCost, otherFaction,
   type ArmorId, type BaseType, type Faction, type Loadout, type WeaponId,
@@ -16,6 +16,8 @@ export interface Squad {
   unit: Loadout;
   cx: number | null;
   cy: number | null;
+  /** Befehle; fehlt das Feld (alte Spielstände), gelten die Standardbefehle. */
+  orders?: Orders;
 }
 
 export interface RunState {
@@ -101,7 +103,27 @@ export function armyValue(run: RunState): number {
 export function placements(run: RunState): SquadPlacement[] {
   return run.squads
     .filter((s) => s.cx !== null && s.cy !== null)
-    .map((s) => ({ unit: s.unit, cx: s.cx!, cy: s.cy! }));
+    .map((s) => ({ unit: s.unit, cx: s.cx!, cy: s.cy!, orders: s.orders }));
+}
+
+export function squadOrders(s: Squad): Orders {
+  return s.orders ?? { ...DEFAULT_ORDERS };
+}
+
+/** Befehle setzen: nur für diesen Trupp, für alle mit gleicher Ausrüstung oder für alle des gleichen Grundtyps. */
+export function setOrders(run: RunState, squad: Squad, orders: Orders, scope: 'one' | 'loadout' | 'base'): number {
+  let count = 0;
+  for (const s of run.squads) {
+    if (s === squad || (scope === 'loadout' && sameLoadout(s.unit, squad.unit)) || (scope === 'base' && s.unit.base === squad.unit.base)) {
+      s.orders = { ...orders };
+      count++;
+    }
+  }
+  return count;
+}
+
+export function sameLoadout(a: Loadout, b: Loadout): boolean {
+  return a.base === b.base && a.weapon === b.weapon && a.armor === b.armor;
 }
 
 export function battleSeed(run: RunState): number {

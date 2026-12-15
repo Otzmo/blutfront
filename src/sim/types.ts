@@ -18,7 +18,27 @@ export interface SquadPlacement {
   cy: number;
   /** Veteranenbonus in Prozent auf Lebenspunkte und Schaden (nur Gegner, wenn er mehr Gold hat, als er ausgeben kann). */
   vet?: number;
+  /** Befehle (nur Spieler). Fehlt das Feld, gilt „Nächster Feind“ und „Vorrücken“. */
+  orders?: Orders;
 }
+
+/** Zielbefehl: welche Feinde ein Trupp zuerst angreift. */
+export type TargetOrder = 'naechster' | 'fuss' | 'reiter' | 'geraet' | 'schuetzen' | 'verwundet';
+/** Bewegungsbefehl. */
+export type MoveOrder = 'vorruecken' | 'halten' | 'warten' | 'hinterhalt' | 'abstand' | 'flanke' | 'stellung';
+
+export interface Orders {
+  target: TargetOrder;
+  /** true: nur passende Ziele (solange es welche gibt); false: passende Ziele bevorzugt. */
+  strict: boolean;
+  move: MoveOrder;
+  /** Wartezeit in Sekunden für „Warten, dann vorrücken“. */
+  wait: 5 | 10 | 15;
+}
+
+export const TARGET_ORDERS: readonly TargetOrder[] = ['naechster', 'fuss', 'reiter', 'geraet', 'schuetzen', 'verwundet'];
+export const MOVE_ORDERS: readonly MoveOrder[] = ['vorruecken', 'halten', 'warten', 'hinterhalt', 'abstand', 'flanke', 'stellung'];
+export const DEFAULT_ORDERS: Orders = { target: 'naechster', strict: false, move: 'vorruecken', wait: 10 };
 
 /** Höchstzahl an Trupps je Seite im Feld. */
 export const MAX_SQUADS = 36;

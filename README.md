@@ -3,6 +3,7 @@
 Ein Auto-Battler mit Roguelike-Elementen für den Browser, im Dark-Fantasy-Stil: Menschen gegen Orks.
 Im Feldlager wirbst du mit Gold Fußtruppen, Reiter und Kriegsgerät an und rüstest jeden Trupp mit Waffe und Rüstung aus.
 Danach stellst du das Heer auf einem Raster auf, und die Einheiten kämpfen selbstständig.
+Jedem Trupp kannst du vorher Befehle geben: welche Feinde er zuerst angreift (streng oder bevorzugt) und wie er sich bewegt (vorrücken, halten, warten, Hinterhalt, Abstand halten, Flanke, Stellung halten).
 Die Wellen gehen endlos weiter. Jeder Sieg bringt Gold, der Gegner wird jede Welle etwas stärker,
 und das Spiel merkt sich die höchste erreichte Welle. Die Karte hat 12 × 12 Felder mit je 3 Reihen pro Heer und 6 Reihen Niemandsland. Je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen liegt an zufälliger Stelle und verändert jeden Kampf.
 

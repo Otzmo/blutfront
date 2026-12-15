@@ -46,3 +46,36 @@ describe('Simulation', () => {
     for (const v of r.frames) expect(Number.isInteger(v)).toBe(true);
   });
 });
+
+describe('Befehle', () => {
+  const foot = { base: 'fuss', weapon: 'schwert', armor: 'leicht' } as const;
+  const one = (orders?: import('../src/sim/types').Orders): BattleSetup => ({
+    seed: 5,
+    sides: [[{ unit: foot, cx: 5, cy: 10, orders }], [{ unit: foot, cx: 5, cy: 1 }]],
+  });
+  // Mittlere y-Position der Spielerfiguren nach t Ticks
+  const meanY = (r: ReturnType<typeof simulate>, t: number) => {
+    const n = r.units.length;
+    let sum = 0, cnt = 0;
+    r.units.forEach((u, i) => { if (u.side === 0) { sum += r.frames[(t * n + i) * 3 + 1]; cnt++; } });
+    return sum / cnt;
+  };
+
+  it('sind deterministisch', () => {
+    const o = { target: 'verwundet', strict: true, move: 'flanke', wait: 5 } as const;
+    expect(simulate(one(o)).checksum).toBe(simulate(one(o)).checksum);
+  });
+
+  it('Halten bleibt stehen, Vorrücken läuft los', () => {
+    const adv = simulate(one());
+    const hold = simulate(one({ target: 'naechster', strict: false, move: 'halten', wait: 10 }));
+    expect(meanY(adv, 40)).toBeLessThan(meanY(adv, 0) - 1000);
+    expect(meanY(hold, 40)).toBe(meanY(hold, 0));
+  });
+
+  it('Warten rückt erst nach der Wartezeit vor', () => {
+    const r = simulate(one({ target: 'naechster', strict: false, move: 'warten', wait: 5 }));
+    expect(meanY(r, 100)).toBe(meanY(r, 0));
+    expect(meanY(r, 140)).toBeLessThan(meanY(r, 0) - 500);
+  });
+});

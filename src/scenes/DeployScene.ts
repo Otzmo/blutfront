@@ -7,7 +7,9 @@ import { button, COLOR, fadeTo, panel, soundButton, text, title, type Button } f
 import { squadImages } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
-import { GRID, MAX_SQUADS, PLAYER_ROWS, type SquadPlacement } from '../sim/types';
+import {
+  GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, TARGET_ORDERS, type MoveOrder, type Orders, type SquadPlacement, type TargetOrder,
+} from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
   ARMORS, BASE_ORDER, BASES, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, fmtFields, hasPavise, loadoutCost,
@@ -16,7 +18,7 @@ import {
 import { autoPlace } from '../game/autoplace';
 import {
   armorChangeCost, baseCost, changeArmor, changeWeapon, dismiss, dismissValue, isPlayerCell, loadRun, recruit,
-  saveRun, weaponChangeCost, type RunState, type Squad,
+  saveRun, sameLoadout, setOrders, squadOrders, weaponChangeCost, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
 
@@ -52,6 +54,33 @@ export function statLines(d: UnitDef, l: Loadout, vet = 0): string[] {
   return lines;
 }
 
+const TARGET_LABEL: Record<TargetOrder, [string, string]> = {
+  naechster: ['Nächster', 'Nächster Feind: greift immer den nächstgelegenen Feind an.'],
+  fuss: ['Fußtruppen', 'Fußtruppen zuerst: sucht feindliche Fußtruppen.'],
+  reiter: ['Reiter', 'Reiter zuerst: sucht feindliche Reiter und Streitwagen.'],
+  geraet: ['Kriegsgerät', 'Kriegsgerät zuerst: sucht feindliche Schleudern und Kriegswagen.'],
+  schuetzen: ['Schützen', 'Schützen zuerst: sucht alle Feinde mit Fernkampf, also Schützen, berittene Schützen und Schleudern.'],
+  verwundet: ['Verwundete', 'Verwundete zuerst: greift den Feind mit den wenigsten Lebenspunkten in Reichweite an, um ihn schnell auszuschalten. Ist keiner in Reichweite, den nächsten.'],
+};
+const STRICT_TEXT = 'Streng: nur passende Feinde angreifen, solange welche leben. Andere werden ignoriert, auch wenn sie direkt angreifen. Bei „Verwundete“: schwächster Feind auf dem ganzen Feld.';
+const PREFER_TEXT = 'Bevorzugt: passende Feinde zählen wie halb so weit entfernt. Steht ein anderer Feind direkt vor dem Trupp, wehrt er sich trotzdem.';
+const MOVE_LABEL: Record<MoveOrder, [string, string]> = {
+  vorruecken: ['Vorrücken', 'Vorrücken: läuft direkt auf das Ziel zu und greift an, sobald es in Reichweite ist.'],
+  halten: ['Halten', 'Halten: bleibt den ganzen Kampf stehen und greift nur an, was in Reichweite kommt.'],
+  warten: ['Warten', 'Warten, dann vorrücken: bleibt die gewählten Sekunden stehen (greift aber an, was in Reichweite ist) und rückt danach vor.'],
+  hinterhalt: ['Hinterhalt', 'Hinterhalt: bleibt stehen, bis ein Feind näher als etwa 4 Felder kommt oder der Trupp Schaden nimmt. Dann rückt der ganze Trupp vor.'],
+  abstand: ['Abstand', 'Abstand halten: Schützen rücken nur bis zur eigenen Reichweite vor und weichen Nahkämpfern aus. Nahkämpfer rücken normal vor.'],
+  flanke: ['Flanke', 'Flanke: weicht erst seitlich zum näheren Kartenrand aus, rückt am Rand vor und greift dann von der Seite an. Kommt vorher ein Feind nah, wird sofort gekämpft.'],
+  stellung: ['Stellung', 'Stellung halten: kämpft gegen Feinde in der Nähe, verfolgt aber nicht. Entfernt sich das Ziel, kehrt der Trupp an seinen Platz zurück.'],
+};
+
+/** Kurzbeschreibung der Befehle eines Trupps. */
+export function ordersText(o: Orders): string {
+  const tgt = TARGET_LABEL[o.target][1] + (o.target === 'naechster' ? '' : ` (${o.strict ? 'streng' : 'bevorzugt'})`);
+  const mv = MOVE_LABEL[o.move][1].replace('die gewählten Sekunden', `${o.wait} Sekunden`);
+  return `${tgt}\n${mv}`;
+}
+
 interface Sel {
   side: 0 | 1;
   squad?: Squad;
@@ -74,6 +103,9 @@ export class DeployScene extends Phaser.Scene {
   private fight!: Button;
   private info!: ReturnType<typeof terrainInfo>;
   private confirmDismiss = false;
+  private tab: 'equip' | 'orders' = 'equip';
+  private ordersNote = '';
+  private noteFor: Squad | null = null;
 
   constructor() { super('Deploy'); }
 
@@ -235,8 +267,9 @@ export class DeployScene extends Phaser.Scene {
     const enemy = sel.side === 1;
     const weapons = enemy ? [] : WEAPON_ORDER[l.base];
     const wRows = Math.ceil(weapons.length / 2);
-    const PH = enemy ? 156 : 250 + wRows * 25;
-    const py = right ? Math.max(186, 632 - PH) : Math.max(284, Math.min(330, H - 10 - PH));
+    const ordersTab = !enemy && this.tab === 'orders';
+    const PH = enemy ? 156 : ordersTab ? 430 : 258 + wRows * 25;
+    const py = right ? Math.max(186, 632 - PH) : Math.max(282, Math.min(330, H - 6 - PH));
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.panelObjs.push(o); return o; };
     const g = add(panel(this, px, py, PW, PH, 0.97));
@@ -262,12 +295,28 @@ export class DeployScene extends Phaser.Scene {
     }
     if (enemy) return;
     const sq = sel.squad!;
+    if (this.noteFor !== sq) { this.ordersNote = ''; this.noteFor = sq; }
     let y = py + 150;
 
+    // Reiter: Ausrüstung / Befehle
+    (['equip', 'orders'] as const).forEach((tb, i) => {
+      const b = button(this, px + 16 + 55 + i * 116, y + 12, 110, 24, tb === 'equip' ? 'Ausrüstung' : 'Befehle', () => {
+        if (this.tab === tb) return;
+        this.tab = tb;
+        this.ordersNote = '';
+        sfx.play('pick');
+        this.renderSelection();
+      }, { size: 14 });
+      b.setActive(this.tab === tb);
+      add(b.container).setDepth(D + 2);
+    });
+    if (!ordersTab) {
+      add(text(this, px + PW - 16, y + 12, 'Umrüsten und Entlassen\nerstatten alles', 11, COLOR.dim, { fontStyle: 'italic', align: 'right', lineSpacing: -3 }).setOrigin(1, 0.5).setDepth(D + 1));
+    }
+    y += 30;
+    if (ordersTab) { this.renderOrders(sq, px, y, PW, D, add, stats); return; }
+
     // Waffen
-    add(text(this, px + 16, y, l.base === 'geraet' ? 'Maschine' : 'Waffe', 15, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
-    add(text(this, px + PW - 16, y + 2, 'Umrüsten und Entlassen erstatten alles', 12, COLOR.dim, { fontStyle: 'italic' }).setOrigin(1, 0).setDepth(D + 1));
-    y += 20;
     weapons.forEach((wid, i) => {
       const bx = px + 16 + (i % 2) * 176 + 85;
       const by = y + Math.floor(i / 2) * 25 + 11;
@@ -311,6 +360,92 @@ export class DeployScene extends Phaser.Scene {
       this.changed();
     }, { size: 13 });
     add(dis.container).setDepth(D + 2);
+  }
+
+  private renderOrders(
+    sq: Squad, px: number, y0: number, PW: number, D: number,
+    add: <T extends Phaser.GameObjects.GameObject>(o: T) => T, stats: Phaser.GameObjects.Text,
+  ) {
+    const o = squadOrders(sq);
+    const explain = (txt?: string) => stats.setText(txt ?? ordersText(o)).setColor(txt ? COLOR.text : '#d8cdb8');
+    explain();
+    const apply = (next: Orders) => {
+      setOrders(this.run, sq, next, 'one');
+      this.ordersNote = '';
+      sfx.play('pick');
+      saveRun(this.run);
+      this.renderSelection();
+    };
+    const heading = (label: string, yy: number) =>
+      add(text(this, px + 16, yy, label, 15, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
+    let y = y0;
+
+    // Zielbefehl
+    heading('Ziel', y);
+    (['bevorzugt', 'streng'] as const).forEach((m, i) => {
+      const strict = m === 'streng';
+      const b = button(this, px + PW - 16 - 50 - (1 - i) * 106, y + 9, 100, 20, m === 'streng' ? 'Streng' : 'Bevorzugt', () => {
+        if (o.strict !== strict) apply({ ...o, strict });
+      }, { size: 12, font: 'body', onHover: (on) => explain(on ? (strict ? STRICT_TEXT : PREFER_TEXT) : undefined) });
+      b.setActive(o.strict === strict);
+      if (o.target === 'naechster') b.setEnabled(false);
+      add(b.container).setDepth(D + 2);
+    });
+    y += 24;
+    const cw = (PW - 32 - 12) / 3;
+    TARGET_ORDERS.forEach((tg, i) => {
+      const b = button(this, px + 16 + cw / 2 + (i % 3) * (cw + 6), y + Math.floor(i / 3) * 26 + 11, cw, 22, TARGET_LABEL[tg][0], () => {
+        if (o.target !== tg) apply({ ...o, target: tg });
+      }, { size: 13, font: 'body', onHover: (on) => explain(on ? TARGET_LABEL[tg][1] : undefined) });
+      b.setActive(o.target === tg);
+      add(b.container).setDepth(D + 2);
+    });
+    y += 2 * 26 + 8;
+
+    // Bewegungsbefehl
+    heading('Bewegung', y);
+    y += 22;
+    MOVE_ORDERS.forEach((mv, i) => {
+      const b = button(this, px + 16 + cw / 2 + (i % 3) * (cw + 6), y + Math.floor(i / 3) * 26 + 11, cw, 22, MOVE_LABEL[mv][0], () => {
+        if (o.move !== mv) apply({ ...o, move: mv });
+      }, { size: 13, font: 'body', onHover: (on) => explain(on ? MOVE_LABEL[mv][1].replace('die gewählten Sekunden', `${o.wait} Sekunden`) : undefined) });
+      b.setActive(o.move === mv);
+      add(b.container).setDepth(D + 2);
+    });
+    // Wartezeit (nur bei „Warten“ wählbar)
+    const wy = y + 2 * 26 + 11;
+    add(text(this, px + 16 + cw + 6 + 4, wy, 'Wartezeit', 13, o.move === 'warten' ? COLOR.text : COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
+    ([5, 10, 15] as const).forEach((sec, i) => {
+      const b = button(this, px + PW - 16 - 22 - (2 - i) * 50, wy, 44, 22, `${sec} s`, () => {
+        if (o.wait !== sec) apply({ ...o, wait: sec, move: 'warten' });
+      }, { size: 12, font: 'body', onHover: (on) => explain(on ? `Warten, dann vorrücken: bleibt ${sec} Sekunden stehen und rückt danach vor.` : undefined) });
+      b.setActive(o.move === 'warten' && o.wait === sec);
+      add(b.container).setDepth(D + 2);
+    });
+    y += 3 * 26 + 10;
+
+    // Übernehmen für alle
+    heading('Für alle übernehmen', y);
+    if (this.ordersNote) add(text(this, px + PW - 16, y + 2, this.ordersNote, 12, '#9fbf7a', { fontStyle: 'italic' }).setOrigin(1, 0).setDepth(D + 1));
+    y += 22;
+    const sameGear = this.run.squads.filter((s) => sameLoadout(s.unit, sq.unit)).length;
+    const sameBase = this.run.squads.filter((s) => s.unit.base === sq.unit.base).length;
+    const hw = (PW - 32 - 6) / 2;
+    const share = (scope: 'loadout' | 'base', label: string, count: number, col: number, hint: string) => {
+      const b = button(this, px + 16 + hw / 2 + col * (hw + 6), y + 12, hw, 24, `${label} (${count})`, () => {
+        const nr = setOrders(this.run, sq, o, scope);
+        sfx.play('pick');
+        saveRun(this.run);
+        this.ordersNote = `${nr} Trupps übernommen`;
+        this.renderSelection();
+      }, { size: 13, font: 'body', onHover: (on) => explain(on ? hint : undefined) });
+      if (count < 2) b.setEnabled(false);
+      add(b.container).setDepth(D + 2);
+    };
+    share('loadout', 'Gleiche Ausrüstung', sameGear, 0,
+      `Gibt allen Trupps mit genau dieser Ausrüstung (${loadoutLongName(sq.unit)}) dieselben Befehle.`);
+    share('base', `Alle ${BASE_LABEL[sq.unit.base]}`, sameBase, 1,
+      `Gibt allen ${BASE_LABEL[sq.unit.base]} dieselben Befehle, egal wie sie ausgerüstet sind.`);
   }
 
   private drawRange(d: UnitDef, cx: number, cy: number, side: 0 | 1, rangePct: number) {

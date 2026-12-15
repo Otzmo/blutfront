@@ -6,7 +6,8 @@ import { formation } from './formation';
 import { Rng } from './rng';
 import { speedPctOn, TERRAIN, T_PLAIN, type TerrainId } from './terrain';
 import {
-  CELL, EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, FIELD, GRID, MAX_TICKS, PROJ_CODES, SCALE,
+  CELL, EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, FIELD, GRID, MAX_TICKS, MOVE_ORDERS, PROJ_CODES, SCALE,
+  TARGET_ORDERS,
   type BattleResult, type BattleSetup, type Side, type SquadStats, type UnitMeta,
 } from './types';
 import { unitDef, type UnitDef } from './units';
@@ -32,6 +33,20 @@ const CELL_MILLI = CELL * SCALE;
 const KITE_DIST = 2600;
 /** Breite der Durchschlagslinie. */
 const PIERCE_WIDTH = 420;
+
+// Befehlscodes (Index in TARGET_ORDERS bzw. MOVE_ORDERS).
+const TO_NEAREST = 0, TO_FUSS = 1, TO_REITER = 2, TO_GERAET = 3, TO_SCHUETZEN = 4, TO_VERWUNDET = 5;
+const MO_ADVANCE = 0, MO_HOLD = 1, MO_WAIT = 2, MO_AMBUSH = 3, MO_DISTANCE = 4, MO_FLANK = 5, MO_POSITION = 6;
+/** Hinterhalt löst aus, sobald ein Feind näher als etwa vier Felder ist. */
+const AMBUSH_DIST = 4 * CELL * SCALE;
+/** Flanke: so nah am Rand gilt die Seitwärtsbewegung als beendet. */
+const FLANK_EDGE = 1200;
+/** Flanke: Feinde so nah unterbrechen das Umgehen sofort. */
+const FLANK_ABORT = 3500;
+/** Flanke: Höchstdauer des Umgehens in Ticks (15 s). */
+const FLANK_MAX = 300;
+/** Stellung halten: Feinde so weit außerhalb der eigenen Reichweite werden nicht verfolgt. */
+const LEASH = 2500;
 
 interface Pending {
   arrive: number;
@@ -66,6 +81,11 @@ export function simulate(setup: BattleSetup): BattleResult {
   const dmgs: number[] = [];
   const squadOf: number[] = [];
   const squadInfo: SquadStats[] = [];
+  const ordT: number[] = [];
+  const ordStrict: number[] = [];
+  const ordMove: number[] = [];
+  const waitTicks: number[] = [];
+  const flankEdge: number[] = [];
 
   let squadIndex = 0;
   // Trupps beider Seiten abwechselnd anlegen, damit keine Seite systematisch zuerst handelt.
@@ -80,6 +100,13 @@ export function simulate(setup: BattleSetup): BattleResult {
       const hp = idiv(def.hp * vet, 100);
       const pos = formation(n, sq.cx, sq.cy);
       squadInfo.push({ side, unit: sq.unit, size: n, lost: 0, dealt: 0, taken: 0, kills: 0 });
+      const o = sq.orders;
+      const oT = o ? Math.max(0, TARGET_ORDERS.indexOf(o.target)) : TO_NEAREST;
+      const oM = o ? Math.max(0, MOVE_ORDERS.indexOf(o.move)) : MO_ADVANCE;
+      const oS = o && o.strict && oT !== TO_NEAREST ? 1 : 0;
+      const oW = o ? Math.min(15, Math.max(0, o.wait | 0)) * 20 : 0;
+      // Flanke: zum näheren Seitenrand ausweichen.
+      const edge = sq.cx * 2 + 1 < GRID ? FLANK_EDGE : FIELD_MAX - FLANK_EDGE;
       for (let m = 0; m < n; m++) {
         metas.push({ unit: sq.unit, side, maxHp: hp, squad: squadIndex });
         defs.push(def);
@@ -91,6 +118,11 @@ export function simulate(setup: BattleSetup): BattleResult {
         sides.push(side);
         values.push(idiv(def.cost * 1000, def.squadSize));
         squadOf.push(squadIndex);
+        ordT.push(oT);
+        ordStrict.push(oS);
+        ordMove.push(oM);
+        waitTicks.push(oW);
+        flankEdge.push(edge);
       }
       squadIndex++;
     }
@@ -102,6 +134,13 @@ export function simulate(setup: BattleSetup): BattleResult {
   const cd = new Int32Array(n);
   const moveTicks = new Int32Array(n);
   const alive = new Uint8Array(n).fill(1);
+  const homeX = Int32Array.from(xs);
+  const homeY = Int32Array.from(ys);
+  /** Flanke: 0 = seitwärts, 1 = am Rand vorrücken, 2 = normal angreifen. */
+  const flankPhase = new Uint8Array(n);
+  const flankTicks = new Int32Array(n);
+  /** Hinterhalt ausgelöst (je Trupp). */
+  const awake = new Uint8Array(squadIndex);
   for (let i = 0; i < n; i++) {
     retarget[i] = 0;
     cd[i] = rng.int(Math.max(1, defs[i].cooldown >> 1)); // leicht versetzte erste Angriffe
@@ -150,25 +189,56 @@ export function simulate(setup: BattleSetup): BattleResult {
     return Math.max(1, dmg);
   };
 
+  const matches = (order: number, j: number): boolean => {
+    const d = defs[j];
+    switch (order) {
+      case TO_FUSS: return d.base === 'fuss';
+      case TO_REITER: return d.base === 'reiter';
+      case TO_GERAET: return d.base === 'geraet';
+      case TO_SCHUETZEN: return d.projectile !== 'none';
+      default: return true;
+    }
+  };
+
   const findTarget = (i: number) => {
     const def = defs[i];
+    const order = ordT[i];
+    let onlyMatch = false;
+    if (ordStrict[i] && order !== TO_VERWUNDET) {
+      for (let j = 0; j < n; j++) {
+        if (alive[j] && sides[j] !== sides[i] && matches(order, j)) { onlyMatch = true; break; }
+      }
+    }
     let best = -1;
     let bestD = Infinity;
     let bestFar = -1;
     let bestFarD = Infinity;
+    // Verwundete zuerst: Feind mit den wenigsten Lebenspunkten (bevorzugt: nur in Reichweite, streng: überall).
+    let weak = -1;
+    let weakHp = Infinity;
+    let weakD = Infinity;
+    const ranged = def.projectile !== 'none';
+    const reachApprox = (ranged ? def.range : def.range + def.radius * 2) + 500;
+    const reach2 = reachApprox * reachApprox;
     const minR2 = def.minRange * def.minRange;
     const hunter = def.weapon.hunter === true;
     for (let j = 0; j < n; j++) {
       if (!alive[j] || sides[j] === sides[i]) continue;
+      if (onlyMatch && !matches(order, j)) continue;
       const dx = xs[j] - xs[i];
       const dy = ys[j] - ys[i];
       let d2 = dx * dx + dy * dy;
+      if (order === TO_VERWUNDET && (ordStrict[i] || d2 <= reach2) && (minR2 === 0 || d2 >= minR2)) {
+        if (hps[j] < weakHp || (hps[j] === weakHp && d2 < weakD)) { weak = j; weakHp = hps[j]; weakD = d2; }
+      }
       // Jäger (leichte Reiter) suchen bevorzugt Schützen und Kriegsgerät.
       if (hunter && (defs[j].role === 'fernkampf' || defs[j].base === 'geraet')) d2 = idiv(d2 * 30, 100);
+      // Bevorzugtes Ziel zählt wie halbe Entfernung.
+      if (!onlyMatch && order !== TO_NEAREST && order !== TO_VERWUNDET && matches(order, j)) d2 = idiv(d2, 4);
       if (d2 < bestD) { bestD = d2; best = j; }
       if (minR2 > 0 && d2 >= minR2 && d2 < bestFarD) { bestFarD = d2; bestFar = j; }
     }
-    target[i] = minR2 > 0 && bestFar >= 0 ? bestFar : best;
+    target[i] = weak >= 0 ? weak : minR2 > 0 && bestFar >= 0 ? bestFar : best;
     retarget[i] = 8 + (i % 5);
   };
 
@@ -234,8 +304,52 @@ export function simulate(setup: BattleSetup): BattleResult {
 
       // Bewegung
       const speed = Math.max(1, idiv(def.speed * speedPctOn(terrainAt(xs[i], ys[i]), def.base), 100));
+      const sq = squadOf[i];
+      let mv = ordMove[i];
+      if (mv === MO_WAIT && t > waitTicks[i]) mv = MO_ADVANCE;
+      if (mv === MO_AMBUSH) {
+        if (!awake[sq] && (dist < AMBUSH_DIST || squadInfo[sq].taken > 0)) awake[sq] = 1;
+        if (awake[sq]) mv = MO_ADVANCE;
+      }
+      if (mv === MO_FLANK) {
+        if (flankPhase[i] < 2) {
+          flankTicks[i]++;
+          if (dist < FLANK_ABORT || inRange || flankTicks[i] > FLANK_MAX) flankPhase[i] = 2;
+        }
+        if (flankPhase[i] === 0) {
+          const ex = flankEdge[i] - xs[i];
+          if (Math.abs(ex) <= speed) { xs[i] = flankEdge[i]; flankPhase[i] = 1; }
+          else xs[i] += ex > 0 ? speed : -speed;
+          continue;
+        }
+        if (flankPhase[i] === 1) {
+          // Am Rand nach vorn, bis das Ziel etwa auf gleicher Höhe ist.
+          if (Math.abs(dy) < 2500) flankPhase[i] = 2;
+          else { ys[i] += dy > 0 ? speed : -speed; moveTicks[i]++; continue; }
+        }
+        mv = MO_ADVANCE;
+      }
+      if (mv === MO_HOLD || mv === MO_WAIT || mv === MO_AMBUSH) continue;
+      if (mv === MO_POSITION) {
+        const hx = xs[tg] - homeX[i];
+        const hy = ys[tg] - homeY[i];
+        if (isqrt(hx * hx + hy * hy) > reach + LEASH) {
+          // Ziel zu weit weg: zurück auf den Ausgangspunkt.
+          const bx = homeX[i] - xs[i];
+          const by = homeY[i] - ys[i];
+          const bd = isqrt(bx * bx + by * by);
+          if (bd > 0) {
+            const st = Math.min(speed, bd);
+            xs[i] += idiv(bx * st, bd);
+            ys[i] += idiv(by * st, bd);
+          }
+          moveTicks[i] = 0;
+          continue;
+        }
+      }
+      const kite = def.weapon.kite || (mv === MO_DISTANCE && ranged);
       let step = 0;
-      if (def.weapon.kite && defs[tg].projectile === 'none' && dist < KITE_DIST) {
+      if (kite && defs[tg].projectile === 'none' && dist < KITE_DIST) {
         step = -speed; // zurückweichen
       } else if (!inRange && dist > 0) {
         if (dist < def.minRange) {
