@@ -32,6 +32,10 @@ async function start() {
     scene: [BootScene, MenuScene, DeployScene, BattleScene, EndScene],
   });
   (window as unknown as { __game: Phaser.Game }).__game = game;
+  // Handy: Adressleiste ein-/ausblenden oder Drehen ändert die sichtbare Höhe, dann neu einpassen.
+  const refit = () => game.scale.refresh();
+  window.visualViewport?.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', () => setTimeout(refit, 300));
 
   // Audio darf erst nach einer Nutzeraktion starten.
   const unlock = () => sfx.unlock();
