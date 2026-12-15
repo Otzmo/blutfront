@@ -264,23 +264,6 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
       });
       hand();
       break;
-    case 'pike':
-      // sehr lang, schräg nach vorne
-      rot(ctx, hx, hy, 0.35 + a * 0.7, () => {
-        line(ctx, hx, hy + 20, hx, hy - 44, P.wood, 2.5);
-        poly(ctx, [hx - 2, hy - 44, hx, hy - 52, hx + 2, hy - 44], P.metalL, 1.2);
-      });
-      hand();
-      break;
-    case 'zweihaender':
-      rot(ctx, hx - 3, hy, a * 1.25, () => {
-        line(ctx, hx - 3, hy + 6, hx - 3, hy - 2, P.leather, 3);
-        line(ctx, hx - 9, hy - 2, hx + 3, hy - 2, P.trim, 3);
-        poly(ctx, [hx - 5, hy - 3, hx - 1, hy - 3, hx - 1, hy - 34, hx - 3, hy - 38, hx - 5, hy - 34], grad(ctx, hx - 5, hy - 38, hx - 1, hy, P.metalL, P.metalD), 1.5);
-      });
-      ell(ctx, hx - 5, hy + 1, 3, 3, P.skin, 1.5);
-      hand();
-      break;
     case 'schleuder':
       rot(ctx, hx - 2, hy - 4, a * 2.2 - 0.4, () => {
         line(ctx, hx - 2, hy - 4, hx + 6, hy - 18, '#6a5a44', 1.2, false);
@@ -330,15 +313,10 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
 
 /** Nahkampfwaffe eines Schützen: Stangenwaffen auf dem Rücken, sonst am Gürtel. */
 function sidearm(ctx: Ctx, P: Pal, w: WeaponId) {
-  if (w === 'speer' || w === 'pike') {
-    const top = w === 'pike' ? 0 : 6;
+  if (w === 'speer') {
+    const top = 6;
     line(ctx, 30, 54, 17, top, P.wood, 2);
     poly(ctx, [17, top - 5, 19.5, top + 1, 14.5, top + 1], P.metalL, 1);
-    return;
-  }
-  if (w === 'zweihaender') {
-    line(ctx, 32, 52, 15, 12, P.metal, 2.5);
-    line(ctx, 13, 16, 20, 11, P.woodD, 2);
     return;
   }
   if (w === 'axt') {

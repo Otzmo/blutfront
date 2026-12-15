@@ -10,7 +10,7 @@ export type Projectile = 'none' | 'arrow' | 'bolt' | 'spear' | 'stone' | 'boulde
 
 export type WeaponId =
   // Fußtruppen, Nahkampf
-  | 'schwert' | 'axt' | 'speer' | 'pike' | 'zweihaender'
+  | 'schwert' | 'axt' | 'speer'
   // Fußtruppen, Fernkampf
   | 'schleuder' | 'langbogen' | 'armbrust'
   // Reiter
@@ -90,10 +90,8 @@ export interface WeaponDef {
   charge: number;
   /** Bonus in Prozent gegen Grundtypen. */
   bonusVs: Partial<Record<BaseType, number>>;
-  /** Zweihändig: kein Schild, keine Zweitwaffe (Pike, Zweihänder; Bogen und Armbrüste schließen den Schild aus). */
+  /** Zweihändig: kein Schild, keine Zweitwaffe (Bogen und Armbrüste schließen den Schild aus). */
   twoHanded?: boolean;
-  /** Pike: Angreifer erhalten keinen Ansturm-Bonus. */
-  antiCharge?: boolean;
   /** Durchschlag: Bolzen trifft alles auf einer Linie dieser Länge ab dem Ziel. */
   pierce?: number;
   /** Streitwagen: Ansturm trifft alle Gegner in diesem Umkreis. */
@@ -122,8 +120,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   axt: W({ id: 'axt', base: 'fuss', name: 'Axt', desc: 'Wuchtige Hiebe. Bonus gegen Fußtruppen.', cost: 25, damage: 17, cooldown: 20, range: 200, bonusVs: { fuss: 125 }, role: 'nahkampf' }),
   schwert: W({ id: 'schwert', base: 'fuss', name: 'Schwert', desc: 'Standardwaffe ohne Bonus.', cost: 0, damage: 13, cooldown: 20, range: 200, role: 'nahkampf' }),
   speer: W({ id: 'speer', base: 'fuss', name: 'Speer', desc: 'Hält Reiter auf Abstand.', cost: 25, damage: 11, cooldown: 20, range: 320, bonusVs: { reiter: 125 }, role: 'nahkampf' }),
-  pike: W({ id: 'pike', base: 'fuss', name: 'Pike', desc: 'Sehr lang. Reiter verlieren ihren Ansturm und erleiden doppelten Schaden.', cost: 35, damage: 10, cooldown: 24, range: 480, speedPct: 85, bonusVs: { reiter: 200 }, antiCharge: true, twoHanded: true, role: 'nahkampf' }),
-  zweihaender: W({ id: 'zweihaender', base: 'fuss', name: 'Zweihänder', desc: 'Langsame, gewaltige Hiebe, die mehrere Gegner treffen.', cost: 50, damage: 28, cooldown: 32, range: 260, speedPct: 90, splash: 550, bonusVs: { fuss: 150 }, twoHanded: true, role: 'nahkampf' }),
   // ---- Fußtruppen, Fernkampf ----
   schleuder: W({ id: 'schleuder', base: 'fuss', name: 'Schleuder', desc: 'Sehr billig. Steinhagel gegen leicht gerüstete Ziele.', cost: 10, damage: 9, cooldown: 28, range: 5200, projectile: 'stone', projSpeed: 380, role: 'fernkampf' }),
   langbogen: W({ id: 'langbogen', base: 'fuss', name: 'Bogen', desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.', cost: 45, damage: 14, cooldown: 30, range: 8500, projectile: 'arrow', projSpeed: 440, bonusVs: { fuss: 125 }, twoHanded: true, role: 'fernkampf' }),
@@ -158,7 +154,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
 
 /** Nahkampfwaffen je Grundtyp (beim Kriegsgerät: die Maschinen). */
 export const WEAPON_ORDER: Record<BaseType, WeaponId[]> = {
-  fuss: ['schwert', 'axt', 'speer', 'pike', 'zweihaender'],
+  fuss: ['schwert', 'axt', 'speer'],
   reiter: ['saebel', 'lanze'],
   geraet: ['steinschleuder', 'speerschleuder', 'kriegswagen', 'streitwagen'],
 };
@@ -290,8 +286,6 @@ export interface UnitDef {
   weapon: WeaponDef;
   /** Nahkampfwaffe, auf die gewechselt wird, wenn ein Feind näher als 1 Feld ist (nur bei Fernkampf-Hauptwaffe). */
   melee: Attack | null;
-  /** Pike in der Hand: Angreifer bekommen keinen Ansturm. */
-  antiCharge: boolean;
   /** Jagt bevorzugt Schützen und Kriegsgerät (Säbel). */
   hunter: boolean;
   role: Role;
@@ -347,7 +341,6 @@ export function unitDef(l: Loadout): UnitDef {
     base: l.base,
     weapon: w,
     melee,
-    antiCharge: m.antiCharge === true,
     hunter: m.hunter === true,
     role: w.role,
     squadSize: b.squadSize,
@@ -381,7 +374,7 @@ export function isValidLoadout(l: Loadout | undefined | null): l is Loadout {
 /** Gestrichene Waffen: Ersatz und Rückerstattung des Preisunterschieds in Gold. */
 const REMOVED: Record<string, [WeaponId, number]> = {
   hellebarde: ['speer', 10], hammer: ['axt', 15], schwere_armbrust: ['armbrust', 15], kurzbogen: ['langbogen', 0],
-  kurzschwert: ['schwert', 0], wurfspeer: ['schleuder', 20],
+  kurzschwert: ['schwert', 0], wurfspeer: ['schleuder', 20], pike: ['speer', 10], zweihaender: ['axt', 25],
 };
 
 /** Gold, das beim Umstellen gestrichener Waffen erstattet wird. */
@@ -444,12 +437,12 @@ export function weaponsName(l: Loadout): string {
   return l.ranged ? `${WEAPONS[l.ranged].name} + ${meleeName(l)}` : meleeName(l);
 }
 
-/** Kurzer Name, z. B. „Pike · Mittel“. */
+/** Kurzer Name, z. B. „Speer · Mittel“. */
 export function loadoutName(l: Loadout): string {
   return `${weaponsName(l)} · ${armorLabel(l.base, l.armor)}`;
 }
 
-/** Name mit Grundtyp, z. B. „Fußtrupp: Pike · Mittel“. */
+/** Name mit Grundtyp, z. B. „Fußtrupp: Speer · Mittel“. */
 export function loadoutLongName(l: Loadout): string {
   if (l.base === 'geraet') return `${WEAPONS[l.weapon].name}${l.armor === 'schwer' ? ' (beschlagen)' : ''}`;
   return `${BASES[l.base].name}: ${loadoutName(l)}`;

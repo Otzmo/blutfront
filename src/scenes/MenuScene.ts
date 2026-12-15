@@ -15,7 +15,7 @@ const FACTION_TEXT: Record<Faction, string> = {
 };
 
 const SHOWCASE: Loadout[] = [
-  { base: 'fuss', weapon: 'pike', armor: 'schwer' },
+  { base: 'fuss', weapon: 'speer', armor: 'schwer', shield: true },
   { base: 'fuss', weapon: 'schwert', ranged: 'armbrust', armor: 'schwer' },
   { base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' },
   { base: 'reiter', weapon: 'lanze', armor: 'schwer' },
@@ -51,12 +51,12 @@ export class MenuScene extends Phaser.Scene {
     };
     lineup('menschen', 0, army(
       { base: 'fuss', weapon: 'schwert', ranged: 'armbrust', armor: 'mittel' }, { base: 'fuss', weapon: 'schwert', armor: 'schwer', shield: true },
-      { base: 'fuss', weapon: 'pike', armor: 'mittel' }, { base: 'reiter', weapon: 'lanze', armor: 'schwer' },
+      { base: 'fuss', weapon: 'speer', offhand: 'speer', armor: 'mittel' }, { base: 'reiter', weapon: 'lanze', armor: 'schwer' },
       { base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' },
     ));
     lineup('orks', 1, army(
       { base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' }, { base: 'fuss', weapon: 'axt', armor: 'mittel' },
-      { base: 'fuss', weapon: 'zweihaender', armor: 'schwer' }, { base: 'reiter', weapon: 'saebel', armor: 'mittel' },
+      { base: 'fuss', weapon: 'axt', offhand: 'axt', armor: 'schwer' }, { base: 'reiter', weapon: 'saebel', armor: 'mittel' },
       { base: 'geraet', weapon: 'kriegswagen', armor: 'schwer' },
     ));
     this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setDepth(DEPTH_UI - 1);

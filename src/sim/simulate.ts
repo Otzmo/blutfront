@@ -455,7 +455,7 @@ export function simulate(setup: BattleSetup): BattleResult {
         cd[i] = atk.cooldown;
         if (myG >= 0) grpContact[myG] = 1;
         let base = close ? idiv(atk.damage * vets[i], 100) : dmgs[i];
-        const charged = atk.charge > 0 && moveTicks[i] >= CHARGE_TICKS && !here.noCharge && !defs[tg].antiCharge;
+        const charged = atk.charge > 0 && moveTicks[i] >= CHARGE_TICKS && !here.noCharge;
         if (charged) base = idiv(base * atk.charge, 100);
         moveTicks[i] = 0;
         if (charged && atk.weapon.recharge) rideOut[i] = RIDE_OUT_TICKS;
