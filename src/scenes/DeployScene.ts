@@ -14,7 +14,7 @@ import {
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
-  BASE_ORDER, BASES, RANGED_ORDER, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, fmtFields, hasPavise, loadoutCost,
+  BASE_ORDER, BASES, RANGED_ORDER, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, fmtFields, loadoutCost,
   loadoutLongName, loadoutName, unitDef, type BaseType, type Loadout, type UnitDef, type WeaponId,
 } from '../sim/units';
 import { autoPlace } from '../game/autoplace';
@@ -51,20 +51,15 @@ export function profileOf(d: UnitDef, l: Loadout, vet = 0): Profile {
     rows.push(profRow('Nahkampf', WEAPONS[l.weapon].name, WEAPONS[l.weapon], k));
     rows.push(l.ranged ? profRow('Fernkampf', WEAPONS[l.ranged].name, WEAPONS[l.ranged], k) : { label: 'Fernkampf', name: 'keine', dps: 0, reach: 0, range: '' });
   }
+  // Nur Boni gegen Grundtypen, je Waffe
   const extras: string[] = [];
-  for (const b of BASE_ORDER) {
-    const v = d.bonusVs[b];
-    if (v && v !== 100) extras.push(`${v > 100 ? '+' : ''}${v - 100} % gegen ${BASE_LABEL[b]}`);
+  const bonusOf = (w: WeaponId) => BASE_ORDER.filter((b) => (WEAPONS[w].bonusVs[b] ?? 100) !== 100)
+    .map((b) => `${WEAPONS[w].bonusVs[b]! > 100 ? '+' : ''}${WEAPONS[w].bonusVs[b]! - 100} % gegen ${BASE_LABEL[b]}`);
+  for (const [label, w] of [[l.base === 'geraet' ? 'Maschine' : 'Nahkampf', l.weapon], ['Fernkampf', l.ranged]] as const) {
+    if (!w) continue;
+    const b = bonusOf(w);
+    if (b.length) extras.push(`${label}: ${b.join(', ')}`);
   }
-  if (d.charge) extras.push(`Ansturm ${d.charge} %`);
-  if (d.melee?.charge) extras.push(`Nahkampf-Ansturm ${d.melee.charge} %`);
-  if (d.weapon.breakthrough) extras.push('Ansturm trifft alle im Umkreis');
-  if (d.splash) extras.push('Flächenschaden');
-  if (d.weapon.pierce) extras.push('Durchschlag');
-  if (d.antiCharge) extras.push('Stoppt Ansturm');
-  if (d.weapon.kite) extras.push('Weicht Nahkämpfern aus');
-  if (d.hunter) extras.push('Jagt Schützen und Gerät');
-  if (hasPavise(l)) extras.push('Pavese: −45 % Fernkampfschaden');
   if (vet) extras.push(`Veteranen: +${vet} % Leben und Schaden`);
   return { n: d.squadSize, hp: Math.trunc((d.hp * k) / 100), armor: d.armor, speed: d.speed * 20, rows, extras };
 }
@@ -494,7 +489,7 @@ export class DeployScene extends Phaser.Scene {
       const cost = weaponChangeCost(sq, wid);
       const b = button(this, bx, by, cw, 21, label(WEAPONS[wid].name, cur, cost), () => {
         if (changeWeapon(this.run, sq, wid)) { sfx.play('pick'); this.changed(); }
-      }, { size: 12, font: 'body', onHover: (on) => (on ? setStats({ ...l, weapon: wid }, WEAPONS[wid].desc) : setStats(l)) });
+      }, { size: 12, font: 'body', onHover: (on) => (on ? setStats({ ...l, weapon: wid }) : setStats(l)) });
       b.setActive(cur);
       if (!cur && cost > this.run.gold) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
@@ -509,7 +504,7 @@ export class DeployScene extends Phaser.Scene {
         const preview: Loadout = rid ? { ...l, ranged: rid } : { base: l.base, weapon: l.weapon, armor: l.armor };
         const b = button(this, bx, by, cw, 21, label(rid ? WEAPONS[rid].name : 'Keine', cur, cost), () => {
           if (changeRanged(this.run, sq, rid)) { sfx.play('pick'); this.changed(); }
-        }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(preview, rid ? WEAPONS[rid].desc : 'Ohne Fernkampfwaffe kämpft der Trupp nur im Nahkampf.') : setStats(l)) });
+        }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(preview) : setStats(l)) });
         b.setActive(cur);
         if (!cur && cost > this.run.gold) b.setEnabled(false);
         add(b.container).setDepth(D + 2);
