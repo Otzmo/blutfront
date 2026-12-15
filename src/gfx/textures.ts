@@ -173,37 +173,6 @@ export function createTextures(scene: Phaser.Scene) {
       ctx.fillRect(rnd() * W, rnd() * H, 2, 2);
     }
   });
-
-  // Deko
-  make(scene, 'rock', 24, 16, (ctx) => {
-    poly(ctx, [2, 13, 5, 6, 12, 2, 20, 5, 22, 13], grad(ctx, 2, 2, 22, 14, '#5a5450', '#2a2624'), 1.5);
-  });
-  make(scene, 'skull', 12, 10, (ctx) => {
-    ell(ctx, 6, 4.5, 4.5, 4, BONE, 1);
-    rect(ctx, 3.5, 7, 5, 2.5, BONE, 1);
-    ell(ctx, 4.3, 4.5, 1.1, 1.3, '#111', 0);
-    ell(ctx, 7.7, 4.5, 1.1, 1.3, '#111', 0);
-  });
-  make(scene, 'stake', 14, 30, (ctx) => {
-    line(ctx, 7, 29, 7, 4, '#3a2618', 3);
-    poly(ctx, [5, 5, 7, 0, 9, 5], '#3a2618', 1);
-  });
-  make(scene, 'deadtree', 48, 64, (ctx) => {
-    line(ctx, 24, 62, 25, 26, '#1e1712', 5);
-    line(ctx, 25, 34, 12, 20, '#1e1712', 3);
-    line(ctx, 25, 30, 38, 14, '#1e1712', 3);
-    line(ctx, 12, 20, 8, 10, '#1e1712', 2);
-    line(ctx, 38, 14, 42, 6, '#1e1712', 2);
-    line(ctx, 25, 26, 24, 8, '#1e1712', 2.5);
-  });
-  make(scene, 'banner', 24, 44, (ctx) => {
-    line(ctx, 6, 43, 7, 3, '#3a2618', 2.5);
-    poly(ctx, [7, 5, 21, 7, 18, 14, 21, 22, 7, 20], '#4a0d0d', 1.5);
-  });
-  make(scene, 'lock', 16, 18, (ctx) => {
-    ctx.beginPath(); ctx.arc(8, 8, 5, Math.PI, 0); ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 2.5; ctx.stroke();
-    rect(ctx, 2, 8, 12, 9, '#8a7a5a', 1.5);
-  });
 }
 
 const BONE = '#d9cfb0';

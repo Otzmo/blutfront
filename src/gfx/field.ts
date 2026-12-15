@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CELL, ENEMY_ROWS, FIELD, GRID, PLAYER_ROWS } from '../sim/types';
+import { CELL, ENEMY_ROWS, FIELD, PLAYER_ROWS } from '../sim/types';
 import type { TerrainId } from '../sim/terrain';
 import { drawTerrain } from './terrainView';
 import { H, W, toScreen } from './iso';
@@ -37,22 +37,7 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
       rt.draw(`tile${variant}`, p.x - 21, p.y, 1, shade);
     }
   }
-  // Blutflecken und verbrannte Erde im Niemandsland
-  for (let i = 0; i < 14; i++) {
-    const h = hash(i, 991);
-    const wx = (h % ((FIELD - 2) * 100)) / 100 + 1;
-    const wy = NML_Y0 + ((h >>> 12) % ((NML_Y1 - NML_Y0) * 100)) / 100;
-    const p = toScreen(wx, wy);
-    rt.draw(i % 3 === 0 ? 'scorch' : 'blood', p.x - 16, p.y - 8, 0.55);
-  }
-
   drawTerrain(scene, opts.terrain, rt);
-  const plainAt = (wx: number, wy: number) => {
-    if (!opts.terrain) return true;
-    const cx = Math.floor(wx / CELL);
-    const cy = Math.floor(wy / CELL);
-    return opts.terrain[cy * GRID + cx] === 0;
-  };
 
   const g = scene.add.graphics().setDepth(DEPTH_GROUND + 1);
   const c = [toScreen(0, 0), toScreen(FIELD, 0), toScreen(FIELD, FIELD), toScreen(0, FIELD)];
@@ -64,28 +49,6 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
     const a = toScreen(0, wy);
     const b = toScreen(FIELD, wy);
     g.lineBetween(a.x, a.y, b.x, b.y);
-  }
-
-  // Deko im Niemandsland: Steine, Schädel, Pfähle
-  const decoKeys = ['rock', 'skull', 'stake', 'skull', 'rock'];
-  for (let i = 0; i < 18; i++) {
-    const h = hash(i, 4242);
-    const wx = 0.5 + (h % ((FIELD - 1) * 100)) / 100;
-    const wy = NML_Y0 + 0.3 + ((h >>> 11) % ((NML_Y1 - NML_Y0) * 100 - 60)) / 100;
-    if (!plainAt(wx, wy)) continue;
-    const p = toScreen(wx, wy);
-    const key = decoKeys[h % decoKeys.length];
-    scene.add.image(p.x, p.y, key).setOrigin(0.5, 0.9).setDepth(p.y - 0.5).setAlpha(0.9);
-  }
-  // Tote Bäume und Banner außerhalb des Felds
-  const outside: [number, number, string][] = [
-    [-1.5, 4, 'deadtree'], [-1.2, 10, 'banner'], [-1.6, 18, 'deadtree'], [4, -1.4, 'deadtree'],
-    [12, -1.2, 'banner'], [20, -1.6, 'deadtree'], [25.3, 7, 'deadtree'], [25.2, 15, 'banner'],
-    [25.6, 22, 'deadtree'], [7, 25.4, 'deadtree'], [15, 25.3, 'banner'], [22, 25.6, 'deadtree'],
-  ];
-  for (const [wx, wy, key] of outside) {
-    const p = toScreen(wx, wy);
-    scene.add.image(p.x, p.y, key).setOrigin(0.5, 0.95).setDepth(p.y).setAlpha(0.85);
   }
 
   if (opts.ambient !== false) addAmbience(scene);

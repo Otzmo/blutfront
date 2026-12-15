@@ -66,28 +66,41 @@ export function emptyTerrain(): TerrainId[] {
   return new Array(GRID * GRID).fill(T_PLAIN);
 }
 
-/** Gelände einer Welle: vier zufällige 3×3-Stücke aus Wald, Sumpf, Hügel und Ruinen, ohne Überlappung. */
+/** Gelände einer Welle: vier zufällige 3×3-Stücke aus Wald, Sumpf, Hügel und Ruinen.
+ *  Zwischen zwei Stücken liegen immer mindestens zwei freie Felder. */
 export const TERRAIN_PIECES = 4;
 export const PIECE_SIZE = 3;
+export const PIECE_GAP = 2;
 
 export function generateTerrain(seed: number, wave: number): TerrainId[] {
   const rng = new Rng(hashInts(seed, wave, 0x7e44a1));
-  const t = emptyTerrain();
   const kinds: TerrainId[] = [T_FOREST, T_SWAMP, T_HILL, T_RUINS];
   const weights = [4, 3, 3, 3];
   const span = GRID - PIECE_SIZE + 1;
-  let placed = 0;
-  for (let tries = 0; placed < TERRAIN_PIECES && tries < 200; tries++) {
-    const x0 = rng.int(span);
-    const y0 = rng.int(span);
-    let free = true;
-    for (let y = y0; y < y0 + PIECE_SIZE && free; y++) {
-      for (let x = x0; x < x0 + PIECE_SIZE; x++) if (t[y * GRID + x] !== T_PLAIN) { free = false; break; }
+  let t = emptyTerrain();
+  for (let attempt = 0; attempt < 50; attempt++) {
+    t = emptyTerrain();
+    const pieces: [number, number][] = [];
+    for (let n = 0; n < TERRAIN_PIECES; n++) {
+      // alle Ecken, die genug Abstand zu den bisherigen Stücken haben
+      const free: [number, number][] = [];
+      for (let y0 = 0; y0 < span; y0++) {
+        for (let x0 = 0; x0 < span; x0++) {
+          const ok = pieces.every(([px, py]) =>
+            x0 >= px + PIECE_SIZE + PIECE_GAP || px >= x0 + PIECE_SIZE + PIECE_GAP
+            || y0 >= py + PIECE_SIZE + PIECE_GAP || py >= y0 + PIECE_SIZE + PIECE_GAP);
+          if (ok) free.push([x0, y0]);
+        }
+      }
+      if (free.length === 0) break;
+      pieces.push(free[rng.int(free.length)]);
     }
-    if (!free) continue;
-    const kind = rng.weighted(kinds, weights);
-    for (let y = y0; y < y0 + PIECE_SIZE; y++) for (let x = x0; x < x0 + PIECE_SIZE; x++) t[y * GRID + x] = kind;
-    placed++;
+    if (pieces.length < TERRAIN_PIECES) continue;
+    for (const [x0, y0] of pieces) {
+      const kind = rng.weighted(kinds, weights);
+      for (let y = y0; y < y0 + PIECE_SIZE; y++) for (let x = x0; x < x0 + PIECE_SIZE; x++) t[y * GRID + x] = kind;
+    }
+    break;
   }
   return t;
 }
