@@ -1,0 +1,107 @@
+import Phaser from 'phaser';
+import { DEPTH_UI } from './field';
+
+export const FONT_TITLE = 'Cinzel, Georgia, serif';
+export const FONT_BODY = '"EB Garamond", Georgia, serif';
+
+export const COLOR = {
+  gold: '#c9a45c',
+  goldHex: 0xc9a45c,
+  blood: '#b3241b',
+  bloodHex: 0x8a1a12,
+  text: '#d8cdb8',
+  dim: '#8a8070',
+  panel: 0x120e0e,
+  panelEdge: 0x5a4630,
+  good: '#7fbf5a',
+  bad: '#d0483a',
+};
+
+export function text(
+  scene: Phaser.Scene, x: number, y: number, str: string,
+  size = 18, color = COLOR.text, opts: Partial<Phaser.Types.GameObjects.Text.TextStyle> = {},
+) {
+  return scene.add.text(x, y, str, {
+    fontFamily: FONT_BODY,
+    fontSize: `${size}px`,
+    color,
+    ...opts,
+  }).setDepth(DEPTH_UI + 2);
+}
+
+export function title(scene: Phaser.Scene, x: number, y: number, str: string, size = 28, color = COLOR.gold) {
+  return scene.add.text(x, y, str, {
+    fontFamily: FONT_TITLE,
+    fontSize: `${size}px`,
+    fontStyle: '700',
+    color,
+    stroke: '#050303',
+    strokeThickness: Math.max(3, size / 8),
+    shadow: { offsetX: 0, offsetY: 2, color: '#000', blur: 8, fill: true },
+  }).setDepth(DEPTH_UI + 2);
+}
+
+export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: number, alpha = 0.88) {
+  const g = scene.add.graphics().setDepth(DEPTH_UI);
+  g.fillStyle(COLOR.panel, alpha);
+  g.fillRoundedRect(x, y, w, h, 6);
+  g.lineStyle(2, COLOR.panelEdge, 1);
+  g.strokeRoundedRect(x, y, w, h, 6);
+  g.lineStyle(1, 0x2a2018, 1);
+  g.strokeRoundedRect(x + 4, y + 4, w - 8, h - 8, 4);
+  return g;
+}
+
+export interface Button {
+  container: Phaser.GameObjects.Container;
+  setEnabled(v: boolean): void;
+  setLabel(s: string): void;
+  setActive(v: boolean): void;
+}
+
+export function button(
+  scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string,
+  onClick: () => void, opts: { primary?: boolean; size?: number } = {},
+): Button {
+  const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
+  const g = scene.add.graphics();
+  const t = scene.add.text(0, 0, label, {
+    fontFamily: FONT_TITLE,
+    fontSize: `${opts.size ?? 17}px`,
+    fontStyle: '700',
+    color: opts.primary ? '#f0d9a8' : COLOR.text,
+    stroke: '#000',
+    strokeThickness: 3,
+  }).setOrigin(0.5);
+  c.add([g, t]);
+  let enabled = true;
+  let hover = false;
+  let active = false;
+  const draw = () => {
+    g.clear();
+    const base = opts.primary ? 0x5a1410 : 0x1e1816;
+    const fill = !enabled ? 0x141010 : hover ? (opts.primary ? 0x7a1c14 : 0x2e2420) : active ? 0x3a2a1a : base;
+    g.fillStyle(fill, 0.95);
+    g.fillRoundedRect(-w / 2, -h / 2, w, h, 5);
+    g.lineStyle(2, !enabled ? 0x3a3028 : hover || active ? 0xd8b46a : COLOR.panelEdge, 1);
+    g.strokeRoundedRect(-w / 2, -h / 2, w, h, 5);
+    t.setAlpha(enabled ? 1 : 0.4);
+  };
+  draw();
+  const zone = scene.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
+  c.add(zone);
+  zone.on('pointerover', () => { hover = true; draw(); });
+  zone.on('pointerout', () => { hover = false; draw(); });
+  zone.on('pointerup', () => { if (enabled) onClick(); });
+  return {
+    container: c,
+    setEnabled(v) { enabled = v; draw(); },
+    setLabel(s) { t.setText(s); },
+    setActive(v) { active = v; draw(); },
+  };
+}
+
+export function fadeTo(scene: Phaser.Scene, key: string, data?: object) {
+  scene.cameras.main.fadeOut(250, 0, 0, 0);
+  scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
+}
