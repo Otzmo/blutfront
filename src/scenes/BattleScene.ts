@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, panel, text, title, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, panel, soundButton, text, title, type Button } from '../gfx/ui';
 import { unitImage } from '../gfx/units';
 import { simulate } from '../sim/simulate';
 import {
@@ -78,6 +78,7 @@ export class BattleScene extends Phaser.Scene {
     const setup: BattleSetup = { seed: battleSeed(run), sides: [placements(run), wave.squads] };
 
     title(this, 24, 16, `Welle ${run.wave}`, 26);
+    soundButton(this, 190, 32, 28);
     text(this, 26, 54, wave.name, 18, wave.boss ? COLOR.bad : COLOR.dim, { fontFamily: 'Cinzel, serif' });
     this.loading = title(this, W / 2, H / 2, 'Die Heere formieren sich …', 30, COLOR.text).setOrigin(0.5);
     this.createEmitters();

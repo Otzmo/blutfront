@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { drawField } from '../gfx/field';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, text, title } from '../gfx/ui';
+import { button, COLOR, fadeTo, text, title, soundButton } from '../gfx/ui';
 import { FACTION_NAMES, type Faction } from '../sim/units';
 import { loadProfile, MAX_DIFFICULTY, TOTAL_WAVES } from '../game/run';
 import { DIFFICULTY_NAMES } from './MenuScene';
@@ -12,6 +12,7 @@ export class EndScene extends Phaser.Scene {
 
   create(data: { victory: boolean; wave: number; faction: Faction; difficulty?: number }) {
     sfx.music('menu');
+    soundButton(this, 32, 32);
     this.cameras.main.fadeIn(500, 0, 0, 0);
     drawField(this, { dim: 0.65 });
     const profile = loadProfile();

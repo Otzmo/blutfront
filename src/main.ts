@@ -40,12 +40,7 @@ async function start() {
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);
 
-  const muteBtn = document.getElementById('mute') as HTMLButtonElement | null;
-  const refreshMute = () => { if (muteBtn) muteBtn.textContent = sfx.muted ? '🔇' : '🔊'; };
-  const toggleMute = () => { sfx.unlock(); sfx.setMuted(!sfx.muted); refreshMute(); };
-  muteBtn?.addEventListener('click', toggleMute);
-  window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') toggleMute(); });
-  refreshMute();
+  window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') sfx.toggleMute(); });
 }
 
 start();

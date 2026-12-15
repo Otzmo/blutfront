@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_UI } from '../gfx/field';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, panel, text, title, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, panel, text, title, type Button, soundButton } from '../gfx/ui';
 import { squadImages } from '../gfx/units';
 import { FACTION_NAMES, FACTION_UNITS, UNITS, type Faction } from '../sim/units';
 import { autoPlace } from '../game/autoplace';
@@ -23,6 +23,7 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     sfx.music('menu');
+    soundButton(this, 32, 32);
     this.cameras.main.fadeIn(400, 0, 0, 0);
     drawField(this);
     // Zwei Heere stehen sich gegenüber

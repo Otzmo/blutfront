@@ -106,3 +106,49 @@ export function fadeTo(scene: Phaser.Scene, key: string, data?: object) {
   scene.cameras.main.fadeOut(250, 0, 0, 0);
   scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
 }
+
+/** Runder Knopf mit Lautsprecher-Symbol zum Stummschalten (Taste M wirkt ebenso). */
+export function soundButton(scene: Phaser.Scene, x: number, y: number, size = 30) {
+  const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
+  const g = scene.add.graphics();
+  c.add(g);
+  const r = size / 2;
+  let hover = false;
+  const draw = () => {
+    const muted = sfx.muted;
+    g.clear();
+    g.fillStyle(hover ? 0x2e2420 : 0x1e1816, 0.95).fillCircle(0, 0, r);
+    g.lineStyle(2, hover ? 0xd8b46a : COLOR.panelEdge, 1).strokeCircle(0, 0, r);
+    g.lineStyle(1, 0x2a2018, 1).strokeCircle(0, 0, r - 3);
+    const col = muted ? 0x8a8070 : 0xd8b46a;
+    const s = size / 30;
+    // Lautsprecher: Kasten und Trichter
+    g.fillStyle(col, 1);
+    g.fillRect(-8 * s, -3 * s, 4 * s, 6 * s);
+    g.fillTriangle(-4.5 * s, -3 * s, 1 * s, -8 * s, 1 * s, 8 * s);
+    g.fillTriangle(-4.5 * s, -3 * s, -4.5 * s, 3 * s, 1 * s, 8 * s);
+    if (muted) {
+      g.lineStyle(2.2 * s, 0xb3241b, 1);
+      g.lineBetween(4 * s, -4 * s, 10 * s, 4 * s);
+      g.lineBetween(4 * s, 4 * s, 10 * s, -4 * s);
+    } else {
+      g.lineStyle(1.8 * s, col, 1);
+      g.beginPath(); g.arc(1 * s, 0, 5 * s, -0.8, 0.8); g.strokePath();
+      g.beginPath(); g.arc(1 * s, 0, 9 * s, -0.8, 0.8); g.strokePath();
+    }
+  };
+  draw();
+  const tip = scene.add.text(0, r + 6, '', {
+    fontFamily: FONT_BODY, fontSize: '13px', color: COLOR.text, backgroundColor: '#0c0909', padding: { x: 6, y: 3 },
+  }).setOrigin(0.5, 0).setVisible(false);
+  c.add(tip);
+  const zone = scene.add.zone(0, 0, size, size).setInteractive({ useHandCursor: true });
+  c.add(zone);
+  const refreshTip = () => tip.setText(sfx.muted ? 'Ton an (M)' : 'Ton aus (M)');
+  zone.on('pointerover', () => { hover = true; refreshTip(); tip.setVisible(true); draw(); });
+  zone.on('pointerout', () => { hover = false; tip.setVisible(false); draw(); });
+  zone.on('pointerup', () => { sfx.toggleMute(); sfx.play('click'); });
+  const off = sfx.onMuteChange(() => { draw(); refreshTip(); });
+  scene.events.once('shutdown', off);
+  return c;
+}

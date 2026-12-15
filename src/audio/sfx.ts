@@ -17,6 +17,7 @@ class Sfx {
   private musicTimer: number | null = null;
   private wantMusic: 'menu' | 'battle' | null = null;
   muted = false;
+  private listeners = new Set<(muted: boolean) => void>();
 
   constructor() {
     try { this.muted = localStorage.getItem(MUTE_KEY) === '1'; } catch { /* egal */ }
@@ -50,8 +51,20 @@ class Sfx {
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => undefined);
   }
 
+  /** Meldet Änderungen am Stummschalter (z. B. für die Knöpfe in den Szenen). */
+  onMuteChange(fn: (muted: boolean) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  toggleMute() {
+    this.unlock();
+    this.setMuted(!this.muted);
+  }
+
   setMuted(m: boolean) {
     this.muted = m;
+    for (const fn of this.listeners) fn(m);
     try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch { /* egal */ }
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
   }

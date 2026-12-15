@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { cellCorners, H, screenToCell, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, panel, text, title } from '../gfx/ui';
+import { button, COLOR, fadeTo, panel, soundButton, text, title } from '../gfx/ui';
 import { squadImages } from '../gfx/units';
 import { GRID, PLAYER_ROWS, type UnitMods } from '../sim/types';
 import { FACTION_NAMES, UNITS, type UnitKind } from '../sim/units';
@@ -124,7 +124,8 @@ export class DeployScene extends Phaser.Scene {
         icon.on('pointerout', () => this.tip.setVisible(false));
       });
     }
-    button(this, 330, 40, 90, 28, 'Menü', () => fadeTo(this, 'Menu'), { size: 13 });
+    button(this, 320, 40, 90, 28, 'Menü', () => fadeTo(this, 'Menu'), { size: 13 });
+    soundButton(this, 252, 40, 28);
 
     // Gegner (oben rechts)
     panel(this, 880, 16, 384, 182);

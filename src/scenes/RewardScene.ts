@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { drawField, DEPTH_UI } from '../gfx/field';
 import { H, W } from '../gfx/iso';
-import { COLOR, fadeTo, text, title } from '../gfx/ui';
+import { COLOR, fadeTo, text, title, soundButton } from '../gfx/ui';
 import { UNITS } from '../sim/units';
 import { applyReward, rewardText, rewardTitle, rollRewards, type Reward } from '../game/rewards';
 import { autoPlace } from '../game/autoplace';
@@ -16,6 +16,7 @@ export class RewardScene extends Phaser.Scene {
 
   create() {
     sfx.music('menu');
+    soundButton(this, 32, 32);
     const run = loadRun();
     if (!run) { this.scene.start('Menu'); return; }
     if (!run.pendingRewards) { run.pendingRewards = rollRewards(run); saveRun(run); }

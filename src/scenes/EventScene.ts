@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { drawField, DEPTH_UI } from '../gfx/field';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, panel, text, title } from '../gfx/ui';
+import { button, COLOR, fadeTo, panel, text, title, soundButton } from '../gfx/ui';
 import { eventById, eventOptions } from '../game/events';
 import { autoPlace } from '../game/autoplace';
 import { loadRun, saveRun } from '../game/run';
@@ -16,6 +16,7 @@ export class EventScene extends Phaser.Scene {
 
   create() {
     sfx.music('menu');
+    soundButton(this, 32, 32);
     const run = loadRun();
     const ev = run?.pendingEvent ? eventById(run.pendingEvent) : undefined;
     if (!run || !ev) {
