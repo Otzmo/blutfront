@@ -32,10 +32,24 @@ async function start() {
     scene: [BootScene, MenuScene, DeployScene, BattleScene, EndScene],
   });
   (window as unknown as { __game: Phaser.Game }).__game = game;
-  // Handy: Adressleiste ein-/ausblenden oder Drehen ändert die sichtbare Höhe, dann neu einpassen.
-  const refit = () => game.scale.refresh();
+  // Handy: Manche Browser (z. B. iOS, In-App-Browser) melden mehr Höhe, als sichtbar ist.
+  // Darum den wirklich sichtbaren Bereich messen und das Spiel genau dort einpassen.
+  const box = document.getElementById('game')!;
+  const refit = () => {
+    const vv = window.visualViewport;
+    const w = Math.round(vv?.width ?? window.innerWidth);
+    const h = Math.round(Math.min(vv?.height ?? window.innerHeight, window.innerHeight));
+    box.style.width = `${w}px`;
+    box.style.height = `${h}px`;
+    box.style.top = `${Math.round(vv?.offsetTop ?? 0)}px`;
+    box.style.left = `${Math.round(vv?.offsetLeft ?? 0)}px`;
+    game.scale.refresh();
+  };
+  refit();
   window.visualViewport?.addEventListener('resize', refit);
-  window.addEventListener('orientationchange', () => setTimeout(refit, 300));
+  window.visualViewport?.addEventListener('scroll', refit);
+  window.addEventListener('resize', refit);
+  window.addEventListener('orientationchange', () => { refit(); setTimeout(refit, 300); setTimeout(refit, 800); });
 
   // Audio darf erst nach einer Nutzeraktion starten.
   const unlock = () => sfx.unlock();
