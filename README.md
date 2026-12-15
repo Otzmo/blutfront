@@ -1,7 +1,7 @@
 # Blutfront
 
 Ein Auto-Battler mit Roguelike-Elementen für den Browser, im Dark-Fantasy-Stil: Menschen gegen Orks.
-Im Feldlager wirbst du mit Gold Fußtruppen, Reiter und Kriegsgerät an und rüstest jeden Trupp mit Nahkampfwaffe, optionaler Fernkampfwaffe und Rüstung aus.
+Im Feldlager wirbst du mit Gold Fußtruppen, Reiter und Kriegsgerät an und rüstest jeden Trupp mit Nahkampfwaffe, optionaler Fernkampfwaffe, Rüstung und wahlweise Schild oder Zweitwaffe aus.
 Wird ein Schützentrupp im Nahkampf angegriffen, wechselt der ganze Trupp auf seine Nahkampfwaffe.
 Danach stellst du das Heer auf einem Raster auf, und die Einheiten kämpfen selbstständig.
 Jedem Trupp kannst du vorher Befehle geben: welche Feinde er zuerst angreift (bevorzugt oder „nur dieses Ziel“) und wie er sich bewegt (vorrücken, halten mit oder ohne Verfolgen, abwarten 5/10/15 s oder bis ein Feind nah ist, Flanke, auf Reichweite bleiben). Ein Pfeil auf dem Feld zeigt, was der gewählte Trupp vorhat.

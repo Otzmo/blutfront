@@ -2,8 +2,8 @@
 import { hashInts, randomSeed } from '../sim/rng';
 import { DEFAULT_GROUP, DEFAULT_ORDERS, GRID, MAX_GROUPS, PLAYER_ROWS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import {
-  ARMORS, BASES, RANGED_ORDER, WEAPON_ORDER, WEAPONS, defaultLoadout, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund,
-  type ArmorId, type BaseType, type Faction, type Loadout, type WeaponId,
+  BASES, defaultLoadout, fitExtras, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund,
+  type BaseType, type Faction, type Loadout,
 } from '../sim/units';
 
 export const START_GOLD = 500;
@@ -79,48 +79,28 @@ export function duplicate(run: RunState, src: Squad): Squad | null {
   return sq;
 }
 
-/** Preis für den Wechsel auf eine andere Waffe (neue Waffe minus halber Wert der alten). */
-export function weaponChangeCost(sq: Squad, weapon: WeaponId): number {
-  return WEAPONS[weapon].cost - refund(WEAPONS[sq.unit.weapon].cost);
+/** Neue Ausrüstung: Schild und Zweitwaffe fallen weg, wenn sie nicht mehr passen. */
+export function nextLoadout(sq: Squad, change: Partial<Loadout>): Loadout {
+  const l: Loadout = { ...sq.unit, ...change };
+  // Schild und Zweitwaffe schließen sich aus: das zuletzt gewählte gilt.
+  if (change.shield) delete l.offhand;
+  if (change.offhand) delete l.shield;
+  for (const k of ['ranged', 'offhand', 'shield'] as const) if (l[k] === undefined || l[k] === null || l[k] === false) delete l[k];
+  return fitExtras(l);
 }
 
-export function armorChangeCost(sq: Squad, armor: ArmorId): number {
-  const b = sq.unit.base;
-  return ARMORS[armor].cost[b] - refund(ARMORS[sq.unit.armor].cost[b]);
+/** Preis eines Umrüstens: neuer Preis minus Erstattung des alten. */
+export function changeCost(sq: Squad, change: Partial<Loadout>): number {
+  return loadoutCost(nextLoadout(sq, change)) - refund(loadoutCost(sq.unit));
 }
 
-/** Preis für eine andere (oder keine) Fernkampfwaffe. */
-export function rangedChangeCost(sq: Squad, ranged: WeaponId | null): number {
-  return (ranged ? WEAPONS[ranged].cost : 0) - refund(sq.unit.ranged ? WEAPONS[sq.unit.ranged].cost : 0);
-}
-
-export function changeRanged(run: RunState, sq: Squad, ranged: WeaponId | null): boolean {
-  if ((ranged ?? undefined) === sq.unit.ranged) return false;
-  if (ranged && !RANGED_ORDER[sq.unit.base].includes(ranged)) return false;
-  const cost = rangedChangeCost(sq, ranged);
+export function changeLoadout(run: RunState, sq: Squad, change: Partial<Loadout>): boolean {
+  const next = nextLoadout(sq, change);
+  if (sameLoadout(next, sq.unit) || !isValidLoadout(next)) return false;
+  const cost = changeCost(sq, change);
   if (run.gold < cost) return false;
   run.gold -= cost;
-  const unit = { ...sq.unit };
-  if (ranged) unit.ranged = ranged; else delete unit.ranged;
-  sq.unit = unit;
-  return true;
-}
-
-export function changeWeapon(run: RunState, sq: Squad, weapon: WeaponId): boolean {
-  if (weapon === sq.unit.weapon || !WEAPON_ORDER[sq.unit.base].includes(weapon)) return false;
-  const cost = weaponChangeCost(sq, weapon);
-  if (run.gold < cost) return false;
-  run.gold -= cost;
-  sq.unit = { ...sq.unit, weapon };
-  return true;
-}
-
-export function changeArmor(run: RunState, sq: Squad, armor: ArmorId): boolean {
-  if (armor === sq.unit.armor) return false;
-  const cost = armorChangeCost(sq, armor);
-  if (run.gold < cost) return false;
-  run.gold -= cost;
-  sq.unit = { ...sq.unit, armor };
+  sq.unit = next;
   return true;
 }
 
@@ -227,7 +207,8 @@ export function setOrders(run: RunState, squad: Squad, orders: Orders, scope: 'o
 }
 
 export function sameLoadout(a: Loadout, b: Loadout): boolean {
-  return a.base === b.base && a.weapon === b.weapon && a.ranged === b.ranged && a.armor === b.armor;
+  return a.base === b.base && a.weapon === b.weapon && a.ranged === b.ranged && a.armor === b.armor
+    && !!a.shield === !!b.shield && a.offhand === b.offhand;
 }
 
 export function battleSeed(run: RunState): number {

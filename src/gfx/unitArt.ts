@@ -2,7 +2,6 @@
 // Texturen werden erst bei Bedarf gezeichnet (ensureUnitTexture).
 import Phaser from 'phaser';
 import type { ArmorId, Faction, Loadout, WeaponId } from '../sim/units';
-import { hasPavise } from '../sim/units';
 
 type Ctx = CanvasRenderingContext2D;
 const OUT = '#09080a';
@@ -214,17 +213,27 @@ function shield(ctx: Ctx, P: Pal, x: number, y: number) {
   }
 }
 
-function pavise(ctx: Ctx, P: Pal) {
-  const x = 30;
-  poly(ctx, [x, 24, x + 13, 22, x + 14, 58, x + 1, 59], grad(ctx, x, 22, x + 14, 59, P.orc ? '#4a3a28' : P.cloth, P.orc ? '#201810' : P.clothD));
-  line(ctx, x + 7, 25, x + 7.5, 57, P.orc ? P.bone : P.trim, 1.5, false);
-  if (P.orc) {
-    ell(ctx, x + 7, 36, 3.5, 3, P.bone, 1);
-    ell(ctx, x + 6, 36, 0.8, 0.8, '#111', 0);
-    ell(ctx, x + 8, 36, 0.8, 0.8, '#111', 0);
-  } else {
-    line(ctx, x + 3, 33, x + 11, 33, P.trim, 1.5, false);
-  }
+/** Zweitwaffe in der freien Hand (links vor dem Körper). */
+function offWeapon(ctx: Ctx, P: Pal, w: WeaponId, x: number, y: number, a: number) {
+  rot(ctx, x, y, -a * 0.5, () => {
+    switch (w) {
+      case 'axt':
+      case 'saebel':
+        line(ctx, x, y + 2, x - 3, y - 12, P.wood, 2);
+        if (w === 'axt') poly(ctx, [x - 3, y - 12, x - 9, y - 14, x - 9, y - 6, x - 3, y - 8], P.metal, 1);
+        else line(ctx, x - 3, y - 4, x - 6, y - 16, P.metalL, 2);
+        break;
+      case 'speer':
+      case 'lanze':
+        line(ctx, x + 2, y + 10, x - 4, y - 18, P.wood, 2);
+        poly(ctx, [x - 4, y - 23, x - 2, y - 17, x - 6.5, y - 17.5], P.metalL, 1);
+        break;
+      default: // Kurzschwert, Schwert
+        line(ctx, x, y + 1, x - 3, w === 'schwert' ? y - 16 : y - 12, P.metalL, 2.2);
+        line(ctx, x - 3, y - 1, x + 3, y, P.woodD, 1.8, false);
+    }
+    ell(ctx, x, y + 1, 2.8, 2.8, P.skin, 1.5);
+  });
 }
 
 function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
@@ -369,12 +378,11 @@ function drawFoot(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
   if (!P.orc && l.armor !== 'schwer' && l.ranged === 'armbrust') {
     poly(ctx, [12, 26, 22, 26, 19, 52, 10, 49], grad(ctx, 10, 26, 22, 52, P.cloth, P.clothD)); // Umhang
   }
-  const shielded = !l.ranged && (l.weapon === 'schwert' || l.weapon === 'speer');
   footTorso(ctx, P, l.armor);
   footHead(ctx, P, l.armor);
-  if (shielded) shield(ctx, P, 14, 38);
+  if (l.shield) shield(ctx, P, 14, 38);
+  if (l.offhand && !l.ranged) offWeapon(ctx, P, l.offhand, 14, 40, p.a);
   footWeapon(ctx, P, l.ranged ?? l.weapon, p.a);
-  if (hasPavise(l)) pavise(ctx, P);
 }
 
 // ---------------- Reiter ----------------
@@ -508,6 +516,8 @@ function drawRider(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
   mount(ctx, P, l.armor, p.s, p.a);
   if (l.ranged && l.weapon === 'lanze') { line(ctx, 30, 40, 22, 2, P.wood, 2); poly(ctx, [22, -3, 24.5, 3, 19.5, 3], P.metalL, 1); }
   rider(ctx, P, l.armor);
+  if (l.shield) shield(ctx, P, P.orc ? 27 : 28, 26);
+  if (l.offhand && !l.ranged) offWeapon(ctx, P, l.offhand, 29, 28, p.a);
   if (l.ranged && l.weapon === 'saebel') line(ctx, 30, 34, 24, 44, P.metal, 2);
   riderWeapon(ctx, P, l.ranged ?? l.weapon, p.a);
 }
@@ -654,7 +664,8 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
 
 // ---------------- Texturen ----------------
 export function unitTextureKey(faction: Faction, l: Loadout): string {
-  return `u_${faction}_${l.weapon}${l.ranged ? `+${l.ranged}` : ''}_${l.armor}`;
+  const extra = l.shield ? '+schild' : l.offhand ? `+2${l.offhand}` : '';
+  return `u_${faction}_${l.weapon}${extra}${l.ranged ? `+${l.ranged}` : ''}_${l.armor}`;
 }
 
 const SIZE: Record<Loadout['base'], [number, number]> = { fuss: [48, 64], reiter: [72, 64], geraet: [80, 64] };
