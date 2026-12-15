@@ -1,7 +1,7 @@
-import '@fontsource/cinzel/700.css';
-import '@fontsource/cinzel/900.css';
-import '@fontsource/eb-garamond/400.css';
-import '@fontsource/eb-garamond/600.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-900.css';
+import '@fontsource/eb-garamond/latin-400.css';
+import '@fontsource/eb-garamond/latin-600.css';
 import Phaser from 'phaser';
 import { H, W } from './gfx/iso';
 import { BootScene } from './scenes/BootScene';
