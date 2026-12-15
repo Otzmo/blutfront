@@ -2,7 +2,7 @@
 
 Ein Auto-Battler mit Roguelike-Elementen für den Browser, im Dark-Fantasy-Stil: Menschen gegen Orks.
 Im Feldlager wirbst du mit Gold Fußtruppen, Reiter und Kriegsgerät an und rüstest jeden Trupp mit Nahkampfwaffe, optionaler Fernkampfwaffe und Rüstung aus.
-Schützen wechseln auf ihre Nahkampfwaffe, sobald sie im Nahkampf angegriffen werden.
+Wird ein Schützentrupp im Nahkampf angegriffen, wechselt der ganze Trupp auf seine Nahkampfwaffe.
 Danach stellst du das Heer auf einem Raster auf, und die Einheiten kämpfen selbstständig.
 Jedem Trupp kannst du vorher Befehle geben: welche Feinde er zuerst angreift (streng oder bevorzugt) und wie er sich bewegt (vorrücken, halten, warten, Hinterhalt, Abstand halten, Flanke, Stellung halten).
 Die Wellen gehen endlos weiter. Jeder Sieg bringt Gold, der Gegner wird jede Welle etwas stärker,

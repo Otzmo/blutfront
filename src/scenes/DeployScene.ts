@@ -361,7 +361,7 @@ export class DeployScene extends Phaser.Scene {
 
     // Fernkampfwaffe (optional)
     if (rangedList.length) {
-      heading('Fernkampfwaffe', 'Wechsel zur Nahkampfwaffe, wenn angegriffen');
+      heading('Fernkampfwaffe', 'im Nahkampf wechselt der ganze Trupp');
       grid(rangedList, (rid, bx, by) => {
         const cur = (rid ?? undefined) === l.ranged;
         const cost = rangedChangeCost(sq, rid);

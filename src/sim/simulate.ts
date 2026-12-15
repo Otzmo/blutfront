@@ -136,8 +136,12 @@ export function simulate(setup: BattleSetup): BattleResult {
   const cd = new Int32Array(n);
   const moveTicks = new Int32Array(n);
   const alive = new Uint8Array(n).fill(1);
-  /** Schützen: Nahkampf-Angreifer, gegen den gerade mit der Nahkampfwaffe gekämpft wird (-1 = keiner). */
-  const meleeBy = new Int32Array(n).fill(-1);
+  /** Trupps mit Zweitwaffe, die gerade mit der Nahkampfwaffe kämpfen. */
+  const sqMelee = new Uint8Array(squadIndex);
+  /** Trupp hatte in diesem Tick Feindkontakt (Feind näher als 1 Feld oder im Nahkampf getroffen). */
+  const sqEngaged = new Uint8Array(squadIndex);
+  /** Figur kämpfte im letzten Tick mit der Nahkampfwaffe (für sofortige Zielwahl beim Wechsel). */
+  const wasClose = new Uint8Array(n);
   const homeX = Int32Array.from(xs);
   const homeY = Int32Array.from(ys);
   /** Flanke: 0 = seitwärts, 1 = am Rand vorrücken, 2 = normal angreifen. */
@@ -165,8 +169,8 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   const hit = (attacker: number, victim: number, dmg: number, melee = false) => {
     dmgAcc[victim] += dmg;
-    // Wer im Nahkampf angegriffen wird, wechselt auf die Nahkampfwaffe.
-    if (melee && defs[victim].melee && meleeBy[victim] < 0) meleeBy[victim] = attacker;
+    // Wird ein Teil des Trupps im Nahkampf angegriffen, wechselt der ganze Trupp auf die Nahkampfwaffe.
+    if (melee && defs[victim].melee) { sqMelee[squadOf[victim]] = 1; sqEngaged[squadOf[victim]] = 1; }
     squadInfo[squadOf[attacker]].dealt += dmg;
     squadInfo[squadOf[victim]].taken += dmg;
     lastHit[victim] = attacker;
@@ -209,6 +213,21 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   const findTarget = (i: number) => {
     const def = defs[i];
+    if (def.melee && sqMelee[squadOf[i]]) {
+      // Nahkampf: nächster Feind, ohne Zielbefehl.
+      let best = -1;
+      let bestD = Infinity;
+      for (let j = 0; j < n; j++) {
+        if (!alive[j] || sides[j] === sides[i]) continue;
+        const dx = xs[j] - xs[i];
+        const dy = ys[j] - ys[i];
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD) { bestD = d2; best = j; }
+      }
+      target[i] = best;
+      retarget[i] = 6 + (i % 4);
+      return;
+    }
     const order = ordT[i];
     let onlyMatch = false;
     if (ordStrict[i] && order !== TO_VERWUNDET) {
@@ -259,6 +278,11 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   for (t = 1; t <= MAX_TICKS; t++) {
     dmgAcc.fill(0);
+    // Kein Feind mehr näher als 1 Feld: Trupp greift wieder zur Fernkampfwaffe.
+    for (let q = 0; q < squadIndex; q++) {
+      if (!sqEngaged[q]) sqMelee[q] = 0;
+      sqEngaged[q] = 0;
+    }
 
     // ---------- Phase A: Ziele, Bewegung, Angriffe einplanen ----------
     for (let i = 0; i < n; i++) {
@@ -266,20 +290,16 @@ export function simulate(setup: BattleSetup): BattleResult {
       const def = defs[i];
       if (cd[i] > 0) cd[i]--;
       retarget[i]--;
+      const close = def.melee !== null && sqMelee[squadOf[i]] === 1;
+      if (close !== (wasClose[i] === 1)) { wasClose[i] = close ? 1 : 0; retarget[i] = 0; }
       if (target[i] < 0 || !alive[target[i]] || retarget[i] <= 0) findTarget(i);
-      let tg = target[i];
-      // Im Nahkampf angegriffen: mit der Nahkampfwaffe gegen den Angreifer, solange er näher als 1 Feld ist.
-      let close = false;
-      const mb = meleeBy[i];
-      if (mb >= 0) {
-        if (alive[mb]) {
-          const ax = xs[mb] - xs[i];
-          const ay = ys[mb] - ys[i];
-          if (isqrt(ax * ax + ay * ay) - def.radius - defs[mb].radius <= MELEE_SWITCH) { close = true; tg = mb; }
-          else meleeBy[i] = -1;
-        } else meleeBy[i] = -1;
-      }
+      const tg = target[i];
       if (tg < 0) continue;
+      if (close) {
+        const ax = xs[tg] - xs[i];
+        const ay = ys[tg] - ys[i];
+        if (isqrt(ax * ax + ay * ay) - def.radius - defs[tg].radius <= MELEE_SWITCH) sqEngaged[squadOf[i]] = 1;
+      }
       const atk = close ? def.melee! : def;
 
       const here = TERRAIN[terrainAt(xs[i], ys[i])];
