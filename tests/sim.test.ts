@@ -193,7 +193,7 @@ describe('Schild und Zweitwaffe', () => {
     expect(u.unitDef({ base: 'fuss', weapon: 'schwert', offhand: 'schwert', armor: 'leicht' }).bonusVs).toEqual({});
     expect(u.unitDef({ base: 'fuss', weapon: 'speer', offhand: 'speer', armor: 'leicht' }).bonusVs).toEqual({ reiter: 150 });
     expect(u.loadoutCost({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' }))
-      .toBe(u.loadoutCost({ base: 'fuss', weapon: 'axt', armor: 'leicht' }) + 15);
+      .toBe(u.loadoutCost({ base: 'fuss', weapon: 'axt', armor: 'leicht' }) + 30);
     expect(u.isValidLoadout({ base: 'reiter', weapon: 'saebel', ranged: 'reiterbogen', armor: 'leicht', shield: true })).toBe(false);
     expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht', shield: true })).toBe(false);
     expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', ranged: 'schleuder', armor: 'leicht', shield: true })).toBe(true);

@@ -119,35 +119,35 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   // ---- Fußtruppen, Nahkampf ----
   axt: W({ id: 'axt', base: 'fuss', name: 'Axt', desc: 'Wuchtige Hiebe. Bonus gegen Fußtruppen.', cost: 25, damage: 17, cooldown: 20, range: 200, bonusVs: { fuss: 125 }, role: 'nahkampf' }),
   schwert: W({ id: 'schwert', base: 'fuss', name: 'Schwert', desc: 'Standardwaffe ohne Bonus.', cost: 0, damage: 13, cooldown: 20, range: 200, role: 'nahkampf' }),
-  speer: W({ id: 'speer', base: 'fuss', name: 'Speer', desc: 'Hält Reiter auf Abstand.', cost: 25, damage: 11, cooldown: 20, range: 320, bonusVs: { reiter: 125 }, role: 'nahkampf' }),
+  speer: W({ id: 'speer', base: 'fuss', name: 'Speer', desc: 'Hält Reiter auf Abstand.', cost: 10, damage: 13, cooldown: 20, range: 320, bonusVs: { reiter: 125 }, role: 'nahkampf' }),
   // ---- Fußtruppen, Fernkampf ----
   schleuder: W({ id: 'schleuder', base: 'fuss', name: 'Schleuder', desc: 'Sehr billig. Steinhagel gegen leicht gerüstete Ziele.', cost: 10, damage: 9, cooldown: 28, range: 5200, projectile: 'stone', projSpeed: 380, role: 'fernkampf' }),
   langbogen: W({ id: 'langbogen', base: 'fuss', name: 'Bogen', desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.', cost: 45, damage: 14, cooldown: 30, range: 8500, projectile: 'arrow', projSpeed: 440, bonusVs: { fuss: 125 }, twoHanded: true, role: 'fernkampf' }),
   armbrust: W({ id: 'armbrust', base: 'fuss', name: 'Armbrust', desc: 'Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer.', cost: 40, damage: 26, cooldown: 46, range: 7000, projectile: 'bolt', projSpeed: 480, bonusVs: { reiter: 125 }, twoHanded: true, role: 'fernkampf' }),
   // ---- Reiter ----
   saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 20, damage: 30, cooldown: 18, range: 200, charge: 160, speedPct: 108, hunter: true, role: 'kavallerie' }),
-  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Schwere Stöße mit viel mehr Schaden als der Säbel.', cost: 30, damage: 60, cooldown: 24, range: 300, role: 'kavallerie' }),
+  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Schwere Stöße mit viel mehr Schaden als der Säbel.', cost: 30, damage: 45, cooldown: 24, range: 300, role: 'kavallerie' }),
   reiterbogen: W({ id: 'reiterbogen', base: 'reiter', name: 'Reiterbogen', desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.', cost: 20, damage: 19, cooldown: 26, range: 6000, projectile: 'arrow', projSpeed: 420, kite: true, twoHanded: true, move: 'weicht Nahkämpfern aus und schießt im Zurückreiten weiter', role: 'kavallerie' }),
   reiterarmbrust: W({ id: 'reiterarmbrust', base: 'reiter', name: 'Reiterarmbrust', desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.', cost: 30, damage: 50, cooldown: 42, range: 6500, projectile: 'bolt', projSpeed: 480, twoHanded: true, move: 'reitet auf Schussweite heran und bleibt dann stehen', role: 'kavallerie' }),
   // ---- Kriegsgerät ----
   steinschleuder: W({
     id: 'steinschleuder', base: 'geraet', name: 'Steinschleuder', desc: 'Größte Reichweite. Felsbrocken mit großem Flächenschaden, trifft aber keine nahen Ziele.',
-    cost: 190, damage: 75, cooldown: 110, range: 13000, minRange: 3500, projectile: 'boulder', projSpeed: 260, splash: 1300,
+    cost: 130, damage: 75, cooldown: 110, range: 13000, minRange: 3500, projectile: 'boulder', projSpeed: 260, splash: 1300,
     hp: 260, speed: 25, armor: 1, radius: 520, role: 'schwer',
   }),
   speerschleuder: W({
     id: 'speerschleuder', base: 'geraet', name: 'Speerschleuder', desc: 'Riesige Bolzen, die eine ganze Reihe durchschlagen.',
-    cost: 170, damage: 55, cooldown: 70, range: 10000, minRange: 1500, projectile: 'ballbolt', projSpeed: 560, pierce: 4500,
+    cost: 120, damage: 55, cooldown: 70, range: 10000, minRange: 1500, projectile: 'ballbolt', projSpeed: 560, pierce: 4500,
     hp: 230, speed: 30, armor: 1, radius: 480, role: 'schwer',
   }),
   kriegswagen: W({
     id: 'kriegswagen', base: 'geraet', name: 'Kriegswagen', desc: 'Rollende Festung mit viel Leben. Schützen feuern von der Brüstung.',
-    cost: 200, damage: 15, cooldown: 14, range: 5500, projectile: 'bolt', projSpeed: 460,
+    cost: 140, damage: 15, cooldown: 14, range: 5500, projectile: 'bolt', projSpeed: 460,
     hp: 900, speed: 30, armor: 3, radius: 650, role: 'nahkampf',
   }),
   streitwagen: W({
     id: 'streitwagen', base: 'geraet', name: 'Streitwagen', desc: 'Schneller Wagen mit Sicheln. Sein Ansturm trifft alle Gegner im Umkreis.',
-    cost: 190, damage: 30, cooldown: 22, range: 300, charge: 250, breakthrough: 900,
+    cost: 130, damage: 30, cooldown: 22, range: 300, charge: 250, breakthrough: 900,
     hp: 520, speed: 140, armor: 2, radius: 600, role: 'kavallerie',
   }),
 };
@@ -191,7 +191,7 @@ export interface ArmorDef {
 
 export const ARMORS: Record<ArmorId, ArmorDef> = {
   leicht: { id: 'leicht', name: 'Leicht', armor: 0, speedPct: 105, cost: { fuss: 0, reiter: 0, geraet: 0 } },
-  mittel: { id: 'mittel', name: 'Mittel', armor: 2, speedPct: 95, cost: { fuss: 20, reiter: 30, geraet: 0 } },
+  mittel: { id: 'mittel', name: 'Mittel', armor: 2, speedPct: 95, cost: { fuss: 10, reiter: 15, geraet: 0 } },
   schwer: { id: 'schwer', name: 'Schwer', armor: 4, speedPct: 85, cost: { fuss: 45, reiter: 65, geraet: 40 } },
 };
 
@@ -208,11 +208,13 @@ export function armorLabel(base: BaseType, a: ArmorId): string {
 /** Schildpreis je Grundtyp (Kriegsgerät: keiner). */
 export const SHIELD_COST: Record<BaseType, number> = { fuss: 15, reiter: 20, geraet: 0 };
 /** Aufpreis der Zweitwaffe zusätzlich zu ihrem Waffenpreis. */
-export const OFFHAND_EXTRA = 15;
+export const OFFHAND_EXTRA = 30;
 /** Anteil des Zweitwaffen-Schadens, der zu jedem Nahkampftreffer kommt (Prozent). */
 export const OFFHAND_PCT = 50;
 /** Prozent des Fernkampfschadens, der beim Schildträger ankommt. */
 export const SHIELD_RANGED_PCT = 75;
+/** Nahkampfschaden von Fußschützen in Prozent. */
+export const ARCHER_MELEE_PCT = 50;
 
 /** Einhändige Nahkampfwaffe (Schild oder Zweitwaffe möglich). */
 export function isOneHanded(w: WeaponId): boolean {
@@ -336,7 +338,8 @@ export function unitDef(l: Loadout): UnitDef {
   // Nahkampf-Ausweichwaffe: bei Schützen die Nahkampfwaffe, bei Fernkampf-Maschinen die Mannschaft.
   const off = l.offhand ? WEAPONS[l.offhand] : undefined;
   const mAtk = attackOf(m, off);
-  const melee = r ? mAtk : l.base === 'geraet' && m.projectile !== 'none' ? attackOf(CREW) : null;
+  // Fußschützen kämpfen im Nahkampf nur mit halbem Schaden (berittene Schützen voll).
+  const melee = r ? (l.base === 'fuss' ? { ...mAtk, damage: Math.trunc(mAtk.damage * ARCHER_MELEE_PCT / 100) } : mAtk) : l.base === 'geraet' && m.projectile !== 'none' ? attackOf(CREW) : null;
   const def: UnitDef = {
     base: l.base,
     weapon: w,
