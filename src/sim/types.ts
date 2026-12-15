@@ -76,6 +76,8 @@ export interface SquadStats {
   dealt: number;
   taken: number;
   kills: number;
+  /** Befehle des Trupps (nur Spieler), zur Anzeige. */
+  orders?: Orders;
 }
 
 export interface BattleResult {

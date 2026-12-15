@@ -1,8 +1,8 @@
 // Gegnerwellen: die KI kauft mit ihrem Gold zufällig ausgerüstete Trupps.
 import { hashInts, Rng } from '../sim/rng';
 import { generateTerrain, type TerrainId } from '../sim/terrain';
-import { ENEMY_ROWS, GRID, MAX_SQUADS, type SquadPlacement } from '../sim/types';
-import { allLoadouts, loadoutCost, unitDef, type Faction, type Loadout, type Role } from '../sim/units';
+import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from '../sim/types';
+import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from '../sim/units';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 
 type Archetype = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
@@ -44,7 +44,65 @@ export function playerIncome(wave: number): number {
 
 const ALL = allLoadouts();
 
-export function generateWave(seed: number, wave: number, _faction: Faction): Wave {
+/** Anteile im gesichteten Heer des Spielers (0..100). */
+interface Scout { reiter: number; schuetzen: number; geraet: number; fuss: number; schwer: number }
+
+function scout(army: Loadout[] | undefined): Scout | null {
+  if (!army || army.length === 0) return null;
+  let total = 0;
+  const s: Scout = { reiter: 0, schuetzen: 0, geraet: 0, fuss: 0, schwer: 0 };
+  for (const l of army) {
+    const v = loadoutCost(l);
+    total += v;
+    if (l.base === 'reiter') s.reiter += v;
+    if (l.base === 'geraet') s.geraet += v;
+    if (l.base === 'fuss' && !l.ranged) s.fuss += v;
+    if (l.ranged || unitDef(l).projectile !== 'none') s.schuetzen += v;
+    if (l.armor === 'schwer') s.schwer += v;
+  }
+  for (const k of Object.keys(s) as (keyof Scout)[]) s[k] = Math.floor((s[k] * 100) / total);
+  return s;
+}
+
+/** Wie gut eine Ausrüstung gegen das gesichtete Heer passt (100 = neutral). */
+function counterWeight(l: Loadout, sc: Scout): number {
+  const d = unitDef(l);
+  const w = WEAPONS[l.weapon];
+  let k = 100;
+  if ((w.bonusVs.reiter ?? 100) >= 150 || (l.ranged && (WEAPONS[l.ranged].bonusVs.reiter ?? 100) >= 140)) k += sc.reiter * 2;
+  if (d.hunter || l.base === 'reiter') k += sc.schuetzen;
+  if (l.armor === 'schwer' && l.base === 'fuss') k += Math.floor(sc.schuetzen / 2);
+  if ((w.bonusVs.geraet ?? 100) >= 150 || d.hunter) k += sc.geraet * 2;
+  if (w.splash || (d.bonusVs.fuss ?? 100) > 100 || l.base === 'geraet' && d.splash) k += sc.fuss;
+  if (l.ranged === 'armbrust' || l.ranged === 'schwere_armbrust' || l.weapon === 'hammer') k += sc.schwer;
+  return k;
+}
+
+/** Befehle der Gegner-KI, passend zur Einheit. */
+function enemyOrders(rng: Rng, l: Loadout, wave: number): Orders | undefined {
+  if (wave < 2) return undefined;
+  const d = unitDef(l);
+  const o: Orders = { target: 'naechster', strict: false, move: 'vorruecken', wait: 10 };
+  const roll = rng.int(100);
+  if (l.base === 'geraet') {
+    if (d.projectile !== 'none') { if (roll < 40) o.target = 'fuss'; }
+    else if (roll < 50) o.move = 'flanke';
+  } else if (l.ranged) {
+    if (roll < 50) o.move = 'abstand';
+    if (rng.int(100) < 35) o.target = 'verwundet';
+  } else if (l.base === 'reiter') {
+    if (d.hunter) { o.target = 'schuetzen'; o.move = roll < 50 ? 'flanke' : 'vorruecken'; }
+    else { o.move = roll < 25 ? 'warten' : roll < 50 ? 'flanke' : 'vorruecken'; o.wait = 5; }
+  } else {
+    const w = WEAPONS[l.weapon];
+    if ((w.bonusVs.reiter ?? 100) >= 150) { o.target = 'reiter'; if (roll < 25) o.move = 'stellung'; }
+    else if ((w.bonusVs.geraet ?? 100) >= 150) o.target = 'geraet';
+    else if (roll < 10) o.move = 'hinterhalt';
+  }
+  return o.target === 'naechster' && o.move === 'vorruecken' ? undefined : o;
+}
+
+export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[]): Wave {
   const rng = new Rng(hashInts(seed, wave, 0x3a7e));
   const archetypes: Archetype[] = wave <= 2 ? ['horde', 'schuetzen', 'gemischt'] : ['horde', 'schuetzen', 'sturm', 'gemischt', 'geschuetz'];
   const arch = rng.pick(archetypes);
@@ -54,6 +112,9 @@ export function generateWave(seed: number, wave: number, _faction: Faction): Wav
   const targetCost = Math.min(280, Math.max(70 + wave * 9, Math.floor(budget / MAX_SQUADS)));
   const maxMachines = wave < 3 ? 0 : 1 + Math.floor(wave / 5);
   const maxSquads = MAX_SQUADS;
+  // Ab Welle 3 stellt sich der Gegner auf das zuletzt gesichtete Heer ein, später immer stärker.
+  const sc = wave >= 3 ? scout(scouted) : null;
+  const counterPct = Math.min(100, (wave - 2) * 20);
 
   const chosen: Loadout[] = [];
   let left = budget;
@@ -70,7 +131,8 @@ export function generateWave(seed: number, wave: number, _faction: Faction): Wav
     const w = avail.map((l) => {
       const c = loadoutCost(l);
       const near = Math.max(4, 100 - Math.abs(c - targetCost));
-      return weights[unitDef(l).role] * near;
+      const base = weights[unitDef(l).role] * near;
+      return sc ? Math.floor((base * (100 * (100 - counterPct) + counterWeight(l, sc) * counterPct)) / 10000) : base;
     });
     const pick = rng.weighted(avail, w);
     chosen.push(pick);
@@ -84,7 +146,10 @@ export function generateWave(seed: number, wave: number, _faction: Faction): Wav
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
-    squads: placeEnemy(rng, chosen).map((s) => (vet > 0 ? { ...s, vet } : s)),
+    squads: placeEnemy(rng, chosen).map((s) => {
+      const orders = enemyOrders(rng, s.unit, wave);
+      return { ...s, ...(vet > 0 ? { vet } : {}), ...(orders ? { orders } : {}) };
+    }),
     terrain: generateTerrain(seed, wave),
   };
 }
@@ -141,5 +206,5 @@ function placeEnemy(rng: Rng, units: Loadout[]): SquadPlacement[] {
 
 /** Die Welle, gegen die der Feldzug als Nächstes kämpft. */
 export function currentWave(run: RunState): Wave {
-  return generateWave(run.seed, run.wave, run.enemyFaction);
+  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted);
 }

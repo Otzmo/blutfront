@@ -60,6 +60,15 @@ export interface Button {
   setActive(v: boolean): void;
 }
 
+/** Touch: Knopf, dessen Erklärung gerade gezeigt wird (erstes Antippen erklärt, zweites löst aus). */
+let armed: { zone: Phaser.GameObjects.Zone; off: () => void } | null = null;
+
+function disarm() {
+  const a = armed;
+  armed = null;
+  if (a && a.zone.scene) a.off();
+}
+
 export function button(
   scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string,
   onClick: () => void, opts: { primary?: boolean; size?: number; onHover?: (on: boolean) => void; font?: 'title' | 'body' } = {},
@@ -91,9 +100,27 @@ export function button(
   draw();
   const zone = scene.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
   c.add(zone);
-  zone.on('pointerover', () => { hover = true; draw(); opts.onHover?.(true); });
-  zone.on('pointerout', () => { hover = false; draw(); opts.onHover?.(false); });
-  zone.on('pointerup', () => { if (enabled) { sfx.play('click'); onClick(); } });
+  zone.on('pointerover', (p: Phaser.Input.Pointer) => {
+    if (p.wasTouch) return;
+    hover = true; draw(); opts.onHover?.(true);
+  });
+  zone.on('pointerout', (p: Phaser.Input.Pointer) => {
+    if (p.wasTouch) return;
+    hover = false; draw(); opts.onHover?.(false);
+  });
+  zone.on('pointerup', (p: Phaser.Input.Pointer) => {
+    // Touch ohne Maus-Hover: erstes Antippen zeigt die Erklärung, zweites löst aus.
+    if (p.wasTouch && opts.onHover && armed?.zone !== zone) {
+      disarm();
+      armed = { zone, off: () => { hover = false; draw(); opts.onHover?.(false); } };
+      hover = true; draw(); opts.onHover(true);
+      sfx.play('click');
+      return;
+    }
+    if (armed?.zone === zone) armed = null;
+    else if (p.wasTouch) disarm();
+    if (enabled) { sfx.play('click'); onClick(); }
+  });
   return {
     container: c,
     setEnabled(v) { enabled = v; draw(); },

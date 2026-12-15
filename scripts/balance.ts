@@ -51,6 +51,7 @@ for (const faction of ['menschen', 'orks'] as Faction[]) {
       ms = Math.max(ms, performance.now() - t0);
       maxUnits = Math.max(maxUnits, res.units.length);
       if (res.winner !== 0) break;
+      run.scouted = run.squads.map((q) => q.unit);
       run.wave++;
       run.gold += GOLD_PER_WIN;
     }

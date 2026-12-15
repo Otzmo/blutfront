@@ -1,5 +1,6 @@
 // Feldlager: Trupps anwerben, ausrüsten, aufstellen. Danach in die Schlacht.
 import Phaser from 'phaser';
+import { helpButton } from '../gfx/help';
 import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { cellCenter, cellCorners, H, screenToCell, TILE_H, TILE_W, W } from '../gfx/iso';
@@ -7,8 +8,9 @@ import { button, COLOR, fadeTo, panel, soundButton, text, title, type Button } f
 import { squadImages } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
+import { orderBadge } from '../gfx/orderIcons';
 import {
-  GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, TARGET_ORDERS, type MoveOrder, type Orders, type SquadPlacement, type TargetOrder,
+  GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
@@ -21,6 +23,7 @@ import {
   rangedChangeCost, saveRun, sameLoadout, setOrders, squadOrders, weaponChangeCost, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
+import { MOVE_LABEL, ordersShort, ordersText, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL } from '../game/orderText';
 
 const BASE_LABEL: Record<BaseType, string> = { fuss: 'Fußtruppen', reiter: 'Reiter', geraet: 'Kriegsgerät' };
 
@@ -60,33 +63,6 @@ export function statLines(d: UnitDef, l: Loadout, vet = 0): string[] {
   return lines;
 }
 
-const TARGET_LABEL: Record<TargetOrder, [string, string]> = {
-  naechster: ['Nächster', 'Nächster Feind: greift immer den nächstgelegenen Feind an.'],
-  fuss: ['Fußtruppen', 'Fußtruppen zuerst: sucht feindliche Fußtruppen.'],
-  reiter: ['Reiter', 'Reiter zuerst: sucht feindliche Reiter und Streitwagen.'],
-  geraet: ['Kriegsgerät', 'Kriegsgerät zuerst: sucht feindliche Schleudern und Kriegswagen.'],
-  schuetzen: ['Schützen', 'Schützen zuerst: sucht alle Feinde mit Fernkampf, also Schützen, berittene Schützen und Schleudern.'],
-  verwundet: ['Verwundete', 'Verwundete zuerst: greift den Feind mit den wenigsten Lebenspunkten in Reichweite an, um ihn schnell auszuschalten. Ist keiner in Reichweite, den nächsten.'],
-};
-const STRICT_TEXT = 'Streng: nur passende Feinde angreifen, solange welche leben. Andere werden ignoriert, auch wenn sie direkt angreifen. Bei „Verwundete“: schwächster Feind auf dem ganzen Feld.';
-const PREFER_TEXT = 'Bevorzugt: passende Feinde zählen wie halb so weit entfernt. Steht ein anderer Feind direkt vor dem Trupp, wehrt er sich trotzdem.';
-const MOVE_LABEL: Record<MoveOrder, [string, string]> = {
-  vorruecken: ['Vorrücken', 'Vorrücken: läuft direkt auf das Ziel zu und greift an, sobald es in Reichweite ist.'],
-  halten: ['Halten', 'Halten: bleibt den ganzen Kampf stehen und greift nur an, was in Reichweite kommt.'],
-  warten: ['Warten', 'Warten, dann vorrücken: bleibt die gewählten Sekunden stehen (greift aber an, was in Reichweite ist) und rückt danach vor.'],
-  hinterhalt: ['Hinterhalt', 'Hinterhalt: bleibt stehen, bis ein Feind näher als etwa 4 Felder kommt oder der Trupp Schaden nimmt. Dann rückt der ganze Trupp vor.'],
-  abstand: ['Abstand', 'Abstand halten: Schützen rücken nur bis zur eigenen Reichweite vor und weichen Nahkämpfern aus. Nahkämpfer rücken normal vor.'],
-  flanke: ['Flanke', 'Flanke: weicht erst seitlich zum näheren Kartenrand aus, rückt am Rand vor und greift dann von der Seite an. Kommt vorher ein Feind nah, wird sofort gekämpft.'],
-  stellung: ['Stellung', 'Stellung halten: kämpft gegen Feinde in der Nähe, verfolgt aber nicht. Entfernt sich das Ziel, kehrt der Trupp an seinen Platz zurück.'],
-};
-
-/** Kurzbeschreibung der Befehle eines Trupps. */
-export function ordersText(o: Orders): string {
-  const tgt = TARGET_LABEL[o.target][1] + (o.target === 'naechster' ? '' : ` (${o.strict ? 'streng' : 'bevorzugt'})`);
-  const mv = MOVE_LABEL[o.move][1].replace('die gewählten Sekunden', `${o.wait} Sekunden`);
-  return `${tgt}\n${mv}`;
-}
-
 interface Sel {
   side: 0 | 1;
   squad?: Squad;
@@ -96,7 +72,7 @@ interface Sel {
 export class DeployScene extends Phaser.Scene {
   private run!: RunState;
   private wave!: Wave;
-  private squadGfx = new Map<number, Phaser.GameObjects.Image[]>();
+  private squadGfx = new Map<number, Phaser.GameObjects.GameObject[]>();
   private hoverG!: Phaser.GameObjects.Graphics;
   private selG!: Phaser.GameObjects.Graphics;
   private pending: { squad: Squad; x: number; y: number } | null = null;
@@ -110,6 +86,15 @@ export class DeployScene extends Phaser.Scene {
   private info!: ReturnType<typeof terrainInfo>;
   private confirmDismiss = false;
   private confirmAll = false;
+  /** Mehrfachauswahl (mindestens zwei Trupps). */
+  private multi: Squad[] = [];
+  /** Rahmen aufziehen. */
+  private box: { x: number; y: number; active: boolean } | null = null;
+  private boxG!: Phaser.GameObjects.Graphics;
+  /** Rückgängig: frühere Zustände (Gold, Trupps). */
+  private undoStack: string[] = [];
+  private lastState = '';
+  private undoBtn!: Button;
   private dismissAllBtn!: Button;
   private tab: 'equip' | 'orders' = 'equip';
   private ordersNote = '';
@@ -130,6 +115,10 @@ export class DeployScene extends Phaser.Scene {
     this.recruitBtns = [];
     this.confirmDismiss = false;
     this.confirmAll = false;
+    this.multi = [];
+    this.box = null;
+    this.undoStack = [];
+    this.lastState = '';
     this.cameras.main.fadeIn(300, 0, 0, 0);
     this.input.mouse?.disableContextMenu();
 
@@ -150,7 +139,11 @@ export class DeployScene extends Phaser.Scene {
     this.hoverG = this.add.graphics().setDepth(-18900);
 
     // Gegner
-    for (const sq of this.wave.squads) squadImages(this, run.enemyFaction, sq.unit, sq.cx, sq.cy, 1);
+    for (const sq of this.wave.squads) {
+      squadImages(this, run.enemyFaction, sq.unit, sq.cx, sq.cy, 1);
+      const c = cellCenter(sq.cx, sq.cy);
+      orderBadge(this, c.x, c.y - 30, sq.orders);
+    }
 
     this.info = terrainInfo(this, this.wave.terrain, DEPTH_UI + 18);
     this.buildCamp();
@@ -170,6 +163,7 @@ export class DeployScene extends Phaser.Scene {
     title(this, 32, 24, `Welle ${run.wave}`, 28);
     button(this, 330, 40, 80, 28, 'Menü', () => fadeTo(this, 'Menu'), { size: 13 });
     soundButton(this, 268, 40, 28);
+    helpButton(this, 230, 40, 28);
     this.goldText = title(this, 32, 66, '', 22, '#e0c27a');
     this.armyText = text(this, 32, 98, '', 15, COLOR.dim);
     text(this, 32, 124, 'Anwerben', 17, COLOR.gold, { fontFamily: 'Cinzel, serif' });
@@ -195,14 +189,52 @@ export class DeployScene extends Phaser.Scene {
       this.sel = null;
       this.changed();
     }, { size: 13 });
+    this.undoBtn = button(this, 968, 670, 160, 40, 'Rückgängig', () => this.undo(), { size: 15 });
+    this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey) this.undo(); });
+    this.input.keyboard?.on('keydown-ESC', () => { this.multi = []; this.sel = null; this.renderSelection(); });
     this.fight = button(this, 1160, 670, 200, 54, 'Zum Kampf!', () => {
       if (!this.run.squads.length) return;
       saveRun(this.run);
       fadeTo(this, 'Battle');
     }, { primary: true, size: 21 });
 
-    text(this, W / 2 - 40, H - 20, 'Klick: Trupp wählen und ausrüsten  ·  Ziehen: umstellen  ·  Klick aufs Gelände: Wirkung', 14, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    text(this, W / 2 - 80, H - 20, 'Klick: Trupp wählen  ·  Ziehen: umstellen  ·  Umschalt+Klick oder Rahmen: mehrere  ·  ?: Hilfe', 14, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    this.lastState = this.snapshot();
     this.refreshCamp();
+  }
+
+  // ---------------- Rückgängig ----------------
+  private snapshot(): string {
+    const r = this.run;
+    return JSON.stringify({ gold: r.gold, nextId: r.nextId, squads: r.squads });
+  }
+
+  /** Merkt sich den Zustand vor der letzten Änderung. */
+  private record() {
+    const cur = this.snapshot();
+    if (cur === this.lastState) return;
+    this.undoStack.push(this.lastState);
+    if (this.undoStack.length > 60) this.undoStack.shift();
+    this.lastState = cur;
+  }
+
+  private undo() {
+    const prev = this.undoStack.pop();
+    if (!prev) return;
+    const st = JSON.parse(prev) as { gold: number; nextId: number; squads: Squad[] };
+    this.run.gold = st.gold;
+    this.run.nextId = st.nextId;
+    this.run.squads = st.squads;
+    this.lastState = prev;
+    this.sel = null;
+    this.multi = [];
+    this.confirmDismiss = false;
+    this.confirmAll = false;
+    sfx.play('click');
+    saveRun(this.run);
+    this.renderSquads();
+    this.refreshCamp();
+    this.renderSelection();
   }
 
   private refreshCamp() {
@@ -212,6 +244,7 @@ export class DeployScene extends Phaser.Scene {
     this.armyText.setText(`${run.squads.length} / ${MAX_SQUADS} Trupps · Heereswert ${value}`);
     for (const [b, btn] of this.recruitBtns) btn.setEnabled(run.gold >= baseCost(b) && run.squads.length < MAX_SQUADS);
     this.fight.setEnabled(run.squads.length > 0);
+    this.undoBtn.setEnabled(this.undoStack.length > 0);
     const back = run.squads.reduce((sum, q) => sum + dismissValue(q), 0);
     this.dismissAllBtn.setLabel(this.confirmAll ? `Wirklich? +${back}g` : 'Alle entlassen');
     this.dismissAllBtn.setEnabled(run.squads.length > 0);
@@ -271,6 +304,7 @@ export class DeployScene extends Phaser.Scene {
   private renderSelection() {
     this.clearPanel();
     this.selG.clear();
+    if (this.multi.length >= 2) { this.renderGroup(); return; }
     const sel = this.sel;
     if (!sel) return;
     const l = sel.squad ? sel.squad.unit : sel.enemy!.unit;
@@ -292,7 +326,7 @@ export class DeployScene extends Phaser.Scene {
     const ROW = 23;
     const section = (k: number) => (k ? 16 + rows(k) * ROW + 3 : 0);
     const ordersTab = !enemy && this.tab === 'orders';
-    const PH = enemy ? 172 : ordersTab ? 436 : 186 + section(weapons.length) + section(rangedList.length) + 42 + 30;
+    const PH = enemy ? 200 : ordersTab ? 436 : 186 + section(weapons.length) + section(rangedList.length) + 42 + 30;
     const py = right ? Math.max(186, 632 - PH) : Math.max(280, Math.min(330, H - 4 - PH));
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.panelObjs.push(o); return o; };
@@ -319,7 +353,10 @@ export class DeployScene extends Phaser.Scene {
     if (tId !== 0) {
       add(text(this, px + PW - 44, py + 12, `Steht in: ${TERRAIN[tId].name}`, 13, '#9fbf7a').setOrigin(1, 0).setDepth(D + 1));
     }
-    if (enemy) return;
+    if (enemy) {
+      add(text(this, px + 16, py + PH - 28, `Befehl: ${sel.enemy!.orders ? ordersShort(sel.enemy!.orders) : 'Nächster · Vorrücken'}`, 14, '#e0a090').setDepth(D + 1));
+      return;
+    }
     const sq = sel.squad!;
     if (this.noteFor !== sq) { this.ordersNote = ''; this.noteFor = sq; }
     let y = py + 156;
@@ -421,18 +458,72 @@ export class DeployScene extends Phaser.Scene {
     add(dis.container).setDepth(D + 2);
   }
 
+  /** Panel für mehrere gewählte Trupps: gemeinsame Befehle, gemeinsam entlassen. */
+  private renderGroup() {
+    const group = this.multi;
+    for (const q of group) {
+      if (q.cx === null || q.cy === null) continue;
+      this.selG.fillStyle(0xe0c27a, 0.18).fillPoints(cellCorners(q.cx, q.cy), true);
+      this.selG.lineStyle(2, 0xe0c27a, 0.95).strokePoints(cellCorners(q.cx, q.cy), true);
+    }
+    const PW = 420;
+    const PH = 380;
+    const right = (group[0].cx ?? 0) < GRID / 2;
+    const px = right ? W - PW - 16 : 16;
+    const py = right ? 200 : 300;
+    const D = DEPTH_UI + 6;
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.panelObjs.push(o); return o; };
+    const g = add(panel(this, px, py, PW, PH, 0.97));
+    g.setDepth(D);
+    g.lineStyle(2, COLOR.goldHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
+    add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
+    const value = group.reduce((sum, q) => sum + loadoutCost(q.unit), 0);
+    add(title(this, px + 16, py + 10, `${group.length} Trupps gewählt`, 19, COLOR.gold).setDepth(D + 1));
+    add(text(this, px + 16, py + 38, `Wert ${value} Gold · Ziehen verschiebt alle gemeinsam`, 13, COLOR.dim).setDepth(D + 1));
+    add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.multi = []; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
+    const stats = add(text(this, px + 16, py + 60, '', 13, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -2 }).setDepth(D + 1));
+    add(text(this, px + 16, py + 116, 'Befehle für alle gewählten Trupps', 12, COLOR.dim, { fontStyle: 'italic' }).setDepth(D + 1));
+    this.renderOrders(group[0], px, py + 136, PW, D, add, stats, group);
+    const back = group.reduce((sum, q) => sum + dismissValue(q), 0);
+    const dis = button(this, px + PW / 2, py + PH - 22, 260, 24, this.confirmDismiss ? 'Wirklich alle gewählten entlassen?' : `Auswahl entlassen (+${back} Gold)`, () => {
+      if (!this.confirmDismiss) { this.confirmDismiss = true; this.renderSelection(); return; }
+      this.confirmDismiss = false;
+      for (const q of group) dismiss(this.run, q);
+      this.multi = [];
+      this.changed();
+    }, { size: 13 });
+    add(dis.container).setDepth(D + 2);
+  }
+
+  /** Mehrere Trupps gemeinsam um (dx, dy) Felder verschieben; belegte Ziele tauschen in die frei werdenden Felder. */
+  private moveGroup(group: Squad[], dx: number, dy: number): boolean {
+    if (dx === 0 && dy === 0) return false;
+    const targets = group.map((q) => ({ q, cx: q.cx! + dx, cy: q.cy! + dy }));
+    if (targets.some((t) => !isPlayerCell(t.cx, t.cy))) return false;
+    const key = (cx: number, cy: number) => cy * GRID + cx;
+    const to = new Set(targets.map((t) => key(t.cx, t.cy)));
+    const freed = group.filter((q) => !to.has(key(q.cx!, q.cy!))).map((q) => ({ cx: q.cx!, cy: q.cy! }));
+    const displaced = this.run.squads.filter((q) => !group.includes(q) && q.cx !== null && to.has(key(q.cx, q.cy!)));
+    displaced.forEach((q, i) => { q.cx = freed[i].cx; q.cy = freed[i].cy; });
+    for (const t of targets) { t.q.cx = t.cx; t.q.cy = t.cy; }
+    return true;
+  }
+
   private renderOrders(
     sq: Squad, px: number, y0: number, PW: number, D: number,
-    add: <T extends Phaser.GameObjects.GameObject>(o: T) => T, stats: Phaser.GameObjects.Text,
+    add: <T extends Phaser.GameObjects.GameObject>(o: T) => T, stats: Phaser.GameObjects.Text, group?: Squad[],
   ) {
     const o = squadOrders(sq);
     const explain = (txt?: string) => stats.setText(txt ?? ordersText(o)).setColor(txt ? COLOR.text : '#d8cdb8');
     explain();
     const apply = (next: Orders) => {
-      setOrders(this.run, sq, next, 'one');
+      for (const q of group ?? [sq]) setOrders(this.run, q, next, 'one');
       this.ordersNote = '';
       sfx.play('pick');
+      this.record();
+      this.refreshCamp();
       saveRun(this.run);
+      this.renderSquads();
       this.renderSelection();
     };
     const heading = (label: string, yy: number) =>
@@ -483,6 +574,7 @@ export class DeployScene extends Phaser.Scene {
     });
     y += 3 * 26 + 10;
 
+    if (group) return;
     // Übernehmen für alle
     heading('Für alle übernehmen', y);
     if (this.ordersNote) add(text(this, px + PW - 16, y + 2, this.ordersNote, 12, '#9fbf7a', { fontStyle: 'italic' }).setOrigin(1, 0).setDepth(D + 1));
@@ -494,8 +586,11 @@ export class DeployScene extends Phaser.Scene {
       const b = button(this, px + 16 + hw / 2 + col * (hw + 6), y + 12, hw, 24, `${label} (${count})`, () => {
         const nr = setOrders(this.run, sq, o, scope);
         sfx.play('pick');
+        this.record();
+        this.refreshCamp();
         saveRun(this.run);
         this.ordersNote = `${nr} Trupps übernommen`;
+        this.renderSquads();
         this.renderSelection();
       }, { size: 13, font: 'body', onHover: (on) => explain(on ? hint : undefined) });
       if (count < 2) b.setEnabled(false);
@@ -529,10 +624,12 @@ export class DeployScene extends Phaser.Scene {
   // ---------------- Trupps ----------------
   private changed() {
     this.confirmAll = false;
+    this.record();
     saveRun(this.run);
     this.renderSquads();
     this.refreshCamp();
     if (this.sel?.squad && !this.run.squads.includes(this.sel.squad)) this.sel = null;
+    this.multi = this.multi.filter((q) => this.run.squads.includes(q));
     this.renderSelection();
   }
 
@@ -541,8 +638,13 @@ export class DeployScene extends Phaser.Scene {
     this.squadGfx.clear();
     for (const s of this.run.squads) {
       if (s.cx === null || s.cy === null) continue;
-      const imgs = squadImages(this, this.run.faction, s.unit, s.cx, s.cy, 0);
-      if (this.drag?.squad === s) imgs.forEach((i) => i.setAlpha(0.35));
+      const imgs: Phaser.GameObjects.GameObject[] = squadImages(this, this.run.faction, s.unit, s.cx, s.cy, 0);
+      const d = this.drag?.squad;
+      const moving = d === s || (d !== undefined && this.multi.length >= 2 && this.multi.includes(d) && this.multi.includes(s));
+      if (moving) (imgs as Phaser.GameObjects.Image[]).forEach((i) => i.setAlpha(0.35));
+      const c = cellCenter(s.cx, s.cy);
+      const badge = orderBadge(this, c.x, c.y - 30, s.orders);
+      if (badge) imgs.push(badge);
       this.squadGfx.set(s.id, imgs);
     }
   }
@@ -553,17 +655,30 @@ export class DeployScene extends Phaser.Scene {
 
   // ---------------- Eingabe ----------------
   private setupInput() {
+    this.boxG = this.add.graphics().setDepth(DEPTH_UI - 1);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (over.length > 0) return;
+      if (over.length > 0 || p.rightButtonDown()) return;
       const cell = screenToCell(p.x, p.y);
-      if (!cell) return;
-      const s = this.squadAt(cell.cx, cell.cy);
-      if (s && p.leftButtonDown()) this.pending = { squad: s, x: p.x, y: p.y };
+      const s = cell ? this.squadAt(cell.cx, cell.cy) : undefined;
+      if (s) this.pending = { squad: s, x: p.x, y: p.y };
+      else this.box = { x: p.x, y: p.y, active: false };
     });
 
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      // Rahmen aufziehen
+      if (this.box) {
+        if (!this.box.active && Math.hypot(p.x - this.box.x, p.y - this.box.y) > 10) { this.box.active = true; this.info.hide(); }
+        if (this.box.active) {
+          const g = this.boxG;
+          g.clear();
+          g.fillStyle(0xe0c27a, 0.08).fillRect(Math.min(p.x, this.box.x), Math.min(p.y, this.box.y), Math.abs(p.x - this.box.x), Math.abs(p.y - this.box.y));
+          g.lineStyle(1.5, 0xe0c27a, 0.8).strokeRect(Math.min(p.x, this.box.x), Math.min(p.y, this.box.y), Math.abs(p.x - this.box.x), Math.abs(p.y - this.box.y));
+        }
+        return;
+      }
       if (this.pending && !this.drag && Math.hypot(p.x - this.pending.x, p.y - this.pending.y) > 8) {
         const squad = this.pending.squad;
+        if (!this.multi.includes(squad)) this.multi = [];
         const ghost = this.add.image(p.x, p.y + 10, ensureUnitTexture(this, this.run.faction, squad.unit))
           .setOrigin(0.5, 1).setAlpha(0.85).setDepth(DEPTH_FX + 30);
         ghost.setScale(Math.min(0.9, 50 / ghost.height));
@@ -576,9 +691,16 @@ export class DeployScene extends Phaser.Scene {
       if (this.drag) {
         this.drag.ghost.setPosition(p.x, p.y + 10);
         if (cell) {
-          const ok = isPlayerCell(cell.cx, cell.cy);
-          this.hoverG.fillStyle(ok ? 0x7fbf5a : 0xd0483a, 0.25).fillPoints(cellCorners(cell.cx, cell.cy), true);
-          this.hoverG.lineStyle(2, ok ? 0x9fdf7a : 0xd0483a, 0.8).strokePoints(cellCorners(cell.cx, cell.cy), true);
+          const d = this.drag.squad;
+          const group = this.multi.length >= 2 ? this.multi : [d];
+          const dx = cell.cx - d.cx!;
+          const dy = cell.cy - d.cy!;
+          const ok = group.every((q) => isPlayerCell(q.cx! + dx, q.cy! + dy));
+          for (const q of group) {
+            const tc = cellCorners(q.cx! + dx, q.cy! + dy);
+            this.hoverG.fillStyle(ok ? 0x7fbf5a : 0xd0483a, 0.25).fillPoints(tc, true);
+            this.hoverG.lineStyle(2, ok ? 0x9fdf7a : 0xd0483a, 0.8).strokePoints(tc, true);
+          }
         }
         return;
       }
@@ -591,12 +713,36 @@ export class DeployScene extends Phaser.Scene {
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       const pend = this.pending;
       this.pending = null;
+      const box = this.box;
+      this.box = null;
+      this.boxG.clear();
+      if (box?.active) {
+        // Alle eigenen Trupps im Rahmen wählen
+        const x0 = Math.min(box.x, p.x), x1 = Math.max(box.x, p.x);
+        const y0 = Math.min(box.y, p.y), y1 = Math.max(box.y, p.y);
+        const inside = this.run.squads.filter((q) => {
+          if (q.cx === null || q.cy === null) return false;
+          const c = cellCenter(q.cx, q.cy);
+          return c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1;
+        });
+        this.confirmDismiss = false;
+        this.multi = inside.length >= 2 ? inside : [];
+        this.sel = inside.length === 1 ? { side: 0, squad: inside[0] } : null;
+        if (inside.length) sfx.play('click');
+        this.renderSelection();
+        return;
+      }
       if (this.drag) {
         const { squad, ghost } = this.drag;
         ghost.destroy();
         this.drag = null;
         this.hoverG.clear();
         const cell = screenToCell(p.x, p.y);
+        if (this.multi.length >= 2 && this.multi.includes(squad)) {
+          if (cell && this.moveGroup(this.multi, cell.cx - squad.cx!, cell.cy - squad.cy!)) sfx.play('pick');
+          this.changed();
+          return;
+        }
         if (cell && isPlayerCell(cell.cx, cell.cy)) {
           const other = this.squadAt(cell.cx, cell.cy);
           if (other && other !== squad) { other.cx = squad.cx; other.cy = squad.cy; }
@@ -612,19 +758,31 @@ export class DeployScene extends Phaser.Scene {
       if (over.length > 0) return;
       const cell = screenToCell(p.x, p.y);
       this.confirmDismiss = false;
-      if (!cell) { this.sel = null; this.info.hide(); this.renderSelection(); return; }
+      const shift = (p.event as MouseEvent | undefined)?.shiftKey === true;
+      if (!cell) { this.sel = null; this.multi = []; this.info.hide(); this.renderSelection(); return; }
       const own = pend?.squad ?? this.squadAt(cell.cx, cell.cy);
       const foe = this.wave.squads.find((s) => s.cx === cell.cx && s.cy === cell.cy);
-      if (own) {
+      if (own && shift) {
+        // Umschalt+Klick: zur Auswahl hinzufügen oder entfernen
+        const cur = this.multi.length ? [...this.multi] : this.sel?.squad ? [this.sel.squad] : [];
+        const next = cur.includes(own) ? cur.filter((q) => q !== own) : [...cur, own];
         this.info.hide();
+        this.multi = next.length >= 2 ? next : [];
+        this.sel = next.length === 1 ? { side: 0, squad: next[0] } : null;
+        sfx.play('click');
+      } else if (own) {
+        this.info.hide();
+        this.multi = [];
         this.sel = { side: 0, squad: own };
         sfx.play('click');
       } else if (foe) {
         this.info.hide();
+        this.multi = [];
         this.sel = { side: 1, enemy: foe };
         sfx.play('click');
       } else {
         this.sel = null;
+        this.multi = [];
         this.info.show(cell.cx, cell.cy, p.x, p.y);
       }
       this.renderSelection();

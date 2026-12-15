@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { helpButton } from '../gfx/help';
 import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, panel, soundButton, text, title, type Button } from '../gfx/ui';
@@ -11,7 +12,9 @@ import {
   EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, PROJ_CODES, TICK_RATE,
   type BattleResult, type BattleSetup, type Side, type SquadStats,
 } from '../sim/types';
-import { FACTION_NAMES, loadoutLongName, type Faction, type Loadout } from '../sim/units';
+import { FACTION_NAMES, loadoutLongName, unitDef, WEAPONS, type Faction, type Loadout } from '../sim/units';
+import { DEFAULT_ORDERS } from '../sim/types';
+import { ordersShort } from '../game/orderText';
 import { sfx, type SoundName } from '../audio/sfx';
 import {
   battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, placements, saveProfile, saveRun, type RunState,
@@ -49,6 +52,13 @@ export class BattleScene extends Phaser.Scene {
   private lungeDX!: Float32Array;
   private lungeDY!: Float32Array;
   private atkUntil!: Float64Array;
+  /** 1 = Schütze kämpft gerade mit der Nahkampfwaffe (andere Textur). */
+  private meleeMode!: Uint8Array;
+  /** Ausgewählter Trupp (Index in res.squads) oder -1. */
+  private selSquad = -1;
+  private selG!: Phaser.GameObjects.Graphics;
+  private selPanel: Phaser.GameObjects.GameObject[] = [];
+  private selText: Phaser.GameObjects.Text | null = null;
   private simTick = 0;
   private speed = 1;
   private evIdx = 0;
@@ -78,6 +88,9 @@ export class BattleScene extends Phaser.Scene {
     this.ended = false;
     this.skipping = false;
     this.speedBtns = [];
+    this.selSquad = -1;
+    this.selPanel = [];
+    this.selText = null;
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.music('battle');
 
@@ -87,12 +100,17 @@ export class BattleScene extends Phaser.Scene {
 
     title(this, 24, 16, `Welle ${run.wave}`, 26);
     soundButton(this, 190, 32, 28);
+    helpButton(this, 228, 32, 28);
     text(this, 26, 54, wave.name, 18, COLOR.dim, { fontFamily: 'Cinzel, serif' });
 
-    // Gelände anklicken zeigt seine Wirkung
+    // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
     const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);
+    this.selG = this.add.graphics().setDepth(-19000 + 60);
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (over.length > 0 || this.ended) return;
+      const u = this.unitAt(p.x, p.y);
+      if (u >= 0) { info.hide(); this.selectSquad(this.res!.units[u].squad); return; }
+      this.selectSquad(-1);
       const c = screenToCell(p.x, p.y);
       if (c) info.show(c.cx, c.cy, p.x, p.y);
       else info.hide();
@@ -124,6 +142,7 @@ export class BattleScene extends Phaser.Scene {
     const profile = loadProfile();
     profile.best[run.faction] = Math.max(profile.best[run.faction] ?? 0, run.wave);
     if (r.winner === 0) {
+      run.scouted = run.squads.filter((q) => q.cx !== null).map((q) => q.unit);
       run.wave++;
       run.battles++;
       run.gold += GOLD_PER_WIN;
@@ -196,6 +215,7 @@ export class BattleScene extends Phaser.Scene {
     this.lungeDX = new Float32Array(n);
     this.lungeDY = new Float32Array(n);
     this.atkUntil = new Float64Array(n);
+    this.meleeMode = new Uint8Array(n);
     this.totals = [0, 0];
     for (let i = 0; i < n; i++) {
       const u = r.units[i];
@@ -288,6 +308,7 @@ export class BattleScene extends Phaser.Scene {
     }
     this.updateProjectiles();
     this.drawBars(alive);
+    this.drawSelection();
 
     if (this.simTick >= r.ticks && !this.ended) {
       this.ended = true;
@@ -318,6 +339,7 @@ export class BattleScene extends Phaser.Scene {
     const heightOff = -12;
 
     if (type === EV_MELEE || type === EV_CLEAVE) {
+      this.setMeleeMode(att, true);
       const tp = milliToScreen(tx, ty);
       const d = Math.hypot(tp.x - from.x, tp.y - from.y) || 1;
       this.lunge[att] = time + 140;
@@ -336,6 +358,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
 
+    this.setMeleeMode(att, false);
     this.atkUntil[att] = time + 200;
     const lob = type >= EV_LOB;
     const kind = PROJ_CODES[type - (lob ? EV_LOB : EV_SHOT)] ?? 'stone';
@@ -359,6 +382,91 @@ export class BattleScene extends Phaser.Scene {
       arc: PROJ_ARC[kind],
     });
     void EV_SHOT;
+  }
+
+  /** Schützen zeigen im Nahkampf ihre Nahkampfwaffe. */
+  private setMeleeMode(i: number, on: boolean) {
+    const u = this.res!.units[i];
+    if (this.dead[i] || (this.meleeMode[i] === 1) === on || !unitDef(u.unit).melee) return;
+    this.meleeMode[i] = on ? 1 : 0;
+    if (!u.unit.ranged) return; // Kriegsgerät: Mannschaft, gleiche Grafik
+    const l: Loadout = on ? { base: u.unit.base, weapon: u.unit.weapon, armor: u.unit.armor } : u.unit;
+    const s = this.sprites[i];
+    const frame = s.frame.name;
+    s.setTexture(`${ensureUnitTexture(this, this.factionOf(u.side), l)}_anim`, frame);
+  }
+
+  /** Lebende Einheit unter dem Mauszeiger (oder -1). */
+  private unitAt(x: number, y: number): number {
+    const r = this.res;
+    if (!r) return -1;
+    let best = -1;
+    let bestD = 16 * 16;
+    for (let i = 0; i < r.units.length; i++) {
+      if (this.dead[i]) continue;
+      const s = this.sprites[i];
+      const dx = s.x - x;
+      const dy = s.y - 8 - y;
+      const d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  private selectSquad(q: number) {
+    this.selSquad = q;
+    this.selPanel.forEach((o) => o.destroy());
+    this.selPanel = [];
+    this.selText = null;
+    if (q < 0 || !this.res) { this.selG.clear(); return; }
+    const sq = this.res.squads[q];
+    const D = DEPTH_UI + 6;
+    const x = 16;
+    const y = 590;
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.selPanel.push(o); return o; };
+    add(panel(this, x, y, 360, 110, 0.95)).setDepth(D);
+    const enemy = sq.side === 1;
+    const icon = add(this.add.image(x + 32, y + 56, ensureUnitTexture(this, this.factionOf(sq.side), sq.unit)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
+    icon.setScale(Math.min(0.8, 44 / icon.height, 50 / icon.width));
+    add(title(this, x + 64, y + 10, loadoutLongName(sq.unit).replace(/^[^:]*: /, ''), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
+    add(text(this, x + 64, y + 34, enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`, 13, COLOR.dim).setDepth(D + 1));
+    this.selText = add(text(this, x + 16, y + 64, '', 14, COLOR.text, { lineSpacing: 2 }).setDepth(D + 1));
+    add(button(this, x + 360 - 20, y + 20, 24, 24, '×', () => this.selectSquad(-1), { size: 14 }).container).setDepth(D + 2);
+  }
+
+  /** Markiert den ausgewählten Trupp und aktualisiert seine Werte. */
+  private drawSelection() {
+    const g = this.selG;
+    g.clear();
+    const r = this.res;
+    if (!r || this.selSquad < 0) return;
+    const sq = r.squads[this.selSquad];
+    const n = r.units.length;
+    const f0 = Math.floor(this.simTick);
+    let alive = 0;
+    let hp = 0;
+    let maxHp = 0;
+    let melee = 0;
+    const col = sq.side === 0 ? 0xe0c27a : 0xd0483a;
+    for (let i = 0; i < n; i++) {
+      if (r.units[i].squad !== this.selSquad) continue;
+      maxHp += r.units[i].maxHp;
+      if (this.dead[i]) continue;
+      alive++;
+      hp += Math.max(0, r.frames[(f0 * n + i) * 3 + 2]);
+      if (this.meleeMode[i]) melee++;
+      const s = this.sprites[i];
+      g.lineStyle(1.5, col, 0.9).strokeEllipse(s.x, s.y, 18, 8);
+    }
+    if (!this.selText) return;
+    const d = unitDef(sq.unit);
+    const weapon = sq.unit.ranged
+      ? (melee > 0 ? `Nahkampf: ${WEAPONS[sq.unit.weapon].name}` : `Fernkampf: ${WEAPONS[sq.unit.ranged].name}`)
+      : d.melee && melee > 0 ? 'Nahkampf: Mannschaft' : WEAPONS[sq.unit.weapon].name;
+    this.selText.setText([
+      `Figuren ${alive} / ${sq.size} · Leben ${hp} / ${maxHp}`,
+      `Waffe: ${weapon}`,
+    ].join('\n'));
   }
 
   private updateProjectiles() {

@@ -1,0 +1,131 @@
+// Hilfe: Regelseiten als Fenster über der aktuellen Szene.
+import Phaser from 'phaser';
+import { DEPTH_UI } from './field';
+import { H, W } from './iso';
+import { button, COLOR, panel, text, title } from './ui';
+import { TERRAIN } from '../sim/terrain';
+import { MOVE_LABEL, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL } from '../game/orderText';
+import { MOVE_ORDERS, TARGET_ORDERS } from '../sim/types';
+
+interface Page { name: string; body: () => string }
+
+const PAGES: Page[] = [
+  {
+    name: 'Ablauf',
+    body: () => [
+      'Blutfront ist ein endloser Feldzug. Jede Welle läuft gleich ab:',
+      '',
+      '1. Feldlager: Du siehst die nächste feindliche Welle schon vorher. Wirb mit Gold Trupps an, rüste sie aus, gib ihnen Befehle und stelle sie in deinen drei Reihen auf.',
+      '2. Schlacht: Die Einheiten kämpfen selbstständig. Du kannst nur zuschauen, die Geschwindigkeit ändern und Trupps anklicken.',
+      '3. Sieg: +250 Gold, und dein ganzes Heer steht in der nächsten Welle wieder bereit. Gefallene sind nicht verloren.',
+      '4. Niederlage: Der Feldzug endet. Gespeichert wird die höchste Welle je Fraktion.',
+      '',
+      'Gold: Umrüsten und Entlassen erstatten immer den vollen Preis. Probiere also ruhig herum.',
+      'Der Gegner bekommt jede Welle mehr Gold. Hat er mehr, als er für 36 Trupps ausgeben kann, werden seine Trupps zu Veteranen mit mehr Leben und Schaden.',
+    ].join('\n'),
+  },
+  {
+    name: 'Kampf',
+    body: () => [
+      'Schaden: Jeder Treffer macht den Schaden der Waffe (±10 % Zufall), verändert durch Boni gegen Fußtruppen, Reiter oder Kriegsgerät.',
+      'Rüstung: Jeder Rüstungspunkt zieht 2 Schaden ab. Mindestens ein Fünftel des Schadens kommt immer durch.',
+      '',
+      'Ansturm: Reiter und Streitwagen, die eine Weile Anlauf genommen haben, treffen den ersten Schlag mit Ansturm-Bonus. Piken stoppen den Ansturm, Wald und Sumpf verhindern ihn.',
+      'Flächenschaden: Zweihänder, Steinschleuder und Streitwagen-Ansturm treffen mehrere Gegner. Die Speerschleuder durchschlägt eine ganze Reihe.',
+      'Pavese: Armbrustschützen in schwerer Rüstung stehen hinter großen Schilden und nehmen 45 % weniger Fernkampfschaden.',
+      '',
+      'Zwei Waffen: Jeder Fußtrupp und Reiter trägt immer eine Nahkampfwaffe und kann zusätzlich eine Fernkampfwaffe bekommen. Ein Schützentrupp schießt, bis ein Teil von ihm im Nahkampf angegriffen wird. Dann zieht der ganze Trupp die Nahkampfwaffe und kämpft, bis kein Feind mehr näher als 1 Feld steht.',
+      'Kriegsgerät mit Fernkampf wehrt sich im Nahkampf mit seiner Mannschaft. Die Steinschleuder trifft nichts, was näher als 3,5 Felder ist.',
+    ].join('\n'),
+  },
+  {
+    name: 'Einheiten',
+    body: () => [
+      'Fußtrupp (8 Krieger): billig und vielseitig. Nahkampfwaffen von Kurzschwert bis Zweihänder, dazu optional Schleuder, Bögen, Armbrüste oder Wurfspeere.',
+      'Reiter (3 Reiter): schnell und wuchtig. Säbel jagen Schützen und Kriegsgerät, Lanzen brechen Linien mit hartem Ansturm. Berittene Schützen weichen Nahkämpfern aus.',
+      'Kriegsgerät (1 Maschine): teuer und mächtig. Stein- und Speerschleuder schießen sehr weit, der Kriegswagen ist eine rollende Festung, der Streitwagen mäht durch Linien.',
+      '',
+      'Rüstung: Leicht (+0, schneller), Mittel (+2), Schwer (+4, langsamer). Kriegsgerät kann beschlagen werden (+3).',
+      '',
+      'Konter in Kürze:',
+      '• Speer, Hellebarde und Pike gegen Reiter',
+      '• Kriegshammer gegen Kriegsgerät',
+      '• Armbrüste gegen schwer gerüstete Ziele',
+      '• Säbel-Reiter gegen Schützen und Kriegsgerät hinter der Front',
+      '',
+      'Im Feldlager zeigt ein Klick auf einen Trupp alle Werte. Fährst du über eine Waffe, siehst du die Werte vorab.',
+    ].join('\n'),
+  },
+  {
+    name: 'Gelände',
+    body: () => {
+      const out = ['Jede Welle liegen je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen an zufälliger Stelle. Klick auf ein Feld zeigt seine Wirkung.', ''];
+      for (const id of [1, 2, 3, 4] as const) out.push(`${TERRAIN[id].name}: ${TERRAIN[id].lines.join(' · ')}`);
+      return out.join('\n');
+    },
+  },
+  {
+    name: 'Befehle',
+    body: () => {
+      const out = ['Jeder Trupp bekommt einen Ziel- und einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen den Befehl. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht.', '', 'ZIEL'];
+      for (const t of TARGET_ORDERS) out.push(`• ${TARGET_LABEL[t][1]}`);
+      out.push(`• ${PREFER_TEXT}`, `• ${STRICT_TEXT}`, '', 'BEWEGUNG');
+      for (const m of MOVE_ORDERS) out.push(`• ${MOVE_LABEL[m][1]}`);
+      return out.join('\n');
+    },
+  },
+  {
+    name: 'Bedienung',
+    body: () => [
+      'Feldlager:',
+      '• Klick auf einen Trupp: Werte, Reichweite, Ausrüstung und Befehle',
+      '• Trupp ziehen: auf ein freies Feld stellen oder mit einem anderen Trupp tauschen',
+      '• Umschalt + Klick oder Rahmen aufziehen: mehrere Trupps wählen und gemeinsam verschieben',
+      '• „Rückgängig“ (oder Strg+Z) nimmt den letzten Schritt zurück',
+      '• Klick auf ein Geländefeld zeigt seine Wirkung, Klick auf einen Feind seine Werte',
+      '',
+      'Schlacht:',
+      '• 1×, 2×, 4× Geschwindigkeit oder „Überspringen“',
+      '• Klick auf eine Einheit zeigt ihren Trupp: Figuren, Leben, Befehl und aktuelle Waffe',
+      '',
+      'Taste M schaltet den Ton stumm. Auf Touch-Geräten zeigt ein kurzes Antippen die Erklärung, ein zweites Antippen wählt aus.',
+    ].join('\n'),
+  },
+];
+
+/** Öffnet das Hilfefenster. */
+export function openHelp(scene: Phaser.Scene, start = 0) {
+  const D = DEPTH_UI + 40;
+  const objs: Phaser.GameObjects.GameObject[] = [];
+  const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { objs.push(o); return o; };
+  const close = () => objs.forEach((o) => o.destroy());
+  const dim = add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setDepth(D).setInteractive());
+  dim.on('pointerup', close);
+  const PW = 900;
+  const PH = 600;
+  const x0 = (W - PW) / 2;
+  const y0 = (H - PH) / 2;
+  add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
+  add(scene.add.zone(x0, y0, PW, PH).setOrigin(0).setInteractive().setDepth(D + 1));
+  add(title(scene, x0 + 24, y0 + 16, 'Kriegshandbuch', 28)).setDepth(D + 2);
+  add(button(scene, x0 + PW - 26, y0 + 28, 30, 30, '×', close, { size: 18 }).container).setDepth(D + 3);
+  const body = add(text(scene, x0 + 28, y0 + 112, '', 16, COLOR.text, { wordWrap: { width: PW - 56 }, lineSpacing: 3 })).setDepth(D + 2);
+  const tabs = PAGES.map((pg, i) => {
+    const b = button(scene, x0 + 24 + 67 + i * 140, y0 + 76, 134, 30, pg.name, () => show(i), { size: 15 });
+    add(b.container).setDepth(D + 3);
+    return b;
+  });
+  const show = (i: number) => {
+    tabs.forEach((b, k) => b.setActive(k === i));
+    body.setFontSize(16).setText(PAGES[i].body());
+    // Zu lange Seiten etwas kleiner setzen
+    let size = 16;
+    while (body.height > PH - 130 && size > 11) { size--; body.setFontSize(size); }
+  };
+  show(start);
+}
+
+/** Runder „?“-Knopf, der die Hilfe öffnet. */
+export function helpButton(scene: Phaser.Scene, x: number, y: number, size = 28) {
+  return button(scene, x, y, size, size, '?', () => openHelp(scene), { size: Math.round(size * 0.6) });
+}

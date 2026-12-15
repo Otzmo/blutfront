@@ -30,6 +30,8 @@ export interface RunState {
   squads: Squad[];
   nextId: number;
   battles: number;
+  /** Heer des Spielers in der letzten gewonnenen Schlacht: die Gegner-KI stellt sich darauf ein. */
+  scouted?: Loadout[];
 }
 
 export function newRun(faction: Faction): RunState {

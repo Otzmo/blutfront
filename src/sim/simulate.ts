@@ -100,7 +100,7 @@ export function simulate(setup: BattleSetup): BattleResult {
       const vet = 100 + (sq.vet ?? 0);
       const hp = idiv(def.hp * vet, 100);
       const pos = formation(n, sq.cx, sq.cy);
-      squadInfo.push({ side, unit: sq.unit, size: n, lost: 0, dealt: 0, taken: 0, kills: 0 });
+      squadInfo.push({ side, unit: sq.unit, size: n, lost: 0, dealt: 0, taken: 0, kills: 0, ...(sq.orders ? { orders: sq.orders } : {}) });
       const o = sq.orders;
       const oT = o ? Math.max(0, TARGET_ORDERS.indexOf(o.target)) : TO_NEAREST;
       const oM = o ? Math.max(0, MOVE_ORDERS.indexOf(o.move)) : MO_ADVANCE;
