@@ -1,7 +1,7 @@
 // Gegnerwellen: die KI kauft mit ihrem Gold zufällig ausgerüstete Trupps.
 import { hashInts, Rng } from '../sim/rng';
 import { generateTerrain, type TerrainId } from '../sim/terrain';
-import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from '../sim/types';
+import { ENEMY_ROWS, GRID, MAX_GROUPS, MAX_SQUADS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from '../sim/units';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 
@@ -102,6 +102,44 @@ function enemyOrders(rng: Rng, l: Loadout, wave: number): Orders | undefined {
   return o.target === 'naechster' && o.move === 'vorruecken' ? undefined : o;
 }
 
+/** Gegner bildet ab Welle 3 Verbände und stellt Leibwachen für sein Kriegsgerät ab. */
+function enemyGroups(rng: Rng, squads: SquadPlacement[], wave: number): SquadPlacement[] {
+  if (wave < 3) return squads;
+  const maxGroups = Math.min(MAX_GROUPS, wave >= 7 ? 3 : wave >= 5 ? 2 : 1);
+  const kind = (q: SquadPlacement) => q.unit.base === 'geraet' ? 'geraet' : q.unit.base === 'reiter' ? 'reiter' : q.unit.ranged ? 'schuetzen' : 'fuss';
+  const kinds = ['fuss', 'schuetzen', 'reiter'] as const;
+  let g = 0;
+  for (const k of kinds) {
+    if (g >= maxGroups) break;
+    const members = squads.filter((q) => kind(q) === k && !q.group);
+    if (members.length < 2 || rng.int(100) < 30) continue;
+    g++;
+    const pick = members.slice(0, Math.min(6, members.length));
+    const go: GroupOrders = {
+      beistand: k !== 'schuetzen' ? rng.int(100) < 75 : rng.int(100) < 35,
+      geschlossen: k === 'fuss' ? rng.int(100) < 45 : false,
+      ziel: k === 'schuetzen' ? rng.int(100) < 70 : rng.int(100) < 25,
+      ausloeser: rng.int(100) < 50,
+    };
+    if (!go.beistand && !go.geschlossen && !go.ziel && !go.ausloeser) go.beistand = true;
+    for (const q of pick) { q.group = g; q.groupOrders = go; }
+  }
+  // Leibwache: ein Nahkampftrupp ohne Verband schützt Kriegsgerät oder Schützen.
+  for (const ward of squads) {
+    if (kind(ward) !== 'geraet' && !(kind(ward) === 'schuetzen' && wave >= 5)) continue;
+    if (rng.int(100) >= 45) continue;
+    let best: SquadPlacement | null = null;
+    let bestD = Infinity;
+    for (const q of squads) {
+      if (kind(q) !== 'fuss' || q.group || q.guard !== undefined) continue;
+      const d = (q.cx - ward.cx) ** 2 + (q.cy - ward.cy) ** 2;
+      if (d < bestD) { bestD = d; best = q; }
+    }
+    if (best) best.guard = ward.id;
+  }
+  return squads;
+}
+
 export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[]): Wave {
   const rng = new Rng(hashInts(seed, wave, 0x3a7e));
   const archetypes: Archetype[] = wave <= 2 ? ['horde', 'schuetzen', 'gemischt'] : ['horde', 'schuetzen', 'sturm', 'gemischt', 'geschuetz'];
@@ -146,10 +184,10 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
-    squads: placeEnemy(rng, chosen).map((s) => {
+    squads: enemyGroups(rng, placeEnemy(rng, chosen).map((s, i) => {
       const orders = enemyOrders(rng, s.unit, wave);
-      return { ...s, ...(vet > 0 ? { vet } : {}), ...(orders ? { orders } : {}) };
-    }),
+      return { ...s, id: i + 1, ...(vet > 0 ? { vet } : {}), ...(orders ? { orders } : {}) };
+    }), wave),
     terrain: generateTerrain(seed, wave),
   };
 }

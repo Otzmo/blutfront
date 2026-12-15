@@ -4,8 +4,8 @@ import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { button, COLOR, panel, text, title } from './ui';
 import { TERRAIN } from '../sim/terrain';
-import { MOVE_LABEL, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL } from '../game/orderText';
-import { MOVE_ORDERS, TARGET_ORDERS } from '../sim/types';
+import { GROUP_LABEL, GUARD_TEXT, MOVE_LABEL, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL } from '../game/orderText';
+import { GROUP_FLAGS, MOVE_ORDERS, TARGET_ORDERS } from '../sim/types';
 
 interface Page { name: string; body: () => string }
 
@@ -71,6 +71,9 @@ const PAGES: Page[] = [
       for (const t of TARGET_ORDERS) out.push(`• ${TARGET_LABEL[t][1]}`);
       out.push(`• ${PREFER_TEXT}`, `• ${STRICT_TEXT}`, '', 'BEWEGUNG');
       for (const m of MOVE_ORDERS) out.push(`• ${MOVE_LABEL[m][1]}`);
+      out.push('', 'VERBÄNDE (mehrere Trupps wählen → Reiter „Verband“ → „Verband bilden“, bis 6 je Heer, Verhalten kombinierbar)');
+      for (const f of GROUP_FLAGS) out.push(`• ${GROUP_LABEL[f][1]}`);
+      out.push(`• ${GUARD_TEXT}`);
       return out.join('\n');
     },
   },

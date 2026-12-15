@@ -103,3 +103,78 @@ describe('Zweitwaffe', () => {
     expect(isValidLoadout(m)).toBe(true);
   });
 });
+
+describe('Verbände und Leibwache', () => {
+  const foot = { base: 'fuss', weapon: 'schwert', armor: 'leicht' } as const;
+  const hold = { target: 'naechster', strict: false, move: 'halten', wait: 10 } as const;
+  const sqY = (r: ReturnType<typeof simulate>, q: number, t: number) => {
+    const n = r.units.length;
+    let sum = 0;
+    let c = 0;
+    for (let i = 0; i < n; i++) if (r.units[i].squad === q) { sum += r.frames[(t * n + i) * 3 + 1]; c++; }
+    return sum / c;
+  };
+  // Spieler: Trupp A (id 1) wird angegriffen, Trupp B (id 2) steht weit weg. Beide halten.
+  const scene = (grouped: boolean, guard = false): BattleSetup => {
+    const g = grouped ? { group: 1, groupOrders: { beistand: true, geschlossen: false, ziel: false, ausloeser: false } } : {};
+    return {
+      seed: 5,
+      sides: [
+        [
+          { unit: foot, cx: 2, cy: 9, orders: hold, id: 1, ...g },
+          { unit: foot, cx: 10, cy: 11, orders: hold, id: 2, ...g, ...(guard ? { guard: 1 } : {}) },
+        ],
+        [{ unit: foot, cx: 2, cy: 2, id: 1 }],
+      ],
+    };
+  };
+
+  it('Beistand: der ganze Verband greift an, wenn einer angegriffen wird', () => {
+    const alone = simulate(scene(false));
+    const group = simulate(scene(true));
+    // Trupp B ist Index 2 (Trupps beider Seiten werden abwechselnd angelegt: A, Feind, B).
+    const t = Math.min(alone.ticks, group.ticks);
+    expect(Math.abs(sqY(alone, 2, t) - sqY(alone, 2, 0))).toBeLessThan(200);
+    expect(sqY(group, 2, 0) - sqY(group, 2, t)).toBeGreaterThan(2000);
+  });
+
+  it('Leibwache rückt zum Schützling', () => {
+    const r = simulate(scene(false, true));
+    const n = r.units.length;
+    const xAt = (q: number, t: number) => {
+      let s = 0; let c = 0;
+      for (let i = 0; i < n; i++) if (r.units[i].squad === q) { s += r.frames[(t * n + i) * 3]; c++; }
+      return s / c;
+    };
+    const t = Math.min(200, r.ticks);
+    // B (rechts) bewegt sich nach links zu A
+    expect(xAt(2, 0) - xAt(2, t)).toBeGreaterThan(4000);
+  });
+
+  it('Geschlossen vorrücken hält Reiter beim Fußvolk', () => {
+    const horse = { base: 'reiter', weapon: 'saebel', armor: 'leicht' } as const;
+    const go = { beistand: false, geschlossen: true, ziel: false, ausloeser: false };
+    const mk = (closed: boolean): BattleSetup => ({
+      seed: 9,
+      sides: [
+        [
+          { unit: foot, cx: 4, cy: 10, ...(closed ? { group: 2, groupOrders: go } : {}) },
+          { unit: horse, cx: 7, cy: 10, ...(closed ? { group: 2, groupOrders: go } : {}) },
+        ],
+        [{ unit: foot, cx: 6, cy: 0, orders: hold }],
+      ],
+    });
+    const free = simulate(mk(false));
+    const closed = simulate(mk(true));
+    const t = 60;
+    const gap = (r: ReturnType<typeof simulate>) => sqY(r, 0, t) - sqY(r, 2, t);
+    expect(gap(free)).toBeGreaterThan(gap(closed) + 1500);
+    expect(Math.abs(gap(closed))).toBeLessThan(1600);
+  });
+
+  it('sind deterministisch', () => {
+    const a = simulate(scene(true, true));
+    const b = simulate(scene(true, true));
+    expect(a.checksum).toBe(b.checksum);
+  });
+});

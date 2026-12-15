@@ -7,6 +7,7 @@ Danach stellst du das Heer auf einem Raster auf, und die Einheiten kämpfen selb
 Jedem Trupp kannst du vorher Befehle geben: welche Feinde er zuerst angreift (streng oder bevorzugt) und wie er sich bewegt (vorrücken, halten, warten, Hinterhalt, Abstand halten, Flanke, Stellung halten).
 Befehle stehen als kleine Abzeichen über den Trupps. Ab Welle 2 gibt auch der Gegner seinen Trupps Befehle, und ab Welle 3 stellt er sein Heer gegen dein zuletzt siegreiches Heer auf.
 Mehrere Trupps wählst du mit Umschalt+Klick oder einem Rahmen und verschiebst oder befehligst sie gemeinsam. „Rückgängig“ (Strg+Z) nimmt die letzten Schritte im Feldlager zurück.
+Mehrere Trupps lassen sich zu einem Verband zusammenschließen (bis zu 6). Kombinierbare Verhalten: Beistand (wird einer angegriffen, auch beschossen, greifen alle den Angreifer an), Geschlossen vorrücken, Gemeinsames Ziel und Gemeinsamer Auslöser. Ein einzelner Trupp kann außerdem Leibwache für einen anderen sein. Der Gegner nutzt Verbände und Leibwachen ab Welle 3.
 In der Schlacht zeigt ein Klick auf eine Figur ihren Trupp mit Befehl und Verlusten. Das Kriegshandbuch („?“) erklärt alle Regeln.
 In der Schlacht zoomst du mit dem Mausrad oder +/− und verschiebst die Ansicht durch Ziehen. Ein Ring unter jeder Figur zeigt, zu welchem Heer sie gehört (gold: deins, rot: Feind).
 Auf Touch-Geräten zeigt der erste Tipp auf einen Knopf mit Erklärung die Vorschau, der zweite führt ihn aus.

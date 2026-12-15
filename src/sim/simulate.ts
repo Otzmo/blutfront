@@ -47,6 +47,12 @@ const FLANK_ABORT = 3500;
 const FLANK_MAX = 300;
 /** Stellung halten: Feinde so weit außerhalb der eigenen Reichweite werden nicht verfolgt. */
 const LEASH = 2500;
+/** Leibwache: so weit darf sie sich vom Schützling entfernen, ohne Angriff auf ihn. */
+const GUARD_DIST = 1800;
+/** Geschlossen vorrücken: so weit darf ein Trupp dem hintersten vorauslaufen. */
+const CLOSED_GAP = 1000;
+/** Höchstzahl an Verbänden je Seite (Index = Seite * 8 + Nummer). */
+const GKEYS = 16;
 
 interface Pending {
   arrive: number;
@@ -87,6 +93,16 @@ export function simulate(setup: BattleSetup): BattleResult {
   const ordMove: number[] = [];
   const waitTicks: number[] = [];
   const flankEdge: number[] = [];
+  // Verbände und Leibwache (je Trupp)
+  const sqGrp: number[] = [];
+  const sqGuardId: number[] = [];
+  const sqSide: Side[] = [];
+  const idToSquad = new Map<string, number>();
+  const gBeistand = new Uint8Array(GKEYS);
+  const gGeschl = new Uint8Array(GKEYS);
+  const gZiel = new Uint8Array(GKEYS);
+  const gAusl = new Uint8Array(GKEYS);
+  const grpMinSpeed = new Int32Array(GKEYS).fill(1 << 30);
 
   let squadIndex = 0;
   // Trupps beider Seiten abwechselnd anlegen, damit keine Seite systematisch zuerst handelt.
@@ -100,7 +116,26 @@ export function simulate(setup: BattleSetup): BattleResult {
       const vet = 100 + (sq.vet ?? 0);
       const hp = idiv(def.hp * vet, 100);
       const pos = formation(n, sq.cx, sq.cy);
-      squadInfo.push({ side, unit: sq.unit, size: n, lost: 0, dealt: 0, taken: 0, kills: 0, ...(sq.orders ? { orders: sq.orders } : {}) });
+      const gk = sq.group && sq.group >= 1 && sq.group <= 7 ? side * 8 + sq.group : -1;
+      squadInfo.push({
+        side, unit: sq.unit, size: n, lost: 0, dealt: 0, taken: 0, kills: 0,
+        ...(sq.orders ? { orders: sq.orders } : {}),
+        ...(gk >= 0 ? { group: sq.group, ...(sq.groupOrders ? { groupOrders: sq.groupOrders } : {}) } : {}),
+      });
+      sqGrp.push(gk);
+      sqSide.push(side);
+      sqGuardId.push(sq.guard ?? -1);
+      if (sq.id !== undefined) idToSquad.set(`${side}:${sq.id}`, squadIndex);
+      if (gk >= 0) {
+        const go = sq.groupOrders;
+        if (go) {
+          if (go.beistand) gBeistand[gk] = 1;
+          if (go.geschlossen) gGeschl[gk] = 1;
+          if (go.ziel) gZiel[gk] = 1;
+          if (go.ausloeser) gAusl[gk] = 1;
+        }
+        grpMinSpeed[gk] = Math.min(grpMinSpeed[gk], def.speed);
+      }
       const o = sq.orders;
       const oT = o ? Math.max(0, TARGET_ORDERS.indexOf(o.target)) : TO_NEAREST;
       const oM = o ? Math.max(0, MOVE_ORDERS.indexOf(o.move)) : MO_ADVANCE;
@@ -131,6 +166,31 @@ export function simulate(setup: BattleSetup): BattleResult {
   }
 
   const n = metas.length;
+  const nSq = squadIndex;
+  // Leibwache auflösen: Kennung -> Trupp-Index der gleichen Seite
+  const sqGuard = new Int32Array(nSq).fill(-1);
+  const guardersOf: number[][] = Array.from({ length: nSq }, () => []);
+  for (let q = 0; q < nSq; q++) {
+    if (sqGuardId[q] < 0) continue;
+    const p = idToSquad.get(`${sqSide[q]}:${sqGuardId[q]}`);
+    if (p === undefined || p === q) continue;
+    sqGuard[q] = p;
+    guardersOf[p].push(q);
+    squadInfo[q].guards = p;
+  }
+  const grpFocus = new Int32Array(GKEYS).fill(-1);
+  const grpTarget = new Int32Array(GKEYS).fill(-1);
+  /** Verband hatte Feindkontakt (angegriffen oder selbst angegriffen). */
+  const grpContact = new Uint8Array(GKEYS);
+  const guardFocus = new Int32Array(nSq).fill(-1);
+  const sqCx = new Int32Array(nSq);
+  const sqCy = new Int32Array(nSq);
+  const sqCnt = new Int32Array(nSq);
+  const sqProg = new Int32Array(nSq);
+  const grpMinProg = new Int32Array(GKEYS);
+  const grpCx = new Float64Array(GKEYS);
+  const grpCy = new Float64Array(GKEYS);
+  const grpCnt = new Int32Array(GKEYS);
   const target = new Int32Array(n).fill(-1);
   const retarget = new Int32Array(n);
   const cd = new Int32Array(n);
@@ -172,6 +232,15 @@ export function simulate(setup: BattleSetup): BattleResult {
     // Wird ein Teil des Trupps im Nahkampf angegriffen, wechselt der ganze Trupp auf die Nahkampfwaffe.
     if (melee && defs[victim].melee) { sqMelee[squadOf[victim]] = 1; sqEngaged[squadOf[victim]] = 1; }
     squadInfo[squadOf[attacker]].dealt += dmg;
+    const vq = squadOf[victim];
+    const vg = sqGrp[vq];
+    if (vg >= 0) {
+      grpContact[vg] = 1;
+      if (gBeistand[vg] && (grpFocus[vg] < 0 || !alive[grpFocus[vg]])) grpFocus[vg] = attacker;
+    }
+    const ag = sqGrp[squadOf[attacker]];
+    if (ag >= 0) grpContact[ag] = 1;
+    for (const gq of guardersOf[vq]) if (guardFocus[gq] < 0 || !alive[guardFocus[gq]]) guardFocus[gq] = attacker;
     squadInfo[squadOf[victim]].taken += dmg;
     lastHit[victim] = attacker;
   };
@@ -228,6 +297,23 @@ export function simulate(setup: BattleSetup): BattleResult {
       retarget[i] = 6 + (i % 4);
       return;
     }
+    // Leibwache und Verband geben das Ziel vor, wenn es erreichbar ist.
+    const fixed = (j: number): boolean => {
+      if (j < 0 || !alive[j]) return false;
+      if (def.minRange > 0) {
+        const dx = xs[j] - xs[i];
+        const dy = ys[j] - ys[i];
+        if (dx * dx + dy * dy < def.minRange * def.minRange) return false;
+      }
+      target[i] = j;
+      retarget[i] = 8 + (i % 5);
+      return true;
+    };
+    const q = squadOf[i];
+    const g = sqGrp[q];
+    if (fixed(guardFocus[q])) return;
+    if (g >= 0 && gBeistand[g] && fixed(grpFocus[g])) return;
+    if (g >= 0 && gZiel[g] && fixed(grpTarget[g])) return;
     const order = ordT[i];
     let onlyMatch = false;
     if (ordStrict[i] && order !== TO_VERWUNDET) {
@@ -284,6 +370,45 @@ export function simulate(setup: BattleSetup): BattleResult {
       sqEngaged[q] = 0;
     }
 
+    // Schwerpunkte und Fortschritt der Trupps, Verbandsdaten
+    sqCx.fill(0); sqCy.fill(0); sqCnt.fill(0); sqProg.fill(0);
+    for (let i = 0; i < n; i++) {
+      if (!alive[i]) continue;
+      const q = squadOf[i];
+      sqCx[q] += xs[i]; sqCy[q] += ys[i]; sqCnt[q]++;
+      sqProg[q] += sides[i] === 0 ? homeY[i] - ys[i] : ys[i] - homeY[i];
+    }
+    grpMinProg.fill(1 << 30); grpCx.fill(0); grpCy.fill(0); grpCnt.fill(0);
+    for (let q = 0; q < nSq; q++) {
+      if (!sqCnt[q]) continue;
+      sqProg[q] = idiv(sqProg[q], sqCnt[q]);
+      const g = sqGrp[q];
+      sqCx[q] = idiv(sqCx[q], sqCnt[q]);
+      sqCy[q] = idiv(sqCy[q], sqCnt[q]);
+      if (guardFocus[q] >= 0 && !alive[guardFocus[q]]) guardFocus[q] = -1;
+      if (g < 0) continue;
+      grpMinProg[g] = Math.min(grpMinProg[g], sqProg[q]);
+      grpCx[g] += sqCx[q] * sqCnt[q]; grpCy[g] += sqCy[q] * sqCnt[q]; grpCnt[g] += sqCnt[q];
+    }
+    for (let g = 0; g < GKEYS; g++) {
+      if (grpFocus[g] >= 0 && !alive[grpFocus[g]]) grpFocus[g] = -1;
+      if (!gZiel[g] || !grpCnt[g]) continue;
+      if (grpTarget[g] >= 0 && alive[grpTarget[g]] && t % 10 !== 1) continue;
+      const cx = idiv(grpCx[g], grpCnt[g]);
+      const cy = idiv(grpCy[g], grpCnt[g]);
+      const side = g >= 8 ? 1 : 0;
+      let best = -1;
+      let bestD = Infinity;
+      for (let j = 0; j < n; j++) {
+        if (!alive[j] || sides[j] === side) continue;
+        const dx = xs[j] - cx;
+        const dy = ys[j] - cy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD) { bestD = d2; best = j; }
+      }
+      grpTarget[g] = best;
+    }
+
     // ---------- Phase A: Ziele, Bewegung, Angriffe einplanen ----------
     for (let i = 0; i < n; i++) {
       if (!alive[i]) continue;
@@ -292,6 +417,15 @@ export function simulate(setup: BattleSetup): BattleResult {
       retarget[i]--;
       const close = def.melee !== null && sqMelee[squadOf[i]] === 1;
       if (close !== (wasClose[i] === 1)) { wasClose[i] = close ? 1 : 0; retarget[i] = 0; }
+      const myQ = squadOf[i];
+      const myG = sqGrp[myQ];
+      // Neuer Angreifer auf Verband oder Schützling: sofort umschwenken.
+      if (!close) {
+        const gf = guardFocus[myQ];
+        const bf = myG >= 0 && gBeistand[myG] ? grpFocus[myG] : -1;
+        const want = gf >= 0 ? gf : bf;
+        if (want >= 0 && target[i] !== want && alive[want]) retarget[i] = 0;
+      }
       if (target[i] < 0 || !alive[target[i]] || retarget[i] <= 0) findTarget(i);
       const tg = target[i];
       if (tg < 0) continue;
@@ -315,6 +449,7 @@ export function simulate(setup: BattleSetup): BattleResult {
 
       if (inRange && cd[i] === 0) {
         cd[i] = atk.cooldown;
+        if (myG >= 0) grpContact[myG] = 1;
         let base = close ? idiv(atk.damage * vets[i], 100) : dmgs[i];
         const charged = atk.charge > 0 && moveTicks[i] >= CHARGE_TICKS && !here.noCharge && !defs[tg].antiCharge;
         if (charged) base = idiv(base * atk.charge, 100);
@@ -343,12 +478,39 @@ export function simulate(setup: BattleSetup): BattleResult {
       }
 
       // Bewegung
-      const speed = Math.max(1, idiv(def.speed * speedPctOn(terrainAt(xs[i], ys[i]), def.base), 100));
-      const sq = squadOf[i];
+      const terrPct = speedPctOn(terrainAt(xs[i], ys[i]), def.base);
+      const closed = myG >= 0 && gGeschl[myG] === 1 && !grpContact[myG] && !close;
+      const speed = Math.max(1, idiv((closed ? Math.min(def.speed, grpMinSpeed[myG]) : def.speed) * terrPct, 100));
+      const sq = myQ;
       let mv = close ? MO_ADVANCE : ordMove[i];
+      if (myG >= 0 && grpContact[myG]) {
+        // Beistand: eigene Befehle wie Halten, Warten oder Hinterhalt ruhen, sobald der Verband kämpft.
+        if (gBeistand[myG] && mv !== MO_DISTANCE) mv = MO_ADVANCE;
+        // Gemeinsamer Auslöser: Warten und Hinterhalt enden für alle.
+        if (gAusl[myG] && (mv === MO_WAIT || mv === MO_AMBUSH)) mv = MO_ADVANCE;
+      }
+      // Leibwache: beim Schützling bleiben, solange er nicht angegriffen wird.
+      const ward = sqGuard[sq];
+      if (!close && ward >= 0 && sqCnt[ward] > 0 && guardFocus[sq] < 0 && !inRange) {
+        const fx = sqCx[ward];
+        const fy = sqCy[ward] + (sides[i] === 0 ? -1200 : 1200);
+        const gx = fx - xs[i];
+        const gy = fy - ys[i];
+        const gd = isqrt(gx * gx + gy * gy);
+        if (gd > GUARD_DIST) {
+          const st = Math.min(speed, gd - GUARD_DIST + 1);
+          xs[i] += idiv(gx * st, gd);
+          ys[i] += idiv(gy * st, gd);
+        }
+        moveTicks[i] = 0;
+        continue;
+      }
       if (mv === MO_WAIT && t > waitTicks[i]) mv = MO_ADVANCE;
       if (mv === MO_AMBUSH) {
-        if (!awake[sq] && (dist < AMBUSH_DIST || squadInfo[sq].taken > 0)) awake[sq] = 1;
+        if (!awake[sq] && (dist < AMBUSH_DIST || squadInfo[sq].taken > 0)) {
+          awake[sq] = 1;
+          if (myG >= 0 && gAusl[myG]) grpContact[myG] = 1;
+        }
         if (awake[sq]) mv = MO_ADVANCE;
       }
       if (mv === MO_FLANK) {
@@ -394,6 +556,8 @@ export function simulate(setup: BattleSetup): BattleResult {
       } else if (!inRange && dist > 0) {
         if (dist < minRange) {
           step = -Math.min(speed, minRange - dist);
+        } else if (closed && sqProg[sq] > grpMinProg[myG] + CLOSED_GAP) {
+          step = 0; // auf die Nachzügler des Verbands warten
         } else {
           step = Math.min(speed, dist - reach + 1);
           moveTicks[i]++;

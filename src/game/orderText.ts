@@ -1,3 +1,4 @@
+import type { GroupOrders } from '../sim/types';
 // Namen und Erklärungen der Befehle (Feldlager, Schlacht, Hilfe).
 import type { MoveOrder, Orders, TargetOrder } from '../sim/types';
 
@@ -33,4 +34,19 @@ export function ordersShort(o: Orders): string {
   const t = TARGET_LABEL[o.target][0] + (o.target === 'naechster' ? '' : o.strict ? ' (streng)' : ' (bevorzugt)');
   const m = o.move === 'warten' ? `Warten ${o.wait} s` : MOVE_LABEL[o.move][0];
   return `${t} · ${m}`;
+}
+
+
+/** Bezeichnung und Erklärung der Verbandsverhalten. */
+export const GROUP_LABEL: Record<keyof GroupOrders, [string, string]> = {
+  beistand: ['Beistand', 'Wird ein Trupp des Verbands angegriffen oder beschossen, greifen alle den Angreifer an. Halten, Warten und Hinterhalt gelten dann nicht mehr.'],
+  geschlossen: ['Geschlossen', 'Geschlossen vorrücken: alle im Tempo des langsamsten Trupps und auf einer Höhe, bis der Verband kämpft.'],
+  ziel: ['Gemeinsames Ziel', 'Alle greifen den Feind an, der der Mitte des Verbands am nächsten ist. Bündelt Angriffe und Beschuss.'],
+  ausloeser: ['Gemeinsamer Auslöser', 'Warten und Hinterhalt enden für alle, sobald ein Trupp des Verbands kämpft.'],
+};
+export const GUARD_TEXT = 'Leibwache: Der Trupp bleibt vor seinem Schützling und greift alles an, was ihn angreift.';
+
+export function groupShort(o: GroupOrders | undefined): string {
+  if (!o) return '';
+  return (Object.keys(GROUP_LABEL) as (keyof GroupOrders)[]).filter((k) => o[k]).map((k) => GROUP_LABEL[k][0]).join(' · ') || 'ohne Verhalten';
 }
