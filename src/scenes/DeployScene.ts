@@ -358,8 +358,8 @@ export class DeployScene extends Phaser.Scene {
     const enemyExtra = enemy ? (sel.enemy!.group ? 20 : 0) + (sel.enemy!.guard !== undefined ? 20 : 0) : 0;
     const offList: (WeaponId | null)[] = enemy ? [] : offhandsFor(l.base, l.weapon);
     if (offList.length) offList.unshift(null);
-    const PH = enemy ? 196 + enemyExtra : ordersTab ? 434
-      : 182 + section(weapons.length) + section(rangedList.length) + section(offList.length) + 16 + 22 + 12;
+    const PH = enemy ? 212 + enemyExtra : ordersTab ? 434
+      : 198 + section(weapons.length) + section(rangedList.length) + section(offList.length) + 16 + 22 + 12;
     const py = right ? Math.max(186, 632 - PH) : Math.max(280, Math.min(330, H - 4 - PH));
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.panelObjs.push(o); return o; };
@@ -418,7 +418,8 @@ export class DeployScene extends Phaser.Scene {
       // Besonderheiten bzw. Beschreibung der gezeigten Waffe
       const y = 34 + cur.rows.length * 17 + 4;
       const extra = note ?? cur.extras.join(' · ');
-      if (extra) prof.add(text(this, 0, y, extra, 12, note ? '#d8cdb8' : COLOR.dim, { fontStyle: 'italic', wordWrap: { width: PW - 32 }, lineSpacing: -3 }));
+      // zwei Zeilen Platz, gut lesbar (nicht kursiv, hell)
+      if (extra) prof.add(text(this, 0, y, extra, 13, '#d8cdb8', { wordWrap: { width: PW - 32 }, lineSpacing: -1 }));
     };
     setStats(l);
     if (tId !== 0) {
@@ -440,7 +441,7 @@ export class DeployScene extends Phaser.Scene {
     }
     const sq = sel.squad!;
     if (this.noteFor !== sq) { this.ordersNote = ''; this.noteFor = sq; }
-    let y = py + (ordersTab ? 134 : 150);
+    let y = py + (ordersTab ? 134 : 166);
     this.drawIntent(sq, 0);
 
     // Reiter: Ausrüstung / Befehle, dazu Nochmal und Entlassen

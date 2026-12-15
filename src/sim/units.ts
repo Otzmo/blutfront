@@ -96,8 +96,6 @@ export interface WeaponDef {
   pierce?: number;
   /** Streitwagen: Ansturm trifft alle Gegner in diesem Umkreis. */
   breakthrough?: number;
-  /** Lanze: reitet nach jedem Ansturm zurück und greift erneut mit vollem Ansturm an. */
-  recharge?: boolean;
   /** Berittene Schützen: wie sie sich im Kampf bewegen (Text fürs Profil). */
   move?: string;
   /** Berittene Schützen: weichen Nahkämpfern aus. */
@@ -128,7 +126,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   armbrust: W({ id: 'armbrust', base: 'fuss', name: 'Armbrust', desc: 'Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer.', cost: 40, damage: 26, cooldown: 46, range: 7000, projectile: 'bolt', projSpeed: 480, bonusVs: { reiter: 125 }, twoHanded: true, role: 'fernkampf' }),
   // ---- Reiter ----
   saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 20, damage: 30, cooldown: 18, range: 200, charge: 160, speedPct: 108, hunter: true, role: 'kavallerie' }),
-  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Verheerender Ansturm, bricht Linien.', cost: 30, damage: 26, cooldown: 26, range: 300, charge: 280, recharge: true, role: 'kavallerie' }),
+  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Schwere Stöße mit viel mehr Schaden als der Säbel.', cost: 30, damage: 60, cooldown: 24, range: 300, role: 'kavallerie' }),
   reiterbogen: W({ id: 'reiterbogen', base: 'reiter', name: 'Reiterbogen', desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.', cost: 20, damage: 19, cooldown: 26, range: 6000, projectile: 'arrow', projSpeed: 420, kite: true, twoHanded: true, move: 'weicht Nahkämpfern aus und schießt im Zurückreiten weiter', role: 'kavallerie' }),
   reiterarmbrust: W({ id: 'reiterarmbrust', base: 'reiter', name: 'Reiterarmbrust', desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.', cost: 30, damage: 50, cooldown: 42, range: 6500, projectile: 'bolt', projSpeed: 480, twoHanded: true, move: 'reitet auf Schussweite heran und bleibt dann stehen', role: 'kavallerie' }),
   // ---- Kriegsgerät ----

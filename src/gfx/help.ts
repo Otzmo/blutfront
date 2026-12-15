@@ -30,7 +30,7 @@ const PAGES: Page[] = [
       'Schaden: Jeder Treffer macht den Schaden der Waffe (±10 % Zufall), verändert durch Boni gegen Fußtruppen, Reiter oder Kriegsgerät.',
       'Rüstung: Jeder Rüstungspunkt zieht 2 Schaden ab. Mindestens ein Fünftel des Schadens kommt immer durch.',
       '',
-      'Ansturm: Reiter und Streitwagen, die eine Weile Anlauf genommen haben, treffen den ersten Schlag mit Ansturm-Bonus. Wald und Sumpf verhindern ihn.',
+      'Ansturm: Säbelreiter und Streitwagen, die eine Weile Anlauf genommen haben, treffen den ersten Schlag mit Ansturm-Bonus. Wald und Sumpf verhindern ihn.',
       'Flächenschaden: Steinschleuder und Streitwagen-Ansturm treffen mehrere Gegner. Die Speerschleuder durchschlägt eine ganze Reihe.',
       'Schild: +1 Rüstung und 25 % weniger Fernkampfschaden. Nur mit einhändiger Nahkampfwaffe (Schwert, Axt, Speer, Säbel, Lanze) und ohne Bogen oder Armbrust.',
       'Zweitwaffe: Ohne Schild kann ein Trupp mit einhändiger Waffe eine zweite einhändige Waffe führen. Jeder Hieb macht zusätzlich die Hälfte ihres Schadens, und ihr Bonus zählt zum Bonus der Hauptwaffe (zwei Äxte: +50 % gegen Fußtruppen, Schwert und Axt: +25 %). Preis: Waffe + 15 Gold.',
@@ -43,7 +43,7 @@ const PAGES: Page[] = [
     name: 'Einheiten',
     body: () => [
       'Fußtrupp (8 Krieger): billig und vielseitig. Nahkampfwaffen Schwert, Axt oder Speer, dazu optional Schleuder, Bogen oder Armbrust.',
-      'Reiter (3 Reiter): schnell und wuchtig. Säbel jagen Schützen und Kriegsgerät. Lanzen reiten nach jedem Ansturm zurück und stürmen erneut an. Reiterbogen weichen Nahkämpfern aus und schießen im Zurückreiten weiter, die Reiterarmbrust reitet auf Schussweite heran und bleibt dann stehen. Reiterwaffen haben keine Boni gegen Grundtypen.',
+      'Reiter (3 Reiter): schnell und wuchtig. Säbel jagen Schützen und Kriegsgerät. Lanzen schlagen viel härter zu als Säbel. Reiterbogen weichen Nahkämpfern aus und schießen im Zurückreiten weiter, die Reiterarmbrust reitet auf Schussweite heran und bleibt dann stehen. Reiterwaffen haben keine Boni gegen Grundtypen.',
       'Kriegsgerät (1 Maschine): teuer und mächtig. Stein- und Speerschleuder schießen sehr weit, der Kriegswagen ist eine rollende Festung, der Streitwagen mäht durch Linien.',
       '',
       'Rüstung: Leicht (+0, schneller), Mittel (+2), Schwer (+4, langsamer), dazu wahlweise ein Schild (+1). Kriegsgerät kann beschlagen werden (+3).',

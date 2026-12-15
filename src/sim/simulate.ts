@@ -28,9 +28,6 @@ const FIELD_MAX = FIELD * SCALE;
 const BUCKET = 1500;
 const BUCKETS = Math.ceil(FIELD_MAX / BUCKET) + 1;
 const CHARGE_TICKS = 15;
-/** Lanzenreiter reiten nach einem Ansturm so viele Ticks zurück. */
-const RIDE_OUT_TICKS = 18;
-const clampField = (v: number) => Math.max(300, Math.min(FIELD * SCALE - 300, v));
 const CELL_MILLI = CELL * SCALE;
 /** Berittene Schützen weichen Nahkämpfern aus, die näher als das sind. */
 const KITE_DIST = 2600;
@@ -198,7 +195,6 @@ export function simulate(setup: BattleSetup): BattleResult {
   const retarget = new Int32Array(n);
   const cd = new Int32Array(n);
   const moveTicks = new Int32Array(n);
-  const rideOut = new Int32Array(n);
   const alive = new Uint8Array(n).fill(1);
   /** Trupps mit Zweitwaffe, die gerade mit der Nahkampfwaffe kämpfen. */
   const sqMelee = new Uint8Array(squadIndex);
@@ -451,14 +447,13 @@ export function simulate(setup: BattleSetup): BattleResult {
       const minRange = close ? 0 : def.minRange;
       const inRange = dist <= reach && dist >= minRange;
 
-      if (inRange && cd[i] === 0 && rideOut[i] === 0) {
+      if (inRange && cd[i] === 0) {
         cd[i] = atk.cooldown;
         if (myG >= 0) grpContact[myG] = 1;
         let base = close ? idiv(atk.damage * vets[i], 100) : dmgs[i];
         const charged = atk.charge > 0 && moveTicks[i] >= CHARGE_TICKS && !here.noCharge;
         if (charged) base = idiv(base * atk.charge, 100);
         moveTicks[i] = 0;
-        if (charged && atk.weapon.recharge) rideOut[i] = RIDE_OUT_TICKS;
         if (!ranged) {
           const area = charged && atk.weapon.breakthrough ? atk.weapon.breakthrough : atk.splash;
           if (area > 0) {
@@ -535,16 +530,6 @@ export function simulate(setup: BattleSetup): BattleResult {
           else { ys[i] += dy > 0 ? speed : -speed; moveTicks[i]++; continue; }
         }
         mv = MO_ADVANCE;
-      }
-      // Lanze: nach dem Ansturm zurückreiten, dann erneut anreiten.
-      if (rideOut[i] > 0) {
-        rideOut[i]--;
-        moveTicks[i] = 0;
-        if (dist > 0) {
-          xs[i] = clampField(xs[i] - idiv(dx * speed, dist));
-          ys[i] = clampField(ys[i] - idiv(dy * speed, dist));
-        }
-        continue;
       }
       if (mv === MO_HOLD || mv === MO_WAIT || mv === MO_AMBUSH) continue;
       if (mv === MO_POSITION) {
