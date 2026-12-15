@@ -7,10 +7,8 @@ export const T_PLAIN = 0;
 export const T_FOREST = 1;
 export const T_SWAMP = 2;
 export const T_HILL = 3;
-export const T_RIVER = 4;
-export const T_FORD = 5;
-export const T_RUINS = 6;
-export type TerrainId = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export const T_RUINS = 4;
+export type TerrainId = 0 | 1 | 2 | 3 | 4;
 
 export interface TerrainDef {
   id: TerrainId;
@@ -44,15 +42,7 @@ export const TERRAIN: Record<TerrainId, TerrainDef> = {
     lines: ['Schützen: +25 % Reichweite', 'Höhenvorteil: −15 % Nahkampfschaden', 'Alle −20 % Tempo'],
   },
   4: {
-    id: 4, name: 'Fluss', speedFoot: 40, speedMounted: 40, rangedTaken: 125, meleeTaken: 125, rangePct: 100, noCharge: true,
-    lines: ['Alle −60 % Tempo', 'Im Wasser: +25 % erlittener Schaden', 'Kein Ansturm möglich', 'Furten sind schneller'],
-  },
-  5: {
-    id: 5, name: 'Furt', speedFoot: 75, speedMounted: 70, rangedTaken: 110, meleeTaken: 110, rangePct: 100, noCharge: true,
-    lines: ['Seichte Stelle im Fluss', 'Alle −25 % Tempo', '+10 % erlittener Schaden', 'Kein Ansturm möglich'],
-  },
-  6: {
-    id: 6, name: 'Ruinen', speedFoot: 75, speedMounted: 35, rangedTaken: 50, meleeTaken: 100, rangePct: 100, noCharge: false,
+    id: 4, name: 'Ruinen', speedFoot: 75, speedMounted: 35, rangedTaken: 50, meleeTaken: 100, rangePct: 100, noCharge: false,
     lines: ['Starke Deckung: −50 % Fernkampfschaden', 'Fußtruppen −25 % Tempo', 'Reiter und Gerät −65 % Tempo'],
   },
 };
@@ -66,16 +56,15 @@ export function emptyTerrain(): TerrainId[] {
   return new Array(GRID * GRID).fill(T_PLAIN);
 }
 
-/** Gelände einer Welle: vier zufällige 3×3-Stücke aus Wald, Sumpf, Hügel und Ruinen.
+/** Gelände einer Welle: je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen an zufälliger Stelle.
  *  Zwischen zwei Stücken liegen immer mindestens zwei freie Felder. */
-export const TERRAIN_PIECES = 4;
+export const TERRAIN_PIECES = 4; // je Geländeart eins
 export const PIECE_SIZE = 3;
 export const PIECE_GAP = 2;
 
 export function generateTerrain(seed: number, wave: number): TerrainId[] {
   const rng = new Rng(hashInts(seed, wave, 0x7e44a1));
   const kinds: TerrainId[] = [T_FOREST, T_SWAMP, T_HILL, T_RUINS];
-  const weights = [4, 3, 3, 3];
   const span = GRID - PIECE_SIZE + 1;
   let t = emptyTerrain();
   for (let attempt = 0; attempt < 50; attempt++) {
@@ -96,8 +85,13 @@ export function generateTerrain(seed: number, wave: number): TerrainId[] {
       pieces.push(free[rng.int(free.length)]);
     }
     if (pieces.length < TERRAIN_PIECES) continue;
-    for (const [x0, y0] of pieces) {
-      const kind = rng.weighted(kinds, weights);
+    for (let i = kinds.length - 1; i > 0; i--) {
+      const j = rng.int(i + 1);
+      [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+    }
+    for (let n = 0; n < pieces.length; n++) {
+      const [x0, y0] = pieces[n];
+      const kind = kinds[n];
       for (let y = y0; y < y0 + PIECE_SIZE; y++) for (let x = x0; x < x0 + PIECE_SIZE; x++) t[y * GRID + x] = kind;
     }
     break;

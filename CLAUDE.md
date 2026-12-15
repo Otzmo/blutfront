@@ -23,7 +23,7 @@ Antworten an den Nutzer immer auf Deutsch.
 
 - `src/sim/` – deterministische Simulation, ohne Phaser. Läuft im Web Worker (`worker.ts`), Fallback im Hauptthread.
 - `src/sim/units.ts` – Grundtypen (Fußtrupp, Reiter, Kriegsgerät), 22 Waffen, 3 Rüstungen. Ein Trupp ist ein `Loadout` {base, weapon, armor}; `unitDef()` berechnet daraus die Werte. Rüstung ist reine Verteidigung, Boni gegen Grundtypen über `bonusVs`.
-- `src/sim/terrain.ts` – Gelände je Rasterzelle: pro Welle vier zufällige 3×3-Stücke aus Wald, Sumpf, Hügel, Ruinen (Fluss und Furt sind definiert, werden aber nicht mehr erzeugt). Karte 12×12 Zellen: Gegner Reihen 0–2, Niemandsland 3–8, Spieler 9–11.
+- `src/sim/terrain.ts` – Gelände je Rasterzelle: pro Welle genau ein 3×3-Stück je Art (Wald, Sumpf, Hügel, Ruinen) an zufälliger Stelle, mindestens zwei freie Felder Abstand untereinander. Karte 12×12 Zellen: Gegner Reihen 0–2, Niemandsland 3–8, Spieler 9–11.
 - `src/game/` – Feldzug: `run.ts` (Gold, Anwerben, Umrüsten und Entlassen mit voller Erstattung, Spielstand `blutfront.run.v2`, Profil mit bester Welle je Fraktion), `waves.ts` (endlose Wellen, Gegner-Gold wächst jede Welle, max. 36 Trupps, Restgold wird Veteranen-Bonus), `autoplace.ts`.
 - `src/gfx/` – isometrische Projektion, prozedurale Canvas-Texturen (`textures.ts` für Boden, Gelände, Geschosse, Effekte; `unitArt.ts` setzt Figuren aus Körper, Rüstung und Waffe zusammen, erzeugt bei Bedarf `u_<fraktion>_<waffe>_<rüstung>` plus `_anim` mit idle/w1/w2/atk), `terrainView.ts`, UI-Helfer.
 - `src/audio/sfx.ts` – Web-Audio-Synthese für Effekte und Musik. Freigabe nach dem ersten Klick, Stummschalten mit M bzw. Knopf oben links neben „Menü“.

@@ -1,13 +1,12 @@
 // Zeichnet das Gelände einer Welle: Bodentextur je Zelle und Requisiten, nach y sortiert.
 import Phaser from 'phaser';
 import { CELL, GRID } from '../sim/types';
-import { T_FORD, T_FOREST, T_HILL, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
+import { T_FOREST, T_HILL, T_PLAIN, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
 import { cellCorners, toScreen } from './iso';
 import { DEPTH_GROUND } from './field';
 
 const KEY: Record<number, string> = {
-  [T_FOREST]: 'ter_forest', [T_SWAMP]: 'ter_swamp', [T_HILL]: 'ter_hill',
-  [T_RIVER]: 'ter_river', [T_FORD]: 'ter_ford', [T_RUINS]: 'ter_ruins',
+  [T_FOREST]: 'ter_forest', [T_SWAMP]: 'ter_swamp', [T_HILL]: 'ter_hill', [T_RUINS]: 'ter_ruins',
 };
 
 function hash(a: number, b: number, c: number): number {
@@ -29,7 +28,7 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
       const v = hash(cx, cy, 1) % 2;
       rt.draw(`${KEY[t]}${v}`, top.x - 41, top.y);
       // Requisiten
-      const n = t === T_FOREST ? 3 : t === T_SWAMP ? 3 : t === T_RUINS ? 2 : t === T_HILL ? 1 : t === T_FORD ? 4 : 0;
+      const n = t === T_FOREST ? 3 : t === T_SWAMP ? 3 : t === T_RUINS ? 2 : t === T_HILL ? 1 : 0;
       for (let i = 0; i < n; i++) {
         const h = hash(cx, cy, 10 + i);
         const wx = cx * CELL + 0.3 + (h % 140) / 100;
@@ -43,7 +42,6 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
           case T_SWAMP: key = i === 0 ? 'prop_bog' : 'prop_reeds'; ground2 = i === 0; break;
           case T_RUINS: key = i === 0 ? (h % 2 ? 'prop_wall' : 'prop_pillar') : 'prop_rubble'; break;
           case T_HILL: key = 'prop_boulder'; alpha = 0.9; break;
-          case T_FORD: key = 'prop_ford_stone'; ground2 = true; break;
         }
         if (!key) continue;
         if (ground2) {

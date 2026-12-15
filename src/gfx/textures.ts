@@ -267,26 +267,6 @@ function makeTerrainTextures(scene: Phaser.Scene) {
       }
       speckle(ctx, rnd, 40, (r) => `rgba(${90 + r * 30},${80 + r * 25},${66},0.5)`);
     }, 733 + v * 13);
-    cellTex(scene, `ter_river${v}`, (ctx, rnd) => {
-      const g = ctx.createLinearGradient(0, 0, CW, CH);
-      g.addColorStop(0, '#0f1a1e'); g.addColorStop(1, '#0a1215');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
-      ctx.strokeStyle = 'rgba(110,140,150,0.25)'; ctx.lineWidth = 1;
-      for (let i = 0; i < 9; i++) {
-        const x = rnd() * CW; const y = rnd() * CH;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 5, y - 2, x + 10, y + 0.5); ctx.stroke();
-      }
-      speckle(ctx, rnd, 12, () => 'rgba(100,20,10,0.25)', 2, 1); // Blutschlieren
-    }, 919 + v * 7);
-    cellTex(scene, `ter_ford${v}`, (ctx, rnd) => {
-      ctx.fillStyle = '#1a2224'; ctx.fillRect(0, 0, CW, CH);
-      for (let i = 0; i < 14; i++) {
-        const x = 8 + rnd() * 66; const y = 6 + rnd() * 30;
-        ell(ctx, x, y, 3 + rnd() * 4, 2 + rnd() * 2, grad(ctx, x - 4, y - 3, x + 4, y + 3, '#6a6560', '#2c2826'), 1);
-      }
-      ctx.strokeStyle = 'rgba(140,170,180,0.25)'; ctx.lineWidth = 1;
-      for (let i = 0; i < 6; i++) { const x = rnd() * CW; const y = rnd() * CH; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 8, y + 1); ctx.stroke(); }
-    }, 1013 + v * 29);
     cellTex(scene, `ter_ruins${v}`, (ctx, rnd) => {
       ctx.fillStyle = '#2a2624'; ctx.fillRect(0, 0, CW, CH);
       // alte Pflastersteine
@@ -353,7 +333,6 @@ function makeTerrainTextures(scene: Phaser.Scene) {
   make(scene, 'prop_rubble', 22, 12, (ctx) => {
     for (const [x, y, w] of [[3, 7, 6], [9, 5, 7], [14, 8, 5], [6, 3, 4]] as const) rect(ctx, x, y, w, 3, '#4a4440', 1);
   });
-  make(scene, 'prop_ford_stone', 12, 8, (ctx) => ell(ctx, 6, 4, 5, 2.8, grad(ctx, 1, 1, 11, 7, '#7a746e', '#3a3632'), 1));
   make(scene, 'skull_small', 8, 7, (ctx) => {
     ell(ctx, 4, 3, 3, 2.6, BONE, 0.8);
     ell(ctx, 3, 3, 0.7, 0.8, '#111', 0);
