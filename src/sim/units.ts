@@ -57,7 +57,7 @@ export const BASES: Record<BaseType, BaseDef> = {
   },
   reiter: {
     id: 'reiter', name: 'Reiter', desc: '3 Reiter. Schnell und wuchtig, aber teuer.',
-    squadSize: 3, hp: 220, speed: 130, radius: 420, cost: 110, defaultWeapon: 'saebel',
+    squadSize: 3, hp: 330, speed: 130, radius: 420, cost: 110, defaultWeapon: 'saebel',
   },
   geraet: {
     id: 'geraet', name: 'Kriegsgerät', desc: 'Eine Kriegsmaschine samt Bedienmannschaft.',
@@ -94,6 +94,8 @@ export interface WeaponDef {
   pierce?: number;
   /** Streitwagen: Ansturm trifft alle Gegner in diesem Umkreis. */
   breakthrough?: number;
+  /** Lanze: reitet nach jedem Ansturm zurück und greift erneut mit vollem Ansturm an. */
+  recharge?: boolean;
   /** Berittene Schützen: weichen Nahkämpfern aus. */
   kite?: boolean;
   /** Jagt bevorzugt Schützen und Kriegsgerät. */
@@ -125,10 +127,10 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   armbrust: W({ id: 'armbrust', base: 'fuss', name: 'Armbrust', desc: 'Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer. In schwerer Rüstung mit Pavese.', cost: 40, damage: 26, cooldown: 46, range: 7000, projectile: 'bolt', projSpeed: 480, role: 'fernkampf' }),
   wurfspeer: W({ id: 'wurfspeer', base: 'fuss', name: 'Wurfspeer', desc: 'Kurze Reichweite, schwere Speere. Gut gegen Reiter.', cost: 30, damage: 22, cooldown: 40, range: 3600, speedPct: 108, projectile: 'spear', projSpeed: 340, bonusVs: { reiter: 140 }, role: 'fernkampf' }),
   // ---- Reiter ----
-  saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 20, damage: 19, cooldown: 18, range: 200, charge: 160, speedPct: 108, hunter: true, role: 'kavallerie' }),
-  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Verheerender Ansturm, bricht Linien.', cost: 30, damage: 24, cooldown: 26, range: 300, charge: 280, role: 'kavallerie' }),
-  reiterbogen: W({ id: 'reiterbogen', base: 'reiter', name: 'Reiterbogen', desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.', cost: 35, damage: 12, cooldown: 26, range: 6000, projectile: 'arrow', projSpeed: 420, kite: true, role: 'kavallerie' }),
-  reiterarmbrust: W({ id: 'reiterarmbrust', base: 'reiter', name: 'Reiterarmbrust', desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.', cost: 45, damage: 22, cooldown: 42, range: 6500, projectile: 'bolt', projSpeed: 480, kite: true, role: 'kavallerie' }),
+  saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 20, damage: 30, cooldown: 18, range: 200, charge: 160, speedPct: 108, hunter: true, bonusVs: { geraet: 150 }, role: 'kavallerie' }),
+  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Verheerender Ansturm, bricht Linien.', cost: 30, damage: 26, cooldown: 26, range: 300, charge: 280, recharge: true, bonusVs: { fuss: 125 }, role: 'kavallerie' }),
+  reiterbogen: W({ id: 'reiterbogen', base: 'reiter', name: 'Reiterbogen', desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.', cost: 20, damage: 19, cooldown: 26, range: 6000, projectile: 'arrow', projSpeed: 420, kite: true, role: 'kavallerie' }),
+  reiterarmbrust: W({ id: 'reiterarmbrust', base: 'reiter', name: 'Reiterarmbrust', desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.', cost: 30, damage: 50, cooldown: 42, range: 6500, projectile: 'bolt', projSpeed: 480, bonusVs: { reiter: 150 }, role: 'kavallerie' }),
   // ---- Kriegsgerät ----
   steinschleuder: W({
     id: 'steinschleuder', base: 'geraet', name: 'Steinschleuder', desc: 'Größte Reichweite. Felsbrocken mit großem Flächenschaden, trifft aber keine nahen Ziele.',
