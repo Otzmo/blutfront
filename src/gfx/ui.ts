@@ -130,6 +130,7 @@ export function button(
 }
 
 export function fadeTo(scene: Phaser.Scene, key: string, data?: object) {
+  for (const cam of scene.cameras.cameras) if (cam !== scene.cameras.main) cam.fadeOut(250, 0, 0, 0);
   scene.cameras.main.fadeOut(250, 0, 0, 0);
   scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
 }

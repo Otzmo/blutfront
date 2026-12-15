@@ -118,9 +118,10 @@ function footTorso(ctx: Ctx, P: Pal, armor: ArmorId) {
       line(ctx, 13, 30, 33, 42, P.leather, 3, false); // Gurt
       poly(ctx, [12, 41, 36, 40, 35, 52, 27, 49, 22, 53, 14, 51], P.leather);
     } else {
-      poly(ctx, T, grad(ctx, 13, 28, 35, 47, '#5a4636', '#2e241c'));
-      for (const y of [33, 38, 43]) line(ctx, 15, y, 34, y, 'rgba(20,14,10,0.7)', 1, false);
-      poly(ctx, [13, 44, 35, 44, 34, 52, 14, 52], '#3a2c22');
+      poly(ctx, T, grad(ctx, 13, 28, 35, 47, '#9a8262', '#4e3e2c'));
+      for (const y of [33, 38, 43]) line(ctx, 15, y, 34, y, 'rgba(30,22,14,0.6)', 1, false);
+      line(ctx, 16, 29, 32, 45, P.cloth, 3, false); // Schärpe
+      poly(ctx, [13, 44, 35, 44, 34, 52, 14, 52], '#5a4632');
     }
   } else if (armor === 'mittel') {
     poly(ctx, T, grad(ctx, 12, 26, 36, 47, '#6a6e76', '#34373d'));
@@ -181,7 +182,7 @@ function footHead(ctx: Ctx, P: Pal, armor: ArmorId) {
   if (armor === 'leicht') {
     ell(ctx, hx + 1, hy, 6, 6, P.skin);
     rect(ctx, hx + 1, hy - 1, 5, 1.5, P.eye, 0);
-    poly(ctx, [hx - 7, hy + 2, hx - 6, hy - 6, hx, hy - 9, hx + 6, hy - 6, hx + 6, hy - 3, hx - 2, hy - 4, hx - 3, hy + 4], grad(ctx, hx - 7, hy - 9, hx + 6, hy + 4, '#5c4434', '#2e221a'));
+    poly(ctx, [hx - 7, hy + 2, hx - 6, hy - 6, hx, hy - 9, hx + 6, hy - 6, hx + 6, hy - 3, hx - 2, hy - 4, hx - 3, hy + 4], grad(ctx, hx - 7, hy - 9, hx + 6, hy + 4, P.cloth, P.clothD));
   } else if (armor === 'mittel') {
     ell(ctx, hx, hy + 1, 7, 6.5, '#5a5e66');
     ell(ctx, hx + 2, hy + 1, 4, 4.5, P.skin, 1.5);
@@ -401,13 +402,13 @@ function mount(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
   const off = [s * 3, -s * 3, -s * 3, s * 3];
   if (P.orc) {
     // Wolf
-    poly(ctx, [15, 38, 3, 32 + s * 2, 6, 42], '#3a322c');
-    [[22, 18], [28, 30], [44, 42], [50, 55]].forEach(([x1, x2], i) => line(ctx, x1, 44, x2 + off[i], 58, '#2e2824', 4));
-    ell(ctx, 34, 42, 20, 9, grad(ctx, 14, 33, 54, 51, '#5a4e44', '#2a2420'));
-    poly(ctx, [18, 35, 22, 29, 25, 34, 29, 28, 32, 34, 36, 29, 39, 34], '#3a322c', 1.5);
+    poly(ctx, [15, 38, 3, 32 + s * 2, 6, 42], '#5a5048');
+    [[22, 18], [28, 30], [44, 42], [50, 55]].forEach(([x1, x2], i) => line(ctx, x1, 44, x2 + off[i], 58, '#4a4038', 4));
+    ell(ctx, 34, 42, 20, 9, grad(ctx, 14, 33, 54, 51, '#857868', '#3e3630'));
+    poly(ctx, [18, 35, 22, 29, 25, 34, 29, 28, 32, 34, 36, 29, 39, 34], '#5a5048', 1.5);
     shift(ctx, a ? 3 : 0, a ? 1 : 0, () => {
-      poly(ctx, [49, 34, 62, 29, 70, 34, 66, 38, 70, a ? 44 : 40, 62, 44, 51, 43], grad(ctx, 49, 29, 70, 44, '#5a4e44', '#2a2420'));
-      poly(ctx, [55, 31, 57, 24, 60, 30], '#3a322c', 1.5);
+      poly(ctx, [49, 34, 62, 29, 70, 34, 66, 38, 70, a ? 44 : 40, 62, 44, 51, 43], grad(ctx, 49, 29, 70, 44, '#857868', '#3e3630'));
+      poly(ctx, [55, 31, 57, 24, 60, 30], '#5a5048', 1.5);
       line(ctx, 62, 38, 69, 38, P.bone, 1, false);
       ell(ctx, 61, 33, 1.5, 1.5, '#ffcc33', 0);
       glow(ctx, 61, 33, 4, 'rgba(255,200,40,0.6)');
@@ -418,14 +419,15 @@ function mount(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
     return;
   }
   // Pferd
-  line(ctx, 17, 38, 9, 50, '#0e0d10', 3);
+  line(ctx, 17, 38, 9, 50, '#1e140e', 3);
   [[22, 19], [28, 30], [46, 43], [52, 56]].forEach(([x1, x2], i) => {
-    line(ctx, x1, 44, x2 + off[i], 58, '#16141a', 4);
+    line(ctx, x1, 44, x2 + off[i], 58, i % 3 === 0 ? '#4a3222' : '#3a281c', 4);
     rect(ctx, x2 + off[i] - 2, 57, 5, 3, '#070607', 0);
   });
-  ell(ctx, 37, 40, 21, 10, grad(ctx, 16, 30, 58, 50, '#2a2730', '#0f0e12'));
-  poly(ctx, [50, 37, 58, 22, 66, 19, 69, 26, 62, 30, 58, 41], '#1c1a20');
-  ell(ctx, 63, 23, 1.5, 1.5, '#b01818', 0);
+  ell(ctx, 37, 40, 21, 10, grad(ctx, 16, 30, 58, 50, '#7a5638', '#34221a'));
+  poly(ctx, [50, 37, 58, 22, 66, 19, 69, 26, 62, 30, 58, 41], grad(ctx, 50, 19, 69, 41, '#6a4a30', '#3a2618'));
+  line(ctx, 52, 34, 59, 21, '#1e140e', 2, false); // Mähne
+  ell(ctx, 63, 23, 1.2, 1.2, '#120a08', 0);
   if (armor === 'mittel') {
     poly(ctx, [19, 36, 55, 36, 54, 46, 20, 46], grad(ctx, 19, 36, 55, 46, P.cloth, P.clothD));
   } else if (armor === 'schwer') {
@@ -444,7 +446,7 @@ function rider(ctx: Ctx, P: Pal, armor: ArmorId) {
   // Oberkörper
   const body = armor === 'schwer' ? grad(ctx, bx - 7, by, bx + 8, by + 18, P.metalL, P.metalD)
     : armor === 'mittel' ? grad(ctx, bx - 7, by, bx + 8, by + 18, '#6a6e76', '#34373d')
-      : P.orc ? grad(ctx, bx - 7, by, bx + 8, by + 18, '#5f7f33', P.skinD) : grad(ctx, bx - 7, by, bx + 8, by + 18, '#5a4636', '#2e241c');
+      : P.orc ? grad(ctx, bx - 7, by, bx + 8, by + 18, '#5f7f33', P.skinD) : grad(ctx, bx - 7, by, bx + 8, by + 18, '#9a8262', '#4e3e2c');
   poly(ctx, [bx - 7, by, bx + 7, by, bx + 8, by + 18, bx - 8, by + 18], body);
   if (!P.orc && armor !== 'leicht') poly(ctx, [bx - 3, by + 1, bx + 3, by + 1, bx + 3, by + 18, bx - 3, by + 18], grad(ctx, 0, by, 0, by + 18, P.cloth, P.clothD), 1);
   // Kopf
@@ -467,7 +469,7 @@ function rider(ctx: Ctx, P: Pal, armor: ArmorId) {
   } else {
     ell(ctx, hx + 1, hy, 5.5, 5.5, P.skin);
     rect(ctx, hx + 2, hy - 1, 4, 1.5, P.eye, 0);
-    poly(ctx, [hx - 6, hy + 2, hx - 5, hy - 5, hx + 1, hy - 8, hx + 6, hy - 5, hx - 1, hy - 4, hx - 2, hy + 3], '#4a382a');
+    poly(ctx, [hx - 6, hy + 2, hx - 5, hy - 5, hx + 1, hy - 8, hx + 6, hy - 5, hx - 1, hy - 4, hx - 2, hy + 3], P.cloth);
   }
 }
 
@@ -676,7 +678,7 @@ export function unitTextureKey(faction: Faction, l: Loadout): string {
 }
 
 const SIZE: Record<Loadout['base'], [number, number]> = { fuss: [48, 64], reiter: [72, 64], geraet: [80, 64] };
-export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.44, reiter: 0.5, geraet: 0.56 };
+export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.44, reiter: 0.5, geraet: 0.7 };
 export const UNIT_ORIGIN_Y: Record<Loadout['base'], number> = { fuss: 60 / 64, reiter: 60 / 64, geraet: 58 / 64 };
 
 function drawUnit(ctx: Ctx, faction: Faction, l: Loadout, p: Pose) {

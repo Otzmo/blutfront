@@ -50,7 +50,7 @@ export function orderBadge(scene: Phaser.Scene, x: number, y: number, o: Orders 
   const ord = o ?? DEFAULT_ORDERS;
   const letter = TARGET_LETTER[ord.target];
   if (ord.move === 'vorruecken' && !letter) return null;
-  const c = scene.add.container(x, y).setDepth(9000);
+  const c = scene.add.container(x, y).setDepth(9000).setScale(0.8).setAlpha(0.92);
   const parts: Phaser.GameObjects.GameObject[] = [];
   const w = letter ? 32 : 18;
   const bg = scene.add.graphics();

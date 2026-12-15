@@ -4,7 +4,7 @@ import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_UI } from '../gfx/field';
 import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, panel, text, title, soundButton } from '../gfx/ui';
-import { squadImages } from '../gfx/units';
+import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { FACTION_NAMES, type Faction, type Loadout } from '../sim/units';
 import { clearRun, loadProfile, loadRun, newRun, saveRun, START_GOLD } from '../game/run';
@@ -33,19 +33,32 @@ export class MenuScene extends Phaser.Scene {
     helpButton(this, 72, 32, 30);
     this.cameras.main.fadeIn(400, 0, 0, 0);
     drawField(this);
-    // Zwei Heere stehen sich gegenüber
-    const mine: [Loadout, number, number][] = [
-      [{ base: 'fuss', weapon: 'pike', armor: 'mittel' }, 5, 9], [{ base: 'fuss', weapon: 'schwert', armor: 'schwer' }, 6, 9],
-      [{ base: 'reiter', weapon: 'lanze', armor: 'schwer' }, 3, 9], [{ base: 'fuss', weapon: 'kurzschwert', ranged: 'armbrust', armor: 'schwer' }, 5, 10],
-      [{ base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' }, 6, 11],
-    ];
-    const foes: [Loadout, number, number][] = [
-      [{ base: 'fuss', weapon: 'axt', armor: 'leicht' }, 7, 2], [{ base: 'fuss', weapon: 'zweihaender', armor: 'schwer' }, 8, 2],
-      [{ base: 'fuss', weapon: 'kurzschwert', ranged: 'kurzbogen', armor: 'leicht' }, 8, 1], [{ base: 'reiter', weapon: 'saebel', armor: 'mittel' }, 9, 2],
-      [{ base: 'geraet', weapon: 'kriegswagen', armor: 'schwer' }, 9, 0],
-    ];
-    for (const [l, cx, cy] of mine) squadImages(this, 'menschen', l, cx, cy, 0);
-    for (const [l, cx, cy] of foes) squadImages(this, 'orks', l, cx, cy, 1);
+    // Zwei Heere stehen sich unten links und rechts gegenüber
+    const lineup = (f: Faction, side: 0 | 1, units: [Loadout, number, number][]) => {
+      for (const [l, x, y] of units) {
+        const px = side === 0 ? x : W - x;
+        this.add.image(px, y, `teamring${side}`).setScale(RING_SCALE[l.base] * 1.6).setDepth(DEPTH_UI - 1 + y / 1000);
+        unitImage(this, f, l, px, y, side, 1.6).setDepth(DEPTH_UI - 1 + y / 1000 + 0.0001);
+      }
+    };
+    const army = (front: Loadout, mid: Loadout, back: Loadout, horse: Loadout, mach: Loadout): [Loadout, number, number][] => {
+      const out: [Loadout, number, number][] = [[mach, 70, 600]];
+      for (let i = 0; i < 6; i++) out.push([back, 130 + i * 34, 612 - i * 4]);
+      for (let i = 0; i < 6; i++) out.push([mid, 110 + i * 34, 650 - i * 4]);
+      for (let i = 0; i < 6; i++) out.push([front, 90 + i * 34, 688 - i * 4]);
+      out.push([horse, 352, 630], [horse, 372, 668]);
+      return out;
+    };
+    lineup('menschen', 0, army(
+      { base: 'fuss', weapon: 'kurzschwert', ranged: 'armbrust', armor: 'mittel' }, { base: 'fuss', weapon: 'schwert', armor: 'schwer' },
+      { base: 'fuss', weapon: 'pike', armor: 'mittel' }, { base: 'reiter', weapon: 'lanze', armor: 'schwer' },
+      { base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' },
+    ));
+    lineup('orks', 1, army(
+      { base: 'fuss', weapon: 'kurzschwert', ranged: 'kurzbogen', armor: 'leicht' }, { base: 'fuss', weapon: 'axt', armor: 'mittel' },
+      { base: 'fuss', weapon: 'zweihaender', armor: 'schwer' }, { base: 'reiter', weapon: 'saebel', armor: 'mittel' },
+      { base: 'geraet', weapon: 'kriegswagen', armor: 'schwer' },
+    ));
     this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setDepth(DEPTH_UI - 1);
 
     title(this, W / 2, 70, 'BLUTFRONT', 76, '#a3231a').setOrigin(0.5);

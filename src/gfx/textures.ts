@@ -156,6 +156,43 @@ export function createTextures(scene: Phaser.Scene) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   });
+  // Heerfarbe: Ring unter jeder Figur (0 = eigenes Heer, 1 = Feind)
+  for (const [k, rgb] of [['teamring0', '224,186,96'], ['teamring1', '210,60,44']] as const) {
+    make(scene, k, 32, 16, (ctx) => {
+      ctx.beginPath(); ctx.ellipse(16, 8, 14, 6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${rgb},0.28)`; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(${rgb},0.85)`; ctx.stroke();
+    });
+  }
+  // Abendlicht: warm von oben rechts, kühl nach unten
+  make(scene, 'light', W, H, (ctx) => {
+    const g = ctx.createLinearGradient(W, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,120,50,0.10)');
+    g.addColorStop(0.5, 'rgba(0,0,0,0)');
+    g.addColorStop(1, 'rgba(30,40,80,0.16)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+  // Dunkles Land rund um das Schlachtfeld
+  make(scene, 'surround', W, H, (ctx) => {
+    const cx = W / 2; const cy = 408;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.5);
+    ctx.fillStyle = radial(ctx, 0, 0, 900, [[0, 'rgba(46,36,28,0.95)'], [0.55, 'rgba(30,24,20,0.7)'], [1, 'rgba(0,0,0,0)']]);
+    ctx.fillRect(-W, -H * 2, W * 2, H * 4);
+    ctx.restore();
+    let s = 21;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 900; i++) {
+      const x = rnd() * W; const y = 200 + rnd() * (H - 200);
+      ctx.fillStyle = `rgba(${10 + rnd() * 30},${8 + rnd() * 24},${6 + rnd() * 18},${0.25 + rnd() * 0.35})`;
+      ctx.fillRect(x, y, 2 + rnd() * 4, 1 + rnd() * 2);
+    }
+    // tote Grasbüschel
+    for (let i = 0; i < 160; i++) {
+      const x = rnd() * W; const y = 260 + rnd() * (H - 260);
+      ctx.strokeStyle = `rgba(${50 + rnd() * 30},${44 + rnd() * 20},${30},0.35)`; ctx.lineWidth = 1;
+      for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x + k * 2, y); ctx.lineTo(x + k * 2 + (rnd() - 0.5) * 4, y - 3 - rnd() * 4); ctx.stroke(); }
+    }
+  });
   make(scene, 'bg', W, H, (ctx) => {
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#120d10');
@@ -277,6 +314,45 @@ function makeTerrainTextures(scene: Phaser.Scene) {
       speckle(ctx, rnd, 30, () => 'rgba(20,18,16,0.7)', 3, 2);
     }, 1201 + v * 53);
   }
+
+  // Hügel: eine Erhebung über einem 3×3-Block (6×6 Felder, 240×120 Pixel)
+  make(scene, 'hill_mound', 240, 132, (ctx) => {
+    const rnd = rng(4711);
+    const cx = 120; const cy = 60;
+    const diamond = (k: number, lift: number) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 60 * k - lift); ctx.lineTo(cx + 120 * k, cy - lift);
+      ctx.lineTo(cx, cy + 60 * k - lift); ctx.lineTo(cx - 120 * k, cy - lift); ctx.closePath();
+    };
+    const lit = (a: number, b: number) => {
+      const g = ctx.createLinearGradient(cx - 90, cy - 60, cx + 90, cy + 60);
+      g.addColorStop(0, `rgba(${a},${a - 12},${a - 28},1)`);
+      g.addColorStop(1, `rgba(${b},${b - 8},${b - 16},1)`);
+      return g;
+    };
+    // Fuß des Hügels: genau die Raute des Blocks, damit nichts über den Kartenrand ragt
+    diamond(1, 0); ctx.fillStyle = lit(70, 34); ctx.fill();
+    // Kuppe: weiche Ellipsen, nach oben versetzt
+    const dome = (k: number, lift: number, fill: CanvasGradient) => {
+      ctx.beginPath(); ctx.ellipse(cx, cy - lift, 104 * k, 52 * k, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+    };
+    dome(0.92, 3, lit(82, 40));
+    dome(0.68, 7, lit(94, 48));
+    dome(0.44, 10, lit(106, 56));
+    dome(0.22, 12, lit(116, 64));
+    // Höhenlinien
+    ctx.strokeStyle = 'rgba(20,14,10,0.35)'; ctx.lineWidth = 1;
+    for (const [k, lift] of [[0.92, 3], [0.68, 7], [0.44, 10]]) {
+      ctx.beginPath(); ctx.ellipse(cx, cy - lift, 104 * k, 52 * k, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    // Gras und Steinchen
+    for (let i = 0; i < 260; i++) {
+      const a = rnd() * Math.PI * 2; const r = Math.sqrt(rnd());
+      const x = cx + Math.cos(a) * 96 * r; const y = cy + Math.sin(a) * 48 * r - (1 - r) * 10;
+      ctx.fillStyle = rnd() < 0.5 ? `rgba(${70 + rnd() * 40},${74 + rnd() * 30},${44},0.45)` : `rgba(20,16,12,${0.3 + rnd() * 0.3})`;
+      ctx.fillRect(x, y, 2 + rnd() * 2, 1 + rnd());
+    }
+  });
 
   // Requisiten
   const tree = (key: string, seed: number, h: number) => make(scene, key, 40, h, (ctx) => {

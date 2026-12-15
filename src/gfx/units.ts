@@ -14,11 +14,21 @@ export function unitImage(scene: Phaser.Scene, faction: Faction, l: Loadout, x: 
     .setDepth(y);
 }
 
+/** Ring in Heerfarbe unter einer Figur (über Leichen, unter lebenden Figuren). */
+export const RING_SCALE: Record<Loadout['base'], number> = { fuss: 0.75, reiter: 1.15, geraet: 1.5 };
+export function teamRing(scene: Phaser.Scene, l: Loadout, x: number, y: number, side: Side) {
+  return scene.add.image(x, y, `teamring${side}`).setScale(RING_SCALE[l.base]).setDepth(RING_DEPTH + y);
+}
+export const RING_DEPTH = -9000;
+
 /** Zeigt einen Trupp in seiner Startformation. */
 export function squadImages(scene: Phaser.Scene, faction: Faction, l: Loadout, cx: number, cy: number, side: Side) {
   const n = BASES[l.base].squadSize;
-  return formation(n, cx, cy).map(([x, y]) => {
+  const out: Phaser.GameObjects.Image[] = [];
+  for (const [x, y] of formation(n, cx, cy)) {
     const p = milliToScreen(x, y);
-    return unitImage(scene, faction, l, p.x, p.y, side);
-  });
+    out.push(teamRing(scene, l, p.x, p.y, side));
+    out.push(unitImage(scene, faction, l, p.x, p.y, side));
+  }
+  return out;
 }

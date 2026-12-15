@@ -8,6 +8,7 @@ Jedem Trupp kannst du vorher Befehle geben: welche Feinde er zuerst angreift (st
 Befehle stehen als kleine Abzeichen über den Trupps. Ab Welle 2 gibt auch der Gegner seinen Trupps Befehle, und ab Welle 3 stellt er sein Heer gegen dein zuletzt siegreiches Heer auf.
 Mehrere Trupps wählst du mit Umschalt+Klick oder einem Rahmen und verschiebst oder befehligst sie gemeinsam. „Rückgängig“ (Strg+Z) nimmt die letzten Schritte im Feldlager zurück.
 In der Schlacht zeigt ein Klick auf eine Figur ihren Trupp mit Befehl und Verlusten. Das Kriegshandbuch („?“) erklärt alle Regeln.
+In der Schlacht zoomst du mit dem Mausrad oder +/− und verschiebst die Ansicht durch Ziehen. Ein Ring unter jeder Figur zeigt, zu welchem Heer sie gehört (gold: deins, rot: Feind).
 Auf Touch-Geräten zeigt der erste Tipp auf einen Knopf mit Erklärung die Vorschau, der zweite führt ihn aus.
 Die Wellen gehen endlos weiter. Jeder Sieg bringt Gold, der Gegner wird jede Welle etwas stärker,
 und das Spiel merkt sich die höchste erreichte Welle. Die Karte hat 12 × 12 Felder mit je 3 Reihen pro Heer und 6 Reihen Niemandsland. Je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen liegt an zufälliger Stelle und verändert jeden Kampf.

@@ -22,7 +22,9 @@ function hash(x: number, y: number): number {
 }
 
 export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: number; terrain?: TerrainId[] } = {}) {
-  scene.add.image(0, 0, 'bg').setOrigin(0).setDepth(DEPTH_BG);
+  scene.add.image(0, 0, 'bg').setOrigin(0).setDepth(DEPTH_BG).setScrollFactor(0);
+  scene.add.image(0, 0, 'surround').setOrigin(0).setDepth(DEPTH_BG + 1);
+  drawCliffs(scene);
 
   const rt = scene.add.renderTexture(0, 0, W, H).setOrigin(0).setDepth(DEPTH_GROUND);
   for (let y = 0; y < FIELD; y++) {
@@ -56,6 +58,39 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   return rt;
 }
 
+/** Seitenwände unter der Karte: Erde und Fels, damit das Feld wie eine Platte im Land liegt. */
+function drawCliffs(scene: Phaser.Scene) {
+  const g = scene.add.graphics().setDepth(DEPTH_GROUND - 1);
+  const L = toScreen(0, FIELD);
+  const B = toScreen(FIELD, FIELD);
+  const R = toScreen(FIELD, 0);
+  const D = 30;
+  // Bodenschatten
+  g.fillStyle(0x000000, 0.35).fillPoints([{ x: L.x - 6, y: L.y + 4 }, { x: B.x, y: B.y + D + 10 }, { x: R.x + 6, y: R.y + 4 }, { x: B.x, y: B.y }], true);
+  g.fillStyle(0x2c2119, 1).fillPoints([L, B, { x: B.x, y: B.y + D }, { x: L.x, y: L.y + D }], true);
+  g.fillStyle(0x1a130e, 1).fillPoints([B, R, { x: R.x, y: R.y + D }, { x: B.x, y: B.y + D }], true);
+  // Schichten
+  for (const [k, a] of [[0.33, 0.5], [0.66, 0.35]] as const) {
+    g.lineStyle(1, 0x0a0705, a);
+    g.lineBetween(L.x, L.y + D * k, B.x, B.y + D * k);
+    g.lineBetween(B.x, B.y + D * k, R.x, R.y + D * k);
+  }
+  // Steine in der Wand
+  for (let i = 0; i < 70; i++) {
+    const h = hash(i, 77);
+    const t = (h % 1000) / 1000;
+    const left = i % 2 === 0;
+    const a = left ? L : B;
+    const b = left ? B : R;
+    const x = a.x + (b.x - a.x) * t;
+    const y = a.y + (b.y - a.y) * t + 4 + ((h >>> 10) % (D - 8));
+    g.fillStyle(left ? 0x4a3a2c : 0x30251c, 0.8).fillEllipse(x, y, 4 + (h >>> 20) % 5, 2 + (h >>> 24) % 3);
+  }
+  // Kanten
+  g.lineStyle(1, 0x6a5440, 0.35).lineBetween(L.x, L.y, B.x, B.y).lineBetween(B.x, B.y, R.x, R.y);
+  g.lineStyle(2, 0x050404, 0.9).lineBetween(L.x, L.y + D, B.x, B.y + D).lineBetween(B.x, B.y + D, R.x, R.y + D);
+}
+
 export function addAmbience(scene: Phaser.Scene) {
   // Treibender Nebel
   for (let i = 0; i < 7; i++) {
@@ -82,5 +117,6 @@ export function addAmbience(scene: Phaser.Scene) {
     frequency: 160,
     blendMode: 'ADD',
   }).setDepth(DEPTH_FX + 11);
+  scene.add.image(0, 0, 'light').setOrigin(0).setDepth(DEPTH_FX + 12);
   scene.add.image(0, 0, 'vignette').setOrigin(0).setDepth(DEPTH_FX + 20);
 }

@@ -10,7 +10,7 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { orderBadge } from '../gfx/orderIcons';
 import {
-  GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
+  ENEMY_ROWS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
@@ -129,9 +129,18 @@ export class DeployScene extends Phaser.Scene {
 
     // Raster der eigenen Hälfte
     const grid = this.add.graphics().setDepth(-19000);
+    const zone = (rows: readonly number[], col: number, fill: number, edge: number) => {
+      const r0 = Math.min(...rows);
+      const r1 = Math.max(...rows);
+      const pts = [cellCorners(0, r0)[0], cellCorners(GRID - 1, r0)[1], cellCorners(GRID - 1, r1)[2], cellCorners(0, r1)[3]];
+      grid.fillStyle(col, fill).fillPoints(pts, true);
+      grid.lineStyle(2, col, edge).strokePoints(pts, true);
+    };
+    zone(PLAYER_ROWS, COLOR.goldHex, 0.08, 0.6);
+    zone(ENEMY_ROWS, 0xc0392b, 0.06, 0.45);
     for (const cy of PLAYER_ROWS) {
       for (let cx = 0; cx < GRID; cx++) {
-        grid.lineStyle(1, COLOR.goldHex, 0.14);
+        grid.lineStyle(1, COLOR.goldHex, 0.22);
         grid.strokePoints(cellCorners(cx, cy), true);
       }
     }

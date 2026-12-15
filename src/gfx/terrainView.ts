@@ -28,7 +28,7 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
       const v = hash(cx, cy, 1) % 2;
       rt.draw(`${KEY[t]}${v}`, top.x - 41, top.y);
       // Requisiten
-      const n = t === T_FOREST ? 3 : t === T_SWAMP ? 3 : t === T_RUINS ? 2 : t === T_HILL ? 1 : 0;
+      const n = t === T_FOREST ? 3 : t === T_SWAMP ? 3 : t === T_RUINS ? 2 : t === T_HILL ? (hash(cx, cy, 3) % 3 === 0 ? 1 : 0) : 0;
       for (let i = 0; i < n; i++) {
         const h = hash(cx, cy, 10 + i);
         const wx = cx * CELL + 0.3 + (h % 140) / 100;
@@ -55,6 +55,17 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
       }
     }
   }
+  // Hügel als Erhebung über den ganzen Block
+  let x0 = GRID; let y0 = GRID; let x1 = -1; let y1 = -1;
+  for (let cy = 0; cy < GRID; cy++) for (let cx = 0; cx < GRID; cx++) {
+    if (terrain[cy * GRID + cx] !== T_HILL) continue;
+    x0 = Math.min(x0, cx); y0 = Math.min(y0, cy); x1 = Math.max(x1, cx); y1 = Math.max(y1, cy);
+  }
+  if (x1 >= 0) {
+    const c = toScreen((x0 + x1 + 1) * CELL / 2, (y0 + y1 + 1) * CELL / 2);
+    const k = Math.max(x1 - x0 + 1, y1 - y0 + 1) / 3;
+    rt.draw('hill_mound', c.x - 120 * k, c.y - 60 * k, 1);
+  }
   return objs;
 }
 
@@ -67,6 +78,7 @@ export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefine
   const body = scene.add.text(10, 30, '', { fontFamily: '"EB Garamond", serif', fontSize: '14px', color: '#cfc2a8', lineSpacing: 2 });
   box.add([bg, title, body]);
   return {
+    outline: g,
     show(cx: number, cy: number, px: number, py: number) {
       const t = terrain ? terrain[cy * GRID + cx] : T_PLAIN;
       const def = TERRAIN[t];
