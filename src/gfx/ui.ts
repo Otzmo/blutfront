@@ -71,7 +71,11 @@ function disarm() {
 
 export function button(
   scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string,
-  onClick: () => void, opts: { primary?: boolean; size?: number; onHover?: (on: boolean) => void; font?: 'title' | 'body' } = {},
+  onClick: () => void, opts: {
+    primary?: boolean; size?: number; onHover?: (on: boolean) => void; font?: 'title' | 'body';
+    /** Touch: sofort auslösen statt erst die Erklärung zu zeigen (für leicht umkehrbare Wahl wie Ausrüstung). */
+    tapDirect?: boolean;
+  } = {},
 ): Button {
   const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
   const g = scene.add.graphics();
@@ -110,7 +114,7 @@ export function button(
   });
   zone.on('pointerup', (p: Phaser.Input.Pointer) => {
     // Touch ohne Maus-Hover: erstes Antippen zeigt die Erklärung, zweites löst aus.
-    if (p.wasTouch && opts.onHover && armed?.zone !== zone) {
+    if (p.wasTouch && opts.onHover && !opts.tapDirect && armed?.zone !== zone) {
       disarm();
       armed = { zone, off: () => { hover = false; draw(); opts.onHover?.(false); } };
       hover = true; draw(); opts.onHover(true);

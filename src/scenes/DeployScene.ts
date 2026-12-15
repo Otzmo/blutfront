@@ -496,7 +496,7 @@ export class DeployScene extends Phaser.Scene {
       const cost = changeCost(sq, { weapon: wid });
       const b = button(this, bx, by, cw, 21, label(WEAPONS[wid].name, cur, cost), () => {
         if (changeLoadout(this.run, sq, { weapon: wid })) { sfx.play('pick'); this.changed(); }
-      }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(nextLoadout(sq, { weapon: wid })) : setStats(l)) });
+      }, { size: 12, font: 'body', tapDirect: true, onHover: (on) => (on ? setStats(nextLoadout(sq, { weapon: wid })) : setStats(l)) });
       b.setActive(cur);
       if (!cur && cost > this.run.gold) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
@@ -512,7 +512,7 @@ export class DeployScene extends Phaser.Scene {
         const preview = nextLoadout(sq, change);
         const b = button(this, bx, by, cw, 21, label(rid ? WEAPONS[rid].name : 'Keine', cur, cost), () => {
           if (changeLoadout(this.run, sq, change)) { sfx.play('pick'); this.changed(); }
-        }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(preview) : setStats(l)) });
+        }, { size: 12, font: 'body', tapDirect: true, onHover: (on) => (on ? setStats(preview) : setStats(l)) });
         b.setActive(cur);
         if (!cur && cost > this.run.gold) b.setEnabled(false);
         add(b.container).setDepth(D + 2);
@@ -528,7 +528,7 @@ export class DeployScene extends Phaser.Scene {
         const cost = changeCost(sq, change);
         const b = button(this, bx, by, cw, 21, label(oid ? WEAPONS[oid].name : 'Keine', cur, cost), () => {
           if (changeLoadout(this.run, sq, change)) { sfx.play('pick'); this.changed(); }
-        }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(nextLoadout(sq, change)) : setStats(l)) });
+        }, { size: 12, font: 'body', tapDirect: true, onHover: (on) => (on ? setStats(nextLoadout(sq, change)) : setStats(l)) });
         b.setActive(cur);
         if (!cur && cost > this.run.gold) b.setEnabled(false);
         add(b.container).setDepth(D + 2);
@@ -549,7 +549,7 @@ export class DeployScene extends Phaser.Scene {
       const cost = changeCost(sq, { armor: a });
       const b = button(this, px + 16 + aw / 2 + i * (aw + 6), y + 11, aw, 22, label(armorLabel(l.base, a), cur, cost), () => {
         if (changeLoadout(this.run, sq, { armor: a })) { sfx.play('pick'); this.changed(); }
-      }, { size: 13, font: 'body', onHover: (on) => setStats(on ? { ...l, armor: a } : l) });
+      }, { size: 13, font: 'body', tapDirect: true, onHover: (on) => setStats(on ? { ...l, armor: a } : l) });
       b.setActive(cur);
       if (!cur && cost > this.run.gold) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
@@ -560,7 +560,7 @@ export class DeployScene extends Phaser.Scene {
       const cost = changeCost(sq, change);
       const b = button(this, px + 16 + aw / 2 + armors.length * (aw + 6), y + 11, aw, 22, shieldOk ? label('Schild', cur, cost) : 'Schild', () => {
         if (changeLoadout(this.run, sq, change)) { sfx.play('pick'); this.changed(); }
-      }, { size: 13, font: 'body', onHover: (on) => setStats(on ? nextLoadout(sq, change) : l) });
+      }, { size: 13, font: 'body', tapDirect: true, onHover: (on) => setStats(on ? nextLoadout(sq, change) : l) });
       b.setActive(cur);
       if (!shieldOk || (!cur && cost > this.run.gold)) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
