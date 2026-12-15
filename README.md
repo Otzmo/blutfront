@@ -14,6 +14,11 @@ npm test           # Determinismus-Tests der Simulation
 npm run balance    # automatische Balance-Durchläufe
 ```
 
+## Online spielen
+
+Bei jedem Push auf `main` baut eine GitHub Action das Spiel und veröffentlicht es über GitHub Pages:
+https://otzmo.github.io/blutfront/
+
 ## Aufbau
 
 - `src/sim/`: deterministische Kampfsimulation ohne Phaser.
