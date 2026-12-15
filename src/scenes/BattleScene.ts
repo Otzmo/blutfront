@@ -400,13 +400,12 @@ export class BattleScene extends Phaser.Scene {
     if (mech) {
       if (!this.skipping) { this.emit.fire.explode(8, x, y - 10); this.emit.smoke.explode(6, x, y - 10); }
     } else {
-      if (!this.skipping) this.emit.blood.explode(kind === 'o_troll' ? 18 : 6, x, y - 10);
+      if (!this.skipping) this.emit.blood.explode(6, x, y - 10);
       this.add.image(x, y, 'blood').setDepth(DEPTH_DECAL + y)
-        .setScale(kind === 'o_troll' ? 1.6 : Phaser.Math.FloatBetween(0.5, 0.9))
+        .setScale(Phaser.Math.FloatBetween(0.5, 0.9))
         .setFlipX(Math.random() < 0.5).setAlpha(0.85);
     }
-    if (kind === 'o_troll' && !this.skipping) this.cameras.main.shake(200, 0.005);
-    if (!mech && (i % 3 === 0 || kind === 'o_troll')) this.sfxAt('death', x, kind === 'o_troll' ? 1 : 0.5);
+    if (!mech && i % 3 === 0) this.sfxAt('death', x, 0.5);
     s.setFrame('idle').setTint(mech ? 0x3a3030 : 0x6a4040).setDepth(DEPTH_CORPSE + y);
     if (this.simTick >= this.res!.ticks) {
       s.setAngle(s.flipX ? -80 : 80).setAlpha(0.7);

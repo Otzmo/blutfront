@@ -11,8 +11,8 @@ import { clearRun, loadProfile, loadRun, MAX_DIFFICULTY, newRun, saveRun, TOTAL_
 export const DIFFICULTY_NAMES = ['', 'Rekrut', 'Söldner', 'Veteran', 'Schlächter', 'Blutgott'];
 
 const FACTION_TEXT: Record<Faction, string> = {
-  menschen: 'Die letzten Fürstentümer, gehüllt in Stahl und Gebet.\nDisziplin, Armbrüste, Feuerpriester und schwere Reiterei.',
-  orks: 'Die Horden aus den Aschebergen.\nÜbermacht, Blutschamanen, Wolfsreiter und Trolle.',
+  menschen: 'Die letzten Fürstentümer, gehüllt in Stahl und Gebet.\nDisziplin, Armbrüste, Mörser und schwere Reiterei.',
+  orks: 'Die Horden aus den Aschebergen.\nÜbermacht, Schwarzorks und Wolfsreiter.',
 };
 
 export class MenuScene extends Phaser.Scene {
@@ -30,7 +30,7 @@ export class MenuScene extends Phaser.Scene {
     for (const [kind, cx, cy] of [['h_halberd', 5, 9], ['h_halberd', 6, 9], ['h_knight', 3, 10], ['h_xbow', 5, 11], ['h_mortar', 7, 12]] as const) {
       squadImages(this, kind, cx, cy, 0, 0);
     }
-    for (const [kind, cx, cy] of [['o_warrior', 7, 4], ['o_warrior', 8, 4], ['o_troll', 9, 3], ['o_thrower', 8, 2], ['o_wolf', 10, 4]] as const) {
+    for (const [kind, cx, cy] of [['o_warrior', 7, 4], ['o_warrior', 8, 4], ['o_brute', 9, 3], ['o_thrower', 8, 2], ['o_wolf', 10, 4]] as const) {
       squadImages(this, kind, cx, cy, 0, 1);
     }
     this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setDepth(DEPTH_UI - 1);

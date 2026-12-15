@@ -183,23 +183,6 @@ const crossbow: UnitDraw = (ctx, p) => {
   });
 };
 
-const priest: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 13, 4);
-  // langes Gewand, Saum schwingt beim Gehen
-  poly(ctx, [15, 28, 33, 28, 36 + p.s, 58, 12 + p.s, 58], grad(ctx, 12, 28, 36, 58, '#cfc6b4', '#6e6658'));
-  poly(ctx, [20, 28, 28, 28, 28, 58, 20, 58], '#6a1212', 0);
-  line(ctx, 15, 44, 33, 44, '#3a2a1a', 2, false);
-  ell(ctx, 24, 21, 8, 8, grad(ctx, 16, 13, 32, 29, '#d8d0bc', '#7a7262'));
-  ell(ctx, 26, 23, 4, 4.5, SKIN_H, 1.5);
-  rot(ctx, 35, 38, p.a ? -0.35 : 0, () => {
-    line(ctx, 35, 58, 35, 14, '#3a2618', 2.5);
-    poly(ctx, [32, 14, 38, 14, 37, 9, 33, 9], '#8a7a5a', 1);
-    glow(ctx, 35, 8, p.a ? 11 : 7, 'rgba(255,140,30,0.95)');
-    glow(ctx, 35, 7, p.a ? 5 : 3, 'rgba(255,240,180,1)');
-  });
-  ell(ctx, 34, 37, 3, 3, SKIN_H, 1.5);
-};
-
 const knight: UnitDraw = (ctx, p) => {
   shadow(ctx, 36, 60, 25, 5);
   line(ctx, 17, 38, 9, 50, '#0e0d10', 3);
@@ -322,26 +305,6 @@ const orkThrower: UnitDraw = (ctx, p) => {
   });
 };
 
-const orkShaman: UnitDraw = (ctx, p) => {
-  shadow(ctx, 24, 60, 13, 4);
-  poly(ctx, [14, 30, 32, 28, 35 + p.s, 57, 11 + p.s, 57], grad(ctx, 11, 28, 35, 57, '#5a4632', '#241a10'));
-  for (let i = 0; i < 5; i++) line(ctx, 13 + i * 5 + p.s, 52, 12 + i * 5 + p.s, 58, '#241a10', 2, false);
-  poly(ctx, [12, 28, 28, 25, 30, 36, 13, 38], '#4f6b2a');
-  // Knochen-Kopfschmuck
-  ell(ctx, 25, 21, 7, 6.5, grad(ctx, 18, 15, 32, 27, '#5f7f33', SKIN_O_D));
-  for (const [x, y] of [[19, 13], [23, 10], [27, 10], [31, 13]]) line(ctx, 25, 16, x, y - 4, BONE, 1.5);
-  rect(ctx, 26, 19, 4, 2, '#7aff6a', 0);
-  glow(ctx, 28, 20, 5, 'rgba(120,255,90,0.6)');
-  rot(ctx, 34, 38, p.a ? -0.4 : 0, () => {
-    line(ctx, 34, 58, 37, 12, '#3a2618', 2.5);
-    ell(ctx, 37, 10, 4, 3.5, BONE, 1.5);
-    rect(ctx, 35.5, 9.5, 1.2, 1.2, '#111', 0);
-    rect(ctx, 37.5, 9.5, 1.2, 1.2, '#111', 0);
-    glow(ctx, 37, 9, p.a ? 12 : 7, 'rgba(100,255,70,0.85)');
-  });
-  ell(ctx, 34, 37, 3, 3, SKIN_O, 1.5);
-};
-
 const wolfRider: UnitDraw = (ctx, p) => {
   shadow(ctx, 36, 60, 24, 5);
   poly(ctx, [15, 38, 3, 32 + p.s * 2, 6, 42], '#3a322c');
@@ -367,32 +330,6 @@ const wolfRider: UnitDraw = (ctx, p) => {
   });
 };
 
-const troll: UnitDraw = (ctx, p) => {
-  shadow(ctx, 48, 91, 32, 7);
-  rect(ctx, 30 + p.s * 3, 66, 14, 23, '#3e4837');
-  rect(ctx, 52 - p.s * 3, 66, 14, 23, '#3e4837');
-  rect(ctx, 27 + p.s * 3, 86, 19, 6, '#262b20');
-  rect(ctx, 50 - p.s * 3, 86, 19, 6, '#262b20');
-  poly(ctx, [18, 36, 8 - p.s * 2, 70, 17 - p.s * 2, 75, 27, 42], grad(ctx, 8, 36, 27, 75, '#5d6a52', '#2f3829'));
-  ell(ctx, 12 - p.s * 2, 73, 6, 5, '#4c5744');
-  poly(ctx, [18, 30, 70, 22, 81, 56, 67, 72, 27, 73, 13, 52], grad(ctx, 13, 22, 81, 73, '#6b785e', '#2f3829'));
-  ell(ctx, 47, 56, 18, 12, 'rgba(140,150,115,0.35)', 0);
-  line(ctx, 30, 40, 40, 48, '#3a2420', 2, false);
-  line(ctx, 52, 36, 58, 46, '#3a2420', 2, false);
-  ell(ctx, 28, 32, 8, 4, 'rgba(60,90,40,0.6)', 0);
-  poly(ctx, [26, 66, 67, 66, 63, 79, 52, 75, 44, 80, 30, 78], LEATHER);
-  ell(ctx, 70, 30, 10, 8.5, grad(ctx, 60, 22, 80, 38, '#6b785e', '#3e4837'));
-  ell(ctx, 74, 28, 2, 1.6, '#ffd23a', 0);
-  glow(ctx, 74, 28, 5, 'rgba(255,210,58,0.6)');
-  poly(ctx, [73, 35, 75, 30, 77, 35], BONE, 1);
-  rot(ctx, 64, 42, p.a * 1.05, () => {
-    poly(ctx, [66, 40, 82, 58, 76, 63, 61, 46], grad(ctx, 61, 40, 82, 63, '#5d6a52', '#2f3829'));
-    line(ctx, 79, 61, 91, 22, WOOD, 7);
-    ell(ctx, 90, 22, 6, 11, grad(ctx, 84, 11, 96, 33, '#6a4a2c', '#2e1f12'));
-    for (const [x, y] of [[85, 14], [95, 18], [86, 28], [95, 28]]) poly(ctx, [x - 1.5, y, x, y - 4, x + 1.5, y], BONE, 1);
-    ell(ctx, 79, 61, 5, 4.5, '#5d6a52', 1.5);
-  });
-};
 
 export const POSES: Record<string, Pose> = {
   idle: { s: 0, a: 0 },
@@ -457,15 +394,12 @@ export function createTextures(scene: Phaser.Scene) {
   makeUnit(scene, 'h_halberd', 48, 64, halberd);
   makeUnit(scene, 'h_guard', 48, 64, guard);
   makeUnit(scene, 'h_xbow', 48, 64, crossbow);
-  makeUnit(scene, 'h_priest', 48, 64, priest);
   makeUnit(scene, 'h_knight', 72, 64, knight);
   makeUnit(scene, 'h_mortar', 64, 48, mortar);
   makeUnit(scene, 'o_warrior', 48, 64, orkWarrior);
   makeUnit(scene, 'o_brute', 48, 64, orkBrute);
   makeUnit(scene, 'o_thrower', 48, 64, orkThrower);
-  makeUnit(scene, 'o_shaman', 48, 64, orkShaman);
   makeUnit(scene, 'o_wolf', 72, 64, wolfRider);
-  makeUnit(scene, 'o_troll', 96, 96, troll);
   makeRelicIcons(scene);
   make(scene, 'fireball', 16, 16, (ctx) => {
     glow(ctx, 8, 8, 8, 'rgba(255,120,20,0.95)');
@@ -593,13 +527,13 @@ export function createTextures(scene: Phaser.Scene) {
 }
 
 export const UNIT_SCALE: Record<string, number> = {
-  h_halberd: 0.44, h_guard: 0.47, h_xbow: 0.44, h_priest: 0.45, h_knight: 0.5, h_mortar: 0.55,
-  o_warrior: 0.46, o_brute: 0.5, o_thrower: 0.44, o_shaman: 0.45, o_wolf: 0.52, o_troll: 0.62,
+  h_halberd: 0.44, h_guard: 0.47, h_xbow: 0.44, h_knight: 0.5, h_mortar: 0.55,
+  o_warrior: 0.46, o_brute: 0.5, o_thrower: 0.44, o_wolf: 0.52,
 };
 
 export const UNIT_ORIGIN_Y: Record<string, number> = {
-  h_halberd: 60 / 64, h_guard: 60 / 64, h_xbow: 60 / 64, h_priest: 60 / 64, h_knight: 60 / 64, h_mortar: 44 / 48,
-  o_warrior: 60 / 64, o_brute: 60 / 64, o_thrower: 60 / 64, o_shaman: 60 / 64, o_wolf: 60 / 64, o_troll: 91 / 96,
+  h_halberd: 60 / 64, h_guard: 60 / 64, h_xbow: 60 / 64, h_knight: 60 / 64, h_mortar: 44 / 48,
+  o_warrior: 60 / 64, o_brute: 60 / 64, o_thrower: 60 / 64, o_wolf: 60 / 64,
 };
 
 // ---------------- Relikt-Symbole ----------------

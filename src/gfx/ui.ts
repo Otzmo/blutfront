@@ -140,7 +140,8 @@ export function soundButton(scene: Phaser.Scene, x: number, y: number, size = 30
   draw();
   const tip = scene.add.text(0, r + 6, '', {
     fontFamily: FONT_BODY, fontSize: '13px', color: COLOR.text, backgroundColor: '#0c0909', padding: { x: 6, y: 3 },
-  }).setOrigin(0.5, 0).setVisible(false);
+  }).setOrigin(x < 60 ? 0 : 0.5, 0).setVisible(false);
+  if (x < 60) tip.setX(-r);
   c.add(tip);
   const zone = scene.add.zone(0, 0, size, size).setInteractive({ useHandCursor: true });
   c.add(zone);

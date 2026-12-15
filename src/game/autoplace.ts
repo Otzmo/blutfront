@@ -34,8 +34,8 @@ export function autoPlace(run: RunState, all = false) {
     .sort((a, b) => ORDER.indexOf(UNITS[a.kind].role) - ORDER.indexOf(UNITS[b.kind].role));
   for (const s of todo) {
     const role = UNITS[s.kind].role;
-    // Mörser hinten, Troll vorne.
-    const prefs = s.kind === 'o_troll' ? ROW_PREF.nahkampf : ROW_PREF[role];
+    // Mörser hinten.
+    const prefs = ROW_PREF[role];
     const colOrder = role === 'kavallerie' ? [...cols].reverse() : cols;
     let done = false;
     for (const ri of prefs) {

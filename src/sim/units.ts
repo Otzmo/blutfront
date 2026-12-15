@@ -3,10 +3,10 @@
 
 export type Faction = 'menschen' | 'orks';
 export type UnitKind =
-  | 'h_halberd' | 'h_xbow' | 'h_knight' | 'h_mortar' | 'h_guard' | 'h_priest'
-  | 'o_warrior' | 'o_thrower' | 'o_wolf' | 'o_troll' | 'o_brute' | 'o_shaman';
+  | 'h_halberd' | 'h_xbow' | 'h_knight' | 'h_mortar' | 'h_guard'
+  | 'o_warrior' | 'o_thrower' | 'o_wolf' | 'o_brute';
 export type Role = 'nahkampf' | 'fernkampf' | 'kavallerie' | 'schwer';
-export type ArmorClass = 'leicht' | 'schwer' | 'monster' | 'geraet';
+export type ArmorClass = 'leicht' | 'schwer' | 'geraet';
 export type Projectile = 'none' | 'bolt' | 'spear' | 'shell' | 'fire' | 'hex';
 
 export interface UnitDef {
@@ -37,11 +37,11 @@ export interface UnitDef {
 export const UNITS: Record<UnitKind, UnitDef> = {
   h_halberd: {
     kind: 'h_halberd', faction: 'menschen', name: 'Hellebardiere',
-    desc: 'Diszipliniertes Fußvolk. Doppelter Schaden gegen Reiter und Monster.',
+    desc: 'Diszipliniertes Fußvolk. Doppelter Schaden gegen Reiter und schwer Gepanzerte.',
     role: 'nahkampf', armorClass: 'leicht', squadSize: 8, cost: 100,
     hp: 96, armor: 2, damage: 13, cooldown: 20, range: 200, minRange: 0,
     speed: 60, radius: 300, projectile: 'none', projSpeed: 0, splash: 0,
-    charge: 0, regen: 0, bonusVs: { schwer: 200, monster: 180 },
+    charge: 0, regen: 0, bonusVs: { schwer: 200 },
   },
   h_xbow: {
     kind: 'h_xbow', faction: 'menschen', name: 'Armbrustschützen',
@@ -75,14 +75,6 @@ export const UNITS: Record<UnitKind, UnitDef> = {
     speed: 55, radius: 330, projectile: 'none', projSpeed: 0, splash: 0,
     charge: 0, regen: 0, bonusVs: { leicht: 125 },
   },
-  h_priest: {
-    kind: 'h_priest', faction: 'menschen', name: 'Flammenpriester',
-    desc: 'Eiferer, die Feuer auf dichte Haufen schleudern. Flächenschaden auf mittlere Distanz.',
-    role: 'fernkampf', armorClass: 'leicht', squadSize: 3, cost: 150,
-    hp: 95, armor: 0, damage: 36, cooldown: 50, range: 4500, minRange: 0,
-    speed: 50, radius: 300, projectile: 'fire', projSpeed: 350, splash: 1100,
-    charge: 0, regen: 0, bonusVs: {},
-  },
   o_warrior: {
     kind: 'o_warrior', faction: 'orks', name: 'Ork-Krieger',
     desc: 'Eine brüllende Horde mit Äxten. Zäh, zahlreich und billig.',
@@ -107,14 +99,6 @@ export const UNITS: Record<UnitKind, UnitDef> = {
     speed: 150, radius: 420, projectile: 'none', projSpeed: 0, splash: 0,
     charge: 200, regen: 0, bonusVs: {},
   },
-  o_troll: {
-    kind: 'o_troll', faction: 'orks', name: 'Höhlentroll',
-    desc: 'Ein Berg aus Muskeln. Schlägt mehrere Gegner zugleich und regeneriert.',
-    role: 'schwer', armorClass: 'monster', squadSize: 1, cost: 175,
-    hp: 950, armor: 4, damage: 48, cooldown: 40, range: 300, minRange: 0,
-    speed: 50, radius: 700, projectile: 'none', projSpeed: 0, splash: 1000,
-    charge: 0, regen: 2, bonusVs: {},
-  },
   o_brute: {
     kind: 'o_brute', faction: 'orks', name: 'Schwarzork-Brecher',
     desc: 'Riesige Orks in Eisenplatten. Brechen Schildwälle und schwere Panzer.',
@@ -123,19 +107,11 @@ export const UNITS: Record<UnitKind, UnitDef> = {
     speed: 58, radius: 340, projectile: 'none', projSpeed: 0, splash: 0,
     charge: 0, regen: 0, bonusVs: { schwer: 150, geraet: 150 },
   },
-  o_shaman: {
-    kind: 'o_shaman', faction: 'orks', name: 'Blutschamanen',
-    desc: 'Werfen grüne Flüche, die Gruppen zerfressen. Flächenschaden auf mittlere Distanz.',
-    role: 'fernkampf', armorClass: 'leicht', squadSize: 3, cost: 150,
-    hp: 105, armor: 0, damage: 31, cooldown: 52, range: 4500, minRange: 0,
-    speed: 52, radius: 300, projectile: 'hex', projSpeed: 300, splash: 1000,
-    charge: 0, regen: 0, bonusVs: {},
-  },
 };
 
 export const FACTION_UNITS: Record<Faction, UnitKind[]> = {
-  menschen: ['h_halberd', 'h_guard', 'h_xbow', 'h_priest', 'h_knight', 'h_mortar'],
-  orks: ['o_warrior', 'o_brute', 'o_thrower', 'o_shaman', 'o_wolf', 'o_troll'],
+  menschen: ['h_halberd', 'h_guard', 'h_xbow', 'h_knight', 'h_mortar'],
+  orks: ['o_warrior', 'o_brute', 'o_thrower', 'o_wolf'],
 };
 
 export const FACTION_NAMES: Record<Faction, string> = {

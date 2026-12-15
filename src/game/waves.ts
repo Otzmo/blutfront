@@ -53,9 +53,10 @@ export function generateWave(seed: number, wave: number, difficulty: number, fac
   const chosen: UnitKind[] = [];
   let left = budget;
   if (boss) {
-    const heavy = kinds.find((k) => UNITS[k].role === 'schwer')!;
-    chosen.push(heavy);
-    left -= UNITS[heavy].cost;
+    // Kern des Boss-Heeres: schwere Einheit, sonst die teuerste Truppe (zwei Trupps)
+    const heavy = kinds.find((k) => UNITS[k].role === 'schwer');
+    const core = heavy ?? kinds.reduce((a, b) => (UNITS[b].cost > UNITS[a].cost ? b : a));
+    for (let n = heavy ? 1 : 2; n > 0; n--) { chosen.push(core); left -= UNITS[core].cost; }
   }
   const minCost = Math.min(...kinds.map((k) => UNITS[k].cost));
   while (left >= minCost) {
@@ -118,7 +119,6 @@ function placeEnemy(rng: Rng, kinds: UnitKind[]): Omit<SquadPlacement, 'mods'>[]
   for (const kind of kinds) {
     const def = UNITS[kind];
     let rows = preferredRows[def.role];
-    if (def.kind === 'o_troll') rows = preferredRows.nahkampf;
     let placed = false;
     const colOrder = def.role === 'kavallerie' && flankCav ? [...center].reverse() : center;
     for (const row of [...rows, ...ENEMY_FRONT_TO_BACK]) {

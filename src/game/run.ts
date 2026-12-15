@@ -117,7 +117,12 @@ export function loadRun(): RunState | null {
     const raw = localStorage.getItem(RUN_KEY);
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
-    return run.version === 1 ? run : null;
+    if (run.version !== 1) return null;
+    // Entfernte Einheitenarten aus alten Spielständen streichen
+    run.squads = run.squads.filter((q) => q.kind in UNITS);
+    for (const k of Object.keys(run.upgrades)) if (!(k in UNITS)) delete run.upgrades[k as UnitKind];
+    if (run.pendingRewards?.some((r) => r.type !== 'relic' && !(r.kind in UNITS))) run.pendingRewards = null;
+    return run;
   } catch {
     return null;
   }
