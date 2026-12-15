@@ -1,6 +1,7 @@
 // Alle Grafiken werden zur Laufzeit per Canvas gezeichnet: keine externen Bilddateien.
 import Phaser from 'phaser';
-import { W, H } from './iso';
+import { W, H, PX, PY } from './iso';
+import { CELL } from '../sim/types';
 
 type Ctx = CanvasRenderingContext2D;
 const OUT = '#09080a';
@@ -75,11 +76,15 @@ function radial(ctx: Ctx, x: number, y: number, r: number, stops: [number, strin
 
 
 // ---------------- Boden und Effekte ----------------
+/** Bodenkachel: ein Feld, 1 Pixel Überlappung gegen Fugen. */
+const TW = PX + 1;
+const TH = PY + 1;
+
 function tile(ctx: Ctx, base: [number, number, number], seed: number) {
   let s = seed;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   ctx.beginPath();
-  ctx.moveTo(21, 0); ctx.lineTo(42, 11); ctx.lineTo(21, 22); ctx.lineTo(0, 11); ctx.closePath();
+  ctx.rect(0, 0, TW, TH);
   const [r, g, b] = base;
   ctx.fillStyle = `rgb(${r},${g},${b})`;
   ctx.fill();
@@ -88,14 +93,14 @@ function tile(ctx: Ctx, base: [number, number, number], seed: number) {
   for (let i = 0; i < 26; i++) {
     const d = Math.floor((rnd() - 0.5) * 26);
     ctx.fillStyle = `rgba(${r + d},${g + d},${b + d},0.8)`;
-    ctx.fillRect(rnd() * 42, rnd() * 22, 1 + rnd() * 3, 1 + rnd() * 2);
+    ctx.fillRect(rnd() * TW, rnd() * TH, 1 + rnd() * 3, 1 + rnd() * 2);
   }
   if (rnd() < 0.35) {
     ctx.strokeStyle = 'rgba(10,8,8,0.5)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    let x = rnd() * 42;
-    let y = rnd() * 22;
+    let x = rnd() * TW;
+    let y = rnd() * TH;
     ctx.moveTo(x, y);
     for (let i = 0; i < 4; i++) { x += (rnd() - 0.5) * 12; y += (rnd() - 0.5) * 6; ctx.lineTo(x, y); }
     ctx.stroke();
@@ -105,7 +110,7 @@ function tile(ctx: Ctx, base: [number, number, number], seed: number) {
 
 export function createTextures(scene: Phaser.Scene) {
   const tileColors: [number, number, number][] = [[42, 36, 32], [47, 41, 36], [38, 34, 33], [52, 44, 38], [36, 31, 28]];
-  tileColors.forEach((c, i) => make(scene, `tile${i}`, 42, 22, (ctx) => tile(ctx, c, 1234 + i * 977)));
+  tileColors.forEach((c, i) => make(scene, `tile${i}`, TW, TH, (ctx) => tile(ctx, c, 1234 + i * 977)));
 
   makeProjectiles(scene);
   makeTerrainTextures(scene);
@@ -174,21 +179,21 @@ export function createTextures(scene: Phaser.Scene) {
   });
   // Dunkles Land rund um das Schlachtfeld
   make(scene, 'surround', W, H, (ctx) => {
-    const cx = W / 2; const cy = 408;
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.5);
+    const cx = W / 2; const cy = 370;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.55);
     ctx.fillStyle = radial(ctx, 0, 0, 900, [[0, 'rgba(46,36,28,0.95)'], [0.55, 'rgba(30,24,20,0.7)'], [1, 'rgba(0,0,0,0)']]);
     ctx.fillRect(-W, -H * 2, W * 2, H * 4);
     ctx.restore();
     let s = 21;
     const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 900; i++) {
-      const x = rnd() * W; const y = 200 + rnd() * (H - 200);
+      const x = rnd() * W; const y = 90 + rnd() * (H - 90);
       ctx.fillStyle = `rgba(${10 + rnd() * 30},${8 + rnd() * 24},${6 + rnd() * 18},${0.25 + rnd() * 0.35})`;
       ctx.fillRect(x, y, 2 + rnd() * 4, 1 + rnd() * 2);
     }
     // tote Grasbüschel
     for (let i = 0; i < 160; i++) {
-      const x = rnd() * W; const y = 260 + rnd() * (H - 260);
+      const x = rnd() * W; const y = 120 + rnd() * (H - 120);
       ctx.strokeStyle = `rgba(${50 + rnd() * 30},${44 + rnd() * 20},${30},0.35)`; ctx.lineWidth = 1;
       for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x + k * 2, y); ctx.lineTo(x + k * 2 + (rnd() - 0.5) * 4, y - 3 - rnd() * 4); ctx.stroke(); }
     }
@@ -248,21 +253,21 @@ function makeProjectiles(scene: Phaser.Scene) {
 }
 
 // ---------------- Gelände ----------------
-const CW = 82;
-const CH = 42;
+const CW = PX * CELL + 1;
+const CH = PY * CELL + 1;
 
 function rng(seed: number) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 }
 
-/** Zellraute mit weichem Rand, gefüllt durch `paint` (innerhalb des Clips). */
+/** Rechteckige Zelle, gefüllt durch `paint` (innerhalb des Clips). */
 function cellTex(scene: Phaser.Scene, key: string, paint: (ctx: Ctx, rnd: () => number) => void, seed: number) {
   make(scene, key, CW, CH, (ctx) => {
     const rnd = rng(seed);
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(CW / 2, 0); ctx.lineTo(CW, CH / 2); ctx.lineTo(CW / 2, CH); ctx.lineTo(0, CH / 2); ctx.closePath();
+    ctx.rect(0, 0, CW, CH);
     ctx.clip();
     paint(ctx, rnd);
     ctx.restore();
@@ -286,7 +291,7 @@ function makeTerrainTextures(scene: Phaser.Scene) {
     cellTex(scene, `ter_swamp${v}`, (ctx, rnd) => {
       ctx.fillStyle = '#1a2018'; ctx.fillRect(0, 0, CW, CH);
       for (let i = 0; i < 6; i++) {
-        const x = 12 + rnd() * 58; const y = 10 + rnd() * 22;
+        const x = 12 + rnd() * (CW - 24); const y = 8 + rnd() * (CH - 16);
         ell(ctx, x, y, 7 + rnd() * 10, 3 + rnd() * 4, 'rgba(14,26,22,0.95)', 0);
         ell(ctx, x - 2, y - 1, 3 + rnd() * 4, 1, 'rgba(120,150,120,0.18)', 0);
       }
@@ -315,26 +320,23 @@ function makeTerrainTextures(scene: Phaser.Scene) {
     }, 1201 + v * 53);
   }
 
-  // Hügel: eine Erhebung über einem 3×3-Block (6×6 Felder, 240×120 Pixel)
-  make(scene, 'hill_mound', 240, 132, (ctx) => {
+  // Hügel: eine Erhebung über einem 3×3-Block (6×6 Felder)
+  const HW = PX * CELL * 3; const HH = PY * CELL * 3;
+  make(scene, 'hill_mound', HW, HH + 12, (ctx) => {
     const rnd = rng(4711);
-    const cx = 120; const cy = 60;
-    const diamond = (k: number, lift: number) => {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 60 * k - lift); ctx.lineTo(cx + 120 * k, cy - lift);
-      ctx.lineTo(cx, cy + 60 * k - lift); ctx.lineTo(cx - 120 * k, cy - lift); ctx.closePath();
-    };
+    const cx = HW / 2; const cy = HH / 2 + 12;
     const lit = (a: number, b: number) => {
-      const g = ctx.createLinearGradient(cx - 90, cy - 60, cx + 90, cy + 60);
+      const g = ctx.createLinearGradient(cx - HW * 0.4, cy - HH / 2, cx + HW * 0.4, cy + HH / 2);
       g.addColorStop(0, `rgba(${a},${a - 12},${a - 28},1)`);
       g.addColorStop(1, `rgba(${b},${b - 8},${b - 16},1)`);
       return g;
     };
-    // Fuß des Hügels: genau die Raute des Blocks, damit nichts über den Kartenrand ragt
-    diamond(1, 0); ctx.fillStyle = lit(70, 34); ctx.fill();
+    // Fuß des Hügels: abgerundetes Rechteck des Blocks, damit nichts über den Kartenrand ragt
+    ctx.beginPath(); ctx.roundRect(0, 12, HW, HH, 18); ctx.fillStyle = lit(70, 34); ctx.fill();
     // Kuppe: weiche Ellipsen, nach oben versetzt
+    const rx = HW * 0.46; const ry = HH * 0.44;
     const dome = (k: number, lift: number, fill: CanvasGradient) => {
-      ctx.beginPath(); ctx.ellipse(cx, cy - lift, 104 * k, 52 * k, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy - lift, rx * k, ry * k, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
     };
     dome(0.92, 3, lit(82, 40));
     dome(0.68, 7, lit(94, 48));
@@ -343,12 +345,12 @@ function makeTerrainTextures(scene: Phaser.Scene) {
     // Höhenlinien
     ctx.strokeStyle = 'rgba(20,14,10,0.35)'; ctx.lineWidth = 1;
     for (const [k, lift] of [[0.92, 3], [0.68, 7], [0.44, 10]]) {
-      ctx.beginPath(); ctx.ellipse(cx, cy - lift, 104 * k, 52 * k, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx, cy - lift, rx * k, ry * k, 0, 0, Math.PI * 2); ctx.stroke();
     }
     // Gras und Steinchen
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 300; i++) {
       const a = rnd() * Math.PI * 2; const r = Math.sqrt(rnd());
-      const x = cx + Math.cos(a) * 96 * r; const y = cy + Math.sin(a) * 48 * r - (1 - r) * 10;
+      const x = cx + Math.cos(a) * rx * 0.95 * r; const y = cy + Math.sin(a) * ry * 0.95 * r - (1 - r) * 10;
       ctx.fillStyle = rnd() < 0.5 ? `rgba(${70 + rnd() * 40},${74 + rnd() * 30},${44},0.45)` : `rgba(20,16,12,${0.3 + rnd() * 0.3})`;
       ctx.fillRect(x, y, 2 + rnd() * 2, 1 + rnd());
     }

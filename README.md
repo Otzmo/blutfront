@@ -35,7 +35,7 @@ https://otzmo.github.io/blutfront/
   Sie rechnet nur mit Ganzzahlen, läuft mit festem Takt von 20 Ticks pro Sekunde
   und nutzt einen eigenen Zufallsgenerator mit Seed. Ein Web Worker rechnet den Kampf komplett vorab.
 - `src/game/`: Logik des Feldzugs, also Gold und Ausrüstung, Wellen-Generator, Auto-Aufstellung und Speicherstand.
-- `src/gfx/`: isometrische Projektion und Grafiken, die zur Laufzeit per Canvas gezeichnet werden.
+- `src/gfx/`: Ansicht schräg von vorn (eigenes Heer links, Gegner rechts) und Grafiken, die zur Laufzeit per Canvas gezeichnet werden.
   Jede Figur wird aus Körper, Rüstung und Waffe zusammengesetzt, für Menschen und Orks getrennt.
 - `src/scenes/`: Phaser-Szenen für Menü, Feldlager, Schlacht und Ende.
 

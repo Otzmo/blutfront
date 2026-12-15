@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
 import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
-import { cellCenter, cellCorners, H, screenToCell, TILE_H, TILE_W, toScreen, W } from '../gfx/iso';
+import { BAR_H, cellCenter, cellCorners, FIELD_BOTTOM, H, RX, RY, screenToCell, toScreen, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, panel, soundButton, text, title, type Button } from '../gfx/ui';
 import { squadImages } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
@@ -183,31 +183,27 @@ export class DeployScene extends Phaser.Scene {
     return this.wave.terrain[cy * GRID + cx];
   }
 
-  // ---------------- Lager (oben links) ----------------
+  // ---------------- Lager (Leiste oben) ----------------
   private buildCamp() {
     const run = this.run;
-    panel(this, 16, 16, 372, 262);
-    title(this, 32, 24, `Welle ${run.wave}`, 28);
-    button(this, 330, 40, 80, 28, 'Menü', () => fadeTo(this, 'Menu'), { size: 13 });
-    soundButton(this, 268, 40, 28);
-    helpButton(this, 230, 40, 28);
-    this.goldText = title(this, 32, 66, '', 22, '#e0c27a');
-    this.armyText = text(this, 32, 98, '', 15, COLOR.dim);
-    text(this, 32, 124, 'Anwerben', 17, COLOR.gold, { fontFamily: 'Cinzel, serif' });
+    panel(this, 8, 6, W - 16, BAR_H);
+    title(this, 22, 8, `Welle ${run.wave}`, 22);
+    this.goldText = title(this, 22, 34, '', 18, '#e0c27a');
+    this.armyText = text(this, 22, 58, '', 13, COLOR.dim);
     BASE_ORDER.forEach((b, i) => {
-      const x = 32 + i * 116 + 54;
-      const btn = button(this, x, 190, 108, 76, '', () => this.recruit(b), { size: 13 });
-      const icon = this.add.image(0, 6, ensureUnitTexture(this, run.faction, { base: b, weapon: BASES[b].defaultWeapon, armor: 'leicht' }))
+      const x = 268 + i * 98;
+      const btn = button(this, x, 6 + BAR_H / 2, 92, BAR_H - 10, '', () => this.recruit(b), { size: 13 });
+      const icon = this.add.image(0, 0, ensureUnitTexture(this, run.faction, { base: b, weapon: BASES[b].defaultWeapon, armor: 'leicht' }))
         .setOrigin(0.5, 1);
-      icon.setScale(Math.min(0.7, 40 / icon.height, 54 / icon.width));
-      const label = this.add.text(0, 9, `${BASES[b].name}\n${baseCost(b)} Gold`, {
-        fontFamily: '"EB Garamond", serif', fontSize: '13px', color: COLOR.text, align: 'center', lineSpacing: -2,
+      icon.setScale(Math.min(0.6, 30 / icon.height, 46 / icon.width));
+      const label = this.add.text(0, 1, `${BASES[b].name}\n${baseCost(b)} Gold`, {
+        fontFamily: '"EB Garamond", serif', fontSize: '12px', color: COLOR.text, align: 'center', lineSpacing: -3,
       }).setOrigin(0.5, 0);
       btn.container.addAt([icon, label], 2);
       this.recruitBtns.push([b, btn]);
     });
-    button(this, 116, 252, 168, 26, 'Auto-Aufstellung', () => { autoPlace(this.run, true); this.changed(); }, { size: 13 });
-    this.dismissAllBtn = button(this, 292, 252, 168, 26, 'Alle entlassen', () => {
+    button(this, 600, 26, 150, 28, 'Auto-Aufstellung', () => { autoPlace(this.run, true); this.changed(); }, { size: 13 });
+    this.dismissAllBtn = button(this, 600, 62, 150, 28, 'Alle entlassen', () => {
       if (!this.run.squads.length) return;
       if (!this.confirmAll) { this.confirmAll = true; this.refreshCamp(); return; }
       this.confirmAll = false;
@@ -216,16 +212,19 @@ export class DeployScene extends Phaser.Scene {
       this.sel = null;
       this.changed();
     }, { size: 13 });
-    this.undoBtn = button(this, 968, 670, 160, 40, 'Rückgängig', () => this.undo(), { size: 15 });
+    helpButton(this, 1162, 26, 28);
+    soundButton(this, 1198, 26, 28);
+    button(this, 1218, 62, 72, 28, 'Menü', () => fadeTo(this, 'Menu'), { size: 13 });
+    this.undoBtn = button(this, 110, H - 38, 180, 44, 'Rückgängig', () => this.undo(), { size: 15 });
     this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey) this.undo(); });
     this.input.keyboard?.on('keydown-ESC', () => { this.multi = []; this.sel = null; this.renderSelection(); });
-    this.fight = button(this, 1160, 670, 200, 54, 'Zum Kampf!', () => {
+    this.fight = button(this, W - 120, H - 38, 220, 54, 'Zum Kampf!', () => {
       if (!this.run.squads.length) return;
       saveRun(this.run);
       fadeTo(this, 'Battle');
     }, { primary: true, size: 21 });
 
-    text(this, W / 2 - 80, H - 20, 'Klick: Trupp wählen  ·  Ziehen: umstellen  ·  Umschalt+Klick oder Rahmen: mehrere  ·  ?: Hilfe', 14, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    text(this, W / 2, H - 38, 'Klick: Trupp wählen  ·  Ziehen: umstellen\nUmschalt+Klick oder Rahmen: mehrere  ·  ?: Hilfe', 14, COLOR.dim, { fontStyle: 'italic', align: 'center' }).setOrigin(0.5);
     this.lastState = this.snapshot();
     this.refreshCamp();
   }
@@ -290,7 +289,7 @@ export class DeployScene extends Phaser.Scene {
     this.changed();
   }
 
-  // ---------------- Gegner (oben rechts) ----------------
+  // ---------------- Gegner (Leiste oben, rechte Hälfte) ----------------
   private buildEnemyPanel() {
     const w = this.wave;
     const groups = new Map<string, { l: Loadout; n: number }>();
@@ -302,25 +301,23 @@ export class DeployScene extends Phaser.Scene {
     }
     const list = [...groups.values()].sort((a, b) => b.n * loadoutCost(b.l) - a.n * loadoutCost(a.l));
     const perRow = 8;
-    const rows = Math.max(1, Math.min(2, Math.ceil(list.length / perRow)));
-    const ph = 104 + rows * 58;
-    panel(this, 892, 16, 372, ph);
-    title(this, 908, 24, w.name.replace(/ \(.*\)$/, ''), 21, '#d8cdb8');
+    const X0 = 694;
     const vet = w.squads[0]?.vet ?? 0;
-    text(this, 908, 56, `Gegner-Gold ${w.budget} · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}`, 14, vet ? COLOR.bad : COLOR.dim);
+    title(this, X0, 8, w.name.replace(/ \(.*\)$/, ''), 16, '#d8cdb8');
+    text(this, X0, 30, `Gegner ${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}`, 12, vet ? COLOR.bad : COLOR.dim);
     const HINT = 'Feind anklicken: Werte und Reichweite';
-    const hint = text(this, 908, ph + 8, HINT, 13, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0, 1);
-    list.slice(0, perRow * 2).forEach((g, i) => {
-      const x = 930 + (i % perRow) * 42;
-      const y = 124 + Math.floor(i / perRow) * 58;
+    const hint = text(this, X0, 6 + BAR_H + 4, HINT, 13, COLOR.dim, { fontStyle: 'italic' }).setDepth(DEPTH_UI + 3);
+    list.slice(0, perRow).forEach((g, i) => {
+      const x = X0 + 14 + i * 54;
+      const y = 78;
       const img = this.add.image(x, y, ensureUnitTexture(this, this.run.enemyFaction, g.l)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2).setFlipX(true);
-      img.setScale(Math.min(0.75, 40 / img.height, 40 / img.width));
-      text(this, x, y + 1, `${g.n}×`, 13).setOrigin(0.5, 0);
+      img.setScale(Math.min(0.6, 28 / img.height, 32 / img.width));
+      text(this, x + 14, y - 1, `${g.n}×`, 13).setOrigin(0, 1);
       img.setInteractive();
       img.on('pointerover', () => hint.setText(loadoutLongName(g.l)).setColor(COLOR.text));
       img.on('pointerout', () => hint.setText(HINT).setColor(COLOR.dim));
     });
-    if (list.length > perRow * 2) text(this, 1250, ph + 8, `+${list.length - perRow * 2} weitere`, 13, COLOR.dim).setOrigin(1, 1);
+    if (list.length > perRow) text(this, 1128, 34, `+${list.length - perRow}`, 13, COLOR.dim).setOrigin(1, 0);
   }
 
   // ---------------- Auswahl und Ausrüstung ----------------
@@ -345,7 +342,7 @@ export class DeployScene extends Phaser.Scene {
 
     // Panel auf die Seite, die dem Trupp gegenüberliegt
     const PW = 460;
-    const right = cx < GRID / 2;
+    const right = cy >= GRID / 2;
     const px = right ? W - PW - 16 : 16;
     const enemy = sel.side === 1;
     const weapons = enemy ? [] : WEAPON_ORDER[l.base];
@@ -360,7 +357,7 @@ export class DeployScene extends Phaser.Scene {
     if (offList.length) offList.unshift(null);
     const PH = enemy ? 212 + enemyExtra : ordersTab ? 434
       : 198 + section(weapons.length) + section(rangedList.length) + section(offList.length) + 16 + 22 + 12;
-    const py = right ? Math.max(186, 632 - PH) : Math.max(280, Math.min(330, H - 4 - PH));
+    const py = Math.max(BAR_H + 10, Math.min(130, FIELD_BOTTOM - PH));
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.panelObjs.push(o); return o; };
     const g = add(panel(this, px, py, PW, PH, 0.97));
@@ -580,9 +577,9 @@ export class DeployScene extends Phaser.Scene {
     }
     const PW = 420;
     const PH = 384;
-    const right = (group[0].cx ?? 0) < GRID / 2;
+    const right = (group[0].cy ?? 0) >= GRID / 2;
     const px = right ? W - PW - 16 : 16;
-    const py = right ? 200 : 300;
+    const py = Math.max(BAR_H + 10, Math.min(130, FIELD_BOTTOM - PH));
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.panelObjs.push(o); return o; };
     const g = add(panel(this, px, py, PW, PH, 0.97));
@@ -844,8 +841,8 @@ export class DeployScene extends Phaser.Scene {
     };
     const circle = (rTiles: number, alpha: number) => {
       const c = P(wx, wy);
-      const hw = (rTiles * TILE_W) / Math.SQRT2;
-      const hh = (rTiles * TILE_H) / Math.SQRT2;
+      const hw = rTiles * RX;
+      const hh = rTiles * RY;
       const pts: { x: number; y: number }[] = [];
       for (let k = 0; k <= 48; k++) pts.push({ x: c.x + Math.cos((k / 48) * Math.PI * 2) * hw, y: c.y + Math.sin((k / 48) * Math.PI * 2) * hh });
       g.lineStyle(1.5, col, alpha);
@@ -902,8 +899,8 @@ export class DeployScene extends Phaser.Scene {
     g.lineStyle(2, col, 0.95).strokePoints(cellCorners(cx, cy), true);
     const ring = (rMilli: number, color: number, alpha: number, fill = 0) => {
       const r = rMilli / 1000;
-      const hw = (r * TILE_W) / Math.SQRT2;
-      const hh = (r * TILE_H) / Math.SQRT2;
+      const hw = r * RX;
+      const hh = r * RY;
       if (fill) g.fillStyle(color, fill).fillEllipse(c.x, c.y, hw * 2, hh * 2);
       g.lineStyle(2, color, alpha).strokeEllipse(c.x, c.y, hw * 2, hh * 2);
     };

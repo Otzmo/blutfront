@@ -2,17 +2,27 @@ import { CELL, FIELD, SCALE } from '../sim/types';
 
 export const W = 1280;
 export const H = 720;
-export const TILE_W = 40;
-export const TILE_H = 20;
-export const ORIGIN_X = 640;
-export const ORIGIN_Y = 168;
+/**
+ * Ansicht „schräg von vorn“: das Feld liegt als Rechteck vor dem Betrachter, leicht nach hinten geneigt.
+ * Die Spielerseite (große y-Weltwerte) ist links, der Gegner rechts; die Welt-x-Achse läuft in die Tiefe
+ * (x = 0 hinten oben, x = FIELD vorn unten).
+ */
+/** Bildpunkte je Feld waagrecht (Welt-y) und in der Tiefe (Welt-x). */
+export const PX = 46;
+export const PY = 21;
+/** Halbachsen eines Kreises mit Radius 1 Feld auf dem Bildschirm. */
+export const RX = PX;
+export const RY = PY;
+export const ORIGIN_X = (W - FIELD * PX) / 2;
+export const ORIGIN_Y = 100;
+/** Höhe der Bedienleiste oben (Feldlager). */
+export const BAR_H = 80;
+/** Unterkante des Spielfelds (ohne Felswand). */
+export const FIELD_BOTTOM = ORIGIN_Y + FIELD * PY;
 
 /** Weltkoordinaten in Feldern -> Bildschirm. */
 export function toScreen(wx: number, wy: number): { x: number; y: number } {
-  return {
-    x: ORIGIN_X + (wx - wy) * (TILE_W / 2),
-    y: ORIGIN_Y + (wx + wy) * (TILE_H / 2),
-  };
+  return { x: ORIGIN_X + (FIELD - wy) * PX, y: ORIGIN_Y + wx * PY };
 }
 
 /** Weltkoordinaten in Milli-Feldern -> Bildschirm. */
@@ -22,9 +32,7 @@ export function milliToScreen(x: number, y: number) {
 
 /** Bildschirm -> Weltkoordinaten in Feldern. */
 export function toWorld(sx: number, sy: number): { x: number; y: number } {
-  const a = (sx - ORIGIN_X) / (TILE_W / 2);
-  const b = (sy - ORIGIN_Y) / (TILE_H / 2);
-  return { x: (a + b) / 2, y: (b - a) / 2 };
+  return { x: (sy - ORIGIN_Y) / PY, y: FIELD - (sx - ORIGIN_X) / PX };
 }
 
 export function screenToCell(sx: number, sy: number): { cx: number; cy: number } | null {

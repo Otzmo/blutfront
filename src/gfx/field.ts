@@ -32,11 +32,11 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
       const h = hash(x, y);
       const noMansLand = y >= NML_Y0 && y < NML_Y1;
       const variant = noMansLand ? (h % 2 === 0 ? 2 : 4) : h % 5;
-      const p = toScreen(x, y);
+      const p = toScreen(x, y + 1); // linke obere Ecke des Feldes
       // Ränder leicht abdunkeln
       const edge = Math.min(x, y, FIELD - 1 - x, FIELD - 1 - y);
       const shade = edge === 0 ? 0x8a8a8a : edge === 1 ? 0xb0b0b0 : 0xffffff;
-      rt.draw(`tile${variant}`, p.x - 21, p.y, 1, shade);
+      rt.draw(`tile${variant}`, p.x, p.y, 1, shade);
     }
   }
   drawTerrain(scene, opts.terrain, rt);
@@ -58,37 +58,33 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   return rt;
 }
 
-/** Seitenwände unter der Karte: Erde und Fels, damit das Feld wie eine Platte im Land liegt. */
+/** Vorderwand unter der Karte: Erde und Fels, damit das Feld wie eine Platte im Land liegt. */
 function drawCliffs(scene: Phaser.Scene) {
   const g = scene.add.graphics().setDepth(DEPTH_GROUND - 1);
-  const L = toScreen(0, FIELD);
-  const B = toScreen(FIELD, FIELD);
-  const R = toScreen(FIELD, 0);
-  const D = 30;
-  // Bodenschatten
-  g.fillStyle(0x000000, 0.35).fillPoints([{ x: L.x - 6, y: L.y + 4 }, { x: B.x, y: B.y + D + 10 }, { x: R.x + 6, y: R.y + 4 }, { x: B.x, y: B.y }], true);
-  g.fillStyle(0x2c2119, 1).fillPoints([L, B, { x: B.x, y: B.y + D }, { x: L.x, y: L.y + D }], true);
-  g.fillStyle(0x1a130e, 1).fillPoints([B, R, { x: R.x, y: R.y + D }, { x: B.x, y: B.y + D }], true);
+  const L = toScreen(FIELD, FIELD); // vorn links
+  const R = toScreen(FIELD, 0); // vorn rechts
+  const TL = toScreen(0, FIELD);
+  const TR = toScreen(0, 0);
+  const D = 26;
+  // Bodenschatten rund um die Platte
+  g.fillStyle(0x000000, 0.35).fillRoundedRect(TL.x - 10, TL.y - 6, TR.x - TL.x + 20, L.y - TL.y + D + 18, 10);
+  g.fillStyle(0x2c2119, 1).fillRect(L.x, L.y, R.x - L.x, D);
   // Schichten
   for (const [k, a] of [[0.33, 0.5], [0.66, 0.35]] as const) {
     g.lineStyle(1, 0x0a0705, a);
-    g.lineBetween(L.x, L.y + D * k, B.x, B.y + D * k);
-    g.lineBetween(B.x, B.y + D * k, R.x, R.y + D * k);
+    g.lineBetween(L.x, L.y + D * k, R.x, R.y + D * k);
   }
   // Steine in der Wand
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 90; i++) {
     const h = hash(i, 77);
     const t = (h % 1000) / 1000;
-    const left = i % 2 === 0;
-    const a = left ? L : B;
-    const b = left ? B : R;
-    const x = a.x + (b.x - a.x) * t;
-    const y = a.y + (b.y - a.y) * t + 4 + ((h >>> 10) % (D - 8));
-    g.fillStyle(left ? 0x4a3a2c : 0x30251c, 0.8).fillEllipse(x, y, 4 + (h >>> 20) % 5, 2 + (h >>> 24) % 3);
+    const x = L.x + (R.x - L.x) * t;
+    const y = L.y + 4 + ((h >>> 10) % (D - 8));
+    g.fillStyle(i % 2 ? 0x4a3a2c : 0x30251c, 0.8).fillEllipse(x, y, 4 + (h >>> 20) % 5, 2 + (h >>> 24) % 3);
   }
   // Kanten
-  g.lineStyle(1, 0x6a5440, 0.35).lineBetween(L.x, L.y, B.x, B.y).lineBetween(B.x, B.y, R.x, R.y);
-  g.lineStyle(2, 0x050404, 0.9).lineBetween(L.x, L.y + D, B.x, B.y + D).lineBetween(B.x, B.y + D, R.x, R.y + D);
+  g.lineStyle(1, 0x6a5440, 0.35).lineBetween(L.x, L.y, R.x, R.y);
+  g.lineStyle(2, 0x050404, 0.9).lineBetween(L.x, L.y + D, R.x, R.y + D);
 }
 
 export function addAmbience(scene: Phaser.Scene) {

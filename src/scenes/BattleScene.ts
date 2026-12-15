@@ -171,7 +171,7 @@ export class BattleScene extends Phaser.Scene {
       this.clampCamera();
     };
     cam.setZoom(this.zoom);
-    cam.centerOn(W / 2, 392);
+    cam.centerOn(W / 2, H / 2);
     this.clampCamera();
     this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => apply(this.zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y));
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -188,8 +188,8 @@ export class BattleScene extends Phaser.Scene {
       cam.scrollY = d.sy - (p.y - d.y) / this.zoom;
       this.clampCamera();
     });
-    button(this, 1124, 560, 56, 38, '−', () => apply(this.zoom / 1.2), { size: 20 });
-    button(this, 1188, 560, 56, 38, '+', () => apply(this.zoom * 1.2), { size: 20 });
+    button(this, 44, H - 32, 52, 38, '−', () => apply(this.zoom / 1.2), { size: 20 });
+    button(this, 102, H - 32, 52, 38, '+', () => apply(this.zoom * 1.2), { size: 20 });
     // Welche Kamera zeigt was: Bedienelemente, Nebel und Licht nur die zweite, alles andere die Hauptkamera.
     this.events.on('postupdate', () => {
       const main = cam.id;
@@ -201,8 +201,10 @@ export class BattleScene extends Phaser.Scene {
   private clampCamera() {
     const cam = this.cameras.main;
     const m = { x: cam.scrollX + W / 2, y: cam.scrollY + H / 2 };
-    const cx = Phaser.Math.Clamp(m.x, 160 + W / 2 / this.zoom - 120, 1120 - W / 2 / this.zoom + 120);
-    const cy = Phaser.Math.Clamp(m.y, 168 + H / 2 / this.zoom - 140, 680 - H / 2 / this.zoom + 60);
+    // Sichtbereich bleibt über dem Feld (x 88–1192, y etwa 40–650 mit Figuren und Felswand)
+    const clamp = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Phaser.Math.Clamp(v, lo, hi));
+    const cx = clamp(m.x, 40 + W / 2 / this.zoom, W - 40 - W / 2 / this.zoom);
+    const cy = clamp(m.y, 30 + H / 2 / this.zoom, 690 - H / 2 / this.zoom);
     cam.centerOn(this.zoom <= 1.001 ? W / 2 : cx, this.zoom <= 1.001 ? H / 2 : cy);
   }
 
@@ -263,11 +265,11 @@ export class BattleScene extends Phaser.Scene {
 
     const speeds = [1, 2, 4];
     speeds.forEach((s, i) => {
-      const b = button(this, 1060 + i * 64, 612, 56, 38, `${s}×`, () => { this.speed = s; this.refreshSpeed(); }, { size: 16 });
+      const b = button(this, 900 + i * 60, H - 32, 52, 38, `${s}×`, () => { this.speed = s; this.refreshSpeed(); }, { size: 16 });
       this.speedBtns.push(b);
     });
     this.refreshSpeed();
-    button(this, 1124, 664, 184, 42, 'Überspringen', () => this.skip(), { size: 16 });
+    button(this, W - 104, H - 32, 180, 42, 'Überspringen', () => this.skip(), { size: 16 });
   }
 
   private refreshSpeed() {
@@ -498,7 +500,7 @@ export class BattleScene extends Phaser.Scene {
     if (q < 0 || !this.res) { this.selG.clear(); return; }
     const sq = this.res.squads[q];
     const D = DEPTH_UI + 6;
-    const x = 16;
+    const x = 150;
     const y = 590;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.selPanel.push(o); return o; };
     add(panel(this, x, y, 360, 110, 0.95)).setDepth(D);

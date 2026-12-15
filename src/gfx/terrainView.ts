@@ -24,9 +24,9 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
     for (let cx = 0; cx < GRID; cx++) {
       const t = terrain[cy * GRID + cx];
       if (t === T_PLAIN) continue;
-      const top = toScreen(cx * CELL, cy * CELL);
+      const top = toScreen(cx * CELL, (cy + 1) * CELL); // linke obere Ecke der Zelle
       const v = hash(cx, cy, 1) % 2;
-      rt.draw(`${KEY[t]}${v}`, top.x - 41, top.y);
+      rt.draw(`${KEY[t]}${v}`, top.x, top.y);
       // Requisiten
       const n = t === T_FOREST ? 3 : t === T_SWAMP ? 3 : t === T_RUINS ? 2 : t === T_HILL ? (hash(cx, cy, 3) % 3 === 0 ? 1 : 0) : 0;
       for (let i = 0; i < n; i++) {
@@ -64,7 +64,8 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
   if (x1 >= 0) {
     const c = toScreen((x0 + x1 + 1) * CELL / 2, (y0 + y1 + 1) * CELL / 2);
     const k = Math.max(x1 - x0 + 1, y1 - y0 + 1) / 3;
-    rt.draw('hill_mound', c.x - 120 * k, c.y - 60 * k, 1);
+    const f = scene.textures.getFrame('hill_mound');
+    rt.draw('hill_mound', c.x - (f.width / 2) * k, c.y - (f.height / 2 + 6) * k, 1);
   }
   return objs;
 }
