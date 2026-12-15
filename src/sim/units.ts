@@ -20,9 +20,14 @@ export type WeaponId =
 
 export type ArmorId = 'leicht' | 'mittel' | 'schwer';
 
+/**
+ * Ausrüstung eines Trupps. Fußtruppen und Reiter tragen immer eine Nahkampfwaffe (`weapon`) und
+ * optional eine Fernkampfwaffe (`ranged`). Beim Kriegsgerät ist `weapon` die Maschine.
+ */
 export interface Loadout {
   base: BaseType;
   weapon: WeaponId;
+  ranged?: WeaponId;
   armor: ArmorId;
 }
 
@@ -151,12 +156,32 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   }),
 };
 
+/** Nahkampfwaffen je Grundtyp (beim Kriegsgerät: die Maschinen). */
 export const WEAPON_ORDER: Record<BaseType, WeaponId[]> = {
-  fuss: ['kurzschwert', 'axt', 'schwert', 'speer', 'hellebarde', 'pike', 'zweihaender', 'hammer',
-    'schleuder', 'kurzbogen', 'langbogen', 'armbrust', 'schwere_armbrust', 'wurfspeer'],
-  reiter: ['saebel', 'lanze', 'reiterbogen', 'reiterarmbrust'],
+  fuss: ['kurzschwert', 'axt', 'schwert', 'speer', 'hellebarde', 'pike', 'zweihaender', 'hammer'],
+  reiter: ['saebel', 'lanze'],
   geraet: ['steinschleuder', 'speerschleuder', 'kriegswagen', 'streitwagen'],
 };
+
+/** Zusätzliche Fernkampfwaffen je Grundtyp. */
+export const RANGED_ORDER: Record<BaseType, WeaponId[]> = {
+  fuss: ['schleuder', 'kurzbogen', 'langbogen', 'armbrust', 'schwere_armbrust', 'wurfspeer'],
+  reiter: ['reiterbogen', 'reiterarmbrust'],
+  geraet: [],
+};
+
+export function isRangedWeapon(w: WeaponId): boolean {
+  return WEAPONS[w].projectile !== 'none';
+}
+
+/** Die Bedienmannschaft eines Kriegsgeräts wehrt sich mit Messern und Beilen. */
+const CREW: WeaponDef = W({
+  id: 'kurzschwert', base: 'geraet', name: 'Mannschaft', desc: 'Die Bedienmannschaft wehrt sich mit Messern und Beilen.',
+  cost: 0, damage: 12, cooldown: 20, range: 250, role: 'nahkampf',
+});
+
+/** Abstand (Rand zu Rand), ab dem Fernkämpfer auf die Nahkampfwaffe wechseln: 1 Feld. */
+export const MELEE_SWITCH = 1000;
 
 // ---------------- Rüstung ----------------
 export interface ArmorDef {
@@ -185,13 +210,41 @@ export function armorLabel(base: BaseType, a: ArmorId): string {
 
 /** Pavese: Armbrustschützen in schwerer Rüstung stehen hinter großen Standschilden. */
 export function hasPavise(l: Loadout): boolean {
-  return l.base === 'fuss' && l.armor === 'schwer' && (l.weapon === 'armbrust' || l.weapon === 'schwere_armbrust');
+  return l.base === 'fuss' && l.armor === 'schwer' && (l.ranged === 'armbrust' || l.ranged === 'schwere_armbrust');
+}
+
+/** Angriffswerte einer Waffe. */
+export interface Attack {
+  weapon: WeaponDef;
+  damage: number;
+  cooldown: number;
+  range: number;
+  minRange: number;
+  projectile: Projectile;
+  projSpeed: number;
+  splash: number;
+  charge: number;
+  bonusVs: Partial<Record<BaseType, number>>;
+}
+
+function attackOf(w: WeaponDef): Attack {
+  return {
+    weapon: w, damage: w.damage, cooldown: w.cooldown, range: w.range, minRange: w.minRange,
+    projectile: w.projectile, projSpeed: w.projSpeed, splash: w.splash, charge: w.charge, bonusVs: w.bonusVs,
+  };
 }
 
 // ---------------- Berechnete Werte ----------------
 export interface UnitDef {
   base: BaseType;
+  /** Hauptwaffe: die Fernkampfwaffe, falls vorhanden, sonst die Nahkampfwaffe bzw. Maschine. */
   weapon: WeaponDef;
+  /** Nahkampfwaffe, auf die gewechselt wird, wenn ein Feind näher als 1 Feld ist (nur bei Fernkampf-Hauptwaffe). */
+  melee: Attack | null;
+  /** Pike in der Hand: Angreifer bekommen keinen Ansturm. */
+  antiCharge: boolean;
+  /** Jagt bevorzugt Schützen und Kriegsgerät (Säbel). */
+  hunter: boolean;
   role: Role;
   squadSize: number;
   cost: number;
@@ -213,11 +266,11 @@ export interface UnitDef {
 }
 
 export function loadoutCost(l: Loadout): number {
-  return BASES[l.base].cost + WEAPONS[l.weapon].cost + ARMORS[l.armor].cost[l.base];
+  return BASES[l.base].cost + WEAPONS[l.weapon].cost + (l.ranged ? WEAPONS[l.ranged].cost : 0) + ARMORS[l.armor].cost[l.base];
 }
 
 export function loadoutKey(l: Loadout): string {
-  return `${l.weapon}_${l.armor}`;
+  return l.ranged ? `${l.weapon}+${l.ranged}_${l.armor}` : `${l.weapon}_${l.armor}`;
 }
 
 const cache = new Map<string, UnitDef>();
@@ -227,14 +280,22 @@ export function unitDef(l: Loadout): UnitDef {
   const hit = cache.get(key);
   if (hit) return hit;
   const b = BASES[l.base];
-  const w = WEAPONS[l.weapon];
+  const m = WEAPONS[l.weapon];
+  const r = l.ranged ? WEAPONS[l.ranged] : null;
+  const w = r ?? m;
   const a = ARMORS[l.armor];
-  const baseSpeed = w.speed ?? b.speed;
+  const baseSpeed = m.speed ?? b.speed;
   // Kriegsgerät: „schwer“ heißt beschlagen (+3 Rüstung, langsamer).
-  const armor = (w.armor ?? 0) + w.shield + (l.base === 'geraet' ? (l.armor === 'schwer' ? 3 : 0) : a.armor);
+  const armor = (m.armor ?? 0) + m.shield + (l.base === 'geraet' ? (l.armor === 'schwer' ? 3 : 0) : a.armor);
+  const speedPct = r ? Math.min(m.speedPct, r.speedPct) : m.speedPct;
+  // Nahkampf-Ausweichwaffe: bei Schützen die Nahkampfwaffe, bei Fernkampf-Maschinen die Mannschaft.
+  const melee = r ? attackOf(m) : l.base === 'geraet' && m.projectile !== 'none' ? attackOf(CREW) : null;
   const def: UnitDef = {
     base: l.base,
     weapon: w,
+    melee,
+    antiCharge: m.antiCharge === true,
+    hunter: m.hunter === true,
     role: w.role,
     squadSize: b.squadSize,
     cost: loadoutCost(l),
@@ -244,8 +305,8 @@ export function unitDef(l: Loadout): UnitDef {
     cooldown: w.cooldown,
     range: w.range,
     minRange: w.minRange,
-    speed: Math.trunc((Math.trunc((baseSpeed * w.speedPct) / 100) * a.speedPct) / 100),
-    radius: w.radius ?? b.radius,
+    speed: Math.trunc((Math.trunc((baseSpeed * speedPct) / 100) * a.speedPct) / 100),
+    radius: m.radius ?? b.radius,
     projectile: w.projectile,
     projSpeed: w.projSpeed,
     splash: w.splash,
@@ -258,23 +319,48 @@ export function unitDef(l: Loadout): UnitDef {
 }
 
 export function isValidLoadout(l: Loadout | undefined | null): l is Loadout {
-  return !!l && l.base in BASES && l.weapon in WEAPONS && WEAPONS[l.weapon].base === l.base && armorsFor(l.base).includes(l.armor);
+  return !!l && l.base in BASES && WEAPON_ORDER[l.base].includes(l.weapon) && armorsFor(l.base).includes(l.armor)
+    && (l.ranged === undefined || RANGED_ORDER[l.base].includes(l.ranged));
+}
+
+/** Alte Spielstände: eine Fernkampfwaffe im Feld `weapon` wird zur Zweitwaffe neben der Standard-Nahkampfwaffe. */
+export function migrateLoadout(l: Loadout): Loadout {
+  if (l && l.base !== 'geraet' && l.weapon in WEAPONS && isRangedWeapon(l.weapon)) {
+    return { base: l.base, weapon: BASES[l.base].defaultWeapon, ranged: l.weapon, armor: l.armor };
+  }
+  return l;
 }
 
 export function defaultLoadout(base: BaseType): Loadout {
   return { base, weapon: BASES[base].defaultWeapon, armor: 'leicht' };
 }
 
-/** Alle gültigen Kombinationen. */
-export function allLoadouts(): Loadout[] {
+/**
+ * Gültige Kombinationen. Ohne `full` tragen Schützen nur die Standard-Nahkampfwaffe
+ * (so wählt die Gegner-KI, damit Schützen nicht überwiegen).
+ */
+export function allLoadouts(full = false): Loadout[] {
   const out: Loadout[] = [];
-  for (const base of BASE_ORDER) for (const weapon of WEAPON_ORDER[base]) for (const armor of armorsFor(base)) out.push({ base, weapon, armor });
+  for (const base of BASE_ORDER) {
+    for (const armor of armorsFor(base)) {
+      for (const weapon of WEAPON_ORDER[base]) {
+        out.push({ base, weapon, armor });
+        if (!full && weapon !== BASES[base].defaultWeapon) continue;
+        for (const ranged of RANGED_ORDER[base]) out.push({ base, weapon, ranged, armor });
+      }
+    }
+  }
   return out;
+}
+
+/** Waffenname, z. B. „Langbogen + Axt“ oder „Pike“. */
+export function weaponsName(l: Loadout): string {
+  return l.ranged ? `${WEAPONS[l.ranged].name} + ${WEAPONS[l.weapon].name}` : WEAPONS[l.weapon].name;
 }
 
 /** Kurzer Name, z. B. „Pike · Mittel“. */
 export function loadoutName(l: Loadout): string {
-  return `${WEAPONS[l.weapon].name} · ${armorLabel(l.base, l.armor)}`;
+  return `${weaponsName(l)} · ${armorLabel(l.base, l.armor)}`;
 }
 
 /** Name mit Grundtyp, z. B. „Fußtrupp: Pike · Mittel“. */

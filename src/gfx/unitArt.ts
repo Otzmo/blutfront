@@ -356,17 +356,43 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
   }
 }
 
+/** Nahkampfwaffe eines Schützen: Stangenwaffen auf dem Rücken, sonst am Gürtel. */
+function sidearm(ctx: Ctx, P: Pal, w: WeaponId) {
+  if (w === 'speer' || w === 'hellebarde' || w === 'pike') {
+    const top = w === 'pike' ? 0 : 6;
+    line(ctx, 30, 54, 17, top, P.wood, 2);
+    poly(ctx, [17, top - 5, 19.5, top + 1, 14.5, top + 1], P.metalL, 1);
+    if (w === 'hellebarde') poly(ctx, [15, top + 2, 10, top + 5, 16, top + 7], P.metal, 1);
+    return;
+  }
+  if (w === 'zweihaender') {
+    line(ctx, 32, 52, 15, 12, P.metal, 2.5);
+    line(ctx, 13, 16, 20, 11, P.woodD, 2);
+    return;
+  }
+  if (w === 'axt' || w === 'hammer') {
+    line(ctx, 15, 42, 13, 54, P.wood, 2);
+    if (w === 'axt') poly(ctx, [13, 50, 8, 48, 8, 56, 13, 54], P.metal, 1);
+    else poly(ctx, [10, 50, 16, 50, 16, 54, 10, 54], P.metal, 1);
+    return;
+  }
+  // Kurzschwert, Schwert: Scheide an der Hüfte
+  line(ctx, 16, 43, 11, w === 'schwert' ? 56 : 53, P.woodD, 2.5);
+  line(ctx, 15, 41, 18, 44, P.metalL, 1.5);
+}
+
 function drawFoot(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
   shadow(ctx, 24, 60, P.orc ? 15 : 13, 4);
+  if (l.ranged) sidearm(ctx, P, l.weapon);
   footLegs(ctx, P, l.armor, p.s);
-  if (!P.orc && l.armor !== 'schwer' && (l.weapon === 'armbrust' || l.weapon === 'schwere_armbrust')) {
+  if (!P.orc && l.armor !== 'schwer' && (l.ranged === 'armbrust' || l.ranged === 'schwere_armbrust')) {
     poly(ctx, [12, 26, 22, 26, 19, 52, 10, 49], grad(ctx, 10, 26, 22, 52, P.cloth, P.clothD)); // Umhang
   }
-  const shielded = l.weapon === 'schwert' || l.weapon === 'speer';
+  const shielded = !l.ranged && (l.weapon === 'schwert' || l.weapon === 'speer');
   footTorso(ctx, P, l.armor);
   footHead(ctx, P, l.armor);
   if (shielded) shield(ctx, P, 14, 38);
-  footWeapon(ctx, P, l.weapon, p.a);
+  footWeapon(ctx, P, l.ranged ?? l.weapon, p.a);
   if (hasPavise(l)) pavise(ctx, P);
 }
 
@@ -498,8 +524,10 @@ function riderWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
 function drawRider(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
   shadow(ctx, 36, 60, 24, 5);
   mount(ctx, P, l.armor, p.s, p.a);
+  if (l.ranged && l.weapon === 'lanze') { line(ctx, 30, 40, 22, 2, P.wood, 2); poly(ctx, [22, -3, 24.5, 3, 19.5, 3], P.metalL, 1); }
   rider(ctx, P, l.armor);
-  riderWeapon(ctx, P, l.weapon, p.a);
+  if (l.ranged && l.weapon === 'saebel') line(ctx, 30, 34, 24, 44, P.metal, 2);
+  riderWeapon(ctx, P, l.ranged ?? l.weapon, p.a);
 }
 
 // ---------------- Kriegsgerät ----------------
@@ -644,7 +672,7 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
 
 // ---------------- Texturen ----------------
 export function unitTextureKey(faction: Faction, l: Loadout): string {
-  return `u_${faction}_${l.weapon}_${l.armor}`;
+  return `u_${faction}_${l.weapon}${l.ranged ? `+${l.ranged}` : ''}_${l.armor}`;
 }
 
 const SIZE: Record<Loadout['base'], [number, number]> = { fuss: [48, 64], reiter: [72, 64], geraet: [80, 64] };

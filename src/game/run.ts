@@ -2,7 +2,7 @@
 import { hashInts, randomSeed } from '../sim/rng';
 import { DEFAULT_ORDERS, GRID, PLAYER_ROWS, type Orders, type SquadPlacement } from '../sim/types';
 import {
-  ARMORS, BASES, WEAPONS, defaultLoadout, isValidLoadout, loadoutCost, otherFaction,
+  ARMORS, BASES, RANGED_ORDER, WEAPON_ORDER, WEAPONS, defaultLoadout, isValidLoadout, loadoutCost, migrateLoadout, otherFaction,
   type ArmorId, type BaseType, type Faction, type Loadout, type WeaponId,
 } from '../sim/units';
 
@@ -80,8 +80,25 @@ export function armorChangeCost(sq: Squad, armor: ArmorId): number {
   return ARMORS[armor].cost[b] - refund(ARMORS[sq.unit.armor].cost[b]);
 }
 
+/** Preis für eine andere (oder keine) Fernkampfwaffe. */
+export function rangedChangeCost(sq: Squad, ranged: WeaponId | null): number {
+  return (ranged ? WEAPONS[ranged].cost : 0) - refund(sq.unit.ranged ? WEAPONS[sq.unit.ranged].cost : 0);
+}
+
+export function changeRanged(run: RunState, sq: Squad, ranged: WeaponId | null): boolean {
+  if ((ranged ?? undefined) === sq.unit.ranged) return false;
+  if (ranged && !RANGED_ORDER[sq.unit.base].includes(ranged)) return false;
+  const cost = rangedChangeCost(sq, ranged);
+  if (run.gold < cost) return false;
+  run.gold -= cost;
+  const unit = { ...sq.unit };
+  if (ranged) unit.ranged = ranged; else delete unit.ranged;
+  sq.unit = unit;
+  return true;
+}
+
 export function changeWeapon(run: RunState, sq: Squad, weapon: WeaponId): boolean {
-  if (weapon === sq.unit.weapon || WEAPONS[weapon].base !== sq.unit.base) return false;
+  if (weapon === sq.unit.weapon || !WEAPON_ORDER[sq.unit.base].includes(weapon)) return false;
   const cost = weaponChangeCost(sq, weapon);
   if (run.gold < cost) return false;
   run.gold -= cost;
@@ -134,7 +151,7 @@ export function setOrders(run: RunState, squad: Squad, orders: Orders, scope: 'o
 }
 
 export function sameLoadout(a: Loadout, b: Loadout): boolean {
-  return a.base === b.base && a.weapon === b.weapon && a.armor === b.armor;
+  return a.base === b.base && a.weapon === b.weapon && a.ranged === b.ranged && a.armor === b.armor;
 }
 
 export function battleSeed(run: RunState): number {
@@ -171,6 +188,7 @@ export function loadRun(): RunState | null {
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
     if (run.version !== 2) return null;
+    for (const q of run.squads) q.unit = migrateLoadout(q.unit);
     run.squads = run.squads.filter((q) => isValidLoadout(q.unit));
     // Felder außerhalb der eigenen Reihen (z. B. nach geänderter Kartenaufteilung) neu aufstellen lassen
     const seen = new Set<string>();

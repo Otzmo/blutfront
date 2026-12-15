@@ -12,13 +12,13 @@ import {
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
-  ARMORS, BASE_ORDER, BASES, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, fmtFields, hasPavise, loadoutCost,
-  loadoutLongName, rangeText, unitDef, type BaseType, type Loadout, type UnitDef,
+  ARMORS, BASE_ORDER, BASES, RANGED_ORDER, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, fmtFields, hasPavise, loadoutCost,
+  loadoutLongName, loadoutName, rangeText, unitDef, type BaseType, type Loadout, type UnitDef, type WeaponId,
 } from '../sim/units';
 import { autoPlace } from '../game/autoplace';
 import {
-  armorChangeCost, baseCost, changeArmor, changeWeapon, dismiss, dismissValue, duplicate, isPlayerCell, loadRun, recruit,
-  saveRun, sameLoadout, setOrders, squadOrders, weaponChangeCost, type RunState, type Squad,
+  armorChangeCost, baseCost, changeArmor, changeRanged, changeWeapon, dismiss, dismissValue, duplicate, isPlayerCell, loadRun, recruit,
+  rangedChangeCost, saveRun, sameLoadout, setOrders, squadOrders, weaponChangeCost, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
 
@@ -35,18 +35,24 @@ export function statLines(d: UnitDef, l: Loadout, vet = 0): string[] {
     `${d.squadSize}× · Leben ${hp} · Rüstung ${d.armor} · Tempo ${fmtFields(d.speed * 20)}`,
     `Schaden ${dmg} alle ${fmtSec(d.cooldown)} s · ${d.projectile === 'none' ? 'Nahkampf' : `Reichweite ${rangeText(d)}`}`,
   ];
+  if (d.melee) {
+    const m = d.melee;
+    const md = Math.trunc((m.damage * k) / 100);
+    lines.push(`Im Nahkampf angegriffen: ${l.base === 'geraet' ? 'Mannschaft' : m.weapon.name}, Schaden ${md} alle ${fmtSec(m.cooldown)} s`);
+  }
   const extra: string[] = [];
   for (const b of BASE_ORDER) {
     const v = d.bonusVs[b];
     if (v && v !== 100) extra.push(`${v > 100 ? '+' : ''}${v - 100} % gegen ${BASE_LABEL[b]}`);
   }
   if (d.charge) extra.push(`Ansturm ${d.charge} %`);
+  if (d.melee?.charge) extra.push(`Nahkampf-Ansturm ${d.melee.charge} %`);
   if (d.weapon.breakthrough) extra.push('Ansturm trifft alle im Umkreis');
   if (d.splash) extra.push('Flächenschaden');
   if (d.weapon.pierce) extra.push('Durchschlag');
-  if (d.weapon.antiCharge) extra.push('Stoppt Ansturm');
+  if (d.antiCharge) extra.push('Stoppt Ansturm');
   if (d.weapon.kite) extra.push('Weicht Nahkämpfern aus');
-  if (d.weapon.hunter) extra.push('Jagt Schützen und Gerät');
+  if (d.hunter) extra.push('Jagt Schützen und Gerät');
   if (d.minRange) extra.push(`Trifft nichts näher als ${fmtFields(d.minRange)} Felder`);
   if (hasPavise(l)) extra.push('Pavese: −45 % Fernkampfschaden');
   if (vet) extra.push(`Veteranen: +${vet} % Leben und Schaden`);
@@ -261,15 +267,18 @@ export class DeployScene extends Phaser.Scene {
     this.drawRange(d, cx, cy, sel.side, TERRAIN[tId].rangePct);
 
     // Panel auf die Seite, die dem Trupp gegenüberliegt
-    const PW = 380;
+    const PW = 420;
     const right = cx < GRID / 2;
     const px = right ? W - PW - 16 : 16;
     const enemy = sel.side === 1;
     const weapons = enemy ? [] : WEAPON_ORDER[l.base];
-    const wRows = Math.ceil(weapons.length / 2);
+    const rangedList: (WeaponId | null)[] = enemy || !RANGED_ORDER[l.base].length ? [] : [null, ...RANGED_ORDER[l.base]];
+    const rows = (k: number) => Math.ceil(k / 3);
+    const ROW = 23;
+    const section = (k: number) => (k ? 16 + rows(k) * ROW + 3 : 0);
     const ordersTab = !enemy && this.tab === 'orders';
-    const PH = enemy ? 156 : ordersTab ? 430 : 258 + wRows * 25;
-    const py = right ? Math.max(186, 632 - PH) : Math.max(282, Math.min(330, H - 6 - PH));
+    const PH = enemy ? 172 : ordersTab ? 436 : 186 + section(weapons.length) + section(rangedList.length) + 42 + 30;
+    const py = right ? Math.max(186, 632 - PH) : Math.max(280, Math.min(330, H - 4 - PH));
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.panelObjs.push(o); return o; };
     const g = add(panel(this, px, py, PW, PH, 0.97));
@@ -281,13 +290,15 @@ export class DeployScene extends Phaser.Scene {
     const icon = add(this.add.image(px + 36, py + 60, ensureUnitTexture(this, faction, l)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
     icon.setScale(Math.min(0.9, 50 / icon.height, 54 / icon.width));
     add(title(this, px + 70, py + 10, l.base === 'geraet' ? WEAPONS[l.weapon].name : BASES[l.base].name, 19, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
-    const sub = l.base === 'geraet' ? `Kriegsgerät · ${armorLabel(l.base, l.armor)}` : `${WEAPONS[l.weapon].name} · ${armorLabel(l.base, l.armor)}`;
+    const sub = l.base === 'geraet' ? `Kriegsgerät · ${armorLabel(l.base, l.armor)}` : loadoutName(l);
     add(text(this, px + 70, py + 38, enemy ? `Feind · ${sub}` : `${sub} · Wert ${loadoutCost(l)} Gold`, 14, COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.sel = null; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
 
-    const stats = add(text(this, px + 16, py + 62, '', 14, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -1 }).setDepth(D + 1));
-    const setStats = (lo: Loadout) => {
-      stats.setText([...statLines(unitDef(lo), lo, vet), WEAPONS[lo.weapon].desc].join('\n'));
+    const stats = add(text(this, px + 16, py + 60, '', 13, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -2 }).setDepth(D + 1));
+    // Beschreibung der Waffe nur beim Darüberfahren (bzw. ohne Fernkampfwaffe), sonst wird es zu eng.
+    const setStats = (lo: Loadout, desc?: WeaponId) => {
+      const d = desc ?? (lo.ranged || lo.base === 'geraet' ? null : lo.weapon);
+      stats.setText([...statLines(unitDef(lo), lo, vet), ...(d ? [WEAPONS[d].desc] : [])].join('\n'));
     };
     setStats(l);
     if (tId !== 0) {
@@ -296,7 +307,7 @@ export class DeployScene extends Phaser.Scene {
     if (enemy) return;
     const sq = sel.squad!;
     if (this.noteFor !== sq) { this.ordersNote = ''; this.noteFor = sq; }
-    let y = py + 150;
+    let y = py + 156;
 
     // Reiter: Ausrüstung / Befehle
     (['equip', 'orders'] as const).forEach((tb, i) => {
@@ -323,32 +334,57 @@ export class DeployScene extends Phaser.Scene {
     y += 30;
     if (ordersTab) { this.renderOrders(sq, px, y, PW, D, add, stats); return; }
 
-    // Waffen
-    weapons.forEach((wid, i) => {
-      const bx = px + 16 + (i % 2) * 176 + 85;
-      const by = y + Math.floor(i / 2) * 25 + 11;
+    const cw = (PW - 32 - 12) / 3;
+    const heading = (label: string, note?: string) => {
+      add(text(this, px + 16, y, label, 14, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
+      if (note) add(text(this, px + PW - 16, y + 2, note, 12, COLOR.dim, { fontStyle: 'italic' }).setOrigin(1, 0).setDepth(D + 1));
+      y += 16;
+    };
+    const grid = <T,>(items: T[], f: (it: T, x: number, yy: number) => void) => {
+      items.forEach((it, i) => f(it, px + 16 + cw / 2 + (i % 3) * (cw + 6), y + Math.floor(i / 3) * ROW + 10));
+      y += rows(items.length) * ROW + 3;
+    };
+    const gold = (cost: number) => (cost >= 0 ? `${cost}g` : `+${-cost}g`);
+
+    // Nahkampfwaffe (immer vorhanden) bzw. Maschine
+    heading(l.base === 'geraet' ? 'Maschine' : 'Nahkampfwaffe', l.base === 'geraet' ? 'Mannschaft wehrt sich im Nahkampf' : 'immer dabei');
+    grid(weapons, (wid, bx, by) => {
       const cur = wid === l.weapon;
       const cost = weaponChangeCost(sq, wid);
-      const label = cur ? `${WEAPONS[wid].name} ✓` : `${WEAPONS[wid].name}  ${cost >= 0 ? `${cost}g` : `+${-cost}g zurück`}`;
-      const b = button(this, bx, by, 170, 22, label, () => {
+      const b = button(this, bx, by, cw, 21, cur ? `${WEAPONS[wid].name} ✓` : `${WEAPONS[wid].name} ${gold(cost)}`, () => {
         if (changeWeapon(this.run, sq, wid)) { sfx.play('pick'); this.changed(); }
-      }, { size: 14, font: 'body', onHover: (on) => setStats(on ? { ...l, weapon: wid } : l) });
+      }, { size: 12, font: 'body', onHover: (on) => (on ? setStats({ ...l, weapon: wid }, wid) : setStats(l)) });
       b.setActive(cur);
       if (!cur && cost > this.run.gold) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
     });
-    y += wRows * 25 + 4;
+
+    // Fernkampfwaffe (optional)
+    if (rangedList.length) {
+      heading('Fernkampfwaffe', 'Wechsel zur Nahkampfwaffe, wenn angegriffen');
+      grid(rangedList, (rid, bx, by) => {
+        const cur = (rid ?? undefined) === l.ranged;
+        const cost = rangedChangeCost(sq, rid);
+        const name = rid ? WEAPONS[rid].name : 'Keine';
+        const preview: Loadout = rid ? { ...l, ranged: rid } : { base: l.base, weapon: l.weapon, armor: l.armor };
+        const b = button(this, bx, by, cw, 21, cur ? `${name} ✓` : `${name} ${gold(cost)}`, () => {
+          if (changeRanged(this.run, sq, rid)) { sfx.play('pick'); this.changed(); }
+        }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(preview, rid ?? undefined) : setStats(l)) });
+        b.setActive(cur);
+        if (!cur && cost > this.run.gold) b.setEnabled(false);
+        add(b.container).setDepth(D + 2);
+      });
+    }
 
     // Rüstung
-    add(text(this, px + 16, y, 'Rüstung', 15, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
-    y += 20;
+    heading('Rüstung');
     const armors = armorsFor(l.base);
     const aw = (PW - 32 - (armors.length - 1) * 6) / armors.length;
     armors.forEach((a, i) => {
       const cur = a === l.armor;
       const cost = armorChangeCost(sq, a);
       const val = l.base === 'geraet' ? (a === 'schwer' ? 3 : 0) : ARMORS[a].armor;
-      const label = cur ? `${armorLabel(l.base, a)} +${val} ✓` : `${armorLabel(l.base, a)} +${val}  ${cost >= 0 ? `${cost}g` : `+${-cost}g`}`;
+      const label = cur ? `${armorLabel(l.base, a)} +${val} ✓` : `${armorLabel(l.base, a)} +${val}  ${gold(cost)}`;
       const b = button(this, px + 16 + aw / 2 + i * (aw + 6), y + 11, aw, 22, label, () => {
         if (changeArmor(this.run, sq, a)) { sfx.play('pick'); this.changed(); }
       }, { size: 13, font: 'body', onHover: (on) => setStats(on ? { ...l, armor: a } : l) });
@@ -356,7 +392,7 @@ export class DeployScene extends Phaser.Scene {
       if (!cur && cost > this.run.gold) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
     });
-    y += 30;
+    y += 28;
 
     // Entlassen
     add(text(this, px + PW - 16, y + 12, 'Umrüsten und Entlassen\nerstatten alles', 11, COLOR.dim, { fontStyle: 'italic', align: 'right', lineSpacing: -3 }).setOrigin(1, 0.5).setDepth(D + 1));

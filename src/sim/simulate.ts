@@ -10,7 +10,7 @@ import {
   TARGET_ORDERS,
   type BattleResult, type BattleSetup, type Side, type SquadStats, type UnitMeta,
 } from './types';
-import { unitDef, type UnitDef } from './units';
+import { MELEE_SWITCH, unitDef, type UnitDef } from './units';
 
 export function isqrt(n: number): number {
   if (n <= 0) return 0;
@@ -78,6 +78,7 @@ export function simulate(setup: BattleSetup): BattleResult {
   const maxHps: number[] = [];
   const sides: Side[] = [];
   const values: number[] = [];
+  const vets: number[] = [];
   const dmgs: number[] = [];
   const squadOf: number[] = [];
   const squadInfo: SquadStats[] = [];
@@ -115,6 +116,7 @@ export function simulate(setup: BattleSetup): BattleResult {
         hps.push(hp);
         maxHps.push(hp);
         dmgs.push(idiv(def.damage * vet, 100));
+        vets.push(vet);
         sides.push(side);
         values.push(idiv(def.cost * 1000, def.squadSize));
         squadOf.push(squadIndex);
@@ -134,6 +136,8 @@ export function simulate(setup: BattleSetup): BattleResult {
   const cd = new Int32Array(n);
   const moveTicks = new Int32Array(n);
   const alive = new Uint8Array(n).fill(1);
+  /** Schützen: Nahkampf-Angreifer, gegen den gerade mit der Nahkampfwaffe gekämpft wird (-1 = keiner). */
+  const meleeBy = new Int32Array(n).fill(-1);
   const homeX = Int32Array.from(xs);
   const homeY = Int32Array.from(ys);
   /** Flanke: 0 = seitwärts, 1 = am Rand vorrücken, 2 = normal angreifen. */
@@ -159,8 +163,10 @@ export function simulate(setup: BattleSetup): BattleResult {
     return terrain[cy * GRID + cx];
   };
 
-  const hit = (attacker: number, victim: number, dmg: number) => {
+  const hit = (attacker: number, victim: number, dmg: number, melee = false) => {
     dmgAcc[victim] += dmg;
+    // Wer im Nahkampf angegriffen wird, wechselt auf die Nahkampfwaffe.
+    if (melee && defs[victim].melee && meleeBy[victim] < 0) meleeBy[victim] = attacker;
     squadInfo[squadOf[attacker]].dealt += dmg;
     squadInfo[squadOf[victim]].taken += dmg;
     lastHit[victim] = attacker;
@@ -179,7 +185,8 @@ export function simulate(setup: BattleSetup): BattleResult {
   /** Rüstung ist reine Verteidigung: jeder Treffer verliert 2 je Rüstungspunkt, mindestens ein Fünftel bleibt. */
   const computeDamage = (attacker: number, victim: number, base: number, ranged: boolean): number => {
     const vdef = defs[victim];
-    const bonus = defs[attacker].bonusVs[vdef.base] ?? 100;
+    const adef = defs[attacker];
+    const bonus = (!ranged && adef.melee ? adef.melee.bonusVs : adef.bonusVs)[vdef.base] ?? 100;
     const variance = 90 + rng.int(21);
     const raw = idiv(idiv(base * bonus, 100) * variance, 100);
     let dmg = Math.max(idiv(raw, 5) + 1, raw - vdef.armor * 2);
@@ -221,7 +228,7 @@ export function simulate(setup: BattleSetup): BattleResult {
     const reachApprox = (ranged ? def.range : def.range + def.radius * 2) + 500;
     const reach2 = reachApprox * reachApprox;
     const minR2 = def.minRange * def.minRange;
-    const hunter = def.weapon.hunter === true;
+    const hunter = def.hunter;
     for (let j = 0; j < n; j++) {
       if (!alive[j] || sides[j] === sides[i]) continue;
       if (onlyMatch && !matches(order, j)) continue;
@@ -260,33 +267,46 @@ export function simulate(setup: BattleSetup): BattleResult {
       if (cd[i] > 0) cd[i]--;
       retarget[i]--;
       if (target[i] < 0 || !alive[target[i]] || retarget[i] <= 0) findTarget(i);
-      const tg = target[i];
+      let tg = target[i];
+      // Im Nahkampf angegriffen: mit der Nahkampfwaffe gegen den Angreifer, solange er näher als 1 Feld ist.
+      let close = false;
+      const mb = meleeBy[i];
+      if (mb >= 0) {
+        if (alive[mb]) {
+          const ax = xs[mb] - xs[i];
+          const ay = ys[mb] - ys[i];
+          if (isqrt(ax * ax + ay * ay) - def.radius - defs[mb].radius <= MELEE_SWITCH) { close = true; tg = mb; }
+          else meleeBy[i] = -1;
+        } else meleeBy[i] = -1;
+      }
       if (tg < 0) continue;
+      const atk = close ? def.melee! : def;
 
       const here = TERRAIN[terrainAt(xs[i], ys[i])];
-      const ranged = def.projectile !== 'none';
+      const ranged = atk.projectile !== 'none';
       const dx = xs[tg] - xs[i];
       const dy = ys[tg] - ys[i];
       const dist = isqrt(dx * dx + dy * dy);
       const reach = ranged
-        ? idiv(def.range * here.rangePct, 100) + defs[tg].radius
-        : def.range + def.radius + defs[tg].radius;
-      const inRange = dist <= reach && dist >= def.minRange;
+        ? idiv(atk.range * here.rangePct, 100) + defs[tg].radius
+        : atk.range + def.radius + defs[tg].radius;
+      const minRange = close ? 0 : def.minRange;
+      const inRange = dist <= reach && dist >= minRange;
 
       if (inRange && cd[i] === 0) {
-        cd[i] = def.cooldown;
-        let base = dmgs[i];
-        const charged = def.charge > 0 && moveTicks[i] >= CHARGE_TICKS && !here.noCharge && !defs[tg].weapon.antiCharge;
-        if (charged) base = idiv(base * def.charge, 100);
+        cd[i] = atk.cooldown;
+        let base = close ? idiv(atk.damage * vets[i], 100) : dmgs[i];
+        const charged = atk.charge > 0 && moveTicks[i] >= CHARGE_TICKS && !here.noCharge && !defs[tg].antiCharge;
+        if (charged) base = idiv(base * atk.charge, 100);
         moveTicks[i] = 0;
         if (!ranged) {
-          const area = charged && def.weapon.breakthrough ? def.weapon.breakthrough : def.splash;
+          const area = charged && atk.weapon.breakthrough ? atk.weapon.breakthrough : atk.splash;
           if (area > 0) {
             events.push(t, i, EV_CLEAVE, xs[tg], ys[tg], t);
             pending.push({ arrive: t, attacker: i, target: -1, x: xs[tg], y: ys[tg], dmg: base, splash: area, pierce: 0, dx: 0, dy: 0, len: 1, side: sides[i], ranged: false });
           } else {
             events.push(t, i, EV_MELEE, xs[tg], ys[tg], t);
-            hit(i, tg, computeDamage(i, tg, base, false));
+            hit(i, tg, computeDamage(i, tg, base, false), true);
           }
         } else {
           const flight = Math.max(1, Math.ceil(dist / def.projSpeed));
@@ -305,7 +325,7 @@ export function simulate(setup: BattleSetup): BattleResult {
       // Bewegung
       const speed = Math.max(1, idiv(def.speed * speedPctOn(terrainAt(xs[i], ys[i]), def.base), 100));
       const sq = squadOf[i];
-      let mv = ordMove[i];
+      let mv = close ? MO_ADVANCE : ordMove[i];
       if (mv === MO_WAIT && t > waitTicks[i]) mv = MO_ADVANCE;
       if (mv === MO_AMBUSH) {
         if (!awake[sq] && (dist < AMBUSH_DIST || squadInfo[sq].taken > 0)) awake[sq] = 1;
@@ -347,13 +367,13 @@ export function simulate(setup: BattleSetup): BattleResult {
           continue;
         }
       }
-      const kite = def.weapon.kite || (mv === MO_DISTANCE && ranged);
+      const kite = !close && (def.weapon.kite === true || (mv === MO_DISTANCE && ranged));
       let step = 0;
       if (kite && defs[tg].projectile === 'none' && dist < KITE_DIST) {
         step = -speed; // zurückweichen
       } else if (!inRange && dist > 0) {
-        if (dist < def.minRange) {
-          step = -Math.min(speed, def.minRange - dist);
+        if (dist < minRange) {
+          step = -Math.min(speed, minRange - dist);
         } else {
           step = Math.min(speed, dist - reach + 1);
           moveTicks[i]++;
@@ -400,7 +420,7 @@ export function simulate(setup: BattleSetup): BattleResult {
           const d2 = dx * dx + dy * dy;
           if (d2 > r2) continue;
           const base = d2 <= half2 ? pr.dmg : idiv(pr.dmg, 2);
-          hit(pr.attacker, j, computeDamage(pr.attacker, j, base, pr.ranged));
+          hit(pr.attacker, j, computeDamage(pr.attacker, j, base, pr.ranged), !pr.ranged);
         }
       }
     }

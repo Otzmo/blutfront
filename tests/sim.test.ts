@@ -79,3 +79,27 @@ describe('Befehle', () => {
     expect(meanY(r, 140)).toBeLessThan(meanY(r, 0) - 500);
   });
 });
+
+describe('Zweitwaffe', () => {
+  it('Schützen schießen und wechseln im Nahkampf auf die Nahkampfwaffe', () => {
+    const archers = { base: 'fuss', weapon: 'axt', ranged: 'kurzbogen', armor: 'leicht' } as const;
+    const foot = { base: 'fuss', weapon: 'axt', armor: 'schwer' } as const;
+    const r = simulate({ seed: 3, sides: [[{ unit: archers, cx: 5, cy: 10, orders: { target: 'naechster', strict: false, move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]] });
+    let shots = 0, melee = 0;
+    for (let e = 0; e < r.events.length; e += 6) {
+      if (r.units[r.events[e + 1]].side !== 0) continue;
+      const code = r.events[e + 2];
+      if (code === 0) melee++;
+      else if (code >= 10 && code < 20) shots++;
+    }
+    expect(shots).toBeGreaterThan(0);
+    expect(melee).toBeGreaterThan(0);
+  });
+
+  it('Alte Spielstände: Fernkampfwaffe wird zur Zweitwaffe', async () => {
+    const { migrateLoadout, isValidLoadout } = await import('../src/sim/units');
+    const m = migrateLoadout({ base: 'fuss', weapon: 'langbogen', armor: 'leicht' });
+    expect(m).toEqual({ base: 'fuss', weapon: 'kurzschwert', ranged: 'langbogen', armor: 'leicht' });
+    expect(isValidLoadout(m)).toBe(true);
+  });
+});
