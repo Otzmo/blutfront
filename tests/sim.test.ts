@@ -99,7 +99,7 @@ describe('Zweitwaffe', () => {
   it('Alte Spielstände: Fernkampfwaffe wird zur Zweitwaffe', async () => {
     const { migrateLoadout, isValidLoadout } = await import('../src/sim/units');
     const m = migrateLoadout({ base: 'fuss', weapon: 'langbogen', armor: 'leicht' });
-    expect(m).toEqual({ base: 'fuss', weapon: 'kurzschwert', ranged: 'langbogen', armor: 'leicht' });
+    expect(m).toEqual({ base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' });
     expect(isValidLoadout(m)).toBe(true);
   });
 });
@@ -186,9 +186,9 @@ describe('Schild und Zweitwaffe', () => {
     const sh = u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true });
     expect(sh.armor).toBe(plain.armor + 1);
     expect(sh.rangedTakenPct).toBe(75);
-    const dual = u.unitDef({ base: 'fuss', weapon: 'axt', offhand: 'kurzschwert', armor: 'leicht' });
-    expect(dual.damage).toBe(17 + 5);
-    expect(u.loadoutCost({ base: 'fuss', weapon: 'axt', offhand: 'kurzschwert', armor: 'leicht' }))
+    const dual = u.unitDef({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' });
+    expect(dual.damage).toBe(17 + 6);
+    expect(u.loadoutCost({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' }))
       .toBe(u.loadoutCost({ base: 'fuss', weapon: 'axt', armor: 'leicht' }) + 15);
     expect(u.isValidLoadout({ base: 'fuss', weapon: 'pike', armor: 'leicht', shield: true })).toBe(false);
     expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht', shield: true })).toBe(false);

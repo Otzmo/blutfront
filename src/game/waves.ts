@@ -69,7 +69,7 @@ function counterWeight(l: Loadout, sc: Scout): number {
   const d = unitDef(l);
   const w = WEAPONS[l.weapon];
   let k = 100;
-  if ((w.bonusVs.reiter ?? 100) >= 150 || (l.ranged && (WEAPONS[l.ranged].bonusVs.reiter ?? 100) >= 140)) k += sc.reiter * 2;
+  if ((w.bonusVs.reiter ?? 100) > 100 || (l.ranged && (WEAPONS[l.ranged].bonusVs.reiter ?? 100) > 100)) k += sc.reiter * 2;
   if (d.hunter || l.base === 'reiter') k += sc.schuetzen;
   if (l.armor === 'schwer' && l.base === 'fuss') k += Math.floor(sc.schuetzen / 2);
   if (l.shield) k += Math.floor(sc.schuetzen / 2);
@@ -96,7 +96,7 @@ function enemyOrders(rng: Rng, l: Loadout, wave: number): Orders | undefined {
     else { o.move = roll < 25 ? 'warten' : roll < 50 ? 'flanke' : 'vorruecken'; o.wait = 5; }
   } else {
     const w = WEAPONS[l.weapon];
-    if ((w.bonusVs.reiter ?? 100) >= 150) { o.target = 'reiter'; if (roll < 25) o.move = 'stellung'; }
+    if ((w.bonusVs.reiter ?? 100) > 100) { o.target = 'reiter'; if (roll < 25) o.move = 'stellung'; }
     else if ((w.bonusVs.geraet ?? 100) >= 150) o.target = 'geraet';
     else if (roll < 10) o.move = 'hinterhalt';
   }

@@ -228,7 +228,7 @@ function offWeapon(ctx: Ctx, P: Pal, w: WeaponId, x: number, y: number, a: numbe
         line(ctx, x + 2, y + 10, x - 4, y - 18, P.wood, 2);
         poly(ctx, [x - 4, y - 23, x - 2, y - 17, x - 6.5, y - 17.5], P.metalL, 1);
         break;
-      default: // Kurzschwert, Schwert
+      default: // Schwert
         line(ctx, x, y + 1, x - 3, w === 'schwert' ? y - 16 : y - 12, P.metalL, 2.2);
         line(ctx, x - 3, y - 1, x + 3, y, P.woodD, 1.8, false);
     }
@@ -242,14 +242,6 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
   const hand = () => ell(ctx, hx, hy, 3, 3, P.orc ? P.skin : P.skin, 1.5);
   const blade = grad(ctx, 0, 0, 10, 20, P.metalL, P.metalD);
   switch (w) {
-    case 'kurzschwert':
-      rot(ctx, hx, hy, a * 1.3, () => {
-        line(ctx, hx, hy + 3, hx, hy - 1, P.leather, 2.5);
-        line(ctx, hx - 4, hy - 1, hx + 4, hy - 1, P.trim, 2);
-        poly(ctx, [hx - 1.5, hy - 1, hx + 1.5, hy - 1, hx + 1.2, hy - 15, hx, hy - 18, hx - 1.2, hy - 15], blade, 1.2);
-      });
-      hand();
-      break;
     case 'axt':
       rot(ctx, hx, hy, a * 1.3, () => {
         line(ctx, hx, hy + 4, hx + 3, hy - 20, P.wood, 3);
@@ -331,17 +323,6 @@ function footWeapon(ctx: Ctx, P: Pal, w: WeaponId, a: number) {
       });
       break;
     }
-    case 'wurfspeer':
-      line(ctx, 11, 44, 17, 22, P.wood, 1.5); // Vorrat auf dem Rücken
-      line(ctx, 13, 45, 20, 23, P.wood, 1.5);
-      rot(ctx, hx - 4, hy - 8, a * 0.8, () => {
-        if (!a) {
-          line(ctx, hx - 22, hy - 12, hx + 10, hy - 16, P.wood, 2.5);
-          poly(ctx, [hx + 8, hy - 19, hx + 14, hy - 16.5, hx + 8, hy - 13], P.metalL, 1.2);
-        }
-        ell(ctx, hx - 4, hy - 14, 3, 3, P.skin, 1.5);
-      });
-      break;
     default:
       hand();
   }
@@ -366,7 +347,7 @@ function sidearm(ctx: Ctx, P: Pal, w: WeaponId) {
     else poly(ctx, [10, 50, 16, 50, 16, 54, 10, 54], P.metal, 1);
     return;
   }
-  // Kurzschwert, Schwert: Scheide an der Hüfte
+  // Schwert: Scheide an der Hüfte
   line(ctx, 16, 43, 11, w === 'schwert' ? 56 : 53, P.woodD, 2.5);
   line(ctx, 15, 41, 18, 44, P.metalL, 1.5);
 }

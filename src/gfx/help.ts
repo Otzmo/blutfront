@@ -32,7 +32,7 @@ const PAGES: Page[] = [
       '',
       'Ansturm: Reiter und Streitwagen, die eine Weile Anlauf genommen haben, treffen den ersten Schlag mit Ansturm-Bonus. Piken stoppen den Ansturm, Wald und Sumpf verhindern ihn.',
       'Flächenschaden: Zweihänder, Steinschleuder und Streitwagen-Ansturm treffen mehrere Gegner. Die Speerschleuder durchschlägt eine ganze Reihe.',
-      'Schild: +1 Rüstung und 25 % weniger Fernkampfschaden. Nur mit einhändiger Nahkampfwaffe (Kurzschwert, Axt, Schwert, Speer, Säbel, Lanze) und ohne Bogen oder Armbrust.',
+      'Schild: +1 Rüstung und 25 % weniger Fernkampfschaden. Nur mit einhändiger Nahkampfwaffe (Schwert, Axt, Speer, Säbel, Lanze) und ohne Bogen oder Armbrust.',
       'Zweitwaffe: Ohne Schild kann ein Trupp mit einhändiger Waffe eine zweite einhändige Waffe führen. Jeder Hieb macht zusätzlich die Hälfte ihres Schadens. Preis: Waffe + 15 Gold.',
       '',
       'Zwei Waffen: Jeder Fußtrupp und Reiter trägt immer eine Nahkampfwaffe und kann zusätzlich eine Fernkampfwaffe bekommen. Ein Schützentrupp schießt, bis ein Teil von ihm im Nahkampf angegriffen wird. Dann zieht der ganze Trupp die Nahkampfwaffe und kämpft, bis kein Feind mehr näher als 1 Feld steht.',
@@ -42,7 +42,7 @@ const PAGES: Page[] = [
   {
     name: 'Einheiten',
     body: () => [
-      'Fußtrupp (8 Krieger): billig und vielseitig. Nahkampfwaffen von Kurzschwert bis Zweihänder, dazu optional Schleuder, Bogen, Armbrust oder Wurfspeer.',
+      'Fußtrupp (8 Krieger): billig und vielseitig. Nahkampfwaffen von Schwert bis Zweihänder, dazu optional Schleuder, Bogen oder Armbrust.',
       'Reiter (3 Reiter): schnell und wuchtig. Säbel jagen Schützen und Kriegsgerät. Lanzen reiten nach jedem Ansturm zurück und stürmen erneut an. Reiterbogen schießen und weichen Nahkämpfern aus, die Reiterarmbrust hält die Stellung und ist stark gegen Reiter.',
       'Kriegsgerät (1 Maschine): teuer und mächtig. Stein- und Speerschleuder schießen sehr weit, der Kriegswagen ist eine rollende Festung, der Streitwagen mäht durch Linien.',
       '',
