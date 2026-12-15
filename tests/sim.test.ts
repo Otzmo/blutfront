@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { simulate } from '../src/sim/simulate';
 import { generateWave } from '../src/game/waves';
-import type { BattleSetup } from '../src/sim/types';
+import { GRID, type BattleSetup } from '../src/sim/types';
 
 function setup(seed: number, wave: number): BattleSetup {
   const a = generateWave(seed + 1, wave, 'menschen');
   const w = generateWave(seed, wave, 'orks');
   // Die Spielerseite bekommt die Aufstellung einer zweiten Welle, gespiegelt in die eigene Hälfte.
-  const mine = a.squads.map((s) => ({ ...s, cy: 13 - s.cy }));
+  const mine = a.squads.map((s) => ({ ...s, cy: GRID - 1 - s.cy }));
   return { seed, sides: [mine, w.squads], terrain: w.terrain };
 }
 

@@ -34,13 +34,13 @@ export class MenuScene extends Phaser.Scene {
     // Zwei Heere stehen sich gegenüber
     const mine: [Loadout, number, number][] = [
       [{ base: 'fuss', weapon: 'pike', armor: 'mittel' }, 5, 9], [{ base: 'fuss', weapon: 'schwert', armor: 'schwer' }, 6, 9],
-      [{ base: 'reiter', weapon: 'lanze', armor: 'schwer' }, 3, 10], [{ base: 'fuss', weapon: 'armbrust', armor: 'schwer' }, 5, 11],
-      [{ base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' }, 7, 12],
+      [{ base: 'reiter', weapon: 'lanze', armor: 'schwer' }, 3, 9], [{ base: 'fuss', weapon: 'armbrust', armor: 'schwer' }, 5, 10],
+      [{ base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' }, 6, 11],
     ];
     const foes: [Loadout, number, number][] = [
-      [{ base: 'fuss', weapon: 'axt', armor: 'leicht' }, 7, 4], [{ base: 'fuss', weapon: 'zweihaender', armor: 'schwer' }, 8, 4],
-      [{ base: 'fuss', weapon: 'kurzbogen', armor: 'leicht' }, 8, 2], [{ base: 'reiter', weapon: 'saebel', armor: 'mittel' }, 10, 4],
-      [{ base: 'geraet', weapon: 'kriegswagen', armor: 'schwer' }, 9, 2],
+      [{ base: 'fuss', weapon: 'axt', armor: 'leicht' }, 7, 2], [{ base: 'fuss', weapon: 'zweihaender', armor: 'schwer' }, 8, 2],
+      [{ base: 'fuss', weapon: 'kurzbogen', armor: 'leicht' }, 8, 1], [{ base: 'reiter', weapon: 'saebel', armor: 'mittel' }, 9, 2],
+      [{ base: 'geraet', weapon: 'kriegswagen', armor: 'schwer' }, 9, 0],
     ];
     for (const [l, cx, cy] of mine) squadImages(this, 'menschen', l, cx, cy, 0);
     for (const [l, cx, cy] of foes) squadImages(this, 'orks', l, cx, cy, 1);

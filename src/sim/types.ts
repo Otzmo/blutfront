@@ -4,11 +4,11 @@ import type { Loadout } from './units';
 export const TICK_RATE = 20;
 export const MAX_TICKS = 90 * TICK_RATE;
 export const SCALE = 1000; // Milli-Felder pro Feld
-export const FIELD = 28; // Felder pro Achse
+export const FIELD = 24; // Felder pro Achse
 export const CELL = 2; // Felder pro Rasterzelle
-export const GRID = FIELD / CELL; // 14 Zellen pro Achse
-export const PLAYER_ROWS = [8, 9, 10, 11, 12, 13]; // Zeile 8 = vorderste
-export const ENEMY_ROWS = [0, 1, 2, 3, 4, 5]; // Zeile 5 = vorderste
+export const GRID = FIELD / CELL; // 12 Zellen pro Achse
+export const PLAYER_ROWS = [9, 10, 11]; // Zeile 9 = vorderste
+export const ENEMY_ROWS = [0, 1, 2]; // Zeile 2 = vorderste; dazwischen 6 Reihen Niemandsland
 
 export type Side = 0 | 1; // 0 = Spieler (unten), 1 = Gegner (oben)
 

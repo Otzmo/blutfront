@@ -139,6 +139,13 @@ export function loadRun(): RunState | null {
     const run = JSON.parse(raw) as RunState;
     if (run.version !== 2) return null;
     run.squads = run.squads.filter((q) => isValidLoadout(q.unit));
+    // Felder außerhalb der eigenen Reihen (z. B. nach geänderter Kartenaufteilung) neu aufstellen lassen
+    const seen = new Set<string>();
+    for (const q of run.squads) {
+      const key = `${q.cx},${q.cy}`;
+      if (q.cx === null || q.cy === null || !isPlayerCell(q.cx, q.cy) || seen.has(key)) { q.cx = null; q.cy = null; }
+      else seen.add(key);
+    }
     return run;
   } catch {
     return null;

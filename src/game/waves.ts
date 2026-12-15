@@ -110,9 +110,9 @@ function placeEnemy(rng: Rng, units: Loadout[]): SquadPlacement[] {
   const center = columnsFromCenter();
   const preferredRows: Record<Role, number[]> = {
     nahkampf: [ENEMY_FRONT_TO_BACK[0], ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[2]],
-    kavallerie: [ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[0], ENEMY_FRONT_TO_BACK[2]],
-    fernkampf: [ENEMY_FRONT_TO_BACK[2], ENEMY_FRONT_TO_BACK[3], ENEMY_FRONT_TO_BACK[1]],
-    schwer: [ENEMY_FRONT_TO_BACK[4], ENEMY_FRONT_TO_BACK[5], ENEMY_FRONT_TO_BACK[3]],
+    kavallerie: [ENEMY_FRONT_TO_BACK[0], ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[2]],
+    fernkampf: [ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[2], ENEMY_FRONT_TO_BACK[0]],
+    schwer: [ENEMY_FRONT_TO_BACK[2], ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[0]],
   };
   const out: SquadPlacement[] = [];
   // Ein Teil der Truppen leicht nach links oder rechts versetzen, für Abwechslung.

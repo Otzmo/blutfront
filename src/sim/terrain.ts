@@ -66,51 +66,28 @@ export function emptyTerrain(): TerrainId[] {
   return new Array(GRID * GRID).fill(T_PLAIN);
 }
 
-/** Zufälliges Gelände für eine Welle. Der Fluss liegt nur im Niemandsland (Zeilen 6–7). */
+/** Gelände einer Welle: vier zufällige 3×3-Stücke aus Wald, Sumpf, Hügel und Ruinen, ohne Überlappung. */
+export const TERRAIN_PIECES = 4;
+export const PIECE_SIZE = 3;
+
 export function generateTerrain(seed: number, wave: number): TerrainId[] {
   const rng = new Rng(hashInts(seed, wave, 0x7e44a1));
   const t = emptyTerrain();
-  const set = (cx: number, cy: number, v: TerrainId) => {
-    if (cx >= 0 && cy >= 0 && cx < GRID && cy < GRID) t[cy * GRID + cx] = v;
-  };
-  const get = (cx: number, cy: number) => t[cy * GRID + cx];
-
-  // Fluss quer durchs Niemandsland
-  if (rng.int(100) < 50) {
-    let row = 6 + rng.int(2);
-    for (let cx = 0; cx < GRID; cx++) {
-      set(cx, row, T_RIVER);
-      if (cx < GRID - 1 && rng.int(100) < 25) {
-        row = row === 6 ? 7 : 6;
-        set(cx, row, T_RIVER);
-      }
-    }
-    const fords = 2 + rng.int(2);
-    const used = new Set<number>();
-    for (let f = 0; f < fords; f++) {
-      let cx = 1 + rng.int(GRID - 2);
-      while (used.has(cx) || used.has(cx - 1) || used.has(cx + 1)) cx = (cx + 3) % GRID;
-      used.add(cx);
-      for (let cy = 6; cy <= 7; cy++) if (get(cx, cy) === T_RIVER) set(cx, cy, T_FORD);
-    }
-  }
-
-  // Flecken aus Wald, Sumpf, Hügeln und Ruinen
   const kinds: TerrainId[] = [T_FOREST, T_SWAMP, T_HILL, T_RUINS];
-  const weights = [4, 3, 3, 2];
-  const patches = 3 + rng.int(4);
-  for (let p = 0; p < patches; p++) {
-    const kind = rng.weighted(kinds, weights);
-    const size = kind === T_RUINS ? 1 + rng.int(2) : 2 + rng.int(4);
-    let cx = rng.int(GRID);
-    let cy = rng.int(GRID);
-    for (let s = 0; s < size; s++) {
-      const cur = get(cx, cy);
-      if (cur !== T_RIVER && cur !== T_FORD) set(cx, cy, kind);
-      const dir = rng.int(4);
-      cx = Math.min(GRID - 1, Math.max(0, cx + (dir === 0 ? 1 : dir === 1 ? -1 : 0)));
-      cy = Math.min(GRID - 1, Math.max(0, cy + (dir === 2 ? 1 : dir === 3 ? -1 : 0)));
+  const weights = [4, 3, 3, 3];
+  const span = GRID - PIECE_SIZE + 1;
+  let placed = 0;
+  for (let tries = 0; placed < TERRAIN_PIECES && tries < 200; tries++) {
+    const x0 = rng.int(span);
+    const y0 = rng.int(span);
+    let free = true;
+    for (let y = y0; y < y0 + PIECE_SIZE && free; y++) {
+      for (let x = x0; x < x0 + PIECE_SIZE; x++) if (t[y * GRID + x] !== T_PLAIN) { free = false; break; }
     }
+    if (!free) continue;
+    const kind = rng.weighted(kinds, weights);
+    for (let y = y0; y < y0 + PIECE_SIZE; y++) for (let x = x0; x < x0 + PIECE_SIZE; x++) t[y * GRID + x] = kind;
+    placed++;
   }
   return t;
 }

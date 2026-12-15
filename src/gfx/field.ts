@@ -1,8 +1,12 @@
 import Phaser from 'phaser';
-import { CELL, FIELD, GRID } from '../sim/types';
+import { CELL, ENEMY_ROWS, FIELD, GRID, PLAYER_ROWS } from '../sim/types';
 import type { TerrainId } from '../sim/terrain';
 import { drawTerrain } from './terrainView';
 import { H, W, toScreen } from './iso';
+
+// Niemandsland in Feldern (y-Achse)
+const NML_Y0 = (Math.max(...ENEMY_ROWS) + 1) * CELL;
+const NML_Y1 = Math.min(...PLAYER_ROWS) * CELL;
 
 export const DEPTH_BG = -40000;
 export const DEPTH_GROUND = -30000;
@@ -24,7 +28,7 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   for (let y = 0; y < FIELD; y++) {
     for (let x = 0; x < FIELD; x++) {
       const h = hash(x, y);
-      const noMansLand = y >= 12 && y < 16;
+      const noMansLand = y >= NML_Y0 && y < NML_Y1;
       const variant = noMansLand ? (h % 2 === 0 ? 2 : 4) : h % 5;
       const p = toScreen(x, y);
       // Ränder leicht abdunkeln
@@ -36,8 +40,8 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   // Blutflecken und verbrannte Erde im Niemandsland
   for (let i = 0; i < 14; i++) {
     const h = hash(i, 991);
-    const wx = (h % 2600) / 100 + 1;
-    const wy = 12 + ((h >>> 12) % 400) / 100;
+    const wx = (h % ((FIELD - 2) * 100)) / 100 + 1;
+    const wy = NML_Y0 + ((h >>> 12) % ((NML_Y1 - NML_Y0) * 100)) / 100;
     const p = toScreen(wx, wy);
     rt.draw(i % 3 === 0 ? 'scorch' : 'blood', p.x - 16, p.y - 8, 0.55);
   }
@@ -56,7 +60,7 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   g.strokePoints(c, true);
   // Trennlinie zum Niemandsland
   g.lineStyle(1, 0x6a1a12, 0.35);
-  for (const wy of [12, 16]) {
+  for (const wy of [NML_Y0, NML_Y1]) {
     const a = toScreen(0, wy);
     const b = toScreen(FIELD, wy);
     g.lineBetween(a.x, a.y, b.x, b.y);
@@ -66,8 +70,8 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   const decoKeys = ['rock', 'skull', 'stake', 'skull', 'rock'];
   for (let i = 0; i < 18; i++) {
     const h = hash(i, 4242);
-    const wx = 0.5 + (h % 2700) / 100;
-    const wy = 12.3 + ((h >>> 11) % 340) / 100;
+    const wx = 0.5 + (h % ((FIELD - 1) * 100)) / 100;
+    const wy = NML_Y0 + 0.3 + ((h >>> 11) % ((NML_Y1 - NML_Y0) * 100 - 60)) / 100;
     if (!plainAt(wx, wy)) continue;
     const p = toScreen(wx, wy);
     const key = decoKeys[h % decoKeys.length];
@@ -75,9 +79,9 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   }
   // Tote Bäume und Banner außerhalb des Felds
   const outside: [number, number, string][] = [
-    [-1.5, 4, 'deadtree'], [-1.2, 10, 'banner'], [-1.6, 20, 'deadtree'], [4, -1.4, 'deadtree'],
-    [12, -1.2, 'banner'], [22, -1.6, 'deadtree'], [29.3, 8, 'deadtree'], [29.2, 18, 'banner'],
-    [29.6, 25, 'deadtree'], [8, 29.4, 'deadtree'], [17, 29.3, 'banner'], [26, 29.6, 'deadtree'],
+    [-1.5, 4, 'deadtree'], [-1.2, 10, 'banner'], [-1.6, 18, 'deadtree'], [4, -1.4, 'deadtree'],
+    [12, -1.2, 'banner'], [20, -1.6, 'deadtree'], [25.3, 7, 'deadtree'], [25.2, 15, 'banner'],
+    [25.6, 22, 'deadtree'], [7, 25.4, 'deadtree'], [15, 25.3, 'banner'], [22, 25.6, 'deadtree'],
   ];
   for (const [wx, wy, key] of outside) {
     const p = toScreen(wx, wy);

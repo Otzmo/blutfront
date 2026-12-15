@@ -2,14 +2,14 @@ import { GRID, PLAYER_ROWS } from '../sim/types';
 import { unitDef, type Role } from '../sim/units';
 import type { RunState } from './run';
 
-// Spielerreihen von vorne (Zeile 8) nach hinten (Zeile 13).
+// Spielerreihen von vorne nach hinten.
 const FRONT_TO_BACK = [...PLAYER_ROWS];
 
 const ROW_PREF: Record<Role, number[]> = {
-  nahkampf: [0, 1, 2, 3, 4, 5],
-  kavallerie: [1, 0, 2, 3, 4, 5],
-  fernkampf: [2, 3, 1, 4, 5, 0],
-  schwer: [4, 5, 3, 2, 1, 0],
+  nahkampf: [0, 1, 2],
+  kavallerie: [0, 1, 2],
+  fernkampf: [1, 2, 0],
+  schwer: [2, 1, 0],
 };
 
 const ORDER: Role[] = ['nahkampf', 'schwer', 'fernkampf', 'kavallerie'];

@@ -4,8 +4,8 @@ export const W = 1280;
 export const H = 720;
 export const TILE_W = 40;
 export const TILE_H = 20;
-export const ORIGIN_X = 700;
-export const ORIGIN_Y = 140;
+export const ORIGIN_X = 640;
+export const ORIGIN_Y = 168;
 
 /** Weltkoordinaten in Feldern -> Bildschirm. */
 export function toScreen(wx: number, wy: number): { x: number; y: number } {
