@@ -1,4 +1,5 @@
 // Hilfe: Regelseiten als Fenster über der aktuellen Szene.
+import { MOBILE } from './mobile';
 import Phaser from 'phaser';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
@@ -91,7 +92,7 @@ const PAGES: Page[] = [
       '• 1×, 2×, 4× Geschwindigkeit oder „Überspringen“',
       '• Klick auf eine Einheit zeigt ihren Trupp: Figuren, Leben, Befehl und aktuelle Waffe',
       '',
-      'Taste M schaltet den Ton stumm. Auf Touch-Geräten zeigt ein kurzes Antippen die Erklärung, ein zweites Antippen wählt aus.',
+      'Taste M schaltet den Ton stumm. Auf Touch-Geräten löst kurzes Antippen sofort aus, langes Drücken zeigt nur die Erklärung. Mit zwei Fingern zoomst und verschiebst du das Feld (im Feldlager und in der Schlacht). Tipp fürs Handy: Im Browser „Teilen“ → „Zum Home-Bildschirm“, dann startet Blutfront wie eine App ohne Browserleisten.',
     ].join('\n'),
   },
 ];
@@ -104,26 +105,30 @@ export function openHelp(scene: Phaser.Scene, start = 0) {
   const close = () => objs.forEach((o) => o.destroy());
   const dim = add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setDepth(D).setInteractive());
   dim.on('pointerup', close);
-  const PW = 900;
-  const PH = 600;
+  // Handy: fast der ganze Bildschirm, größere Schrift und Reiter
+  const M = MOBILE;
+  const PW = M ? W - 16 : 900;
+  const PH = M ? H - 12 : 600;
+  const FS = M ? 22 : 16;
+  const TW = M ? 196 : 134;
   const x0 = (W - PW) / 2;
   const y0 = (H - PH) / 2;
   add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
   add(scene.add.zone(x0, y0, PW, PH).setOrigin(0).setInteractive().setDepth(D + 1));
-  add(title(scene, x0 + 24, y0 + 16, 'Kriegshandbuch', 28)).setDepth(D + 2);
-  add(button(scene, x0 + PW - 26, y0 + 28, 30, 30, '×', close, { size: 18 }).container).setDepth(D + 3);
-  const body = add(text(scene, x0 + 28, y0 + 112, '', 16, COLOR.text, { wordWrap: { width: PW - 56 }, lineSpacing: 3 })).setDepth(D + 2);
+  add(title(scene, x0 + 24, y0 + 14, 'Kriegshandbuch', M ? 30 : 28)).setDepth(D + 2);
+  add(button(scene, x0 + PW - (M ? 34 : 26), y0 + (M ? 34 : 28), M ? 48 : 30, M ? 48 : 30, '×', close, { size: M ? 26 : 18 }).container).setDepth(D + 3);
+  const body = add(text(scene, x0 + 28, y0 + (M ? 124 : 112), '', FS, COLOR.text, { wordWrap: { width: PW - 56 }, lineSpacing: 3 })).setDepth(D + 2);
   const tabs = PAGES.map((pg, i) => {
-    const b = button(scene, x0 + 24 + 67 + i * 140, y0 + 76, 134, 30, pg.name, () => show(i), { size: 15 });
+    const b = button(scene, x0 + 24 + TW / 2 + i * (TW + 6), y0 + (M ? 84 : 76), TW, M ? 44 : 30, pg.name, () => show(i), { size: M ? 19 : 15 });
     add(b.container).setDepth(D + 3);
     return b;
   });
   const show = (i: number) => {
     tabs.forEach((b, k) => b.setActive(k === i));
-    body.setFontSize(16).setText(PAGES[i].body());
+    body.setFontSize(FS).setText(PAGES[i].body());
     // Zu lange Seiten etwas kleiner setzen
-    let size = 16;
-    while (body.height > PH - 130 && size > 11) { size--; body.setFontSize(size); }
+    let size = FS;
+    while (body.height > PH - (M ? 140 : 130) && size > 11) { size--; body.setFontSize(size); }
   };
   show(start);
 }

@@ -60,21 +60,23 @@ export interface Button {
   setActive(v: boolean): void;
 }
 
-/** Touch: Knopf, dessen Erklärung gerade gezeigt wird (erstes Antippen erklärt, zweites löst aus). */
+/** Touch: Knopf, dessen Erklärung gerade gezeigt wird (nach langem Drücken, bis zum nächsten Antippen). */
 let armed: { zone: Phaser.GameObjects.Zone; off: () => void } | null = null;
 
-function disarm() {
+/** Blendet eine per langem Drücken gezeigte Erklärung wieder aus. */
+export function disarm() {
   const a = armed;
   armed = null;
   if (a && a.zone.scene) a.off();
 }
 
+/** So lange (ms) muss ein Finger auf einem Knopf liegen, damit seine Erklärung erscheint. */
+const LONG_PRESS = 420;
+
 export function button(
   scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string,
   onClick: () => void, opts: {
     primary?: boolean; size?: number; onHover?: (on: boolean) => void; font?: 'title' | 'body';
-    /** Touch: sofort auslösen statt erst die Erklärung zu zeigen (für leicht umkehrbare Wahl wie Ausrüstung). */
-    tapDirect?: boolean;
   } = {},
 ): Button {
   const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
@@ -108,21 +110,33 @@ export function button(
     if (p.wasTouch) return;
     hover = true; draw(); opts.onHover?.(true);
   });
+  // Touch: kurzes Antippen löst sofort aus, langes Drücken zeigt nur die Erklärung.
+  let press: Phaser.Time.TimerEvent | null = null;
+  let explained = false;
+  const cancelPress = () => { press?.remove(); press = null; };
+  zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+    explained = false;
+    if (!p.wasTouch || !opts.onHover) return;
+    cancelPress();
+    press = scene.time.delayedCall(LONG_PRESS, () => {
+      press = null;
+      disarm();
+      explained = true;
+      armed = { zone, off: () => { hover = false; draw(); opts.onHover?.(false); } };
+      hover = true; draw(); opts.onHover?.(true);
+      // Das nächste Antippen irgendwo blendet die Erklärung wieder aus.
+      scene.input.once('pointerdown', () => { if (armed?.zone === zone) disarm(); });
+    });
+  });
   zone.on('pointerout', (p: Phaser.Input.Pointer) => {
+    cancelPress();
     if (p.wasTouch) return;
     hover = false; draw(); opts.onHover?.(false);
   });
   zone.on('pointerup', (p: Phaser.Input.Pointer) => {
-    // Touch ohne Maus-Hover: erstes Antippen zeigt die Erklärung, zweites löst aus.
-    if (p.wasTouch && opts.onHover && !opts.tapDirect && armed?.zone !== zone) {
-      disarm();
-      armed = { zone, off: () => { hover = false; draw(); opts.onHover?.(false); } };
-      hover = true; draw(); opts.onHover(true);
-      sfx.play('click');
-      return;
-    }
-    if (armed?.zone === zone) armed = null;
-    else if (p.wasTouch) disarm();
+    cancelPress();
+    if (explained) { explained = false; return; } // Erklärung bleibt stehen bis zum nächsten Antippen
+    if (p.wasTouch) disarm();
     if (enabled) { sfx.play('click'); onClick(); }
   });
   return {
@@ -184,4 +198,40 @@ export function soundButton(scene: Phaser.Scene, x: number, y: number, size = 30
   const off = sfx.onMuteChange(() => { draw(); refreshTip(); });
   scene.events.once('shutdown', off);
   return c;
+}
+
+/**
+ * Handy-Modus: fasst Bedienobjekte (alle ab Tiefe DEPTH_UI, in Bildschirmkoordinaten) in einen Container,
+ * der sie um den Faktor `s` vergrößert. Der Punkt (ox, oy) der Objekte landet bei (tx, ty).
+ */
+export interface Wrap { box: Phaser.GameObjects.Container; ox: number; oy: number }
+
+type Placed = Phaser.GameObjects.GameObject & { x: number; y: number; depth: number };
+
+export function wrapScaled(
+  scene: Phaser.Scene, objs: Phaser.GameObjects.GameObject[], ox: number, oy: number, s: number, tx: number, ty: number,
+): Wrap {
+  const ui = (objs as Placed[])
+    .filter((o) => o.depth >= DEPTH_UI && !o.parentContainer)
+    .map((o, i) => ({ o, i }))
+    .sort((a, b) => a.o.depth - b.o.depth || a.i - b.i)
+    .map((e) => e.o);
+  const box = scene.add.container(tx, ty).setScale(s).setDepth(Math.max(DEPTH_UI, ...ui.map((o) => o.depth)));
+  const w = { box, ox, oy };
+  for (const o of ui) wrapAdd(w, o);
+  return w;
+}
+
+/** Fügt ein später erzeugtes Objekt (Bildschirmkoordinaten) einem vergrößerten Container hinzu. */
+export function wrapAdd(w: Wrap, o: Phaser.GameObjects.GameObject) {
+  const p = o as Placed;
+  p.x -= w.ox;
+  p.y -= w.oy;
+  w.box.add(o);
+}
+
+/** Merkt sich die vorhandenen Objekte einer Szene, um danach die neu erzeugten zu finden (für wrapScaled). */
+export function markObjects(scene: Phaser.Scene) {
+  const before = new Set(scene.children.list);
+  return () => scene.children.list.filter((o) => !before.has(o));
 }

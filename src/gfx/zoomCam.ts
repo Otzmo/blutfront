@@ -1,0 +1,132 @@
+import Phaser from 'phaser';
+import { H, W } from './iso';
+
+/**
+ * Zoom fürs Spielfeld: Die Hauptkamera zoomt und verschiebt das Feld, eine zweite Kamera zeigt die
+ * Bedienelemente unverändert. Objekte ab Tiefe `uiDepth` zeigt nur die zweite Kamera.
+ * Bedienung: Mausrad, zwei Finger (zoomen und verschieben), optional Ziehen mit einem Finger
+ * bzw. der linken Maustaste (`dragPan`), sonst mit der rechten Maustaste.
+ */
+export interface ZoomCam {
+  uiCam: Phaser.Cameras.Scene2D.Camera;
+  /** aktuelle Vergrößerung */
+  readonly zoom: number;
+  /** Vergrößerung setzen; der Bildschirmpunkt (sx, sy) bleibt dabei an seiner Stelle */
+  apply(z: number, sx?: number, sy?: number): void;
+  /** Bildschirm -> Welt (für Klicks aufs Feld) */
+  world(p: { x: number; y: number }): { x: number; y: number };
+  /** true, solange gerade gezoomt oder verschoben wird (Antippen dann nicht als Klick werten) */
+  busy(): boolean;
+}
+
+export const ZOOM_MAX = 2.4;
+
+export function setupZoom(scene: Phaser.Scene, opts: {
+  uiDepth: number;
+  dragPan: boolean;
+  startZoom?: number;
+  /** wird gerufen, wenn ein Zwei-Finger-Zoom beginnt (z. B. um ein angefangenes Ziehen abzubrechen) */
+  onGesture?: () => void;
+}): ZoomCam {
+  const cam = scene.cameras.main;
+  const uiCam = scene.cameras.add(0, 0, W, H);
+  uiCam.fadeIn(300, 0, 0, 0);
+  scene.input.addPointer(1); // zweiter Finger
+  let zoom = Phaser.Math.Clamp(opts.startZoom ?? 1, 1, ZOOM_MAX);
+
+  const clamp = () => {
+    const c = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Phaser.Math.Clamp(v, lo, hi));
+    const m = { x: cam.scrollX + W / 2, y: cam.scrollY + H / 2 };
+    // Sichtbereich bleibt über dem Feld (mit Figuren und Felswand)
+    const cx = c(m.x, 40 + W / 2 / zoom, W - 40 - W / 2 / zoom);
+    const cy = c(m.y, 30 + H / 2 / zoom, 690 - H / 2 / zoom);
+    cam.centerOn(zoom <= 1.001 ? W / 2 : cx, zoom <= 1.001 ? H / 2 : cy);
+  };
+  const apply = (z: number, sx = W / 2, sy = H / 2) => {
+    const before = cam.getWorldPoint(sx, sy);
+    zoom = Phaser.Math.Clamp(z, 1, ZOOM_MAX);
+    cam.setZoom(zoom);
+    const after = cam.getWorldPoint(sx, sy);
+    cam.scrollX += before.x - after.x;
+    cam.scrollY += before.y - after.y;
+    clamp();
+  };
+  cam.setZoom(zoom);
+  cam.centerOn(W / 2, H / 2);
+  clamp();
+
+  scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => apply(zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y));
+
+  // Ziehen mit einem Finger/der Maus
+  let drag: { x: number; y: number; sx: number; sy: number; id: number } | null = null;
+  let panning = false;
+  // Zwei Finger
+  let pinch: { d: number; z: number; wx: number; wy: number } | null = null;
+  let gestureUntilUp = false;
+  const fingers = () => [scene.input.pointer1, scene.input.pointer2].filter((q) => q && q.isDown);
+
+  scene.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+    const f = fingers();
+    if (f.length >= 2) {
+      const [a, b] = f;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const w = cam.getWorldPoint(mx, my);
+      pinch = { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z: zoom, wx: w.x, wy: w.y };
+      gestureUntilUp = true;
+      drag = null;
+      opts.onGesture?.();
+      return;
+    }
+    if (over.length > 0) return;
+    const right = p.rightButtonDown() || p.middleButtonDown();
+    if (opts.dragPan || right) {
+      drag = { x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY, id: p.id };
+      panning = false;
+    }
+  });
+  scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+    if (pinch) {
+      const f = fingers();
+      if (f.length < 2) return;
+      const [a, b] = f;
+      const d = Math.max(20, Math.hypot(a.x - b.x, a.y - b.y));
+      zoom = Phaser.Math.Clamp((pinch.z * d) / pinch.d, 1, ZOOM_MAX);
+      cam.setZoom(zoom);
+      // Der Weltpunkt unter der Fingermitte bleibt unter der Fingermitte.
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      cam.scrollX = pinch.wx - W / 2 - (mx - W / 2) / zoom;
+      cam.scrollY = pinch.wy - H / 2 - (my - H / 2) / zoom;
+      clamp();
+      return;
+    }
+    if (!drag || !p.isDown || p.id !== drag.id) return;
+    if (!panning && Math.hypot(p.x - drag.x, p.y - drag.y) < 8) return;
+    panning = true;
+    cam.scrollX = drag.sx - (p.x - drag.x) / zoom;
+    cam.scrollY = drag.sy - (p.y - drag.y) / zoom;
+    clamp();
+  });
+  scene.input.on('pointerup', () => {
+    // erst nach dem Loslassen aller Finger wieder normale Klicks
+    scene.time.delayedCall(0, () => {
+      if (fingers().length < 2) pinch = null;
+      if (fingers().length === 0) { gestureUntilUp = false; drag = null; panning = false; }
+    });
+  });
+  scene.input.mouse?.disableContextMenu();
+
+  // Welche Kamera zeigt was
+  scene.events.on('postupdate', () => {
+    const main = cam.id;
+    const ui = uiCam.id;
+    for (const o of scene.children.list) o.cameraFilter = (o as unknown as { depth: number }).depth >= opts.uiDepth ? main : ui;
+  });
+
+  return {
+    uiCam,
+    get zoom() { return zoom; },
+    apply,
+    world: (p) => { const w = cam.getWorldPoint(p.x, p.y); return { x: w.x, y: w.y }; },
+    busy: () => panning || gestureUntilUp || pinch !== null,
+  };
+}

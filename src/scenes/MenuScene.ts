@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
+import { MOBILE, STANDALONE } from '../gfx/mobile';
 import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_UI } from '../gfx/field';
 import { H, W } from '../gfx/iso';
@@ -124,5 +125,9 @@ export class MenuScene extends Phaser.Scene {
     }
 
     text(this, W / 2, H - 24, `Feldzüge: ${profile.campaigns}`, 14, COLOR.dim).setOrigin(0.5);
+    if (MOBILE && !STANDALONE) {
+      this.add.rectangle(W / 2, H - 56, 880, 34, 0x050404, 0.85).setDepth(DEPTH_UI + 1);
+      text(this, W / 2, H - 56, 'Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.', 17, COLOR.gold, { fontStyle: 'italic' }).setOrigin(0.5);
+    }
   }
 }

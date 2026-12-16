@@ -2,12 +2,14 @@ import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
 import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, panel, soundButton, text, title, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
 import { RING_DEPTH, teamRing, unitImage } from '../gfx/units';
 import { GROUP_COLORS } from '../gfx/orderIcons';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
 import { terrainInfo } from '../gfx/terrainView';
+import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
+import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../sim/simulate';
 import {
   EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, PROJ_CODES, TICK_RATE,
@@ -48,10 +50,7 @@ export class BattleScene extends Phaser.Scene {
   private rings: Phaser.GameObjects.Image[] = [];
   private hpG!: Phaser.GameObjects.Graphics;
   private trailG!: Phaser.GameObjects.Graphics;
-  private uiCam!: Phaser.Cameras.Scene2D.Camera;
-  private zoom = 1.25;
-  private dragFrom: { x: number; y: number; sx: number; sy: number } | null = null;
-  private panning = false;
+  private zc!: ZoomCam;
   private lastHp!: Int32Array;
   private dead!: Uint8Array;
   private prevX!: Float32Array;
@@ -90,9 +89,6 @@ export class BattleScene extends Phaser.Scene {
     this.res = null;
     this.sprites = [];
     this.rings = [];
-    this.zoom = 1.25;
-    this.dragFrom = null;
-    this.panning = false;
     this.projs = [];
     this.simTick = 0;
     this.speed = 1;
@@ -110,10 +106,11 @@ export class BattleScene extends Phaser.Scene {
     drawField(this, { terrain: wave.terrain });
     const setup: BattleSetup = { seed: battleSeed(run), sides: [placements(run), wave.squads], terrain: wave.terrain };
 
-    title(this, 24, 16, `Welle ${run.wave}`, 26);
-    soundButton(this, 190, 32, 28);
-    helpButton(this, 228, 32, 28);
-    text(this, 26, 54, wave.name, 18, COLOR.dim, { fontFamily: 'Cinzel, serif' });
+    const k = MOBILE ? 1.35 : 1;
+    title(this, 24, 16, `Welle ${run.wave}`, Math.round(26 * k));
+    soundButton(this, 190 * k, 32 * k, 28 * k);
+    helpButton(this, 190 * k + 38 * k, 32 * k, 28 * k);
+    text(this, 26, 16 + 38 * k, wave.name, Math.round(18 * k), COLOR.dim, { fontFamily: 'Cinzel, serif' });
 
     // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
     const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);
@@ -122,11 +119,9 @@ export class BattleScene extends Phaser.Scene {
     this.hpG = this.add.graphics().setDepth(9500);
     this.trailG = this.add.graphics().setDepth(DEPTH_FX - 4);
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      const panned = this.panning;
-      this.dragFrom = null;
-      this.panning = false;
+      const panned = this.zc.busy();
       if (panned || over.length > 0 || this.ended) return;
-      const w = this.cameras.main.getWorldPoint(p.x, p.y);
+      const w = this.zc.world(p);
       const u = this.unitAt(w.x, w.y);
       if (u >= 0) { info.hide(); this.selectSquad(this.res!.units[u].squad); return; }
       this.selectSquad(-1);
@@ -156,56 +151,12 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Hauptkamera zoomt aufs Feld (Mausrad, Ziehen, +/−), eine zweite Kamera zeigt Bedienelemente unverändert. */
+  /** Hauptkamera zoomt aufs Feld (Mausrad, Ziehen, zwei Finger, +/−), eine zweite Kamera zeigt Bedienelemente unverändert. */
   private setupCamera() {
-    const cam = this.cameras.main;
-    this.uiCam = this.cameras.add(0, 0, W, H);
-    this.uiCam.fadeIn(300, 0, 0, 0);
-    const apply = (z: number, sx = W / 2, sy = H / 2) => {
-      const before = cam.getWorldPoint(sx, sy);
-      this.zoom = Phaser.Math.Clamp(z, 1, 2.4);
-      cam.setZoom(this.zoom);
-      const after = cam.getWorldPoint(sx, sy);
-      cam.scrollX += before.x - after.x;
-      cam.scrollY += before.y - after.y;
-      this.clampCamera();
-    };
-    cam.setZoom(this.zoom);
-    cam.centerOn(W / 2, H / 2);
-    this.clampCamera();
-    this.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => apply(this.zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y));
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (over.length > 0) return;
-      this.dragFrom = { x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY };
-      this.panning = false;
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      const d = this.dragFrom;
-      if (!d || !p.isDown) return;
-      if (!this.panning && Math.hypot(p.x - d.x, p.y - d.y) < 8) return;
-      this.panning = true;
-      cam.scrollX = d.sx - (p.x - d.x) / this.zoom;
-      cam.scrollY = d.sy - (p.y - d.y) / this.zoom;
-      this.clampCamera();
-    });
-    button(this, 44, H - 32, 52, 38, '−', () => apply(this.zoom / 1.2), { size: 20 });
-    button(this, 102, H - 32, 52, 38, '+', () => apply(this.zoom * 1.2), { size: 20 });
-    // Welche Kamera zeigt was: Bedienelemente, Nebel und Licht nur die zweite, alles andere die Hauptkamera.
-    this.events.on('postupdate', () => {
-      const main = cam.id;
-      const ui = this.uiCam.id;
-      for (const o of this.children.list) o.cameraFilter = (o as unknown as { depth: number }).depth >= DEPTH_FX + 10 ? main : ui;
-    });
-  }
-
-  private clampCamera() {
-    const cam = this.cameras.main;
-    const m = { x: cam.scrollX + W / 2, y: cam.scrollY + H / 2 };
-    // Sichtbereich bleibt über dem Feld (x 88–1192, y etwa 40–650 mit Figuren und Felswand)
-    const clamp = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Phaser.Math.Clamp(v, lo, hi));
-    const cx = clamp(m.x, 40 + W / 2 / this.zoom, W - 40 - W / 2 / this.zoom);
-    const cy = clamp(m.y, 30 + H / 2 / this.zoom, 690 - H / 2 / this.zoom);
-    cam.centerOn(this.zoom <= 1.001 ? W / 2 : cx, this.zoom <= 1.001 ? H / 2 : cy);
+    this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: true, startZoom: 1.25 });
+    const k = MOBILE ? 1.35 : 1;
+    button(this, 44 * k, H - 32 * k, 52 * k, 38 * k, '−', () => this.zc.apply(this.zc.zoom / 1.2), { size: Math.round(20 * k) });
+    button(this, 102 * k, H - 32 * k, 52 * k, 38 * k, '+', () => this.zc.apply(this.zc.zoom * 1.2), { size: Math.round(20 * k) });
   }
 
   // Ergebnis sofort speichern, damit ein Neuladen eine Niederlage nicht ungeschehen macht.
@@ -254,6 +205,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private buildHud() {
+    const fresh = markObjects(this);
     panel(this, W / 2 - 250, 14, 500, 62);
     this.bars = this.add.graphics().setDepth(DEPTH_UI + 1);
     text(this, W / 2 - 236, 20, FACTION_NAMES[this.run.faction], 15, COLOR.text);
@@ -262,14 +214,16 @@ export class BattleScene extends Phaser.Scene {
       text(this, W / 2 - 236, 54, '', 13, COLOR.dim),
       text(this, W / 2 + 236, 54, '', 13, COLOR.dim).setOrigin(1, 0),
     ];
+    if (MOBILE) wrapScaled(this, fresh(), W / 2, 8, 1.2, W / 2 + 20, 8);
+    const k = MOBILE ? 1.35 : 1;
 
     const speeds = [1, 2, 4];
     speeds.forEach((s, i) => {
-      const b = button(this, 900 + i * 60, H - 32, 52, 38, `${s}×`, () => { this.speed = s; this.refreshSpeed(); }, { size: 16 });
+      const b = button(this, W - 380 * k + i * 60 * k, H - 32 * k, 52 * k, 38 * k, `${s}×`, () => { this.speed = s; this.refreshSpeed(); }, { size: Math.round(16 * k) });
       this.speedBtns.push(b);
     });
     this.refreshSpeed();
-    button(this, W - 104, H - 32, 180, 42, 'Überspringen', () => this.skip(), { size: 16 });
+    button(this, W - 104 * k, H - 32 * k, 180 * k, 42 * k, 'Überspringen', () => this.skip(), { size: Math.round(16 * k) });
   }
 
   private refreshSpeed() {
@@ -512,6 +466,11 @@ export class BattleScene extends Phaser.Scene {
     add(text(this, x + 64, y + 34, `${enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`}${extra}`, 13, COLOR.dim).setDepth(D + 1));
     this.selText = add(text(this, x + 16, y + 64, '', 14, COLOR.text, { lineSpacing: 2 }).setDepth(D + 1));
     add(button(this, x + 360 - 20, y + 20, 24, 24, '×', () => this.selectSquad(-1), { size: 14 }).container).setDepth(D + 2);
+    if (MOBILE) {
+      // Handy: vergrößert unten links über der Knopfleiste
+      const k = MOBILE_PANEL_SCALE;
+      this.selPanel.push(wrapScaled(this, this.selPanel, x, y, k, 10, H - 84 - 110 * k).box);
+    }
   }
 
   /** Markiert den ausgewählten Trupp und aktualisiert seine Werte. */
@@ -703,6 +662,7 @@ export class BattleScene extends Phaser.Scene {
     sfx.play(win ? 'victory' : 'defeat');
     const D = DEPTH_UI + 12;
     this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setDepth(DEPTH_UI + 10);
+    const fresh = markObjects(this);
     const PW = 680;
     const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => loadoutLongName(q.unit))).size);
     const PH = 316 + rowCount * 34;
@@ -773,6 +733,10 @@ export class BattleScene extends Phaser.Scene {
       else fadeTo(this, 'Deploy');
     }, { primary: true, size: 19 });
     b.container.setDepth(DEPTH_UI + 13);
+    if (MOBILE) {
+      const k = Math.min(MOBILE_PANEL_SCALE, (H - 12) / PH, (W - 12) / PW);
+      wrapScaled(this, fresh().filter((o) => (o as unknown as { depth: number }).depth >= DEPTH_UI + 11), W / 2, H / 2, k, W / 2, H / 2);
+    }
   }
 }
 

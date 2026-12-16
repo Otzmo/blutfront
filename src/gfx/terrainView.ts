@@ -1,4 +1,5 @@
 // Zeichnet das Gelände einer Welle: Bodentextur je Zelle und Requisiten, nach y sortiert.
+import { MOBILE, MOBILE_PANEL_SCALE } from './mobile';
 import Phaser from 'phaser';
 import { CELL, GRID } from '../sim/types';
 import { T_FOREST, T_HILL, T_PLAIN, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
@@ -90,8 +91,10 @@ export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefine
       bg.clear();
       bg.fillStyle(0x0d0a0a, 0.94).fillRoundedRect(0, 0, w, h, 6);
       bg.lineStyle(1, 0x8a6a3a, 0.9).strokeRoundedRect(0, 0, w, h, 6);
-      const x = Math.min(scene.scale.width - w - 8, Math.max(8, px + 14));
-      const y = Math.min(scene.scale.height - h - 8, Math.max(8, py - h - 10));
+      const k = MOBILE ? MOBILE_PANEL_SCALE : 1;
+      box.setScale(k);
+      const x = Math.min(scene.scale.width - w * k - 8, Math.max(8, px + 14));
+      const y = Math.min(scene.scale.height - h * k - 8, Math.max(8, py - h * k - 10));
       box.setPosition(x, y).setVisible(true);
       g.clear();
       g.lineStyle(2, 0xe0c27a, 0.9);
