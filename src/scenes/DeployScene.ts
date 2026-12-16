@@ -1,10 +1,10 @@
 // Feldlager: Trupps anwerben, ausrüsten, aufstellen. Danach in die Schlacht.
 import Phaser from 'phaser';
-import { helpButton } from '../gfx/help';
+import { openHelp } from '../gfx/help';
 import { sfx } from '../audio/sfx';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
-import { BAR_H, cellCenter, cellCorners, FIELD_BOTTOM, H, PANEL_TOP, RX, RY, screenToCell, toScreen, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, panel, soundButton, text, title, wrapAdd, wrapScaled, type Button, type Wrap } from '../gfx/ui';
+import { cellCenter, cellCorners, FIELD_BOTTOM, H, PANEL_TOP, RX, RY, screenToCell, toScreen, W } from '../gfx/iso';
+import { button, COLOR, fadeTo, panel, text, title, wrapAdd, wrapScaled, type Button, type Wrap } from '../gfx/ui';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { squadImages } from '../gfx/units';
@@ -12,17 +12,18 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { dashLine, drawGuardLink, GROUP_COLORS, groupBanner, orderBadge } from '../gfx/orderIcons';
 import {
-  CELL, DEFAULT_ORDERS, ENEMY_ROWS, GROUP_FLAGS, GRID, MAX_SQUADS, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
+  DEFAULT_ORDERS, ENEMY_ROWS, GROUP_FLAGS, GRID, MAX_SQUADS, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
   BASE_ORDER, BASES, OFFHAND_PCT, RANGED_ORDER, SHIELD_RANGED_PCT, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, canShield, fmtFields,
-  loadoutCost, loadoutLongName, loadoutName, meleeName, offhandsFor, unitDef, type BaseType, type Loadout, type UnitDef, type WeaponId,
+  loadoutCost, loadoutLongName, loadoutName, meleeName, offhandsFor, unitDef, type BaseType, type Faction, type Loadout, type UnitDef, type WeaponId,
 } from '../sim/units';
+import { archetypeCost, archetypeOf, ARCHETYPES } from '../game/archetypes';
 import { autoPlace } from '../game/autoplace';
 import {
   baseCost, changeCost, changeLoadout, disbandGroup, dismiss, dismissAll, dismissValue, duplicate, formGroup,
-  groupMembers, groupOrders, isPlayerCell, leaveGroup, loadRun, recruit, nextLoadout, saveRun, sameLoadout, setGroupOrders, setGuard,
+  groupMembers, groupOrders, isPlayerCell, leaveGroup, loadRun, recruit, recruitArchetype, nextLoadout, saveRun, sameLoadout, setGroupOrders, setGuard,
   setOrders, squadOrders, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
@@ -78,14 +79,10 @@ interface Sel {
   enemy?: SquadPlacement;
 }
 
-/**
- * Fenster neben das Aufstellungsgebiet legen statt an den Bildschirmrand:
- * eigene Trupps (rechts = true) rechts neben der eigenen Zone, Feinde links neben der feindlichen Zone.
- */
-function sidePanelX(right: boolean, w: number): number {
-  const ownEdge = toScreen(0, PLAYER_ROWS[0] * CELL).x; // rechte Kante der eigenen Zone
-  const enemyEdge = toScreen(0, (ENEMY_ROWS[ENEMY_ROWS.length - 1] + 1) * CELL).x; // linke Kante der feindlichen Zone
-  return right ? Math.min(ownEdge + 14, W - 6 - w) : Math.max(6, enemyEdge - 14 - w);
+/** Fenster liegen immer über der Aufstellungszone des Gegners (rechts), damit das eigene Heer frei bleibt. */
+function sidePanelX(_right: boolean, w: number): number {
+  const zoneRight = toScreen(0, 0).x; // rechte Kante der feindlichen Zone
+  return Math.max(6, Math.min(W - 6, zoneRight + 8) - w);
 }
 
 export class DeployScene extends Phaser.Scene {
@@ -101,6 +98,7 @@ export class DeployScene extends Phaser.Scene {
   private goldText!: Phaser.GameObjects.Text;
   private armyText!: Phaser.GameObjects.Text;
   private recruitBtns: [BaseType, Button][] = [];
+  private archBtn: Button | null = null;
   private fight!: Button;
   private info!: ReturnType<typeof terrainInfo>;
   private confirmDismiss = false;
@@ -124,6 +122,7 @@ export class DeployScene extends Phaser.Scene {
   private panelWrap: Wrap | null = null;
   private panelRect: { px: number; py: number; PW: number; PH: number; right: boolean } | null = null;
   private dismissAllBtn!: Button;
+  private moreObjs: (Phaser.GameObjects.Container | Phaser.GameObjects.Graphics)[] = [];
   private tab: 'equip' | 'orders' = 'equip';
   /** Leibwache wählen: der nächste Klick auf einen eigenen Trupp macht ihn zum Schützling. */
   private pickGuard: Squad | null = null;
@@ -144,6 +143,7 @@ export class DeployScene extends Phaser.Scene {
     this.sel = null;
     this.panelObjs = [];
     this.recruitBtns = [];
+    this.archBtn = null;
     this.confirmDismiss = false;
     this.confirmAll = false;
     this.multi = [];
@@ -199,7 +199,6 @@ export class DeployScene extends Phaser.Scene {
     this.info.outline.setDepth(-18850); // Umriss liegt auf dem Feld (zoomt mit)
     this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: false, onGesture: () => this.cancelPointer() });
     this.buildCamp();
-    this.buildEnemyPanel();
     this.renderSquads();
     this.setupInput();
     this.renderPlans();
@@ -209,75 +208,123 @@ export class DeployScene extends Phaser.Scene {
     return this.wave.terrain[cy * GRID + cx];
   }
 
-  // ---------------- Lager (Bedienblock unten: obere Zeile Heer/Gegner, untere Zeile Knöpfe) ----------------
+  // ---------------- Lager (eine schmale Leiste unten) ----------------
   private buildCamp() {
     const run = this.run;
     const M = MOBILE;
-    const T = PANEL_TOP; // Oberkante der oberen Zeile
-    panel(this, 8, T, W - 16, H - T - 4);
-    title(this, 22, T + (M ? 0 : 2), `Welle ${run.wave}`, M ? 24 : 22);
-    this.goldText = title(this, 22, T + (M ? 30 : 28), '', M ? 20 : 18, '#e0c27a');
-    this.armyText = text(this, 22, T + (M ? 57 : 52), '', M ? 15 : 13, COLOR.dim);
-    BASE_ORDER.forEach((b, i) => {
-      const x = M ? 300 + i * 112 : 268 + i * 98;
-      const btn = button(this, x, T + BAR_H / 2, M ? 106 : 92, BAR_H - 10, '', () => this.recruit(b), { size: 13 });
-      const icon = this.add.image(0, M ? -4 : 0, ensureUnitTexture(this, run.faction, { base: b, weapon: BASES[b].defaultWeapon, armor: 'leicht' }))
-        .setOrigin(0.5, 1);
-      icon.setScale(Math.min(0.6, (M ? 28 : 30) / icon.height, 46 / icon.width));
-      const label = this.add.text(0, M ? -3 : 1, `${BASES[b].name}\n${baseCost(b)} Gold`, {
-        fontFamily: '"EB Garamond", serif', fontSize: M ? '16px' : '12px', color: COLOR.text, align: 'center', lineSpacing: -4,
+    const T = PANEL_TOP;
+    const bh = H - T - 6; // Höhe der Leiste
+    const yc = T + bh / 2;
+    const h = bh - 10; // Knopfhöhe
+    panel(this, 6, T, W - 12, bh);
+    // Platzhalter von links nach rechts
+    let x = 18;
+    const next = (w: number) => { const cx = x + w / 2; x += w + 8; return cx; };
+    // Welle, Gold, Heer
+    const infoW = M ? 128 : 132;
+    title(this, x, T + 4, `Welle ${run.wave}`, M ? 19 : 17);
+    this.goldText = title(this, x, T + (M ? 27 : 24), '', M ? 18 : 15, '#e0c27a');
+    this.armyText = text(this, x, T + (M ? 50 : 43), '', M ? 13 : 11, COLOR.dim);
+    next(infoW);
+    if (run.archetypes) {
+      // Archetypen-Modus: ein Knopf öffnet die Liste der festen Trupps
+      const bw = 3 * (M ? 96 : 86) + 16;
+      this.archBtn = button(this, next(bw), yc, bw, h, '', () => this.showArchetypePicker(), { size: 14 });
+      const t1 = this.add.text(0, -h / 4 + 1, 'Anwerben ▸', { fontFamily: '"Cinzel", serif', fontSize: M ? '19px' : '16px', fontStyle: '700', color: COLOR.gold, stroke: '#000', strokeThickness: 3 }).setOrigin(0.5);
+      const t2 = this.add.text(0, h / 4, `${ARCHETYPES.length} Archetypen`, { fontFamily: '"EB Garamond", serif', fontSize: M ? '15px' : '12px', fontStyle: '600', color: COLOR.text }).setOrigin(0.5);
+      this.archBtn.container.addAt([t1, t2], 2);
+    }
+    if (!run.archetypes) BASE_ORDER.forEach((b) => {
+      const bw = M ? 96 : 86;
+      const btn = button(this, next(bw), yc, bw, h, '', () => this.recruit(b), { size: 13 });
+      const icon = this.add.image(-bw / 2 + 4, h / 2 - 3, ensureUnitTexture(this, run.faction, { base: b, weapon: BASES[b].defaultWeapon, armor: 'leicht' }))
+        .setOrigin(0, 1);
+      icon.setScale(Math.min(0.6, (h - 10) / icon.height, 22 / icon.width));
+      const label = this.add.text(12, 0, `${BASES[b].name}\n${baseCost(b)} Gold`, {
+        fontFamily: '"EB Garamond", serif', fontSize: M ? '15px' : '12px', color: COLOR.text, align: 'center', lineSpacing: -4,
         fontStyle: M ? '600' : 'normal',
-      }).setOrigin(0.5, 0);
+      }).setOrigin(0.5);
       btn.container.addAt([icon, label], 2);
       this.recruitBtns.push([b, btn]);
     });
-    const ax = M ? 672 : 600;
-    const aw = M ? 170 : 150;
-    const ah = M ? 34 : 28;
-    button(this, ax, T + (M ? 21 : 20), aw, ah, M ? 'Aufstellen' : 'Auto-Aufstellung', () => { autoPlace(this.run, true); this.changed(); }, { size: M ? 16 : 13 });
-    this.dismissAllBtn = button(this, ax, T + (M ? 59 : 56), aw, ah, 'Alle entlassen', () => {
+    const fs = M ? 17 : 14;
+    const aw = M ? 122 : 110;
+    button(this, next(aw), yc, aw, h, 'Aufstellen', () => { autoPlace(this.run, true); this.changed(); }, { size: fs });
+    const uw = M ? 96 : 86;
+    this.undoBtn = button(this, next(uw), yc, uw, h, 'Zurück', () => this.undo(), { size: fs });
+    const pw = M ? 132 : 116;
+    this.plansBtn = button(this, next(pw), yc, pw, h, 'Feindpläne', () => {
+      this.showPlans = !this.showPlans;
+      this.renderPlans();
+    }, { size: fs, onHover: (on) => { this.planHint?.setVisible(on); } });
+    this.planHint = text(this, W / 2, FIELD_BOTTOM - (M ? 70 : 50), 'Zeigt besondere Gegnerpläne: Pfeil = Umgehung oder Abstand, Balken = hält die Stellung, Kreis = lauert oder verfolgt, Rahmen = Verband.\nBefehlsabzeichen über den Trupps: Bewegung und bevorzugtes Ziel.',
+      M ? 18 : 14, COLOR.text, { align: 'center', backgroundColor: '#0d0a0acc', padding: { x: 10, y: 6 } }).setOrigin(0.5, 1).setDepth(DEPTH_UI + 20).setVisible(false);
+    // Gegner: Knopf mit Gold und Trupps, öffnet die Liste mit Befehlen
+    const ew = M ? 150 : 150;
+    const w = this.wave;
+    const vet = w.squads[0]?.vet ?? 0;
+    const eb = button(this, next(ew), yc, ew, h, '', () => this.showEnemyList(), { size: 14 });
+    const t1 = this.add.text(0, -h / 4 + 1, 'Gegner ▸', { fontFamily: '"Cinzel", serif', fontSize: M ? '17px' : '14px', fontStyle: '700', color: '#e0a090', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5);
+    const t2 = this.add.text(0, h / 4, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · +${vet} %` : ''}`, {
+      fontFamily: '"EB Garamond", serif', fontSize: M ? '14px' : '12px', fontStyle: '600', color: vet ? COLOR.bad : COLOR.text,
+    }).setOrigin(0.5);
+    eb.container.addAt([t1, t2], 2);
+    // Mehr: Alle entlassen, Hilfe, Ton, Hauptmenü
+    const mw = M ? 64 : 52;
+    const mx = next(mw);
+    button(this, mx, yc, mw, h, '☰', () => this.toggleMore(), { size: M ? 24 : 20, font: 'body' });
+    this.buildMore(mx, T);
+    this.fight = button(this, (x + W - 12) / 2, yc, W - 12 - x, h, 'Zum Kampf!', () => {
+      if (!this.run.squads.length) return;
+      saveRun(this.run);
+      fadeTo(this, 'Battle');
+    }, { primary: true, size: M ? 22 : 18 });
+    this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey) this.undo(); });
+    this.input.keyboard?.on('keydown-ESC', () => { this.multi = []; this.sel = null; this.moreObjs.forEach((o) => o.setVisible(false)); this.renderSelection(); });
+    this.lastState = this.snapshot();
+    this.refreshCamp();
+  }
+
+  /** Kleines Menü über dem ☰-Knopf: selten gebrauchte Befehle. */
+  private buildMore(mx: number, T: number) {
+    const M = MOBILE;
+    const bw = M ? 230 : 190;
+    const bh = M ? 52 : 36;
+    const n = 4;
+    const PH = n * (bh + 8) + 8;
+    const px = Math.min(W - 8 - bw - 16, mx - (bw + 16) / 2);
+    const py = T - PH - 6;
+    const bg = panel(this, px, py, bw + 16, PH, 0.97).setDepth(DEPTH_UI + 30);
+    const cx = px + 8 + bw / 2;
+    const at = (i: number) => py + 8 + bh / 2 + i * (bh + 8);
+    const fs = M ? 18 : 15;
+    const close = () => this.moreObjs.forEach((o) => o.setVisible(false));
+    this.dismissAllBtn = button(this, cx, at(0), bw, bh, 'Alle entlassen', () => {
       if (!this.run.squads.length) return;
       if (!this.confirmAll) { this.confirmAll = true; this.refreshCamp(); return; }
       this.confirmAll = false;
       dismissAll(this.run);
       sfx.play('pick');
       this.sel = null;
+      close();
       this.changed();
-    }, { size: M ? 16 : 13 });
-    if (M) {
-      helpButton(this, 1032, T + 40, 46);
-      soundButton(this, 1090, T + 40, 46);
-      button(this, 1196, T + 40, 124, 54, 'Menü', () => fadeTo(this, 'Menu'), { size: 19 });
-    } else {
-      helpButton(this, 1162, T + 20, 28);
-      soundButton(this, 1198, T + 20, 28);
-      button(this, 1218, T + 56, 72, 28, 'Menü', () => fadeTo(this, 'Menu'), { size: 13 });
-    }
-    // Leiste unten: Rückgängig, Zoom, Zum Kampf (auf dem Handy größer, ohne Maus-Hinweis)
-    const by = M ? H - 36 : H - 38;
-    this.undoBtn = button(this, M ? 124 : 110, by, M ? 220 : 180, M ? 58 : 44, 'Rückgängig', () => this.undo(), { size: M ? 20 : 15 });
-    const zw = M ? 64 : 48;
-    const zx = M ? 290 : 240;
-    button(this, zx, by, zw, M ? 58 : 40, '−', () => this.zc.apply(this.zc.zoom / 1.25), { size: M ? 28 : 20 });
-    button(this, zx + zw + 8, by, zw, M ? 58 : 40, '+', () => this.zc.apply(this.zc.zoom * 1.25), { size: M ? 28 : 20 });
-    const pw = M ? 196 : 150;
-    this.plansBtn = button(this, zx + 2 * zw + 16 + pw / 2, by, pw, M ? 58 : 40, 'Feindpläne', () => {
-      this.showPlans = !this.showPlans;
-      this.renderPlans();
-    }, { size: M ? 20 : 15, onHover: (on) => { this.planHint?.setVisible(on); } });
-    this.planHint = text(this, W / 2, FIELD_BOTTOM - (M ? 70 : 50), 'Zeigt besondere Gegnerpläne: Pfeil = Umgehung oder Abstand, Balken = hält die Stellung, Kreis = lauert oder verfolgt, Rahmen = Verband.\nBefehlsabzeichen über den Trupps: Bewegung und bevorzugtes Ziel.',
-      M ? 18 : 14, COLOR.text, { align: 'center', backgroundColor: '#0d0a0acc', padding: { x: 10, y: 6 } }).setOrigin(0.5, 1).setDepth(DEPTH_UI + 20).setVisible(false);
-    this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey) this.undo(); });
-    this.input.keyboard?.on('keydown-ESC', () => { this.multi = []; this.sel = null; this.renderSelection(); });
-    this.fight = button(this, M ? W - 146 : W - 120, by, M ? 268 : 220, M ? 62 : 54, 'Zum Kampf!', () => {
-      if (!this.run.squads.length) return;
-      saveRun(this.run);
-      fadeTo(this, 'Battle');
-    }, { primary: true, size: M ? 27 : 21 });
+    }, { size: fs });
+    const help = button(this, cx, at(1), bw, bh, 'Hilfe', () => { close(); openHelp(this); }, { size: fs });
+    const soundLabel = () => (sfx.muted ? 'Ton an' : 'Ton aus');
+    const snd = button(this, cx, at(2), bw, bh, soundLabel(), () => { sfx.toggleMute(); sfx.play('click'); }, { size: fs });
+    const off = sfx.onMuteChange(() => snd.setLabel(soundLabel()));
+    this.events.once('shutdown', off);
+    const menu = button(this, cx, at(3), bw, bh, 'Hauptmenü', () => fadeTo(this, 'Menu'), { size: fs });
+    this.moreObjs = [bg, this.dismissAllBtn.container, help.container, snd.container, menu.container];
+    for (const o of this.moreObjs) o.setDepth(DEPTH_UI + 30);
+    close();
+  }
 
-    if (!M) text(this, W / 2 + 110, H - 38, 'Klick: Trupp wählen (auch Feinde)  ·  Ziehen: umstellen\nUmschalt+Klick oder Rahmen: mehrere  ·  ?: Hilfe', 14, COLOR.dim, { fontStyle: 'italic', align: 'center' }).setOrigin(0.5);
-    this.lastState = this.snapshot();
+  private toggleMore() {
+    const open = !this.moreObjs[0].visible;
+    this.confirmAll = false;
     this.refreshCamp();
+    this.moreObjs.forEach((o) => o.setVisible(open));
   }
 
   // ---------------- Rückgängig ----------------
@@ -319,8 +366,9 @@ export class DeployScene extends Phaser.Scene {
     const run = this.run;
     this.goldText.setText(`${run.gold} Gold`);
     const value = run.squads.reduce((s, q) => s + loadoutCost(q.unit), 0);
-    this.armyText.setText(`${run.squads.length} / ${MAX_SQUADS} Trupps · Heereswert ${value}`);
+    this.armyText.setText(`${run.squads.length}/${MAX_SQUADS} Trupps · Wert ${value}`);
     for (const [b, btn] of this.recruitBtns) btn.setEnabled(run.gold >= baseCost(b) && run.squads.length < MAX_SQUADS);
+    this.archBtn?.setEnabled(run.squads.length < MAX_SQUADS && ARCHETYPES.some((a) => archetypeCost(a) <= run.gold));
     this.fight.setEnabled(run.squads.length > 0);
     this.undoBtn.setEnabled(this.undoStack.length > 0);
     const back = run.squads.reduce((sum, q) => sum + dismissValue(q), 0);
@@ -338,49 +386,6 @@ export class DeployScene extends Phaser.Scene {
     this.sel = { side: 0, squad: sq };
     this.info.hide();
     this.changed();
-  }
-
-  // ---------------- Gegner (obere Zeile des Bedienblocks, rechte Hälfte) ----------------
-  private buildEnemyPanel() {
-    const w = this.wave;
-    const groups = new Map<string, { l: Loadout; n: number }>();
-    for (const s of w.squads) {
-      const k = loadoutLongName(s.unit);
-      const g = groups.get(k);
-      if (g) g.n++;
-      else groups.set(k, { l: s.unit, n: 1 });
-    }
-    const list = [...groups.values()].sort((a, b) => b.n * loadoutCost(b.l) - a.n * loadoutCost(a.l));
-    const vet = w.squads[0]?.vet ?? 0;
-    if (MOBILE) {
-      const b = button(this, 880, PANEL_TOP + BAR_H / 2, 196, BAR_H - 10, '', () => this.showEnemyList(), { size: 16 });
-      const t1 = this.add.text(0, -16, 'Gegner ▸', { fontFamily: '"Cinzel", serif', fontSize: '19px', fontStyle: '700', color: '#e0a090', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5);
-      const t2 = this.add.text(0, 14, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? `\nVeteranen +${vet} %` : ''}`, {
-        fontFamily: '"EB Garamond", serif', fontSize: '16px', fontStyle: '600', color: vet ? COLOR.bad : COLOR.text, align: 'center', lineSpacing: -4,
-      }).setOrigin(0.5);
-      b.container.addAt([t1, t2], 2);
-      return;
-    }
-    const perRow = 8;
-    const X0 = 694;
-    const T = PANEL_TOP - 6; // wie früher die Leiste oben, nur nach unten verschoben
-    title(this, X0, T + 8, 'Gegner', 16, '#d8cdb8');
-    const HINT = `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}`;
-    const hintCol = vet ? COLOR.bad : COLOR.dim;
-    const hint = text(this, X0, T + 30, HINT, 12, hintCol);
-    list.slice(0, perRow).forEach((g, i) => {
-      const x = X0 + 14 + i * 54;
-      const y = T + 78;
-      const img = this.add.image(x, y, ensureUnitTexture(this, this.run.enemyFaction, g.l)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2).setFlipX(true);
-      img.setScale(Math.min(0.6, 28 / img.height, 32 / img.width));
-      text(this, x + 14, y - 1, `${g.n}×`, 13).setOrigin(0, 1);
-      img.setInteractive();
-      img.on('pointerover', () => hint.setText(loadoutLongName(g.l)).setColor(COLOR.text));
-      img.on('pointerout', () => hint.setText(HINT).setColor(hintCol));
-    });
-    if (list.length > perRow) text(this, 1128, T + 34, `+${list.length - perRow}`, 13, COLOR.dim).setOrigin(1, 0);
-    // Klick auf den Gegnerbereich öffnet die Liste mit Befehlen
-    button(this, 1080, T + 18, 92, 22, 'Liste ▸', () => this.showEnemyList(), { size: 12, font: 'body' });
   }
 
   /** Handy: Übersicht über das gegnerische Heer als Fenster. */
@@ -402,7 +407,7 @@ export class DeployScene extends Phaser.Scene {
     const PW = 560;
     const ROW = 46;
     const PH = 92 + list.length * ROW;
-    const px = 16;
+    const px = sidePanelX(true, PW);
     const py = Math.max(8, (PANEL_TOP - PH) / 2);
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
@@ -419,11 +424,63 @@ export class DeployScene extends Phaser.Scene {
       const y = py + 62 + i * ROW;
       const img = add(this.add.image(px + 34, y + 36, ensureUnitTexture(this, this.run.enemyFaction, e.l)).setOrigin(0.5, 1).setFlipX(true).setDepth(D + 1));
       img.setScale(Math.min(0.6, 28 / img.height, 34 / img.width));
-      add(text(this, px + 62, y + 2, `${e.n}×  ${loadoutLongName(e.l)}`, 15, COLOR.text).setDepth(D + 1));
+      add(text(this, px + 62, y + 2, `${e.n}×  ${this.unitName(e.l, this.run.enemyFaction)}`, 15, COLOR.text).setDepth(D + 1));
       add(text(this, px + 62, y + 22, e.ord, 13, '#e0a090', { fontStyle: 'italic' }).setDepth(D + 1));
     });
     if (all.length > list.length) add(text(this, px + PW - 16, py + PH - 22, `+${all.length - list.length} weitere`, 13, COLOR.dim).setOrigin(1, 0).setDepth(D + 1));
     this.panelRect = { px, py, PW, PH, right: false };
+    this.finishPanel();
+  }
+
+  /** Name eines Trupps: im Archetypen-Modus der Name des Archetyps. */
+  private unitName(l: Loadout, f: Faction): string {
+    const a = this.run.archetypes ? archetypeOf(l) : undefined;
+    return a ? a.name[f] : loadoutLongName(l);
+  }
+
+  /** Archetypen-Modus: Liste der festen Trupps zum Anwerben. */
+  private showArchetypePicker() {
+    this.clearPanel();
+    this.selG.clear();
+    this.sel = null;
+    this.multi = [];
+    const f = this.run.faction;
+    const PW = 520;
+    const ROW = 50;
+    const PH = 70 + ARCHETYPES.length * ROW;
+    const px = sidePanelX(true, PW);
+    const py = Math.max(8, (PANEL_TOP - PH) / 2);
+    const D = DEPTH_UI + 6;
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
+    const g = add(panel(this, px, py, PW, PH, 0.97));
+    g.setDepth(D);
+    g.lineStyle(2, COLOR.goldHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
+    add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
+    add(title(this, px + 16, py + 10, 'Anwerben', 18, COLOR.gold).setDepth(D + 1));
+    add(text(this, px + 16, py + 36, `${this.run.gold} Gold · ${this.run.squads.length}/${MAX_SQUADS} Trupps · Antippen wirbt einen Trupp an`, 13, COLOR.dim).setDepth(D + 1));
+    add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
+    ARCHETYPES.forEach((a, i) => {
+      const y = py + 62 + i * ROW;
+      const cost = archetypeCost(a);
+      const ok = this.run.gold >= cost && this.run.squads.length < MAX_SQUADS;
+      const b = button(this, px + PW / 2, y + ROW / 2 - 2, PW - 20, ROW - 6, '', () => {
+        if (!ok || !recruitArchetype(this.run, a)) return;
+        autoPlace(this.run);
+        sfx.play('pick');
+        this.changed();
+        this.showArchetypePicker();
+      }, { size: 13 });
+      b.setEnabled(ok);
+      const img = this.add.image(-PW / 2 + 34, ROW / 2 - 6, ensureUnitTexture(this, f, a.unit)).setOrigin(0.5, 1);
+      img.setScale(Math.min(0.6, 34 / img.height, 40 / img.width));
+      const t1 = this.add.text(-PW / 2 + 62, -ROW / 2 + 5, `${a.name[f]}  `, { fontFamily: '"Cinzel", serif', fontSize: '15px', fontStyle: '700', color: ok ? COLOR.gold : COLOR.dim });
+      const t2 = this.add.text(-PW / 2 + 62, 1, `Stark: ${a.strong} · Schwach: ${a.weak}`, { fontFamily: '"EB Garamond", serif', fontSize: '13px', color: COLOR.text });
+      const t3 = this.add.text(PW / 2 - 24, 0, `${cost} Gold`, { fontFamily: '"Cinzel", serif', fontSize: '14px', fontStyle: '700', color: ok ? '#e0c27a' : COLOR.bad }).setOrigin(1, 0.5);
+      const t4 = this.add.text(t1.x + t1.width, -ROW / 2 + 8, a.desc, { fontFamily: '"EB Garamond", serif', fontSize: '12px', fontStyle: 'italic', color: COLOR.dim });
+      b.container.addAt([img, t1, t4, t2, t3], 2);
+      add(b.container).setDepth(D + 2);
+    });
+    this.panelRect = { px, py, PW, PH, right: true };
     this.finishPanel();
   }
 
@@ -466,6 +523,7 @@ export class DeployScene extends Phaser.Scene {
     if (this.multi.length >= 2) { this.renderGroup(); return; }
     const sel = this.sel;
     if (!sel) return;
+    if (this.run.archetypes) this.tab = 'orders'; // Archetypen: kein freies Ausrüsten
     const l = sel.squad ? sel.squad.unit : sel.enemy!.unit;
     const cx = sel.squad ? sel.squad.cx! : sel.enemy!.cx;
     const cy = sel.squad ? sel.squad.cy! : sel.enemy!.cy;
@@ -503,7 +561,7 @@ export class DeployScene extends Phaser.Scene {
     const faction = enemy ? this.run.enemyFaction : this.run.faction;
     const icon = add(this.add.image(px + 36, py + 60, ensureUnitTexture(this, faction, l)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
     icon.setScale(Math.min(0.9, 50 / icon.height, 54 / icon.width));
-    add(title(this, px + 70, py + 10, l.base === 'geraet' ? WEAPONS[l.weapon].name : BASES[l.base].name, 19, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
+    add(title(this, px + 70, py + 10, (this.run.archetypes && archetypeOf(l)?.name[enemy ? this.run.enemyFaction : this.run.faction]) || (l.base === 'geraet' ? WEAPONS[l.weapon].name : BASES[l.base].name), 19, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
     const sub = l.base === 'geraet' ? `Kriegsgerät · ${armorLabel(l.base, l.armor)}` : loadoutName(l);
     add(text(this, px + 70, py + 38, enemy ? `Feind · ${sub}` : `${sub} · Wert ${loadoutCost(l)} Gold`, 14, COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.sel = null; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
@@ -577,7 +635,7 @@ export class DeployScene extends Phaser.Scene {
     this.drawIntent(sq, 0);
 
     // Reiter: Ausrüstung / Befehle, dazu Nochmal und Entlassen
-    (['equip', 'orders'] as const).forEach((tb, i) => {
+    (this.run.archetypes ? ['orders'] as const : ['equip', 'orders'] as const).forEach((tb, i) => {
       const b = button(this, px + 16 + 55 + i * 116, y + 12, 110, 24, tb === 'equip' ? 'Ausrüstung' : 'Befehle', () => {
         if (this.tab === tb) return;
         this.tab = tb;

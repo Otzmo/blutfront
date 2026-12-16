@@ -1,5 +1,6 @@
 // Spielstand eines Feldzugs: Gold, Trupps mit Ausrüstung, aktuelle Welle.
 import { hashInts, randomSeed } from '../sim/rng';
+import type { ArchetypeDef } from './archetypes';
 import { DEFAULT_GROUP, DEFAULT_ORDERS, GRID, MAX_GROUPS, PLAYER_ROWS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import {
   BASES, defaultLoadout, fitExtras, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund,
@@ -38,10 +39,13 @@ export interface RunState {
   scouted?: Loadout[];
   /** Verhalten der Verbände (Schlüssel = Nummer). */
   groups?: Record<string, GroupOrders>;
+  /** Archetypen-Modus: beide Seiten nur mit festen Trupps, kein freies Ausrüsten. */
+  archetypes?: boolean;
 }
 
-export function newRun(faction: Faction): RunState {
+export function newRun(faction: Faction, archetypes = false): RunState {
   return {
+    ...(archetypes ? { archetypes: true } : {}),
     version: 2,
     faction,
     enemyFaction: otherFaction(faction),
@@ -63,6 +67,17 @@ export function recruit(run: RunState, base: BaseType): Squad | null {
   if (run.gold < cost) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit, cx: null, cy: null };
+  run.squads.push(sq);
+  return sq;
+}
+
+/** Archetyp anwerben: feste Ausrüstung und Grundbefehle. */
+export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
+  const cost = loadoutCost(a.unit);
+  if (run.gold < cost) return null;
+  run.gold -= cost;
+  const sq: Squad = { id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null };
+  if (a.orders) sq.orders = { ...a.orders };
   run.squads.push(sq);
   return sq;
 }

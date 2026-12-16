@@ -23,6 +23,7 @@ import {
   battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, placements, saveProfile, saveRun, type RunState,
 } from '../game/run';
 import { currentWave } from '../game/waves';
+import { archetypeOf } from '../game/archetypes';
 
 type ProjName = (typeof PROJ_CODES)[number];
 const PROJ_KEY: Record<ProjName, string> = {
@@ -74,6 +75,8 @@ export class BattleScene extends Phaser.Scene {
   private skipping = false;
   private emit!: Record<'blood' | 'spark' | 'fire' | 'smoke' | 'dust', Phaser.GameObjects.Particles.ParticleEmitter>;
   private bars!: Phaser.GameObjects.Graphics;
+  private hudX: [number, number] = [345, 860];
+  private hudY = 0;
   private counts: [Phaser.GameObjects.Text, Phaser.GameObjects.Text] | null = null;
   private totals: [number, number] = [0, 0];
   private speedBtns: Button[] = [];
@@ -107,14 +110,16 @@ export class BattleScene extends Phaser.Scene {
     const setup: BattleSetup = { seed: battleSeed(run), sides: [placements(run), wave.squads], terrain: wave.terrain };
 
     // Alle Anzeigen und Knöpfe liegen unten; die untere Zeile sitzt auf Höhe yb.
-    const k = MOBILE ? 1.35 : 1;
-    const yb = H - 32 * k;
-    panel(this, 8, PANEL_TOP + 8, W - 16, H - PANEL_TOP - 12);
-    title(this, 24, yb, `Welle ${run.wave}`, Math.round(22 * k)).setOrigin(0, 0.5);
-    soundButton(this, 160 * k, yb, 28 * k);
-    helpButton(this, 196 * k, yb, 28 * k);
+    // Eine schmale Leiste unten: Welle, Ton, Hilfe, Zoom, Kräfte, Tempo, Überspringen
+    const M = MOBILE;
+    const bh = H - PANEL_TOP - 6;
+    const yc = PANEL_TOP + bh / 2;
+    panel(this, 6, PANEL_TOP, W - 12, bh);
     const vet = wave.squads[0]?.vet ?? 0;
-    if (vet) text(this, 24, PANEL_TOP + 18, `Gegner: Veteranen +${vet} %`, Math.round(15 * k), COLOR.bad, { fontFamily: 'Cinzel, serif' });
+    title(this, 18, vet ? yc - 10 : yc, `Welle ${run.wave}`, M ? 24 : 20).setOrigin(0, 0.5);
+    if (vet) text(this, 18, yc + 14, `Gegner +${vet} %`, M ? 15 : 12, COLOR.bad).setOrigin(0, 0.5);
+    soundButton(this, M ? 172 : 168, yc, M ? 38 : 30);
+    helpButton(this, M ? 218 : 204, yc, M ? 38 : 30);
 
     // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
     const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);
@@ -158,9 +163,11 @@ export class BattleScene extends Phaser.Scene {
   /** Hauptkamera zoomt aufs Feld (Mausrad, Ziehen, zwei Finger, +/−), eine zweite Kamera zeigt Bedienelemente unverändert. */
   private setupCamera() {
     this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: true, startZoom: 1.25 });
-    const k = MOBILE ? 1.35 : 1;
-    button(this, 256 * k, H - 32 * k, 52 * k, 38 * k, '−', () => this.zc.apply(this.zc.zoom / 1.2), { size: Math.round(20 * k) });
-    button(this, 312 * k, H - 32 * k, 52 * k, 38 * k, '+', () => this.zc.apply(this.zc.zoom * 1.2), { size: Math.round(20 * k) });
+    // Handy: Zoomen mit zwei Fingern, daher ohne Knöpfe
+    if (MOBILE) return;
+    const yc = PANEL_TOP + (H - PANEL_TOP - 6) / 2;
+    button(this, 250, yc, 46, 46, '−', () => this.zc.apply(this.zc.zoom / 1.2), { size: 20 });
+    button(this, 302, yc, 46, 46, '+', () => this.zc.apply(this.zc.zoom * 1.2), { size: 20 });
   }
 
   // Ergebnis sofort speichern, damit ein Neuladen eine Niederlage nicht ungeschehen macht.
@@ -209,26 +216,29 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private buildHud() {
-    const fresh = markObjects(this);
-    const Y = PANEL_TOP + 8; // Kräfteanzeige in der oberen Zeile des Bedienblocks
-    panel(this, W / 2 - 250, Y + 6, 500, 62);
+    const M = MOBILE;
+    const bh = H - PANEL_TOP - 6;
+    const yc = PANEL_TOP + bh / 2;
+    const h = bh - 10;
+    // Kräfteanzeige in der Mitte der Leiste
+    this.hudX = M ? [250, 800] : [345, 860];
+    this.hudY = yc + 4;
+    const [a, b] = this.hudX;
+    const fs = M ? 16 : 13;
     this.bars = this.add.graphics().setDepth(DEPTH_UI + 1);
-    text(this, W / 2 - 236, Y + 12, FACTION_NAMES[this.run.faction], 15, COLOR.text);
-    text(this, W / 2 + 236, Y + 12, FACTION_NAMES[this.run.enemyFaction], 15, COLOR.text).setOrigin(1, 0);
     this.counts = [
-      text(this, W / 2 - 236, Y + 46, '', 13, COLOR.dim),
-      text(this, W / 2 + 236, Y + 46, '', 13, COLOR.dim).setOrigin(1, 0),
+      text(this, a, yc - 4, '', fs, COLOR.text).setOrigin(0, 1),
+      text(this, b, yc - 4, '', fs, COLOR.text).setOrigin(1, 1),
     ];
-    if (MOBILE) wrapScaled(this, fresh(), W / 2, Y, 1.2, W / 2 + 20, Y - 6);
-    const k = MOBILE ? 1.35 : 1;
-
-    const speeds = [1, 2, 4];
-    speeds.forEach((s, i) => {
-      const b = button(this, W - 380 * k + i * 60 * k, H - 32 * k, 52 * k, 38 * k, `${s}×`, () => { this.speed = s; this.refreshSpeed(); }, { size: Math.round(16 * k) });
-      this.speedBtns.push(b);
+    const sw = M ? 64 : 52;
+    const s0 = M ? 848 : 900;
+    [1, 2, 4].forEach((s, i) => {
+      const btn = button(this, s0 + i * (sw + 6), yc, sw, h, `${s}×`, () => { this.speed = s; this.refreshSpeed(); }, { size: M ? 20 : 16 });
+      this.speedBtns.push(btn);
     });
     this.refreshSpeed();
-    button(this, W - 104 * k, H - 32 * k, 180 * k, 42 * k, 'Überspringen', () => this.skip(), { size: Math.round(16 * k) });
+    const sx = s0 + 2 * (sw + 6) + sw / 2 + 10;
+    button(this, (sx + W - 12) / 2, yc, W - 12 - sx, h, 'Überspringen', () => this.skip(), { size: M ? 20 : 16 });
   }
 
   private refreshSpeed() {
@@ -459,14 +469,14 @@ export class BattleScene extends Phaser.Scene {
     if (q < 0 || !this.res) { this.selG.clear(); return; }
     const sq = this.res.squads[q];
     const D = DEPTH_UI + 6;
-    const x = 16;
+    const x = W - 6 - 360 - 72; // über der feindlichen Zone
     const y = 12;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.selPanel.push(o); return o; };
     add(panel(this, x, y, 360, 110, 0.95)).setDepth(D);
     const enemy = sq.side === 1;
     const icon = add(this.add.image(x + 32, y + 56, ensureUnitTexture(this, this.factionOf(sq.side), sq.unit)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
     icon.setScale(Math.min(0.8, 44 / icon.height, 50 / icon.width));
-    add(title(this, x + 64, y + 10, loadoutLongName(sq.unit).replace(/^[^:]*: /, ''), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
+    add(title(this, x + 64, y + 10, (this.run.archetypes && archetypeOf(sq.unit)?.name[this.factionOf(sq.side)]) || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
     const extra = `${sq.group ? ` · Verband ${sq.group}` : ''}${sq.guards !== undefined ? ' · Leibwache' : ''}`;
     add(text(this, x + 64, y + 34, `${enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`}${extra}`, 13, COLOR.dim).setDepth(D + 1));
     this.selText = add(text(this, x + 16, y + 64, '', 14, COLOR.text, { lineSpacing: 2 }).setDepth(D + 1));
@@ -474,7 +484,7 @@ export class BattleScene extends Phaser.Scene {
     if (MOBILE) {
       // Handy: vergrößert unten links über der Knopfleiste
       const k = MOBILE_PANEL_SCALE;
-      this.selPanel.push(wrapScaled(this, this.selPanel, x, y, k, 10, 8).box);
+      this.selPanel.push(wrapScaled(this, this.selPanel, x, y, k, W - 10 - 360 * k, 8).box);
     }
   }
 
@@ -647,18 +657,19 @@ export class BattleScene extends Phaser.Scene {
   private drawBars(alive: [number, number]) {
     const g = this.bars;
     g.clear();
-    const bw = 210;
-    const x0 = W / 2 - 236;
-    const x1 = W / 2 + 236 - bw;
-    const y = PANEL_TOP + 8 + 34;
+    const [a, b] = this.hudX;
+    const bw = Math.floor((b - a - 30) / 2);
+    const x0 = a;
+    const x1 = b - bw;
+    const y = this.hudY;
     g.fillStyle(0x221a18, 1).fillRect(x0, y, bw, 10).fillRect(x1, y, bw, 10);
     const f0 = this.totals[0] ? alive[0] / this.totals[0] : 0;
     const f1 = this.totals[1] ? alive[1] / this.totals[1] : 0;
     g.fillStyle(0xb89a5a, 1).fillRect(x0, y, bw * f0, 10);
     g.fillStyle(0xa3231a, 1).fillRect(x1 + bw * (1 - f1), y, bw * f1, 10);
     g.lineStyle(1, COLOR.panelEdge, 1).strokeRect(x0, y, bw, 10).strokeRect(x1, y, bw, 10);
-    this.counts?.[0].setText(`${alive[0]} / ${this.totals[0]}`);
-    this.counts?.[1].setText(`${alive[1]} / ${this.totals[1]}`);
+    this.counts?.[0].setText(`${FACTION_NAMES[this.run.faction]}  ${alive[0]} / ${this.totals[0]}`);
+    this.counts?.[1].setText(`${alive[1]} / ${this.totals[1]}  ${FACTION_NAMES[this.run.enemyFaction]}`);
   }
 
   private showResult() {

@@ -15,6 +15,8 @@ const FACTION_TEXT: Record<Faction, string> = {
   orks: 'Die Horden aus den Aschebergen.\nWölfe, rostige Klingen und rohe Kriegsmaschinen.',
 };
 
+const ARCH_KEY = 'blutfront.archetypes';
+
 const SHOWCASE: Loadout[] = [
   { base: 'fuss', weapon: 'speer', armor: 'schwer', shield: true },
   { base: 'fuss', weapon: 'schwert', ranged: 'armbrust', armor: 'schwer' },
@@ -102,26 +104,53 @@ export class MenuScene extends Phaser.Scene {
     };
     drawSel();
 
-    text(this, W / 2, 448, `Du beginnst mit ${START_GOLD} Gold und ohne Heer. Jede Welle wird der Feind etwas stärker.`, 16, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    text(this, W / 2, 446, `Du beginnst mit ${START_GOLD} Gold und ohne Heer. Jede Welle wird der Feind etwas stärker.`, 16, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+
+    // ---- Archetypen-Modus ----
+    const M = MOBILE;
+    let arch = (() => { try { return localStorage.getItem(ARCH_KEY) === '1'; } catch { return false; } })();
+    const box = this.add.graphics().setDepth(DEPTH_UI + 2);
+    const bs = M ? 28 : 20;
+    const label = text(this, 0, 484, 'Nur Archetypen: feste Trupps, kein freies Ausrüsten (auch beim Gegner)', M ? 20 : 16, COLOR.text).setOrigin(0, 0.5);
+    const bx = W / 2 - (label.width + bs + 10) / 2;
+    label.setX(bx + bs + 10);
+    const drawBox = () => {
+      box.clear();
+      box.fillStyle(0x1e1816, 1).fillRoundedRect(bx, 484 - bs / 2, bs, bs, 4);
+      box.lineStyle(2, arch ? COLOR.goldHex : COLOR.panelEdge, 1).strokeRoundedRect(bx, 484 - bs / 2, bs, bs, 4);
+      if (arch) {
+        box.lineStyle(3, COLOR.goldHex, 1);
+        box.beginPath(); box.moveTo(bx + bs * 0.22, 484); box.lineTo(bx + bs * 0.42, 484 + bs * 0.22); box.lineTo(bx + bs * 0.8, 484 - bs * 0.25); box.strokePath();
+      }
+      label.setColor(arch ? COLOR.gold : COLOR.text);
+    };
+    drawBox();
+    const hit = this.add.zone(bx - 6, 484 - (bs + 12) / 2, label.width + bs + 22, bs + 12).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
+    hit.on('pointerup', () => {
+      arch = !arch;
+      try { localStorage.setItem(ARCH_KEY, arch ? '1' : '0'); } catch { /* egal */ }
+      drawBox();
+      sfx.play('click');
+    });
 
     // ---- Start ----
     const saved = loadRun();
     let confirm = false;
-    const startBtn = button(this, W / 2, 510, 300, 50, 'Neuer Feldzug', () => {
+    const startBtn = button(this, W / 2, 540, 300, 50, 'Neuer Feldzug', () => {
       if (saved && !confirm) {
         confirm = true;
         startBtn.setLabel('Alten Feldzug verwerfen?');
         return;
       }
       clearRun();
-      const run = newRun(this.faction);
+      const run = newRun(this.faction, arch);
       saveRun(run);
       fadeTo(this, 'Deploy');
     }, { primary: true, size: 20 });
 
     if (saved) {
-      button(this, W / 2, 574, 300, 44, 'Feldzug fortsetzen', () => fadeTo(this, 'Deploy'));
-      text(this, W / 2, 604, `${FACTION_NAMES[saved.faction]} · Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
+      button(this, W / 2, 598, 300, 44, 'Feldzug fortsetzen', () => fadeTo(this, 'Deploy'));
+      text(this, W / 2, 624, `${FACTION_NAMES[saved.faction]}${saved.archetypes ? ' (Archetypen)' : ''} · Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
     }
 
     text(this, W / 2, H - 24, `Feldzüge: ${profile.campaigns}`, 14, COLOR.dim).setOrigin(0.5);

@@ -3,6 +3,7 @@ import { hashInts, Rng } from '../sim/rng';
 import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
 import { ENEMY_ROWS, GRID, MAX_GROUPS, MAX_SQUADS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from '../sim/units';
+import { ARCHETYPE_LOADOUTS } from './archetypes';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 
 type Archetype = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
@@ -153,7 +154,7 @@ function enemyGroups(rng: Rng, squads: SquadPlacement[], wave: number): SquadPla
   return squads;
 }
 
-export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[]): Wave {
+export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[], onlyArchetypes = false): Wave {
   const rng = new Rng(hashInts(seed, wave, 0x3a7e));
   const archetypes: Archetype[] = wave <= 2 ? ['horde', 'schuetzen', 'gemischt'] : ['horde', 'schuetzen', 'sturm', 'gemischt', 'geschuetz'];
   const arch = rng.pick(archetypes);
@@ -172,7 +173,7 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   let left = budget;
   let machines = 0;
   while (chosen.length < maxSquads) {
-    const avail = ALL.filter((l) => {
+    const avail = (onlyArchetypes ? ARCHETYPE_LOADOUTS : ALL).filter((l) => {
       const c = loadoutCost(l);
       if (c > left) return false;
       if (l.base === 'geraet' && machines >= maxMachines) return false;
@@ -325,5 +326,5 @@ function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout 
 
 /** Die Welle, gegen die der Feldzug als Nächstes kämpft. */
 export function currentWave(run: RunState): Wave {
-  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted);
+  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, !!run.archetypes);
 }

@@ -1,4 +1,5 @@
 import { CELL, FIELD, SCALE } from '../sim/types';
+import { MOBILE } from './mobile';
 
 export const W = 1280;
 export const H = 720;
@@ -9,16 +10,14 @@ export const H = 720;
  */
 /** Bildpunkte je Feld waagrecht (Welt-y) und in der Tiefe (Welt-x). */
 export const PX = 46;
-export const PY = 21;
+export const PY = 24;
 /** Halbachsen eines Kreises mit Radius 1 Feld auf dem Bildschirm. */
 export const RX = PX;
 export const RY = PY;
 export const ORIGIN_X = (W - FIELD * PX) / 2;
 export const ORIGIN_Y = 24;
-/** Oberkante des Bedienblocks unten (Feldlager und Schlacht). */
-export const PANEL_TOP = H - 156;
-/** Höhe der oberen Zeile im Bedienblock (Feldlager). */
-export const BAR_H = 80;
+/** Oberkante der Bedienleiste unten (Feldlager und Schlacht); auf dem Handy etwas höher. */
+export const PANEL_TOP = H - (MOBILE ? 80 : 68);
 /** Unterkante des Spielfelds (ohne Felswand). */
 export const FIELD_BOTTOM = ORIGIN_Y + FIELD * PY;
 
