@@ -1,6 +1,6 @@
 // Gegnerwellen: die KI kauft mit ihrem Gold zufällig ausgerüstete Trupps.
 import { hashInts, Rng } from '../sim/rng';
-import { generateTerrain, type TerrainId } from '../sim/terrain';
+import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
 import { ENEMY_ROWS, GRID, MAX_GROUPS, MAX_SQUADS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from '../sim/units';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
@@ -79,26 +79,39 @@ function counterWeight(l: Loadout, sc: Scout): number {
   return k;
 }
 
-/** Befehle der Gegner-KI, passend zur Einheit. */
-function enemyOrders(rng: Rng, l: Loadout, wave: number): Orders | undefined {
+/**
+ * Befehle der Gegner-KI, passend zu Einheit, Platz und Gelände:
+ * Schützen halten oft Abstand, Reiter an der Flanke umgehen,
+ * Reiter in der Mitte warten als Reserve, Nahkämpfer im Wald lauern im Hinterhalt,
+ * Speere jagen Reiter, Säbelreiter jagen Schützen (gegen viele Schützen öfter).
+ */
+function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wave: number, terrain: TerrainId[], sc: Scout | null): Orders | undefined {
   if (wave < 2) return undefined;
+  const l = q.unit;
   const d = unitDef(l);
+  const t = terrain[q.cy * GRID + q.cx];
+  const flank = Math.abs(2 * q.cx - (GRID - 1)) >= 6;
   const o: Orders = { target: 'naechster', strict: false, move: 'vorruecken', wait: 10 };
   const roll = rng.int(100);
   if (l.base === 'geraet') {
-    if (d.projectile !== 'none') { if (roll < 40) o.target = 'fuss'; }
-    else if (roll < 50) o.move = 'flanke';
+    if (d.projectile !== 'none') { if (roll < 50) o.target = 'fuss'; if (t === T_HILL || roll >= 70) o.move = 'halten'; }
+    else if (flank || roll < 40) o.move = 'flanke';
   } else if (l.ranged) {
-    if (roll < 50) o.move = 'abstand';
-    if (rng.int(100) < 35) o.target = 'verwundet';
+    if (roll < 60) o.move = 'abstand';
+    const r2 = rng.int(100);
+    if ((sc?.reiter ?? 0) >= 30 && (WEAPONS[l.ranged].bonusVs.reiter ?? 100) > 100 && r2 < 60) o.target = 'reiter';
+    else if (r2 < 35) o.target = 'verwundet';
   } else if (l.base === 'reiter') {
-    if (d.hunter) { o.target = 'schuetzen'; o.move = roll < 50 ? 'flanke' : 'vorruecken'; }
-    else { o.move = roll < 25 ? 'warten' : roll < 50 ? 'flanke' : 'vorruecken'; o.wait = 5; }
+    const hunt = d.hunter || (sc?.schuetzen ?? 0) >= 35;
+    if (hunt) o.target = 'schuetzen';
+    if (flank) o.move = roll < 75 ? 'flanke' : 'vorruecken';
+    else { o.move = roll < 55 ? 'warten' : 'vorruecken'; o.wait = roll < 25 ? 5 : 10; }
   } else {
     const w = WEAPONS[l.weapon];
-    if ((w.bonusVs.reiter ?? 100) > 100) { o.target = 'reiter'; if (roll < 25) o.move = 'stellung'; }
-    else if ((w.bonusVs.geraet ?? 100) >= 150) o.target = 'geraet';
-    else if (roll < 10) o.move = 'hinterhalt';
+    if ((w.bonusVs.reiter ?? 100) > 100 && (sc?.reiter ?? 0) >= 15) { o.target = 'reiter'; if (roll < 30) o.move = 'stellung'; }
+    else if ((w.bonusVs.reiter ?? 100) > 100 && roll < 30) o.target = 'reiter';
+    else if (t === T_FOREST && roll < 60) o.move = 'hinterhalt';
+    else if (roll < 8) o.move = 'hinterhalt';
   }
   return o.target === 'naechster' && o.move === 'vorruecken' ? undefined : o;
 }
@@ -154,6 +167,7 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   const sc = wave >= 3 ? scout(scouted) : null;
   const counterPct = Math.min(100, (wave - 2) * 20);
 
+  const terrain = generateTerrain(seed, wave);
   const chosen: Loadout[] = [];
   let left = budget;
   let machines = 0;
@@ -184,60 +198,127 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
-    squads: enemyGroups(rng, placeEnemy(rng, chosen).map((s, i) => {
-      const orders = enemyOrders(rng, s.unit, wave);
+    squads: enemyGroups(rng, placeEnemy(rng, chosen, terrain, sc, wave).map((s, i) => {
+      const orders = enemyOrders(rng, s, wave, terrain, sc);
       return { ...s, id: i + 1, ...(vet > 0 ? { vet } : {}), ...(orders ? { orders } : {}) };
     }), wave),
-    terrain: generateTerrain(seed, wave),
+    terrain,
   };
 }
 
 // Reihen von vorne (zum Spieler) nach hinten.
 const ENEMY_FRONT_TO_BACK = [...ENEMY_ROWS].reverse();
+const FRONT = ENEMY_FRONT_TO_BACK[0];
+const MID = ENEMY_FRONT_TO_BACK[1];
+const BACK = ENEMY_FRONT_TO_BACK[2];
 
-function columnsFromCenter(): number[] {
-  const cols: number[] = [];
-  const mid = GRID / 2;
-  for (let d = 0; d < GRID; d++) {
-    const a = mid - 1 - Math.floor(d / 2) * 1;
-    const b = mid + Math.floor(d / 2);
-    const c = d % 2 === 0 ? a : b;
-    if (c >= 0 && c < GRID && !cols.includes(c)) cols.push(c);
-  }
-  for (let c = 0; c < GRID; c++) if (!cols.includes(c)) cols.push(c);
-  return cols;
+type Slot = 'front' | 'schuetzen' | 'reiter' | 'geraet';
+
+function slotOf(l: Loadout): Slot {
+  if (l.base === 'geraet') return 'geraet';
+  if (l.base === 'reiter') return 'reiter';
+  return l.ranged ? 'schuetzen' : 'front';
 }
 
-function placeEnemy(rng: Rng, units: Loadout[]): SquadPlacement[] {
-  const used = new Set<string>();
-  const center = columnsFromCenter();
-  const preferredRows: Record<Role, number[]> = {
-    nahkampf: [ENEMY_FRONT_TO_BACK[0], ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[2]],
-    kavallerie: [ENEMY_FRONT_TO_BACK[0], ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[2]],
-    fernkampf: [ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[2], ENEMY_FRONT_TO_BACK[0]],
-    schwer: [ENEMY_FRONT_TO_BACK[2], ENEMY_FRONT_TO_BACK[1], ENEMY_FRONT_TO_BACK[0]],
-  };
-  const out: SquadPlacement[] = [];
-  // Ein Teil der Truppen leicht nach links oder rechts versetzen, für Abwechslung.
-  const shift = rng.int(5) - 2;
-  const flankCav = rng.int(2) === 0;
-  for (const unit of units) {
-    const def = unitDef(unit);
-    const rows = preferredRows[def.role];
-    let placed = false;
-    const colOrder = def.role === 'kavallerie' && flankCav ? [...center].reverse() : center;
-    for (const row of [...rows, ...ENEMY_FRONT_TO_BACK]) {
-      for (const c0 of colOrder) {
-        const c = Math.min(GRID - 1, Math.max(0, c0 + shift));
-        const key = `${c},${row}`;
-        if (used.has(key)) continue;
-        used.add(key);
-        out.push({ unit, cx: c, cy: row });
-        placed = true;
-        break;
-      }
-      if (placed) break;
+/**
+ * Wie schwer der Weg durch das Niemandsland in Spalte cx ist (0 = frei).
+ * Zählt Sumpf, Wald und Ruinen nach Tempoverlust; Reiter und Gerät leiden stärker.
+ */
+function laneCost(terrain: TerrainId[], cx: number, base: Loadout['base']): number {
+  let c = 0;
+  for (let cy = FRONT + 1; cy < GRID - ENEMY_ROWS.length; cy++) {
+    const t = terrain[cy * GRID + cx];
+    c += 100 - speedPctOn(t, base);
+    if (base !== 'fuss' && TERRAIN[t].noCharge) c += 20;
+  }
+  return c;
+}
+
+/**
+ * Aufstellung der Gegner-KI wie ein Feldherr:
+ * - Schilde und schwere Rüstung vorn in der Mitte, dahinter die übrigen Nahkämpfer,
+ * - Schützen direkt hinter eigenen Nahkämpfern, gern auf Hügel (Reichweite), Ruinen oder Wald (Deckung),
+ * - Reiter an einer Flanke mit freier Bahn (kein Sumpf, Wald, keine Ruinen davor), gegen viele Schützen auch verteilt,
+ * - Kriegsgerät hinten in der Mitte, gern auf dem Hügel,
+ * - Nahkämpfer meiden Bahnen durch Sumpf; gegen viele Reiter stehen Speere an den Flanken.
+ * Jede Zelle wird bewertet, der Trupp nimmt die beste freie. Etwas Zufall sorgt für Abwechslung.
+ */
+function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout | null, wave: number): SquadPlacement[] {
+  const taken = new Map<string, Loadout>();
+  const at = (cx: number, cy: number) => taken.get(`${cx},${cy}`);
+  const mid2 = GRID - 1; // doppelte Mitte (2·5,5)
+  // Reiter-Flanke: die Seite mit der freieren Bahn
+  const flankCost = (cols: number[]) => cols.reduce((sum, c) => sum + laneCost(terrain, c, 'reiter'), 0);
+  const left = [0, 1, 2, 3];
+  const right = [GRID - 1, GRID - 2, GRID - 3, GRID - 4];
+  const cavSide = flankCost(left) + rng.int(30) < flankCost(right) + rng.int(30) ? -1 : 1;
+  const splitCav = (sc?.schuetzen ?? 0) >= 40 || rng.int(100) < 25;
+  const manyRiders = (sc?.reiter ?? 0) >= 30;
+  const jitter = wave <= 2 ? 25 : 10; // frühe Wellen bleiben unberechenbarer
+
+  const score = (l: Loadout, cx: number, cy: number, idx: number): number => {
+    const slot = slotOf(l);
+    const t = terrain[cy * GRID + cx];
+    const center = Math.abs(2 * cx - mid2); // 1..11, klein = Mitte
+    let v = rng.int(jitter);
+    if (t === T_SWAMP) v -= 45;
+    if (slot === 'front') {
+      const tough = l.shield || l.armor === 'schwer';
+      v += cy === FRONT ? (tough ? 60 : 40) : cy === MID ? 15 : 0;
+      v -= Math.floor(center / 2);
+      v -= Math.floor(laneCost(terrain, cx, 'fuss') / 8);
+      if (t === T_HILL) v += 12;
+      if (t === T_FOREST) v += 6;
+      // Speere gegen viele Reiter an die Flanken
+      if (manyRiders && (WEAPONS[l.weapon].bonusVs.reiter ?? 100) > 100) v += center * 4;
+    } else if (slot === 'schuetzen') {
+      v += cy === MID ? 30 : cy === BACK ? 22 : 0;
+      const shield = at(cx, cy + 1);
+      if (shield && slotOf(shield) === 'front') v += 30; // direkt hinter eigenen Nahkämpfern
+      else if (cy === MID && !at(cx, FRONT)) v -= 15; // ungedeckt
+      v -= center * 2;
+      if (t === T_HILL) v += 40;
+      if (t === T_RUINS) v += 30;
+      if (t === T_FOREST) v += 22;
+    } else if (slot === 'reiter') {
+      v += cy === FRONT ? 20 : cy === MID ? 25 : 5;
+      const side = Math.sign(2 * cx - mid2);
+      const wantSide = splitCav ? (idx % 2 === 0 ? cavSide : -cavSide) : cavSide;
+      v += side === wantSide ? center * 6 : -center * 2;
+      v -= Math.floor(laneCost(terrain, cx, 'reiter') / 3);
+      if (t === T_FOREST || t === T_RUINS) v -= 45;
+    } else {
+      v += cy === BACK ? 45 : cy === MID ? 10 : -30;
+      v -= center * 4;
+      if (t === T_HILL) v += 30;
+      if (t === T_FOREST || t === T_RUINS) v -= 40;
     }
+    return v;
+  };
+
+  // Reihenfolge: zähe Front, übrige Front, Gerät, Schützen (brauchen die Front), Reiter
+  const prio = (l: Loadout) => {
+    const s = slotOf(l);
+    if (s === 'front') return l.shield || l.armor === 'schwer' ? 0 : 1;
+    return s === 'geraet' ? 2 : s === 'schuetzen' ? 3 : 4;
+  };
+  const order = units.map((l, i) => ({ l, i })).sort((a, b) => prio(a.l) - prio(b.l) || a.i - b.i);
+  const out: SquadPlacement[] = [];
+  let cavIdx = 0;
+  for (const { l } of order) {
+    let best: [number, number] | null = null;
+    let bestV = -Infinity;
+    const idx = slotOf(l) === 'reiter' ? cavIdx++ : 0;
+    for (const cy of ENEMY_FRONT_TO_BACK) {
+      for (let cx = 0; cx < GRID; cx++) {
+        if (at(cx, cy)) continue;
+        const v = score(l, cx, cy, idx);
+        if (v > bestV) { bestV = v; best = [cx, cy]; }
+      }
+    }
+    if (!best) break;
+    taken.set(`${best[0]},${best[1]}`, l);
+    out.push({ unit: l, cx: best[0], cy: best[1] });
   }
   return out;
 }

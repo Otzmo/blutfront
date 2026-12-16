@@ -105,7 +105,12 @@ export class DeployScene extends Phaser.Scene {
   private lastState = '';
   private undoBtn!: Button;
   private zc!: ZoomCam;
-  private enemyList: { l: Loadout; n: number }[] = [];
+  /** Feindpläne: Absichten aller Gegner gleichzeitig auf dem Feld */
+  private showPlans = false;
+  private planG!: Phaser.GameObjects.Graphics;
+  private planObjs: Phaser.GameObjects.GameObject[] = [];
+  private plansBtn!: Button;
+  private planHint: Phaser.GameObjects.Text | null = null;
   private panelWrap: Wrap | null = null;
   private panelRect: { px: number; py: number; PW: number; PH: number; right: boolean } | null = null;
   private dismissAllBtn!: Button;
@@ -164,6 +169,8 @@ export class DeployScene extends Phaser.Scene {
     this.selG = this.add.graphics().setDepth(-18950);
     this.linkG = this.add.graphics().setDepth(-18800);
     this.hoverG = this.add.graphics().setDepth(-18900);
+    this.planG = this.add.graphics().setDepth(-18780);
+    this.planObjs = [];
 
     // Gegner
     for (const sq of this.wave.squads) {
@@ -185,6 +192,7 @@ export class DeployScene extends Phaser.Scene {
     this.buildEnemyPanel();
     this.renderSquads();
     this.setupInput();
+    this.renderPlans();
   }
 
   private terrainAt(cx: number, cy: number): TerrainId {
@@ -241,6 +249,13 @@ export class DeployScene extends Phaser.Scene {
     const zx = M ? 290 : 240;
     button(this, zx, by, zw, M ? 58 : 40, '−', () => this.zc.apply(this.zc.zoom / 1.25), { size: M ? 28 : 20 });
     button(this, zx + zw + 8, by, zw, M ? 58 : 40, '+', () => this.zc.apply(this.zc.zoom * 1.25), { size: M ? 28 : 20 });
+    const pw = M ? 196 : 150;
+    this.plansBtn = button(this, zx + 2 * zw + 16 + pw / 2, by, pw, M ? 58 : 40, 'Feindpläne', () => {
+      this.showPlans = !this.showPlans;
+      this.renderPlans();
+    }, { size: M ? 20 : 15, onHover: (on) => { this.planHint?.setVisible(on); } });
+    this.planHint = text(this, W / 2, by - (M ? 52 : 44), 'Zeigt besondere Gegnerpläne: Pfeil = Umgehung oder Abstand, Balken = hält die Stellung, Kreis = lauert oder verfolgt, Rahmen = Verband.\nBefehlsabzeichen über den Trupps: Bewegung und bevorzugtes Ziel.',
+      M ? 18 : 14, COLOR.text, { align: 'center', backgroundColor: '#0d0a0acc', padding: { x: 10, y: 6 } }).setOrigin(0.5, 1).setDepth(DEPTH_UI + 20).setVisible(false);
     this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey) this.undo(); });
     this.input.keyboard?.on('keydown-ESC', () => { this.multi = []; this.sel = null; this.renderSelection(); });
     this.fight = button(this, M ? W - 146 : W - 120, by, M ? 268 : 220, M ? 62 : 54, 'Zum Kampf!', () => {
@@ -249,7 +264,7 @@ export class DeployScene extends Phaser.Scene {
       fadeTo(this, 'Battle');
     }, { primary: true, size: M ? 27 : 21 });
 
-    if (!M) text(this, W / 2 + 70, H - 38, 'Klick: Trupp wählen  ·  Ziehen: umstellen\nUmschalt+Klick oder Rahmen: mehrere  ·  ?: Hilfe', 14, COLOR.dim, { fontStyle: 'italic', align: 'center' }).setOrigin(0.5);
+    if (!M) text(this, W / 2 + 110, H - 38, 'Klick: Trupp wählen  ·  Ziehen: umstellen\nUmschalt+Klick oder Rahmen: mehrere  ·  ?: Hilfe', 14, COLOR.dim, { fontStyle: 'italic', align: 'center' }).setOrigin(0.5);
     this.lastState = this.snapshot();
     this.refreshCamp();
   }
@@ -325,7 +340,6 @@ export class DeployScene extends Phaser.Scene {
       else groups.set(k, { l: s.unit, n: 1 });
     }
     const list = [...groups.values()].sort((a, b) => b.n * loadoutCost(b.l) - a.n * loadoutCost(a.l));
-    this.enemyList = list;
     const vet = w.squads[0]?.vet ?? 0;
     if (MOBILE) {
       const b = button(this, 880, 6 + BAR_H / 2, 196, BAR_H - 10, '', () => this.showEnemyList(), { size: 16 });
@@ -353,6 +367,8 @@ export class DeployScene extends Phaser.Scene {
       img.on('pointerout', () => hint.setText(HINT).setColor(COLOR.dim));
     });
     if (list.length > perRow) text(this, 1128, 34, `+${list.length - perRow}`, 13, COLOR.dim).setOrigin(1, 0);
+    // Klick auf den Gegnerbereich öffnet die Liste mit Befehlen
+    button(this, 1080, 18, 92, 22, 'Liste ▸', () => this.showEnemyList(), { size: 12, font: 'body' });
   }
 
   /** Handy: Übersicht über das gegnerische Heer als Fenster. */
@@ -361,9 +377,18 @@ export class DeployScene extends Phaser.Scene {
     this.selG.clear();
     this.sel = null;
     this.multi = [];
-    const list = this.enemyList.slice(0, 12);
-    const PW = 460;
-    const ROW = 34;
+    // nach Ausrüstung und Befehl zusammengefasst, damit man gezielt kontern kann
+    const byKey = new Map<string, { l: Loadout; n: number; ord: string }>();
+    for (const e of this.wave.squads) {
+      const ord = `${e.orders ? ordersShort(e.orders) : 'Nächster · Vorrücken'}${e.group ? ` · Verband ${e.group}` : ''}${e.guard !== undefined ? ' · Leibwache' : ''}`;
+      const k = `${loadoutLongName(e.unit)}|${ord}`;
+      const g = byKey.get(k);
+      if (g) g.n++; else byKey.set(k, { l: e.unit, n: 1, ord });
+    }
+    const all = [...byKey.values()].sort((a, b) => b.n * loadoutCost(b.l) - a.n * loadoutCost(a.l));
+    const list = all.slice(0, 11);
+    const PW = 560;
+    const ROW = 46;
     const PH = 92 + list.length * ROW;
     const px = 16;
     const py = Math.max(BAR_H + 10, (H - PH) / 2);
@@ -376,15 +401,16 @@ export class DeployScene extends Phaser.Scene {
     const w = this.wave;
     add(title(this, px + 16, py + 10, w.name.replace(/ \(.*\)$/, ''), 18, '#e0a090').setDepth(D + 1));
     const vet = w.squads[0]?.vet ?? 0;
-    add(text(this, px + 16, py + 36, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''} · Feind antippen: Werte`, 13, vet ? COLOR.bad : COLOR.dim).setDepth(D + 1));
+    add(text(this, px + 16, py + 36, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''} · Feind antippen: Werte und Plan`, 13, vet ? COLOR.bad : COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
     list.forEach((e, i) => {
       const y = py + 62 + i * ROW;
-      const img = add(this.add.image(px + 34, y + 30, ensureUnitTexture(this, this.run.enemyFaction, e.l)).setOrigin(0.5, 1).setFlipX(true).setDepth(D + 1));
+      const img = add(this.add.image(px + 34, y + 36, ensureUnitTexture(this, this.run.enemyFaction, e.l)).setOrigin(0.5, 1).setFlipX(true).setDepth(D + 1));
       img.setScale(Math.min(0.6, 28 / img.height, 34 / img.width));
-      add(text(this, px + 62, y + 7, `${e.n}×  ${loadoutLongName(e.l)}`, 15, COLOR.text).setDepth(D + 1));
+      add(text(this, px + 62, y + 2, `${e.n}×  ${loadoutLongName(e.l)}`, 15, COLOR.text).setDepth(D + 1));
+      add(text(this, px + 62, y + 22, e.ord, 13, '#e0a090', { fontStyle: 'italic' }).setDepth(D + 1));
     });
-    if (this.enemyList.length > list.length) add(text(this, px + PW - 16, py + PH - 22, `+${this.enemyList.length - list.length} weitere`, 13, COLOR.dim).setOrigin(1, 0).setDepth(D + 1));
+    if (all.length > list.length) add(text(this, px + PW - 16, py + PH - 22, `+${all.length - list.length} weitere`, 13, COLOR.dim).setOrigin(1, 0).setDepth(D + 1));
     this.panelRect = { px, py, PW, PH, right: false };
     this.finishPanel();
   }
@@ -906,11 +932,42 @@ export class DeployScene extends Phaser.Scene {
     if (ward && ward.cx !== null && ward.cy !== null) this.selG.lineStyle(2, 0x9fbf7a, 0.9).strokePoints(cellCorners(ward.cx, ward.cy), true);
   }
 
+  /** Zeichnet die Absichten aller Gegner (Bewegung, Verbände) aufs Feld, solange „Feindpläne“ an ist. */
+  private renderPlans() {
+    this.planG.clear();
+    this.planObjs.forEach((o) => o.destroy());
+    this.planObjs = [];
+    this.plansBtn.setActive(this.showPlans);
+    if (!this.showPlans) return;
+    const groups = new Map<number, SquadPlacement[]>();
+    for (const e of this.wave.squads) {
+      // Einfaches Vorrücken zeigt schon das Abzeichen; Pfeile nur für besondere Bewegungen.
+      if ((e.orders?.move ?? 'vorruecken') !== 'vorruecken') this.drawIntent(e, 1, this.planG, null);
+      if (e.group) groups.set(e.group, [...(groups.get(e.group) ?? []), e]);
+    }
+    // Verbände: gestrichelter Rahmen um die Mitglieder mit Nummer
+    for (const [n, members] of groups) {
+      const xs = members.map((m) => m.cx);
+      const ys = members.map((m) => m.cy);
+      const a = cellCorners(Math.min(...xs), Math.max(...ys))[0];
+      const b = cellCorners(Math.max(...xs), Math.min(...ys))[2];
+      const x0 = Math.min(a.x, b.x) - 4, x1 = Math.max(a.x, b.x) + 4;
+      const y0 = Math.min(a.y, b.y) - 4, y1 = Math.max(a.y, b.y) + 4;
+      this.planG.lineStyle(1.5, 0xe0705f, 0.7);
+      dashLine(this.planG, x0, y0, x1, y0, 6); dashLine(this.planG, x1, y0, x1, y1, 6);
+      dashLine(this.planG, x1, y1, x0, y1, 6); dashLine(this.planG, x0, y1, x0, y0, 6);
+      this.planObjs.push(text(this, x1 - 4, y0 + 2, `Verband ${n}`, 12, '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 3 })
+        .setOrigin(1, 0).setDepth(8990));
+    }
+  }
+
   /** Vorschau auf dem Feld: was der Trupp mit seinem Bewegungsbefehl vorhat. */
-  private drawIntent(q: { cx: number | null; cy: number | null; unit: Loadout; orders?: Orders; guard?: number }, side: 0 | 1) {
+  private drawIntent(
+    q: { cx: number | null; cy: number | null; unit: Loadout; orders?: Orders; guard?: number }, side: 0 | 1,
+    g: Phaser.GameObjects.Graphics = this.selG, labels: Phaser.GameObjects.GameObject[] | null = this.panelObjs,
+  ) {
     if (q.cx === null || q.cy === null || q.guard !== undefined) return;
     const o = q.orders ?? DEFAULT_ORDERS;
-    const g = this.selG;
     const col = side === 0 ? 0xe0c27a : 0xe0705f;
     const dir = side === 0 ? -1 : 1;
     const wx = q.cx * 2 + 1;
@@ -947,8 +1004,9 @@ export class DeployScene extends Phaser.Scene {
       for (let k = 0; k < 48; k += 2) g.lineBetween(pts[k].x, pts[k].y, pts[k + 1].x, pts[k + 1].y);
     };
     const label = (s: string, x: number, yy: number, center = false) => {
+      if (!labels) return;
       const p = P(x, yy);
-      this.panelObjs.push(text(this, center ? p.x : p.x + 10, p.y, s, 13, side === 0 ? '#e0c27a' : '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 3 }).setOrigin(center ? 0.5 : 0, 0.5).setDepth(8990));
+      labels.push(text(this, center ? p.x : p.x + 10, p.y, s, 13, side === 0 ? '#e0c27a' : '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 3 }).setOrigin(center ? 0.5 : 0, 0.5).setDepth(8990));
     };
     const start = wy + dir * 1.3;
     switch (o.move) {

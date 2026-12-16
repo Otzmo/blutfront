@@ -68,7 +68,7 @@ const PAGES: Page[] = [
   {
     name: 'Befehle',
     body: () => {
-      const out = ['Jeder Trupp bekommt einen Ziel- und einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen Bewegung und Ziel, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht.', '', 'ZIEL'];
+      const out = ['Jeder Trupp bekommt einen Ziel- und einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen Bewegung und Ziel, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht: als Abzeichen, beim Antippen eines Feindes, in der Gegnerliste und mit dem Knopf „Feindpläne“ für alle auf einmal (Pfeile, Haltebalken, Kreise, Verbände). So kannst du gezielt kontern.', '', 'ZIEL'];
       for (const t of TARGET_ORDERS) out.push(`• ${TARGET_LABEL[t][1]}`);
       out.push(`• ${STRICT_TEXT}`, `• ${PREFER_TEXT}`, '', 'BEWEGUNG');
       for (const m of ['vorruecken', 'halten', 'stellung', 'warten', 'hinterhalt', 'flanke', 'abstand'] as const) out.push(`• ${MOVE_LABEL[m][1]}`);
