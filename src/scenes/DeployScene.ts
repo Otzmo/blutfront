@@ -254,7 +254,7 @@ export class DeployScene extends Phaser.Scene {
       this.showPlans = !this.showPlans;
       this.renderPlans();
     }, { size: M ? 20 : 15, onHover: (on) => { this.planHint?.setVisible(on); } });
-    this.planHint = text(this, W / 2, by - (M ? 52 : 44), 'Zeigt besondere Gegnerpläne: Pfeil = Umgehung oder Abstand, Balken = hält die Stellung, Kreis = lauert oder verfolgt, Rahmen = Verband.\nBefehlsabzeichen über den Trupps: Bewegung und bevorzugtes Ziel.',
+    this.planHint = text(this, W / 2, FIELD_BOTTOM - (M ? 70 : 50), 'Zeigt besondere Gegnerpläne: Pfeil = Umgehung oder Abstand, Balken = hält die Stellung, Kreis = lauert oder verfolgt, Rahmen = Verband.\nBefehlsabzeichen über den Trupps: Bewegung und bevorzugtes Ziel.',
       M ? 18 : 14, COLOR.text, { align: 'center', backgroundColor: '#0d0a0acc', padding: { x: 10, y: 6 } }).setOrigin(0.5, 1).setDepth(DEPTH_UI + 20).setVisible(false);
     this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey) this.undo(); });
     this.input.keyboard?.on('keydown-ESC', () => { this.multi = []; this.sel = null; this.renderSelection(); });
@@ -352,7 +352,8 @@ export class DeployScene extends Phaser.Scene {
     }
     const perRow = 8;
     const X0 = 694;
-    title(this, X0, 8, w.name.replace(/ \(.*\)$/, ''), 16, '#d8cdb8');
+    const tt = title(this, X0, 8, w.name.replace(/ \(.*\)$/, ''), 16, '#d8cdb8');
+    text(this, X0 + tt.width + 8, 11, `(${w.desc})`, 13, COLOR.dim, { fontStyle: 'italic' });
     text(this, X0, 30, `Gegner ${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}`, 12, vet ? COLOR.bad : COLOR.dim);
     const HINT = 'Feind anklicken: Werte und Reichweite';
     const hint = text(this, X0, 6 + BAR_H + 4, HINT, 13, COLOR.dim, { fontStyle: 'italic' }).setDepth(DEPTH_UI + 3);
@@ -399,7 +400,8 @@ export class DeployScene extends Phaser.Scene {
     g.lineStyle(2, COLOR.bloodHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
     add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
     const w = this.wave;
-    add(title(this, px + 16, py + 10, w.name.replace(/ \(.*\)$/, ''), 18, '#e0a090').setDepth(D + 1));
+    const tt = add(title(this, px + 16, py + 10, w.name.replace(/ \(.*\)$/, ''), 18, '#e0a090').setDepth(D + 1));
+    add(text(this, px + 24 + tt.width, py + 14, `(${w.desc})`, 14, COLOR.dim, { fontStyle: 'italic' }).setDepth(D + 1));
     const vet = w.squads[0]?.vet ?? 0;
     add(text(this, px + 16, py + 36, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''} · Feind antippen: Werte und Plan`, 13, vet ? COLOR.bad : COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
@@ -959,6 +961,24 @@ export class DeployScene extends Phaser.Scene {
       this.planObjs.push(text(this, x1 - 4, y0 + 2, `Verband ${n}`, 12, '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 3 })
         .setOrigin(1, 0).setDepth(8990));
     }
+    // Zusammenfassung, damit der Knopf auch ohne besondere Pläne etwas zeigt
+    const count = new Map<string, number>();
+    const inc = (k: string) => count.set(k, (count.get(k) ?? 0) + 1);
+    let guards = 0;
+    for (const e of this.wave.squads) {
+      if (e.guard !== undefined) { guards++; continue; }
+      inc(MOVE_CHOICE_LABEL[moveChoice(e.orders?.move ?? 'vorruecken')][0]);
+    }
+    const parts = [...count].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}× ${k}`);
+    if (guards) parts.push(`${guards}× Leibwache`);
+    if (groups.size) parts.push(groups.size === 1 ? '1 Verband' : `${groups.size} Verbände`);
+    const hunters = this.wave.squads.filter((e) => (e.orders?.target ?? 'naechster') !== 'naechster').length;
+    if (hunters) parts.push(`${hunters}× mit Lieblingsziel`);
+    const plain = count.size === 1 && count.has(MOVE_CHOICE_LABEL.vorruecken[0]) && !guards && !groups.size && !hunters;
+    const msg = plain ? 'Feindpläne: alle rücken auf den nächsten Feind vor (Befehle gibt es ab Welle 2)' : `Feindpläne: ${parts.join(' · ')}`;
+    const by = FIELD_BOTTOM + (MOBILE ? 14 : 10);
+    this.planObjs.push(text(this, W / 2, by, msg, MOBILE ? 19 : 14, '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 4 })
+      .setOrigin(0.5, 0).setDepth(DEPTH_UI + 2));
   }
 
   /** Vorschau auf dem Feld: was der Trupp mit seinem Bewegungsbefehl vorhat. */

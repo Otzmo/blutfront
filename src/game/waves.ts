@@ -15,6 +15,14 @@ const ARCHETYPE_NAMES: Record<Archetype, string> = {
   geschuetz: 'Belagerungstross',
 };
 
+const ARCHETYPE_DESC: Record<Archetype, string> = {
+  horde: 'vor allem Nahkämpfer',
+  schuetzen: 'vor allem Schützen',
+  sturm: 'viele Reiter',
+  gemischt: 'gemischtes Heer',
+  geschuetz: 'viel Kriegsgerät',
+};
+
 const ARCHETYPE_WEIGHTS: Record<Archetype, Record<Role, number>> = {
   horde: { nahkampf: 7, fernkampf: 2, kavallerie: 1, schwer: 1 },
   schuetzen: { nahkampf: 3, fernkampf: 6, kavallerie: 1, schwer: 1 },
@@ -25,6 +33,8 @@ const ARCHETYPE_WEIGHTS: Record<Archetype, Record<Role, number>> = {
 
 export interface Wave {
   name: string;
+  /** Kurze Erklärung der Heeresart, z. B. „viele Schützen“. */
+  desc: string;
   budget: number;
   squads: SquadPlacement[];
   terrain: TerrainId[];
@@ -197,6 +207,7 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   const vet = chosen.length >= maxSquads && spent > 0 ? Math.min(400, Math.floor((left * 100) / spent)) : 0;
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
+    desc: ARCHETYPE_DESC[arch],
     budget,
     squads: enemyGroups(rng, placeEnemy(rng, chosen, terrain, sc, wave).map((s, i) => {
       const orders = enemyOrders(rng, s, wave, terrain, sc);
