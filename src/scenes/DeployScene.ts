@@ -23,7 +23,7 @@ import { archetypeCost, archetypeOf, ARCHETYPES } from '../game/archetypes';
 import { autoPlace } from '../game/autoplace';
 import {
   baseCost, changeCost, changeLoadout, disbandGroup, dismiss, dismissAll, dismissValue, duplicate, formGroup,
-  groupMembers, groupOrders, isPlayerCell, leaveGroup, loadRun, recruit, recruitArchetype, nextLoadout, saveRun, sameLoadout, setGroupOrders, setGuard,
+  groupMembers, groupOrders, isPlayerCell, leaveGroup, loadRun, recruit, recruitArchetype, squadValue, nextLoadout, saveRun, sameLoadout, setGroupOrders, setGuard,
   setOrders, squadOrders, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
@@ -365,7 +365,7 @@ export class DeployScene extends Phaser.Scene {
   private refreshCamp() {
     const run = this.run;
     this.goldText.setText(`${run.gold} Gold`);
-    const value = run.squads.reduce((s, q) => s + loadoutCost(q.unit), 0);
+    const value = run.squads.reduce((s, q) => s + squadValue(q), 0);
     this.armyText.setText(`${run.squads.length}/${MAX_SQUADS} Trupps · Wert ${value}`);
     for (const [b, btn] of this.recruitBtns) btn.setEnabled(run.gold >= baseCost(b) && run.squads.length < MAX_SQUADS);
     this.archBtn?.setEnabled(run.squads.length < MAX_SQUADS && ARCHETYPES.some((a) => archetypeCost(a) <= run.gold));
@@ -647,7 +647,7 @@ export class DeployScene extends Phaser.Scene {
       add(b.container).setDepth(D + 2);
     });
     // Nochmal kaufen: gleiche Ausrüstung, gleiche Befehle
-    const price = loadoutCost(sq.unit);
+    const price = squadValue(sq);
     const again = button(this, px + PW - 16 - 96 - 6 - 50, y + 12, 100, 24, `Nochmal ${price}g`, () => {
       if (this.run.squads.length >= MAX_SQUADS || !duplicate(this.run, sq)) return;
       autoPlace(this.run);
@@ -780,7 +780,7 @@ export class DeployScene extends Phaser.Scene {
     g.lineStyle(2, COLOR.goldHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
     this.panelRect = { px, py, PW, PH, right };
     add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
-    const value = group.reduce((sum, q) => sum + loadoutCost(q.unit), 0);
+    const value = group.reduce((sum, q) => sum + squadValue(q), 0);
     add(title(this, px + 16, py + 10, `${group.length} Trupps gewählt`, 19, COLOR.gold).setDepth(D + 1));
     add(text(this, px + 16, py + 38, `Wert ${value} Gold · Ziehen verschiebt alle gemeinsam`, 13, COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.multi = []; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);

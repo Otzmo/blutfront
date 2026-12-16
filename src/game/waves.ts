@@ -3,7 +3,7 @@ import { hashInts, Rng } from '../sim/rng';
 import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
 import { ENEMY_ROWS, GRID, MAX_GROUPS, MAX_SQUADS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from '../sim/units';
-import { ARCHETYPE_LOADOUTS } from './archetypes';
+import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 
 type Archetype = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
@@ -169,12 +169,13 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   const counterPct = Math.min(100, (wave - 2) * 20);
 
   const terrain = generateTerrain(seed, wave);
+  const price = onlyArchetypes ? archetypePrice : loadoutCost;
   const chosen: Loadout[] = [];
   let left = budget;
   let machines = 0;
   while (chosen.length < maxSquads) {
     const avail = (onlyArchetypes ? ARCHETYPE_LOADOUTS : ALL).filter((l) => {
-      const c = loadoutCost(l);
+      const c = price(l);
       if (c > left) return false;
       if (l.base === 'geraet' && machines >= maxMachines) return false;
       if (l.base === 'reiter' && wave < 2) return false;
@@ -182,14 +183,14 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
     });
     if (avail.length === 0) break;
     const w = avail.map((l) => {
-      const c = loadoutCost(l);
+      const c = price(l);
       const near = Math.max(4, 100 - Math.abs(c - targetCost));
       const base = weights[unitDef(l).role] * near;
       return sc ? Math.floor((base * (100 * (100 - counterPct) + counterWeight(l, sc) * counterPct)) / 10000) : base;
     });
     const pick = rng.weighted(avail, w);
     chosen.push(pick);
-    left -= loadoutCost(pick);
+    left -= price(pick);
     if (pick.base === 'geraet') machines++;
   }
 

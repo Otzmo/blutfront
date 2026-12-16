@@ -1,6 +1,6 @@
 // Spielstand eines Feldzugs: Gold, Trupps mit Ausrüstung, aktuelle Welle.
 import { hashInts, randomSeed } from '../sim/rng';
-import type { ArchetypeDef } from './archetypes';
+import { archetypeCost, type ArchetypeDef } from './archetypes';
 import { DEFAULT_GROUP, DEFAULT_ORDERS, GRID, MAX_GROUPS, PLAYER_ROWS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import {
   BASES, defaultLoadout, fitExtras, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund,
@@ -23,6 +23,13 @@ export interface Squad {
   group?: number;
   /** Leibwache: Kennung des Trupps, den dieser Trupp schützt. */
   guard?: number;
+  /** Bezahlter Preis, wenn er vom Ausrüstungspreis abweicht (Archetypen mit Auf- oder Abschlag). */
+  paid?: number;
+}
+
+/** Wert eines Trupps: was er gekostet hat. */
+export function squadValue(sq: Squad): number {
+  return sq.paid ?? loadoutCost(sq.unit);
 }
 
 export interface RunState {
@@ -73,10 +80,11 @@ export function recruit(run: RunState, base: BaseType): Squad | null {
 
 /** Archetyp anwerben: feste Ausrüstung und Grundbefehle. */
 export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
-  const cost = loadoutCost(a.unit);
+  const cost = archetypeCost(a);
   if (run.gold < cost) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null };
+  if (cost !== loadoutCost(a.unit)) sq.paid = cost;
   if (a.orders) sq.orders = { ...a.orders };
   run.squads.push(sq);
   return sq;
@@ -84,10 +92,11 @@ export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
 
 /** Trupp mit gleicher Ausrüstung und gleichen Befehlen nochmal anwerben. */
 export function duplicate(run: RunState, src: Squad): Squad | null {
-  const cost = loadoutCost(src.unit);
+  const cost = squadValue(src);
   if (run.gold < cost) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...src.unit }, cx: null, cy: null };
+  if (src.paid !== undefined) sq.paid = src.paid;
   if (src.orders) sq.orders = { ...src.orders };
   if (src.group) sq.group = src.group;
   run.squads.push(sq);
@@ -129,7 +138,7 @@ export function dismissAll(run: RunState): number {
 }
 
 export function dismissValue(sq: Squad): number {
-  return refund(loadoutCost(sq.unit));
+  return refund(squadValue(sq));
 }
 
 export function dismiss(run: RunState, sq: Squad) {
@@ -192,7 +201,7 @@ export function setGuard(sq: Squad, ward: Squad | null) {
 }
 
 export function armyValue(run: RunState): number {
-  return run.squads.reduce((sum, s) => sum + loadoutCost(s.unit), 0);
+  return run.squads.reduce((sum, s) => sum + squadValue(s), 0);
 }
 
 export function placements(run: RunState): SquadPlacement[] {
