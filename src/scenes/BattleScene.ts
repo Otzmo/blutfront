@@ -110,7 +110,8 @@ export class BattleScene extends Phaser.Scene {
     title(this, 24, 16, `Welle ${run.wave}`, Math.round(26 * k));
     soundButton(this, 190 * k, 32 * k, 28 * k);
     helpButton(this, 190 * k + 38 * k, 32 * k, 28 * k);
-    text(this, 26, 16 + 38 * k, wave.name, Math.round(18 * k), COLOR.dim, { fontFamily: 'Cinzel, serif' });
+    const vet = wave.squads[0]?.vet ?? 0;
+    if (vet) text(this, 26, 16 + 38 * k, `Gegner: Veteranen +${vet} %`, Math.round(18 * k), COLOR.bad, { fontFamily: 'Cinzel, serif' });
 
     // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
     const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);

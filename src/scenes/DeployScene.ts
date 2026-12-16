@@ -352,8 +352,8 @@ export class DeployScene extends Phaser.Scene {
     }
     const perRow = 8;
     const X0 = 694;
-    title(this, X0, 8, w.name.replace(/ \(.*\)$/, ''), 16, '#d8cdb8');
-    text(this, X0, 30, `Gegner ${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}`, 12, vet ? COLOR.bad : COLOR.dim);
+    title(this, X0, 8, 'Gegner', 16, '#d8cdb8');
+    text(this, X0, 30, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}`, 12, vet ? COLOR.bad : COLOR.dim);
     const HINT = 'Feind anklicken: Werte und Reichweite';
     const hint = text(this, X0, 6 + BAR_H + 4, HINT, 13, COLOR.dim, { fontStyle: 'italic' }).setDepth(DEPTH_UI + 3);
     list.slice(0, perRow).forEach((g, i) => {
@@ -399,7 +399,7 @@ export class DeployScene extends Phaser.Scene {
     g.lineStyle(2, COLOR.bloodHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
     add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
     const w = this.wave;
-    add(title(this, px + 16, py + 10, w.name.replace(/ \(.*\)$/, ''), 18, '#e0a090').setDepth(D + 1));
+    add(title(this, px + 16, py + 10, 'Gegner', 18, '#e0a090').setDepth(D + 1));
     const vet = w.squads[0]?.vet ?? 0;
     add(text(this, px + 16, py + 36, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''} · Feind antippen: Werte und Plan`, 13, vet ? COLOR.bad : COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
