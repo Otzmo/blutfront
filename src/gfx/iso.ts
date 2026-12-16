@@ -14,8 +14,10 @@ export const PY = 21;
 export const RX = PX;
 export const RY = PY;
 export const ORIGIN_X = (W - FIELD * PX) / 2;
-export const ORIGIN_Y = 100;
-/** Höhe der Bedienleiste oben (Feldlager). */
+export const ORIGIN_Y = 24;
+/** Oberkante des Bedienblocks unten (Feldlager und Schlacht). */
+export const PANEL_TOP = H - 156;
+/** Höhe der oberen Zeile im Bedienblock (Feldlager). */
 export const BAR_H = 80;
 /** Unterkante des Spielfelds (ohne Felswand). */
 export const FIELD_BOTTOM = ORIGIN_Y + FIELD * PY;

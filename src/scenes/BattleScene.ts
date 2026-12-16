@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
 import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
-import { H, milliToScreen, W } from '../gfx/iso';
+import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
 import { RING_DEPTH, teamRing, unitImage } from '../gfx/units';
 import { GROUP_COLORS } from '../gfx/orderIcons';
@@ -106,12 +106,15 @@ export class BattleScene extends Phaser.Scene {
     drawField(this, { terrain: wave.terrain });
     const setup: BattleSetup = { seed: battleSeed(run), sides: [placements(run), wave.squads], terrain: wave.terrain };
 
+    // Alle Anzeigen und Knöpfe liegen unten; die untere Zeile sitzt auf Höhe yb.
     const k = MOBILE ? 1.35 : 1;
-    title(this, 24, 16, `Welle ${run.wave}`, Math.round(26 * k));
-    soundButton(this, 190 * k, 32 * k, 28 * k);
-    helpButton(this, 190 * k + 38 * k, 32 * k, 28 * k);
+    const yb = H - 32 * k;
+    panel(this, 8, PANEL_TOP + 8, W - 16, H - PANEL_TOP - 12);
+    title(this, 24, yb, `Welle ${run.wave}`, Math.round(22 * k)).setOrigin(0, 0.5);
+    soundButton(this, 160 * k, yb, 28 * k);
+    helpButton(this, 196 * k, yb, 28 * k);
     const vet = wave.squads[0]?.vet ?? 0;
-    if (vet) text(this, 26, 16 + 38 * k, `Gegner: Veteranen +${vet} %`, Math.round(18 * k), COLOR.bad, { fontFamily: 'Cinzel, serif' });
+    if (vet) text(this, 24, PANEL_TOP + 18, `Gegner: Veteranen +${vet} %`, Math.round(15 * k), COLOR.bad, { fontFamily: 'Cinzel, serif' });
 
     // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
     const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);
@@ -156,8 +159,8 @@ export class BattleScene extends Phaser.Scene {
   private setupCamera() {
     this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: true, startZoom: 1.25 });
     const k = MOBILE ? 1.35 : 1;
-    button(this, 44 * k, H - 32 * k, 52 * k, 38 * k, '−', () => this.zc.apply(this.zc.zoom / 1.2), { size: Math.round(20 * k) });
-    button(this, 102 * k, H - 32 * k, 52 * k, 38 * k, '+', () => this.zc.apply(this.zc.zoom * 1.2), { size: Math.round(20 * k) });
+    button(this, 256 * k, H - 32 * k, 52 * k, 38 * k, '−', () => this.zc.apply(this.zc.zoom / 1.2), { size: Math.round(20 * k) });
+    button(this, 312 * k, H - 32 * k, 52 * k, 38 * k, '+', () => this.zc.apply(this.zc.zoom * 1.2), { size: Math.round(20 * k) });
   }
 
   // Ergebnis sofort speichern, damit ein Neuladen eine Niederlage nicht ungeschehen macht.
@@ -207,15 +210,16 @@ export class BattleScene extends Phaser.Scene {
 
   private buildHud() {
     const fresh = markObjects(this);
-    panel(this, W / 2 - 250, 14, 500, 62);
+    const Y = PANEL_TOP + 8; // Kräfteanzeige in der oberen Zeile des Bedienblocks
+    panel(this, W / 2 - 250, Y + 6, 500, 62);
     this.bars = this.add.graphics().setDepth(DEPTH_UI + 1);
-    text(this, W / 2 - 236, 20, FACTION_NAMES[this.run.faction], 15, COLOR.text);
-    text(this, W / 2 + 236, 20, FACTION_NAMES[this.run.enemyFaction], 15, COLOR.text).setOrigin(1, 0);
+    text(this, W / 2 - 236, Y + 12, FACTION_NAMES[this.run.faction], 15, COLOR.text);
+    text(this, W / 2 + 236, Y + 12, FACTION_NAMES[this.run.enemyFaction], 15, COLOR.text).setOrigin(1, 0);
     this.counts = [
-      text(this, W / 2 - 236, 54, '', 13, COLOR.dim),
-      text(this, W / 2 + 236, 54, '', 13, COLOR.dim).setOrigin(1, 0),
+      text(this, W / 2 - 236, Y + 46, '', 13, COLOR.dim),
+      text(this, W / 2 + 236, Y + 46, '', 13, COLOR.dim).setOrigin(1, 0),
     ];
-    if (MOBILE) wrapScaled(this, fresh(), W / 2, 8, 1.2, W / 2 + 20, 8);
+    if (MOBILE) wrapScaled(this, fresh(), W / 2, Y, 1.2, W / 2 + 20, Y - 6);
     const k = MOBILE ? 1.35 : 1;
 
     const speeds = [1, 2, 4];
@@ -455,8 +459,8 @@ export class BattleScene extends Phaser.Scene {
     if (q < 0 || !this.res) { this.selG.clear(); return; }
     const sq = this.res.squads[q];
     const D = DEPTH_UI + 6;
-    const x = 150;
-    const y = 590;
+    const x = 16;
+    const y = 12;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.selPanel.push(o); return o; };
     add(panel(this, x, y, 360, 110, 0.95)).setDepth(D);
     const enemy = sq.side === 1;
@@ -470,7 +474,7 @@ export class BattleScene extends Phaser.Scene {
     if (MOBILE) {
       // Handy: vergrößert unten links über der Knopfleiste
       const k = MOBILE_PANEL_SCALE;
-      this.selPanel.push(wrapScaled(this, this.selPanel, x, y, k, 10, H - 84 - 110 * k).box);
+      this.selPanel.push(wrapScaled(this, this.selPanel, x, y, k, 10, 8).box);
     }
   }
 
@@ -646,7 +650,7 @@ export class BattleScene extends Phaser.Scene {
     const bw = 210;
     const x0 = W / 2 - 236;
     const x1 = W / 2 + 236 - bw;
-    const y = 42;
+    const y = PANEL_TOP + 8 + 34;
     g.fillStyle(0x221a18, 1).fillRect(x0, y, bw, 10).fillRect(x1, y, bw, 10);
     const f0 = this.totals[0] ? alive[0] / this.totals[0] : 0;
     const f1 = this.totals[1] ? alive[1] / this.totals[1] : 0;

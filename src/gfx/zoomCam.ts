@@ -39,7 +39,7 @@ export function setupZoom(scene: Phaser.Scene, opts: {
     const m = { x: cam.scrollX + W / 2, y: cam.scrollY + H / 2 };
     // Sichtbereich bleibt über dem Feld (mit Figuren und Felswand)
     const cx = c(m.x, 40 + W / 2 / zoom, W - 40 - W / 2 / zoom);
-    const cy = c(m.y, 30 + H / 2 / zoom, 690 - H / 2 / zoom);
+    const cy = c(m.y, H / 2 / zoom, H - H / 2 / zoom);
     cam.centerOn(zoom <= 1.001 ? W / 2 : cx, zoom <= 1.001 ? H / 2 : cy);
   };
   const apply = (z: number, sx = W / 2, sy = H / 2) => {
