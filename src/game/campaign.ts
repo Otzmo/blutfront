@@ -90,8 +90,8 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     ],
   },
   ulrich: {
-    id: 'ulrich', faction: 'menschen', name: 'Markgraf Ulrich Eisenhand', arch: 'ritter', style: 'Reiterei',
-    desc: 'Alter Grenzgraf, der seine Ritter selbst in den Sturm führt.', weather: 'frost', banner: 'ansturmstandarte',
+    id: 'ulrich', faction: 'menschen', name: 'Markgraf Ulrich Eisenhand', arch: 'schlaechter', style: 'Sturmtrupp',
+    desc: 'Alter Grenzgraf mit zwei Äxten, der als Erster in die feindliche Linie bricht.', weather: 'frost', banner: 'ansturmstandarte',
     bonuses: [
       { arch: '*', text: 'Alle Trupps +15 % Leben', hpPct: 15 },
       { arch: '*', text: 'Alle Trupps +15 % Schaden', dmgPct: 15 },
@@ -101,7 +101,7 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     id: 'mechthild', faction: 'menschen', name: 'Hauptfrau Mechthild vom Grauen Turm', arch: 'pikeniere', style: 'Speerwache',
     desc: 'Führt die Turmwache mit Speer und Schild; an ihrer Linie zerbricht jeder Reiterangriff.', weather: 'glutsommer', banner: 'falkenauge',
     bonuses: [
-      { arch: '*', text: 'Alle Schützen +1 Feld Reichweite', rangeAdd: 1000 },
+      { arch: '*', text: 'Alle Trupps +1 Rüstung', armorAdd: 1 },
       { arch: '*', text: 'Alle Trupps greifen 15 % schneller an', cdPct: 15 },
     ],
   },
@@ -114,18 +114,18 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     ],
   },
   vrakka: {
-    id: 'vrakka', faction: 'orks', name: 'Vrakka Wolfsmutter', arch: 'jaeger', style: 'Wolfsreiter',
-    desc: 'Ihre Wolfsrudel umgehen jede Linie.', weather: 'frost', banner: 'sturmbanner',
+    id: 'vrakka', faction: 'orks', name: 'Vrakka Wolfsmutter', arch: 'pikeniere', style: 'Spießrudel',
+    desc: 'Ihre Spieße stehen dicht wie Wolfszähne; jeder Reiter beißt sich daran fest.', weather: 'frost', banner: 'sturmbanner',
     bonuses: [
       { arch: '*', text: 'Alle Trupps +15 % Tempo und +15 % Leben', speedPct: 15, hpPct: 15 },
-      { arch: '*', text: 'Alle Schützen +1 Feld Reichweite', rangeAdd: 1000 },
+      { arch: '*', text: 'Alle Trupps +10 % Schaden', dmgPct: 10 },
     ],
   },
   dhurok: {
-    id: 'dhurok', faction: 'orks', name: 'Dhurok Steinrufer', arch: 'schildwall', style: 'Belagerung',
-    desc: 'Lässt Felsen regnen, während seine Eisenhäute die Stellung halten.', weather: 'glutsommer', banner: 'wolkenschild',
+    id: 'dhurok', faction: 'orks', name: 'Dhurok Steinrufer', arch: 'schildwall', style: 'Bollwerk',
+    desc: 'Ein Fels von einem Ork; hinter seinen Eisenhäuten zerbricht jeder Ansturm.', weather: 'glutsommer', banner: 'wolkenschild',
     bonuses: [
-      { arch: '*', text: 'Alle Flächenschäden +25 % Radius', splashPct: 25 },
+      { arch: '*', text: 'Alle Trupps +1 Rüstung', armorAdd: 1 },
       { arch: '*', text: 'Alle Trupps +25 % Leben', hpPct: 25 },
     ],
   },
