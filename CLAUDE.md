@@ -12,6 +12,8 @@ Antworten an den Nutzer immer auf Deutsch.
 4. **Erst nach OK** committen/pushen auf `main`. Ein Push löst das öffentliche Deployment auf GitHub Pages aus (https://otzmo.github.io/blutfront/).
 5. PvP erst bauen, wenn der Nutzer es ausdrücklich sagt.
 6. Kein Balancing (Werte ändern, Preise anpassen, nachmessen) ohne ausdrücklichen Auftrag des Nutzers, auch nicht nebenbei bei anderen Änderungen.
+7. Balancing (auch mit Auftrag) nur noch über den Preis. Die Werte der Archetypen legt der Nutzer fest (Tabelle „Blutfront Archetypen“, claude.ai-Sheet https://claude.ai/artifact/8XWaPdmbzzLxMLQLzdkMuc).
+8. Orks haben immer exakt dieselben Einheiten wie die Menschen, nur mit anderen Namen.
 
 ## Befehle
 
