@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { openHelp } from '../gfx/help';
 import { sfx } from '../audio/sfx';
+import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { cellCenter, cellCorners, FIELD_BOTTOM, H, PANEL_TOP, RX, RY, screenToCell, toScreen, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, panel, text, title, wrapAdd, wrapScaled, type Button, type Wrap } from '../gfx/ui';
@@ -166,7 +167,7 @@ export class DeployScene extends Phaser.Scene {
     this.wave = battleWave(run, currentWave);
     // Trupps ohne Platz (z. B. aus altem Spielstand) aufstellen
     if (run.squads.some((s) => s.cx === null)) { autoPlace(run); saveRun(run); }
-    drawField(this, { terrain: this.wave.terrain });
+    drawField(this, { style: groundStyleFor(this.run), terrain: this.wave.terrain });
 
     // Raster der eigenen Hälfte
     const grid = this.add.graphics().setDepth(-19000);

@@ -2,7 +2,9 @@ import Phaser from 'phaser';
 import { CELL, ENEMY_ROWS, FIELD, PLAYER_ROWS } from '../sim/types';
 import type { TerrainId } from '../sim/terrain';
 import { drawTerrain } from './terrainView';
-import { H, W, toScreen } from './iso';
+import { H, ORIGIN_X, ORIGIN_Y, W, toScreen } from './iso';
+import { ensureTrees, paintCliff, paintGround, treeKeys, type GroundStyle } from './groundArt';
+import { ensureNodeTextures } from './mapArt';
 
 // Niemandsland in Feldern (y-Achse)
 const NML_Y0 = (Math.max(...ENEMY_ROWS) + 1) * CELL;
@@ -21,32 +23,24 @@ function hash(x: number, y: number): number {
   return h;
 }
 
-export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: number; terrain?: TerrainId[] } = {}) {
+export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: number; terrain?: TerrainId[]; style?: GroundStyle } = {}) {
+  const style = opts.style ?? 3;
+  ensureTrees(scene);
   scene.add.image(0, 0, 'bg').setOrigin(0).setDepth(DEPTH_BG).setScrollFactor(0);
   scene.add.image(0, 0, 'surround').setOrigin(0).setDepth(DEPTH_BG + 1);
-  drawCliffs(scene);
+  drawSides(scene, style);
+  drawCliffs(scene, style);
 
   const rt = scene.add.renderTexture(0, 0, W, H).setOrigin(0).setDepth(DEPTH_GROUND);
-  for (let y = 0; y < FIELD; y++) {
-    for (let x = 0; x < FIELD; x++) {
-      const h = hash(x, y);
-      const noMansLand = y >= NML_Y0 && y < NML_Y1;
-      const variant = noMansLand ? (h % 2 === 0 ? 2 : 4) : h % 5;
-      const p = toScreen(x, y + 1); // linke obere Ecke des Feldes
-      // Ränder leicht abdunkeln
-      const edge = Math.min(x, y, FIELD - 1 - x, FIELD - 1 - y);
-      const shade = edge === 0 ? 0x8a8a8a : edge === 1 ? 0xb0b0b0 : 0xffffff;
-      rt.draw(`tile${variant}`, p.x, p.y, 1, shade);
-    }
-  }
-  drawTerrain(scene, opts.terrain, rt);
+  rt.draw(paintGround(scene, style, opts.terrain), ORIGIN_X, ORIGIN_Y);
+  drawTerrain(scene, opts.terrain, rt, style);
 
   const g = scene.add.graphics().setDepth(DEPTH_GROUND + 1);
   const c = [toScreen(0, 0), toScreen(FIELD, 0), toScreen(FIELD, FIELD), toScreen(0, FIELD)];
   g.lineStyle(3, 0x050404, 0.9);
   g.strokePoints(c, true);
   // Trennlinie zum Niemandsland
-  g.lineStyle(1, 0x6a1a12, 0.35);
+  g.lineStyle(1, 0x8a2a1a, 0.25);
   for (const wy of [NML_Y0, NML_Y1]) {
     const a = toScreen(0, wy);
     const b = toScreen(FIELD, wy);
@@ -58,36 +52,40 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   return rt;
 }
 
-/** Vorderwand unter der Karte: Erde und Fels, damit das Feld wie eine Platte im Land liegt. */
-function drawCliffs(scene: Phaser.Scene) {
-  const g = scene.add.graphics().setDepth(DEPTH_GROUND - 1);
+/** Vorderwand unter der Karte: Erdschichten, Steine, Wurzeln und Graskante. */
+function drawCliffs(scene: Phaser.Scene, style: GroundStyle) {
   const L = toScreen(FIELD, FIELD); // vorn links
-  const R = toScreen(FIELD, 0); // vorn rechts
   const TL = toScreen(0, FIELD);
   const TR = toScreen(0, 0);
-  const D = 26;
-  // Bodenschatten rund um die Platte
-  g.fillStyle(0x000000, 0.35).fillRoundedRect(TL.x - 10, TL.y - 6, TR.x - TL.x + 20, L.y - TL.y + D + 18, 10);
-  g.fillStyle(0x2c2119, 1).fillRect(L.x, L.y, R.x - L.x, D);
-  // Schichten
-  for (const [k, a] of [[0.33, 0.5], [0.66, 0.35]] as const) {
-    g.lineStyle(1, 0x0a0705, a);
-    g.lineBetween(L.x, L.y + D * k, R.x, R.y + D * k);
+  const g = scene.add.graphics().setDepth(DEPTH_GROUND - 2);
+  g.fillStyle(0x000000, 0.4).fillRoundedRect(TL.x - 12, TL.y - 8, TR.x - TL.x + 24, L.y - TL.y + 34 + 22, 12);
+  scene.add.image(L.x, L.y, paintCliff(scene, style)).setOrigin(0).setDepth(DEPTH_GROUND - 1);
+}
+
+/** Dunkle Bäume und Felsen links und rechts neben dem Feld, im Dunst. */
+function drawSides(scene: Phaser.Scene, style: GroundStyle) {
+  const keys = treeKeys(style);
+  const L = toScreen(0, FIELD).x;
+  const R = toScreen(0, 0).x;
+  for (let i = 0; i < 26; i++) {
+    const h = hash(i, 4242);
+    const left = i % 2 === 0;
+    const x = left ? L - 12 - (h % 70) : R + 12 + (h % 70);
+    const y = 40 + ((h >>> 8) % 600);
+    const k = 0.9 + ((h >>> 16) % 60) / 100;
+    scene.add.image(x, y, keys[(h >>> 4) % keys.length]).setOrigin(0.5, 0.95).setScale(k).setTint(0x3a3430).setAlpha(0.85).setDepth(DEPTH_BG + 2 + y / 1000);
   }
-  // Steine in der Wand
-  for (let i = 0; i < 90; i++) {
-    const h = hash(i, 77);
-    const t = (h % 1000) / 1000;
-    const x = L.x + (R.x - L.x) * t;
-    const y = L.y + 4 + ((h >>> 10) % (D - 8));
-    g.fillStyle(i % 2 ? 0x4a3a2c : 0x30251c, 0.8).fillEllipse(x, y, 4 + (h >>> 20) % 5, 2 + (h >>> 24) % 3);
-  }
-  // Kanten
-  g.lineStyle(1, 0x6a5440, 0.35).lineBetween(L.x, L.y, R.x, R.y);
-  g.lineStyle(2, 0x050404, 0.9).lineBetween(L.x, L.y + D, R.x, R.y + D);
 }
 
 export function addAmbience(scene: Phaser.Scene) {
+  // Wolkenschatten ziehen über das Feld
+  ensureNodeTextures(scene);
+  for (let i = 0; i < 3; i++) {
+    const cl = scene.add.image(-300, 120 + i * 200, 'map_cloud').setScale(3.2 + i * 0.5, 2.4).setAlpha(0.32).setDepth(DEPTH_FX + 9);
+    const dur = 70000 + i * 15000;
+    scene.tweens.add({ targets: cl, x: W + 300, duration: dur, repeat: -1, delay: -i * 22000 });
+    cl.x = -300 + ((i * 520) % (W + 600));
+  }
   // Treibender Nebel
   for (let i = 0; i < 7; i++) {
     const fog = scene.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(120, H), 'fog')

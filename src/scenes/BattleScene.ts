@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
+import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
@@ -118,7 +119,7 @@ export class BattleScene extends Phaser.Scene {
 
     if (run.campaign && !run.campaign.target) { this.scene.start('Map'); return; }
     const wave = battleWave(run, currentWave);
-    drawField(this, { terrain: wave.terrain });
+    drawField(this, { style: groundStyleFor(this.run), terrain: wave.terrain });
     const setup: BattleSetup = { seed: battleSeed(run), sides: [battlePlacements(run), wave.squads], terrain: wave.terrain, ...(wave.condition ? { condition: wave.condition } : {}) };
 
     // Alle Anzeigen und Knöpfe liegen unten; die untere Zeile sitzt auf Höhe yb.
