@@ -56,11 +56,11 @@ export interface BaseDef {
 
 export const BASES: Record<BaseType, BaseDef> = {
   fuss: {
-    id: 'fuss', name: 'Fußtrupp', desc: '8 Krieger zu Fuß. Billig, vielseitig, das Rückgrat jedes Heeres.',
-    squadSize: 8, hp: 90, speed: 60, radius: 300, cost: 60, defaultWeapon: 'schwert',
+    id: 'fuss', name: 'Fußtrupp', desc: '9 Krieger zu Fuß. Billig, vielseitig, das Rückgrat jedes Heeres.',
+    squadSize: 9, hp: 90, speed: 60, radius: 300, cost: 60, defaultWeapon: 'schwert',
   },
   reiter: {
-    id: 'reiter', name: 'Reiter', desc: '3 Reiter. Schnell und wuchtig, aber teuer.',
+    id: 'reiter', name: 'Reiter', desc: '3 Reiter. Jeder so stark wie drei Fußkrieger: schnell und wuchtig, aber teuer.',
     squadSize: 3, hp: 330, speed: 130, radius: 420, cost: 110, defaultWeapon: 'saebel',
   },
   geraet: {
@@ -125,10 +125,10 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   langbogen: W({ id: 'langbogen', base: 'fuss', name: 'Bogen', desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.', cost: 45, damage: 14, cooldown: 30, range: 8500, projectile: 'arrow', projSpeed: 440, bonusVs: { fuss: 125 }, twoHanded: true, role: 'fernkampf' }),
   armbrust: W({ id: 'armbrust', base: 'fuss', name: 'Armbrust', desc: 'Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer.', cost: 40, damage: 26, cooldown: 46, range: 7000, projectile: 'bolt', projSpeed: 480, bonusVs: { reiter: 125 }, twoHanded: true, role: 'fernkampf' }),
   // ---- Reiter ----
-  saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 20, damage: 30, cooldown: 18, range: 200, charge: 160, speedPct: 108, hunter: true, role: 'kavallerie' }),
-  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Schwere Stöße mit viel mehr Schaden als der Säbel.', cost: 30, damage: 45, cooldown: 24, range: 300, role: 'kavallerie' }),
-  reiterbogen: W({ id: 'reiterbogen', base: 'reiter', name: 'Reiterbogen', desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.', cost: 20, damage: 19, cooldown: 26, range: 6000, projectile: 'arrow', projSpeed: 420, kite: true, twoHanded: true, move: 'weicht Nahkämpfern aus und schießt im Zurückreiten weiter', role: 'kavallerie' }),
-  reiterarmbrust: W({ id: 'reiterarmbrust', base: 'reiter', name: 'Reiterarmbrust', desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.', cost: 30, damage: 50, cooldown: 42, range: 6500, projectile: 'bolt', projSpeed: 480, twoHanded: true, move: 'reitet auf Schussweite heran und bleibt dann stehen', role: 'kavallerie' }),
+  saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 20, damage: 36, cooldown: 18, range: 200, charge: 160, speedPct: 108, hunter: true, role: 'kavallerie' }),
+  lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Schwere Stöße mit viel mehr Schaden als der Säbel.', cost: 30, damage: 52, cooldown: 24, range: 300, role: 'kavallerie' }),
+  reiterbogen: W({ id: 'reiterbogen', base: 'reiter', name: 'Reiterbogen', desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.', cost: 20, damage: 37, cooldown: 26, range: 6000, projectile: 'arrow', projSpeed: 420, kite: true, twoHanded: true, move: 'weicht Nahkämpfern aus und schießt im Zurückreiten weiter', role: 'kavallerie' }),
+  reiterarmbrust: W({ id: 'reiterarmbrust', base: 'reiter', name: 'Reiterarmbrust', desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.', cost: 30, damage: 72, cooldown: 42, range: 6500, projectile: 'bolt', projSpeed: 480, twoHanded: true, move: 'reitet auf Schussweite heran und bleibt dann stehen', role: 'kavallerie' }),
   // ---- Kriegsgerät ----
   steinschleuder: W({
     id: 'steinschleuder', base: 'geraet', name: 'Steinschleuder', desc: 'Größte Reichweite. Felsbrocken mit großem Flächenschaden, trifft aber keine nahen Ziele.',

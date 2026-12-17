@@ -292,6 +292,18 @@ export class DeployScene extends Phaser.Scene {
       fontFamily: '"EB Garamond", serif', fontSize: M ? '14px' : '12px', fontStyle: '600', color: vet ? COLOR.bad : COLOR.text,
     }).setOrigin(0.5);
     eb.container.addAt([t1, t2], 2);
+    // Kampagne: alle Trupps auffüllen und heilen (kostet Gold)
+    if (run.campaign) {
+      const hw = M ? 140 : 124;
+      this.healAllBtn = button(this, next(hw), yc, hw, h, 'Alle heilen', () => {
+        const cost = this.healAllCost();
+        if (cost <= 0 || this.run.gold < cost) return;
+        this.run.gold -= cost;
+        healAll(this.run);
+        sfx.play('pick');
+        this.changed();
+      }, { size: fs });
+    }
     // Mehr: Alle entlassen, Hilfe, Ton, Hauptmenü
     const mw = M ? 64 : 52;
     const mx = next(mw);
@@ -313,8 +325,7 @@ export class DeployScene extends Phaser.Scene {
     const M = MOBILE;
     const bw = M ? 230 : 190;
     const bh = M ? 52 : 36;
-    const camp = !!this.run.campaign;
-    const n = camp ? 5 : 4;
+    const n = 4;
     const PH = n * (bh + 8) + 8;
     const px = Math.min(W - 8 - bw - 16, mx - (bw + 16) / 2);
     const py = T - PH - 6;
@@ -340,18 +351,6 @@ export class DeployScene extends Phaser.Scene {
     this.events.once('shutdown', off);
     const menu = button(this, cx, at(3), bw, bh, 'Hauptmenü', () => fadeTo(this, 'Menu'), { size: fs });
     this.moreObjs = [bg, this.dismissAllBtn.container, help.container, snd.container, menu.container];
-    if (camp) {
-      this.healAllBtn = button(this, cx, at(4), bw, bh, 'Alle heilen', () => {
-        const cost = this.healAllCost();
-        if (cost <= 0 || this.run.gold < cost) return;
-        this.run.gold -= cost;
-        healAll(this.run);
-        sfx.play('pick');
-        close();
-        this.changed();
-      }, { size: fs });
-      this.moreObjs.push(this.healAllBtn.container);
-    }
     for (const o of this.moreObjs) o.setDepth(DEPTH_UI + 30);
     close();
   }

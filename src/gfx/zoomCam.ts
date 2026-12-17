@@ -20,6 +20,8 @@ export interface ZoomCam {
 }
 
 export const ZOOM_MAX = 2.4;
+/** Zoomen abgeschaltet (Wunsch: immer die ganze Karte sehen). */
+export const ZOOM_ENABLED = false;
 
 export function setupZoom(scene: Phaser.Scene, opts: {
   uiDepth: number;
@@ -32,7 +34,7 @@ export function setupZoom(scene: Phaser.Scene, opts: {
   const uiCam = scene.cameras.add(0, 0, W, H);
   uiCam.fadeIn(300, 0, 0, 0);
   scene.input.addPointer(1); // zweiter Finger
-  let zoom = Phaser.Math.Clamp(opts.startZoom ?? 1, 1, ZOOM_MAX);
+  let zoom = ZOOM_ENABLED ? Phaser.Math.Clamp(opts.startZoom ?? 1, 1, ZOOM_MAX) : 1;
 
   const clamp = () => {
     const c = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Phaser.Math.Clamp(v, lo, hi));
@@ -43,6 +45,7 @@ export function setupZoom(scene: Phaser.Scene, opts: {
     cam.centerOn(zoom <= 1.001 ? W / 2 : cx, zoom <= 1.001 ? H / 2 : cy);
   };
   const apply = (z: number, sx = W / 2, sy = H / 2) => {
+    if (!ZOOM_ENABLED) return;
     const before = cam.getWorldPoint(sx, sy);
     zoom = Phaser.Math.Clamp(z, 1, ZOOM_MAX);
     cam.setZoom(zoom);
@@ -55,7 +58,7 @@ export function setupZoom(scene: Phaser.Scene, opts: {
   cam.centerOn(W / 2, H / 2);
   clamp();
 
-  scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => apply(zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y));
+  if (ZOOM_ENABLED) scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => apply(zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y));
 
   // Ziehen mit einem Finger/der Maus
   let drag: { x: number; y: number; sx: number; sy: number; id: number } | null = null;
@@ -79,13 +82,13 @@ export function setupZoom(scene: Phaser.Scene, opts: {
     }
     if (over.length > 0) return;
     const right = p.rightButtonDown() || p.middleButtonDown();
-    if (opts.dragPan || right) {
+    if (ZOOM_ENABLED && (opts.dragPan || right)) {
       drag = { x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY, id: p.id };
       panning = false;
     }
   });
   scene.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-    if (pinch) {
+    if (pinch && ZOOM_ENABLED) {
       const f = fingers();
       if (f.length < 2) return;
       const [a, b] = f;

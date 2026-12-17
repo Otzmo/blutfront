@@ -12,7 +12,7 @@ import { breakWall, terrainInfo } from '../gfx/terrainView';
 import { drawCrown, drawFlag } from '../gfx/campaignMarks';
 import { BANNER_RADIUS, BANNERS, CONDITIONS, type ConditionId } from '../sim/effects';
 import { CELL as CELL_F, GRID as GRID_N, SCALE as SCALE_M } from '../sim/types';
-import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
+import { setupZoom, ZOOM_ENABLED, type ZoomCam } from '../gfx/zoomCam';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../sim/simulate';
 import {
@@ -31,6 +31,8 @@ import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignSh
 import { archetypeOf } from '../game/archetypes';
 
 type ProjName = (typeof PROJ_CODES)[number];
+/** Grundtempo der Wiedergabe: 1× zeigt die Schlacht doppelt so schnell wie in Echtzeit. */
+const PLAY_SPEED = 2;
 const PROJ_KEY: Record<ProjName, string> = {
   none: 'p_stone', arrow: 'p_arrow', bolt: 'p_bolt', spear: 'p_spear', stone: 'p_stone', boulder: 'p_boulder', ballbolt: 'p_ballbolt',
 };
@@ -180,7 +182,7 @@ export class BattleScene extends Phaser.Scene {
   private setupCamera() {
     this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: true, startZoom: 1.25 });
     // Handy: Zoomen mit zwei Fingern, daher ohne Knöpfe
-    if (MOBILE) return;
+    if (MOBILE || !ZOOM_ENABLED) return;
     const yc = PANEL_TOP + (H - PANEL_TOP - 6) / 2;
     button(this, 250, yc, 46, 46, '−', () => this.zc.apply(this.zc.zoom / 1.2), { size: 20 });
     button(this, 302, yc, 46, 46, '+', () => this.zc.apply(this.zc.zoom * 1.2), { size: 20 });
@@ -323,7 +325,7 @@ export class BattleScene extends Phaser.Scene {
     if (!r) return;
     const n = r.units.length;
     if (this.simTick < r.ticks) {
-      this.simTick = Math.min(r.ticks, this.simTick + (delta / 1000) * TICK_RATE * this.speed);
+      this.simTick = Math.min(r.ticks, this.simTick + (delta / 1000) * TICK_RATE * this.speed * PLAY_SPEED);
     }
     const f0 = Math.floor(this.simTick);
     const f1 = Math.min(f0 + 1, r.ticks);
@@ -364,7 +366,7 @@ export class BattleScene extends Phaser.Scene {
         this.emit.dust.emitParticleAt(p.x - (s.flipX ? -6 : 6), p.y - 1, 1);
       }
       const frame = this.lunge[i] > time || this.atkUntil[i] > time ? 'atk'
-        : moving ? ((Math.floor(time / 150) + i) % 2 ? 'w1' : 'w2') : 'idle';
+        : moving ? ((Math.floor((time * Math.min(3, this.speed * PLAY_SPEED)) / 240) + i) % 2 ? 'w1' : 'w2') : 'idle';
       if (s.frame.name !== frame) s.setFrame(frame);
       this.prevX[i] = p.x;
 
