@@ -1,5 +1,6 @@
 // Feldlager: Trupps anwerben, ausrüsten, aufstellen. Danach in die Schlacht.
 import Phaser from 'phaser';
+import { addWeather } from '../gfx/atmosphere';
 import { openHelp } from '../gfx/help';
 import { sfx } from '../audio/sfx';
 import { groundStyleFor } from '../gfx/groundArt';
@@ -168,6 +169,7 @@ export class DeployScene extends Phaser.Scene {
     // Trupps ohne Platz (z. B. aus altem Spielstand) aufstellen
     if (run.squads.some((s) => s.cx === null)) { autoPlace(run); saveRun(run); }
     drawField(this, { style: groundStyleFor(this.run), terrain: this.wave.terrain });
+    if (this.wave.condition) addWeather(this, this.wave.condition, 0.5);
 
     // Raster der eigenen Hälfte
     const grid = this.add.graphics().setDepth(-19000);

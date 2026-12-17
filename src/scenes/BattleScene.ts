@@ -30,6 +30,7 @@ import { currentWave } from '../game/waves';
 import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, RIVALS, type CampaignOutcome } from '../game/campaign';
 import { archetypeOf } from '../game/archetypes';
 import { droppedWeapon, ensureWarBanner } from '../gfx/battleFx';
+import { addWeather, breathPuff } from '../gfx/atmosphere';
 import { battleLabel } from '../game/campaign';
 
 type ProjName = (typeof PROJ_CODES)[number];
@@ -528,6 +529,9 @@ export class BattleScene extends Phaser.Scene {
       }
       s.setPosition(p.x + ox, p.y + oy).setDepth(p.y).setAngle(ang);
       s.scaleY = s.scaleX * sy;
+      if ((this.cond === 'frost' || this.cond === 'glatteis') && !this.skipping && r.units[i].unit.base !== 'geraet' && Math.random() < 0.004) {
+        breathPuff(this, p.x + ox, p.y + oy - (r.units[i].unit.base === 'reiter' ? 26 : 22), face);
+      }
       const torch = this.torches[i];
       if (torch) {
         torch[0].setPosition(p.x + ox + face * 5, p.y + oy - 16);
@@ -1061,29 +1065,7 @@ export class BattleScene extends Phaser.Scene {
   /** Bedingung der Schlacht: Anzeige oben und ein Schleier über dem Feld. */
   private showCondition(id: ConditionId) {
     const c = CONDITIONS[id];
-    const tint: Record<ConditionId, [number, number]> = {
-      regen: [0x1a2838, 0.25], nebel: [0xb8c0c8, 0.22], nacht: [0x060a1c, 0.42], glutsommer: [0xc06018, 0.16],
-      frost: [0xb0d0f0, 0.18], schlamm: [0x3a2812, 0.2], glatteis: [0xc0e0ff, 0.2],
-    };
-    const [col, a] = tint[id];
-    this.add.rectangle(W / 2, H / 2, W * 3, H * 3, col, a).setScrollFactor(0).setDepth(DEPTH_FX + 2);
-    if (id === 'regen') {
-      if (!this.textures.exists('raindrop')) {
-        const g = this.make.graphics({ x: 0, y: 0 }, false);
-        g.lineStyle(1, 0xb8d0e8, 0.7).lineBetween(0, 0, 3, 12);
-        g.generateTexture('raindrop', 4, 13);
-        g.destroy();
-      }
-      this.add.particles(0, 0, 'raindrop', {
-        x: { min: -100, max: W + 100 }, y: -20, lifespan: 900, speedY: { min: 600, max: 800 }, speedX: 120, quantity: 4, frequency: 30, alpha: 0.6,
-      }).setScrollFactor(0).setDepth(DEPTH_FX + 3);
-    }
-    if (id === 'nebel') {
-      for (let k = 0; k < 6; k++) {
-        const f = this.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(60, H - 200), 'smoke').setScale(9).setAlpha(0.13).setScrollFactor(0).setDepth(DEPTH_FX + 3);
-        this.tweens.add({ targets: f, x: f.x + 160, duration: 14000, yoyo: true, repeat: -1 });
-      }
-    }
+    addWeather(this, id);
     const lbl = text(this, W / 2, 10, `${c.icon} ${c.name}: ${c.text}`, MOBILE ? 18 : 15, '#a8d8f0', { backgroundColor: '#0a0c10cc', padding: { x: 10, y: 4 } }).setOrigin(0.5, 0).setDepth(DEPTH_UI + 4);
     void lbl;
   }
