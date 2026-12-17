@@ -22,8 +22,8 @@ export function teamRing(scene: Phaser.Scene, l: Loadout, x: number, y: number, 
 export const RING_DEPTH = -9000;
 
 /** Zeigt einen Trupp in seiner Startformation. */
-export function squadImages(scene: Phaser.Scene, faction: Faction, l: Loadout, cx: number, cy: number, side: Side) {
-  const n = BASES[l.base].squadSize;
+export function squadImages(scene: Phaser.Scene, faction: Faction, l: Loadout, cx: number, cy: number, side: Side, count?: number) {
+  const n = Math.min(BASES[l.base].squadSize, count ?? BASES[l.base].squadSize);
   const out: Phaser.GameObjects.Image[] = [];
   for (const [x, y] of formation(n, cx, cy)) {
     const p = milliToScreen(x, y);

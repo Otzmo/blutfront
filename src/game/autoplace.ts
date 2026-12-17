@@ -31,10 +31,11 @@ export function autoPlace(run: RunState, all = false) {
   const cols = centerColumns();
   const todo = run.squads
     .filter((s) => s.cx === null)
-    .sort((a, b) => ORDER.indexOf(unitDef(a.unit).role) - ORDER.indexOf(unitDef(b.unit).role));
+    .sort((a, b) => Number(!!b.leader) - Number(!!a.leader) || ORDER.indexOf(unitDef(a.unit).role) - ORDER.indexOf(unitDef(b.unit).role));
   for (const s of todo) {
     const role = unitDef(s.unit).role;
-    const prefs = ROW_PREF[role];
+    // Kampagne: der Anführer steht hinten in der Mitte.
+    const prefs = s.leader ? [2, 1, 0] : ROW_PREF[role];
     const colOrder = role === 'kavallerie' ? [...cols].reverse() : cols;
     let done = false;
     for (const ri of prefs) {

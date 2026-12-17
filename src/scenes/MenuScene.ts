@@ -8,7 +8,8 @@ import { button, COLOR, fadeTo, panel, text, title, soundButton } from '../gfx/u
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { FACTION_NAMES, type Faction, type Loadout } from '../sim/units';
-import { clearRun, loadProfile, loadRun, newRun, saveRun, START_GOLD } from '../game/run';
+import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../game/run';
+import { REGIONS } from '../game/campaign';
 
 const FACTION_TEXT: Record<Faction, string> = {
   menschen: 'Die letzten Fürstentümer, gehüllt in Stahl und Gebet.\nSchmiede deine Trupps zu einer eisernen Linie.',
@@ -65,10 +66,11 @@ export class MenuScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setDepth(DEPTH_UI - 1);
 
     title(this, W / 2, 70, 'BLUTFRONT', 76, '#a3231a').setOrigin(0.5);
-    text(this, W / 2, 128, 'Ein endloser Feldzug in Asche und Eisen', 22, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    text(this, W / 2, 128, 'Feldzüge in Asche und Eisen', 22, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
 
     const profile = loadProfile();
 
+    let onFaction = () => { /* wird unten gesetzt */ };
     // ---- Fraktionen ----
     const cards = {} as Record<Faction, Phaser.GameObjects.Graphics>;
     (['menschen', 'orks'] as Faction[]).forEach((f, idx) => {
@@ -89,7 +91,7 @@ export class MenuScene extends Phaser.Scene {
       const best = profile.best[f] ?? 0;
       text(this, x + w / 2, y + 212, best > 0 ? `Beste Welle: ${best}` : 'Noch kein Feldzug', 16, best > 0 ? COLOR.gold : COLOR.dim, { fontFamily: 'Cinzel, serif' }).setOrigin(0.5, 0);
       const zone = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
-      zone.on('pointerup', () => { this.faction = f; drawSel(); sfx.play('click'); });
+      zone.on('pointerup', () => { this.faction = f; drawSel(); onFaction(); sfx.play('click'); });
     });
     const drawSel = () => {
       (['menschen', 'orks'] as Faction[]).forEach((f, idx) => {
@@ -104,28 +106,33 @@ export class MenuScene extends Phaser.Scene {
     };
     drawSel();
 
-    text(this, W / 2, 446, `Du beginnst mit ${START_GOLD} Gold und ohne Heer. Jede Welle wird der Feind etwas stärker.`, 16, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    // ---- Zwei Modi nebeneinander ----
+    const LX = 420;
+    const RX = 860;
+    title(this, LX, 450, 'Wellen-Modus', 24, COLOR.gold).setOrigin(0.5);
+    title(this, RX, 450, 'Kampagne', 24, COLOR.gold).setOrigin(0.5);
 
-    // ---- Archetypen-Modus ----
+    // ---- Archetypen-Modus (nur Wellen-Modus) ----
     const M = MOBILE;
     let arch = (() => { try { return localStorage.getItem(ARCH_KEY) === '1'; } catch { return false; } })();
     const box = this.add.graphics().setDepth(DEPTH_UI + 2);
     const bs = M ? 28 : 20;
-    const label = text(this, 0, 484, 'Nur Archetypen: feste Trupps, kein freies Ausrüsten (auch beim Gegner)', M ? 20 : 16, COLOR.text).setOrigin(0, 0.5);
-    const bx = W / 2 - (label.width + bs + 10) / 2;
+    const CY = 490;
+    const label = text(this, 0, CY, 'Nur Archetypen (auch beim Gegner)', M ? 20 : 16, COLOR.text).setOrigin(0, 0.5);
+    const bx = LX - (label.width + bs + 10) / 2;
     label.setX(bx + bs + 10);
     const drawBox = () => {
       box.clear();
-      box.fillStyle(0x1e1816, 1).fillRoundedRect(bx, 484 - bs / 2, bs, bs, 4);
-      box.lineStyle(2, arch ? COLOR.goldHex : COLOR.panelEdge, 1).strokeRoundedRect(bx, 484 - bs / 2, bs, bs, 4);
+      box.fillStyle(0x1e1816, 1).fillRoundedRect(bx, CY - bs / 2, bs, bs, 4);
+      box.lineStyle(2, arch ? COLOR.goldHex : COLOR.panelEdge, 1).strokeRoundedRect(bx, CY - bs / 2, bs, bs, 4);
       if (arch) {
         box.lineStyle(3, COLOR.goldHex, 1);
-        box.beginPath(); box.moveTo(bx + bs * 0.22, 484); box.lineTo(bx + bs * 0.42, 484 + bs * 0.22); box.lineTo(bx + bs * 0.8, 484 - bs * 0.25); box.strokePath();
+        box.beginPath(); box.moveTo(bx + bs * 0.22, CY); box.lineTo(bx + bs * 0.42, CY + bs * 0.22); box.lineTo(bx + bs * 0.8, CY - bs * 0.25); box.strokePath();
       }
       label.setColor(arch ? COLOR.gold : COLOR.text);
     };
     drawBox();
-    const hit = this.add.zone(bx - 6, 484 - (bs + 12) / 2, label.width + bs + 22, bs + 12).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
+    const hit = this.add.zone(bx - 6, CY - (bs + 12) / 2, label.width + bs + 22, bs + 12).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
     hit.on('pointerup', () => {
       arch = !arch;
       try { localStorage.setItem(ARCH_KEY, arch ? '1' : '0'); } catch { /* egal */ }
@@ -133,15 +140,16 @@ export class MenuScene extends Phaser.Scene {
       sfx.play('click');
     });
 
-    // ---- Start ----
-    const saved = loadRun();
+    // ---- Wellen-Modus: Start ----
+    const saved = peekRun('wellen');
     let confirm = false;
-    const startBtn = button(this, W / 2, 540, 300, 50, 'Neuer Feldzug', () => {
+    const startBtn = button(this, LX, 540, 300, 50, 'Neuer Feldzug', () => {
       if (saved && !confirm) {
         confirm = true;
         startBtn.setLabel('Alten Feldzug verwerfen?');
         return;
       }
+      setMode('wellen');
       clearRun();
       const run = newRun(this.faction, arch);
       saveRun(run);
@@ -149,9 +157,35 @@ export class MenuScene extends Phaser.Scene {
     }, { primary: true, size: 20 });
 
     if (saved) {
-      button(this, W / 2, 598, 300, 44, 'Feldzug fortsetzen', () => fadeTo(this, 'Deploy'));
-      text(this, W / 2, 624, `${FACTION_NAMES[saved.faction]}${saved.archetypes ? ' (Archetypen)' : ''} · Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
+      button(this, LX, 598, 300, 44, 'Feldzug fortsetzen', () => { setMode('wellen'); fadeTo(this, 'Deploy'); });
+      text(this, LX, 624, `${FACTION_NAMES[saved.faction]}${saved.archetypes ? ' (Archetypen)' : ''} · Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
     }
+
+    // ---- Kampagne ----
+    const camp = peekRun('kampagne');
+    text(this, RX, 490, 'Anführer gegen Rivale, drei Regionen, Verluste bleiben', M ? 17 : 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5);
+    const campNew = button(this, RX, 540, 300, 50, 'Neue Kampagne', () => {
+      if (this.faction !== 'menschen') return;
+      if (camp && !confirmCamp) { confirmCamp = true; campNew.setLabel('Alte Kampagne verwerfen?'); return; }
+      fadeTo(this, 'CampaignSetup');
+    }, { primary: true, size: 20 });
+    let confirmCamp = false;
+    const orcNote = text(this, RX, 568, 'Die Ork-Kampagne folgt.', 15, COLOR.bad, { fontStyle: 'italic' }).setOrigin(0.5, 0);
+    const syncCamp = () => {
+      const ok = this.faction === 'menschen';
+      campNew.setEnabled(ok);
+      orcNote.setVisible(!ok);
+    };
+    syncCamp();
+    onFaction = syncCamp;
+    if (camp?.campaign) {
+      const c = camp.campaign;
+      button(this, RX, 598, 300, 44, 'Kampagne fortsetzen', () => { setMode('kampagne'); fadeTo(this, c.target ? 'Deploy' : 'Map'); });
+      text(this, RX, 624, `${REGIONS[c.region].name} · ${camp.gold} Gold · ${camp.squads.length} Trupps · Ruhm ${c.fame}`, 14, COLOR.dim).setOrigin(0.5, 0);
+    }
+    const fame = profile.fame?.menschen ?? 0;
+    const wins = profile.wins?.menschen ?? 0;
+    if (fame || wins) text(this, RX, 650, `Ruhm der Menschen: ${fame}${wins ? ` · ${wins} Kampagne${wins > 1 ? 'n' : ''} gewonnen` : ''}`, 14, COLOR.gold).setOrigin(0.5, 0);
 
     text(this, W / 2, H - 24, `Feldzüge: ${profile.campaigns}`, 14, COLOR.dim).setOrigin(0.5);
     if (MOBILE && !STANDALONE) {

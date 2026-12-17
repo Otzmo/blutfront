@@ -62,15 +62,15 @@ export const TERRAIN_PIECES = 4; // je Geländeart eins
 export const PIECE_SIZE = 3;
 export const PIECE_GAP = 2;
 
-export function generateTerrain(seed: number, wave: number): TerrainId[] {
+export function generateTerrain(seed: number, wave: number, pieceKinds?: TerrainId[]): TerrainId[] {
   const rng = new Rng(hashInts(seed, wave, 0x7e44a1));
-  const kinds: TerrainId[] = [T_FOREST, T_SWAMP, T_HILL, T_RUINS];
+  const kinds: TerrainId[] = pieceKinds ? [...pieceKinds] : [T_FOREST, T_SWAMP, T_HILL, T_RUINS];
   const span = GRID - PIECE_SIZE + 1;
   let t = emptyTerrain();
   for (let attempt = 0; attempt < 50; attempt++) {
     t = emptyTerrain();
     const pieces: [number, number][] = [];
-    for (let n = 0; n < TERRAIN_PIECES; n++) {
+    for (let n = 0; n < kinds.length; n++) {
       // alle Ecken, die genug Abstand zu den bisherigen Stücken haben
       const free: [number, number][] = [];
       for (let y0 = 0; y0 < span; y0++) {
@@ -84,7 +84,7 @@ export function generateTerrain(seed: number, wave: number): TerrainId[] {
       if (free.length === 0) break;
       pieces.push(free[rng.int(free.length)]);
     }
-    if (pieces.length < TERRAIN_PIECES) continue;
+    if (pieces.length < kinds.length) continue;
     for (let i = kinds.length - 1; i > 0; i--) {
       const j = rng.int(i + 1);
       [kinds[i], kinds[j]] = [kinds[j], kinds[i]];

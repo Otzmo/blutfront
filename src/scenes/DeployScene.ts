@@ -8,22 +8,24 @@ import { button, COLOR, fadeTo, panel, text, title, wrapAdd, wrapScaled, type Bu
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { squadImages } from '../gfx/units';
+import { squadMarks } from '../gfx/campaignMarks';
+import { battleWave, campaignShort, healAll, healCost, heal, missingPermille, rankOf, RANK_NAMES, RIVAL_ID } from '../game/campaign';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { dashLine, drawGuardLink, GROUP_COLORS, groupBanner, orderBadge } from '../gfx/orderIcons';
 import {
-  DEFAULT_ORDERS, ENEMY_ROWS, GROUP_FLAGS, GRID, MAX_SQUADS, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
+  DEFAULT_ORDERS, ENEMY_ROWS, GROUP_FLAGS, GRID, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
   BASE_ORDER, BASES, OFFHAND_PCT, RANGED_ORDER, SHIELD_RANGED_PCT, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, canShield, fmtFields,
   loadoutCost, loadoutLongName, loadoutName, meleeName, offhandsFor, unitDef, type BaseType, type Faction, type Loadout, type UnitDef, type WeaponId,
 } from '../sim/units';
-import { archetypeCost, archetypeOf, ARCHETYPES } from '../game/archetypes';
+import { archetypeOf, ARCHETYPES } from '../game/archetypes';
 import { autoPlace } from '../game/autoplace';
 import {
   baseCost, changeCost, changeLoadout, disbandGroup, dismiss, dismissAll, dismissValue, duplicate, formGroup,
-  groupMembers, groupOrders, isPlayerCell, leaveGroup, loadRun, recruit, recruitArchetype, squadValue, nextLoadout, saveRun, sameLoadout, setGroupOrders, setGuard,
+  groupMembers, groupOrders, isPlayerCell, leaveGroup, loadRun, maxSquads, recruit, recruitArchetype, recruitPrice, duplicatePrice, squadValue, nextLoadout, saveRun, sameLoadout, setGroupOrders, setGuard,
   setOrders, squadOrders, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
@@ -122,6 +124,7 @@ export class DeployScene extends Phaser.Scene {
   private panelWrap: Wrap | null = null;
   private panelRect: { px: number; py: number; PW: number; PH: number; right: boolean } | null = null;
   private dismissAllBtn!: Button;
+  private healAllBtn: Button | null = null;
   private moreObjs: (Phaser.GameObjects.Container | Phaser.GameObjects.Graphics)[] = [];
   private tab: 'equip' | 'orders' = 'equip';
   /** Leibwache wählen: der nächste Klick auf einen eigenen Trupp macht ihn zum Schützling. */
@@ -136,6 +139,7 @@ export class DeployScene extends Phaser.Scene {
     sfx.music('menu');
     const run = loadRun();
     if (!run) { this.scene.start('Menu'); return; }
+    if (run.campaign && !run.campaign.target) { this.scene.start(run.campaign.won ? 'Menu' : 'Map'); return; }
     this.run = run;
     this.squadGfx.clear();
     this.pending = null;
@@ -144,6 +148,7 @@ export class DeployScene extends Phaser.Scene {
     this.panelObjs = [];
     this.recruitBtns = [];
     this.archBtn = null;
+    this.healAllBtn = null;
     this.confirmDismiss = false;
     this.confirmAll = false;
     this.multi = [];
@@ -154,7 +159,7 @@ export class DeployScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     this.input.mouse?.disableContextMenu();
 
-    this.wave = currentWave(run);
+    this.wave = battleWave(run, currentWave);
     // Trupps ohne Platz (z. B. aus altem Spielstand) aufstellen
     if (run.squads.some((s) => s.cx === null)) { autoPlace(run); saveRun(run); }
     drawField(this, { terrain: this.wave.terrain });
@@ -186,6 +191,7 @@ export class DeployScene extends Phaser.Scene {
     for (const sq of this.wave.squads) {
       squadImages(this, run.enemyFaction, sq.unit, sq.cx, sq.cy, 1);
       const c = cellCenter(sq.cx, sq.cy);
+      if (sq.id === RIVAL_ID) squadMarks(this, c.x - 22, c.y - 34, { rival: true });
       orderBadge(this, c.x, c.y - 30, sq.orders);
       if (sq.group) groupBanner(this, c.x + 22, c.y - 34, sq.group);
       const ward = sq.guard !== undefined ? this.wave.squads.find((w) => w.id === sq.guard) : undefined;
@@ -222,7 +228,8 @@ export class DeployScene extends Phaser.Scene {
     const next = (w: number) => { const cx = x + w / 2; x += w + 8; return cx; };
     // Welle, Gold, Heer
     const infoW = M ? 128 : 132;
-    title(this, x, T + 4, `Welle ${run.wave}`, M ? 19 : 17);
+    if (run.campaign) title(this, x, T + 4, campaignShort(run), M ? 17 : 15);
+    else title(this, x, T + 4, `Welle ${run.wave}`, M ? 19 : 17);
     this.goldText = title(this, x, T + (M ? 27 : 24), '', M ? 18 : 15, '#e0c27a');
     this.armyText = text(this, x, T + (M ? 50 : 43), '', M ? 13 : 11, COLOR.dim);
     next(infoW);
@@ -290,7 +297,8 @@ export class DeployScene extends Phaser.Scene {
     const M = MOBILE;
     const bw = M ? 230 : 190;
     const bh = M ? 52 : 36;
-    const n = 4;
+    const camp = !!this.run.campaign;
+    const n = camp ? 5 : 4;
     const PH = n * (bh + 8) + 8;
     const px = Math.min(W - 8 - bw - 16, mx - (bw + 16) / 2);
     const py = T - PH - 6;
@@ -316,8 +324,24 @@ export class DeployScene extends Phaser.Scene {
     this.events.once('shutdown', off);
     const menu = button(this, cx, at(3), bw, bh, 'Hauptmenü', () => fadeTo(this, 'Menu'), { size: fs });
     this.moreObjs = [bg, this.dismissAllBtn.container, help.container, snd.container, menu.container];
+    if (camp) {
+      this.healAllBtn = button(this, cx, at(4), bw, bh, 'Alle heilen', () => {
+        const cost = this.healAllCost();
+        if (cost <= 0 || this.run.gold < cost) return;
+        this.run.gold -= cost;
+        healAll(this.run);
+        sfx.play('pick');
+        close();
+        this.changed();
+      }, { size: fs });
+      this.moreObjs.push(this.healAllBtn.container);
+    }
     for (const o of this.moreObjs) o.setDepth(DEPTH_UI + 30);
     close();
+  }
+
+  private healAllCost(): number {
+    return this.run.squads.reduce((sum, q) => sum + healCost(q), 0);
   }
 
   private toggleMore() {
@@ -366,18 +390,23 @@ export class DeployScene extends Phaser.Scene {
     const run = this.run;
     this.goldText.setText(`${run.gold} Gold`);
     const value = run.squads.reduce((s, q) => s + squadValue(q), 0);
-    this.armyText.setText(`${run.squads.length}/${MAX_SQUADS} Trupps · Wert ${value}`);
-    for (const [b, btn] of this.recruitBtns) btn.setEnabled(run.gold >= baseCost(b) && run.squads.length < MAX_SQUADS);
-    this.archBtn?.setEnabled(run.squads.length < MAX_SQUADS && ARCHETYPES.some((a) => archetypeCost(a) <= run.gold));
+    this.armyText.setText(`${run.squads.length}/${maxSquads(this.run)} Trupps · Wert ${value}`);
+    for (const [b, btn] of this.recruitBtns) btn.setEnabled(run.gold >= baseCost(b) && run.squads.length < maxSquads(this.run));
+    this.archBtn?.setEnabled(run.squads.length < maxSquads(this.run) && ARCHETYPES.some((a) => recruitPrice(run, a) <= run.gold));
     this.fight.setEnabled(run.squads.length > 0);
     this.undoBtn.setEnabled(this.undoStack.length > 0);
-    const back = run.squads.reduce((sum, q) => sum + dismissValue(q), 0);
+    const back = run.squads.reduce((sum, q) => sum + dismissValue(q, run), 0);
     this.dismissAllBtn.setLabel(this.confirmAll ? `Wirklich? +${back}g` : 'Alle entlassen');
-    this.dismissAllBtn.setEnabled(run.squads.length > 0);
+    this.dismissAllBtn.setEnabled(run.squads.some((q) => !q.leader));
+    if (this.healAllBtn) {
+      const hc = this.healAllCost();
+      this.healAllBtn.setLabel(hc > 0 ? `Alle heilen ${hc}g` : 'Alle gesund');
+      this.healAllBtn.setEnabled(hc > 0 && run.gold >= hc);
+    }
   }
 
   private recruit(b: BaseType) {
-    if (this.run.squads.length >= MAX_SQUADS) return;
+    if (this.run.squads.length >= maxSquads(this.run)) return;
     const sq = recruit(this.run, b);
     if (!sq) return;
     autoPlace(this.run);
@@ -457,12 +486,12 @@ export class DeployScene extends Phaser.Scene {
     g.lineStyle(2, COLOR.goldHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
     add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
     add(title(this, px + 16, py + 10, 'Anwerben', 18, COLOR.gold).setDepth(D + 1));
-    add(text(this, px + 16, py + 36, `${this.run.gold} Gold · ${this.run.squads.length}/${MAX_SQUADS} Trupps · Antippen wirbt einen Trupp an`, 13, COLOR.dim).setDepth(D + 1));
+    add(text(this, px + 16, py + 36, `${this.run.gold} Gold · ${this.run.squads.length}/${maxSquads(this.run)} Trupps · Antippen wirbt einen Trupp an`, 13, COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
     ARCHETYPES.forEach((a, i) => {
       const y = py + 62 + i * ROW;
-      const cost = archetypeCost(a);
-      const ok = this.run.gold >= cost && this.run.squads.length < MAX_SQUADS;
+      const cost = recruitPrice(this.run, a);
+      const ok = this.run.gold >= cost && this.run.squads.length < maxSquads(this.run);
       const b = button(this, px + PW / 2, y + ROW / 2 - 2, PW - 20, ROW - 6, '', () => {
         if (!ok || !recruitArchetype(this.run, a)) return;
         autoPlace(this.run);
@@ -527,7 +556,7 @@ export class DeployScene extends Phaser.Scene {
     const l = sel.squad ? sel.squad.unit : sel.enemy!.unit;
     const cx = sel.squad ? sel.squad.cx! : sel.enemy!.cx;
     const cy = sel.squad ? sel.squad.cy! : sel.enemy!.cy;
-    const vet = sel.enemy?.vet ?? 0;
+    const vet = sel.enemy?.vet ?? (sel.squad && this.run.campaign ? [0, 10, 20][rankOf(sel.squad)] : 0);
     const d = unitDef(l);
     const tId = this.terrainAt(cx, cy);
     this.drawRange(d, cx, cy, sel.side, TERRAIN[tId].rangePct);
@@ -563,7 +592,27 @@ export class DeployScene extends Phaser.Scene {
     icon.setScale(Math.min(0.9, 50 / icon.height, 54 / icon.width));
     add(title(this, px + 70, py + 10, (this.run.archetypes && archetypeOf(l)?.name[enemy ? this.run.enemyFaction : this.run.faction]) || (l.base === 'geraet' ? WEAPONS[l.weapon].name : BASES[l.base].name), 19, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
     const sub = l.base === 'geraet' ? `Kriegsgerät · ${armorLabel(l.base, l.armor)}` : loadoutName(l);
-    add(text(this, px + 70, py + 38, enemy ? `Feind · ${sub}` : `${sub} · Wert ${loadoutCost(l)} Gold`, 14, COLOR.dim).setDepth(D + 1));
+    const csq = !enemy && this.run.campaign ? sel.squad! : null;
+    if (csq) {
+      const size = d.squadSize;
+      const alive = csq.hp ? csq.hp.length : size;
+      const pct = Math.round((1000 - missingPermille(csq)) / 10);
+      add(text(this, px + 70, py + 38, `${csq.leader ? 'Anführer · ' : ''}${RANK_NAMES[rankOf(csq)]}${vet ? ` (+${vet} %)` : ''} · ${alive}/${size} Figuren · Kraft ${pct} %`, 14, pct < 100 ? '#e0a060' : COLOR.dim).setDepth(D + 1));
+      const cost = healCost(csq);
+      if (cost > 0) {
+        const hb = button(this, px + PW - 22 - 30 - 58, py + 22, 110, 24, `Heilen ${cost}g`, () => {
+          if (this.run.gold < cost) return;
+          this.run.gold -= cost;
+          heal(csq);
+          sfx.play('pick');
+          this.changed();
+        }, { size: 13, font: 'body' });
+        hb.setEnabled(this.run.gold >= cost);
+        add(hb.container).setDepth(D + 3);
+      }
+    } else if (sel.enemy?.id === RIVAL_ID) {
+      add(text(this, px + 70, py + 38, `Rivale · Elite · ${sel.enemy.leader === 'flee' ? 'flieht bei halbem Leben' : 'kämpft bis zum Tod'}`, 14, '#e0a090').setDepth(D + 1));
+    } else add(text(this, px + 70, py + 38, enemy ? `Feind · ${sub}` : `${sub} · Wert ${loadoutCost(l)} Gold`, 14, COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.sel = null; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
 
     const stats = add(text(this, px + 16, py + 60, '', 13, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -2 }).setDepth(D + 1));
@@ -647,14 +696,14 @@ export class DeployScene extends Phaser.Scene {
       add(b.container).setDepth(D + 2);
     });
     // Nochmal kaufen: gleiche Ausrüstung, gleiche Befehle
-    const price = squadValue(sq);
+    const price = duplicatePrice(this.run, sq);
     const again = button(this, px + PW - 16 - 96 - 6 - 50, y + 12, 100, 24, `Nochmal ${price}g`, () => {
-      if (this.run.squads.length >= MAX_SQUADS || !duplicate(this.run, sq)) return;
+      if (this.run.squads.length >= maxSquads(this.run) || !duplicate(this.run, sq)) return;
       autoPlace(this.run);
       sfx.play('pick');
       this.changed();
     }, { size: 13, font: 'body', onHover: (on) => setStats(l, on ? 'Wirbt einen weiteren Trupp mit gleicher Ausrüstung und gleichen Befehlen an.' : undefined) });
-    if (this.run.gold < price || this.run.squads.length >= MAX_SQUADS) again.setEnabled(false);
+    if (this.run.gold < price || this.run.squads.length >= maxSquads(this.run)) again.setEnabled(false);
     add(again.container).setDepth(D + 2);
     const dis = button(this, px + PW - 16 - 48, y + 12, 96, 24, this.confirmDismiss ? 'Sicher?' : 'Entlassen', () => {
       if (!this.confirmDismiss) { this.confirmDismiss = true; this.renderSelection(); return; }
@@ -662,7 +711,8 @@ export class DeployScene extends Phaser.Scene {
       dismiss(this.run, sq);
       this.sel = null;
       this.changed();
-    }, { size: 13, font: 'body', onHover: (on) => setStats(l, on ? `Entlassen erstattet den vollen Wert: +${dismissValue(sq)} Gold. Umrüsten erstattet ebenfalls alles.` : undefined) });
+    }, { size: 13, font: 'body', onHover: (on) => setStats(l, on ? (this.run.campaign ? `Entlassen bringt die Hälfte der lebenden Kraft: +${dismissValue(sq, this.run)} Gold.` : `Entlassen erstattet den vollen Wert: +${dismissValue(sq)} Gold. Umrüsten erstattet ebenfalls alles.`) : undefined) });
+    if (sq.leader) dis.setEnabled(false);
     add(dis.container).setDepth(D + 2);
     y += 32;
     // Verband des Trupps auf dem Feld zeigen
@@ -787,7 +837,7 @@ export class DeployScene extends Phaser.Scene {
     const stats = add(text(this, px + 16, py + 60, '', 13, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -2 }).setDepth(D + 1));
     for (const q of group) this.drawIntent(q, 0);
     this.renderOrders(group[0], px, py + 124, PW, D, add, stats, group);
-    const back = group.reduce((sum, q) => sum + dismissValue(q), 0);
+    const back = group.reduce((sum, q) => sum + dismissValue(q, this.run), 0);
     const dis = button(this, px + PW / 2, py + PH - 22, 260, 24, this.confirmDismiss ? 'Wirklich alle gewählten entlassen?' : `Auswahl entlassen (+${back} Gold)`, () => {
       if (!this.confirmDismiss) { this.confirmDismiss = true; this.renderSelection(); return; }
       this.confirmDismiss = false;
@@ -1171,7 +1221,7 @@ export class DeployScene extends Phaser.Scene {
     this.squadGfx.clear();
     for (const s of this.run.squads) {
       if (s.cx === null || s.cy === null) continue;
-      const imgs: Phaser.GameObjects.GameObject[] = squadImages(this, this.run.faction, s.unit, s.cx, s.cy, 0);
+      const imgs: Phaser.GameObjects.GameObject[] = squadImages(this, this.run.faction, s.unit, s.cx, s.cy, 0, s.hp?.length);
       const d = this.drag?.squad;
       const moving = d === s || (d !== undefined && this.multi.length >= 2 && this.multi.includes(d) && this.multi.includes(s));
       if (moving) (imgs as Phaser.GameObjects.Image[]).forEach((i) => i.setAlpha(0.35));
@@ -1179,6 +1229,7 @@ export class DeployScene extends Phaser.Scene {
       const badge = orderBadge(this, c.x, c.y - 30, s.orders);
       if (badge) imgs.push(badge);
       if (s.group) imgs.push(groupBanner(this, c.x + 22, c.y - 34, s.group));
+      if (this.run.campaign) imgs.push(...squadMarks(this, c.x - 22, c.y - 34, { leader: s.leader, rank: rankOf(s), strength: s.hp ? 1000 - missingPermille(s) : undefined }));
       this.squadGfx.set(s.id, imgs);
     }
     this.linkG.clear();

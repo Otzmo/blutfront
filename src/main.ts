@@ -9,6 +9,8 @@ import { MenuScene } from './scenes/MenuScene';
 import { DeployScene } from './scenes/DeployScene';
 import { BattleScene } from './scenes/BattleScene';
 import { EndScene } from './scenes/EndScene';
+import { CampaignSetupScene } from './scenes/CampaignSetupScene';
+import { MapScene } from './scenes/MapScene';
 import { sfx } from './audio/sfx';
 
 async function start() {
@@ -29,7 +31,7 @@ async function start() {
     backgroundColor: '#050404',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true },
-    scene: [BootScene, MenuScene, DeployScene, BattleScene, EndScene],
+    scene: [BootScene, MenuScene, DeployScene, BattleScene, EndScene, CampaignSetupScene, MapScene],
   });
   (window as unknown as { __game: Phaser.Game }).__game = game;
   // Handy: Manche Browser (z. B. iOS, In-App-Browser) melden mehr Höhe, als sichtbar ist.

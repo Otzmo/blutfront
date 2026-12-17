@@ -97,6 +97,8 @@ export function simulate(setup: BattleSetup): BattleResult {
   const sqGrp: number[] = [];
   const sqGuardId: number[] = [];
   const sqSide: Side[] = [];
+  /** Anführer je Trupp: 0 = nein, 1 = darf nicht fallen, 2 = flieht bei halbem Leben. */
+  const sqLeader: number[] = [];
   const idToSquad = new Map<string, number>();
   const gBeistand = new Uint8Array(GKEYS);
   const gGeschl = new Uint8Array(GKEYS);
@@ -111,20 +113,26 @@ export function simulate(setup: BattleSetup): BattleResult {
     for (const side of [0, 1] as Side[]) {
       const sq = setup.sides[side][s];
       if (!sq) continue;
-      const def = unitDef(sq.unit);
-      const n = def.squadSize;
+      const def0 = unitDef(sq.unit);
+      const def = sq.armorAdd ? { ...def0, armor: def0.armor + sq.armorAdd } : def0;
+      const full = def.squadSize;
+      const n = sq.hp ? Math.min(full, sq.hp.length) : full;
+      if (n <= 0) continue;
       const vet = 100 + (sq.vet ?? 0);
+      const dvet = vet + (sq.dmgPct ?? 0);
       const hp = idiv(def.hp * vet, 100);
       const pos = formation(n, sq.cx, sq.cy);
       const gk = sq.group && sq.group >= 1 && sq.group <= 7 ? side * 8 + sq.group : -1;
       squadInfo.push({
         side, unit: sq.unit, size: n, lost: 0, dealt: 0, taken: 0, kills: 0,
+        ...(sq.id !== undefined ? { id: sq.id } : {}),
         ...(sq.orders ? { orders: sq.orders } : {}),
         ...(gk >= 0 ? { group: sq.group, ...(sq.groupOrders ? { groupOrders: sq.groupOrders } : {}) } : {}),
       });
       sqGrp.push(gk);
       sqSide.push(side);
       sqGuardId.push(sq.guard ?? -1);
+      sqLeader.push(sq.leader === 'hold' ? 1 : sq.leader === 'flee' ? 2 : 0);
       if (sq.id !== undefined) idToSquad.set(`${side}:${sq.id}`, squadIndex);
       if (gk >= 0) {
         const go = sq.groupOrders;
@@ -148,10 +156,10 @@ export function simulate(setup: BattleSetup): BattleResult {
         defs.push(def);
         xs.push(pos[m][0]);
         ys.push(pos[m][1]);
-        hps.push(hp);
+        hps.push(sq.hp ? Math.max(1, Math.min(hp, idiv(hp * sq.hp[m], 1000))) : hp);
         maxHps.push(hp);
-        dmgs.push(idiv(def.damage * vet, 100));
-        vets.push(vet);
+        dmgs.push(idiv(def.damage * dvet, 100));
+        vets.push(dvet);
         sides.push(side);
         values.push(idiv(def.cost * 1000, def.squadSize));
         squadOf.push(squadIndex);
@@ -361,6 +369,11 @@ export function simulate(setup: BattleSetup): BattleResult {
   let t = 0;
   let winner: -1 | 0 | 1 = -1;
   let timeout = false;
+  let leaderEnd: BattleResult['leaderEnd'];
+  const hasLeader = sqLeader.some((v) => v > 0);
+  const sqUnits: number[][] = Array.from({ length: nSq }, () => []);
+  for (let i = 0; i < n; i++) sqUnits[squadOf[i]].push(i);
+  const leaderStart = sqUnits.map((us) => us.reduce((sum, i) => sum + hps[i], 0));
 
   for (t = 1; t <= MAX_TICKS; t++) {
     dmgAcc.fill(0);
@@ -690,6 +703,24 @@ export function simulate(setup: BattleSetup): BattleResult {
       winner = a0 > 0 ? 0 : a1 > 0 ? 1 : -1;
       break;
     }
+    // Anführer: gefallen oder geflohen entscheidet die Schlacht.
+    if (hasLeader) {
+      const lost = [false, false];
+      for (let q = 0; q < nSq; q++) {
+        if (!sqLeader[q]) continue;
+        let cur = 0;
+        for (const i of sqUnits[q]) if (alive[i]) cur += hps[i];
+        if (sqLeader[q] === 1 ? cur <= 0 : cur * 2 <= leaderStart[q]) {
+          lost[sqSide[q]] = true;
+          leaderEnd = { side: sqSide[q], how: sqLeader[q] === 1 ? 'fallen' : 'fled' };
+        }
+      }
+      if (lost[0] || lost[1]) {
+        winner = lost[0] && lost[1] ? -1 : lost[0] ? 1 : 0;
+        if (lost[0]) leaderEnd = { side: 0, how: 'fallen' };
+        break;
+      }
+    }
   }
 
   let ticks = t;
@@ -705,6 +736,7 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   const survivors: [number, number] = [0, 0];
   for (let i = 0; i < n; i++) if (alive[i]) survivors[sides[i]]++;
+  for (let q = 0; q < nSq; q++) squadInfo[q].endHp = sqUnits[q].map((i) => (alive[i] && hps[i] > 0 ? Math.max(1, idiv(hps[i] * 1000, maxHps[i])) : 0));
 
   const outFrames = frames.slice(0, (ticks + 1) * n * 3);
   const outEvents = Int32Array.from(events);
@@ -717,7 +749,7 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   return {
     winner, timeout, ticks, units: metas, frames: outFrames, events: outEvents,
-    survivors, squads: squadInfo, checksum: h >>> 0,
+    survivors, squads: squadInfo, ...(leaderEnd ? { leaderEnd } : {}), checksum: h >>> 0,
   };
 }
 

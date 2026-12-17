@@ -20,9 +20,10 @@ import { DEFAULT_ORDERS } from '../sim/types';
 import { ordersShort } from '../game/orderText';
 import { sfx, type SoundName } from '../audio/sfx';
 import {
-  battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, placements, saveProfile, saveRun, type RunState,
+  battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, saveProfile, saveRun, type RunState,
 } from '../game/run';
 import { currentWave } from '../game/waves';
+import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, RIVALS, type CampaignOutcome } from '../game/campaign';
 import { archetypeOf } from '../game/archetypes';
 
 type ProjName = (typeof PROJ_CODES)[number];
@@ -82,6 +83,7 @@ export class BattleScene extends Phaser.Scene {
   private speedBtns: Button[] = [];
   private loading!: Phaser.GameObjects.Text;
   private winGold = 0;
+  private outcome: CampaignOutcome | null = null;
 
   constructor() { super('Battle'); }
 
@@ -90,6 +92,7 @@ export class BattleScene extends Phaser.Scene {
     if (!run) { this.scene.start('Menu'); return; }
     this.run = run;
     this.res = null;
+    this.outcome = null;
     this.sprites = [];
     this.rings = [];
     this.projs = [];
@@ -105,9 +108,10 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.music('battle');
 
-    const wave = currentWave(run);
+    if (run.campaign && !run.campaign.target) { this.scene.start('Map'); return; }
+    const wave = battleWave(run, currentWave);
     drawField(this, { terrain: wave.terrain });
-    const setup: BattleSetup = { seed: battleSeed(run), sides: [placements(run), wave.squads], terrain: wave.terrain };
+    const setup: BattleSetup = { seed: battleSeed(run), sides: [battlePlacements(run), wave.squads], terrain: wave.terrain };
 
     // Alle Anzeigen und Knöpfe liegen unten; die untere Zeile sitzt auf Höhe yb.
     // Eine schmale Leiste unten: Welle, Ton, Hilfe, Zoom, Kräfte, Tempo, Überspringen
@@ -116,7 +120,7 @@ export class BattleScene extends Phaser.Scene {
     const yc = PANEL_TOP + bh / 2;
     panel(this, 6, PANEL_TOP, W - 12, bh);
     const vet = wave.squads[0]?.vet ?? 0;
-    title(this, 18, vet ? yc - 10 : yc, `Welle ${run.wave}`, M ? 24 : 20).setOrigin(0, 0.5);
+    title(this, 18, vet ? yc - 10 : yc, run.campaign ? campaignShort(run) : `Welle ${run.wave}`, M ? (run.campaign ? 19 : 24) : (run.campaign ? 16 : 20)).setOrigin(0, 0.5);
     if (vet) text(this, 18, yc + 14, `Gegner +${vet} %`, M ? 15 : 12, COLOR.bad).setOrigin(0, 0.5);
     soundButton(this, M ? 172 : 168, yc, M ? 38 : 30);
     helpButton(this, M ? 218 : 204, yc, M ? 38 : 30);
@@ -173,6 +177,13 @@ export class BattleScene extends Phaser.Scene {
   // Ergebnis sofort speichern, damit ein Neuladen eine Niederlage nicht ungeschehen macht.
   private persistOutcome(r: BattleResult) {
     const run = this.run;
+    if (run.campaign) {
+      this.outcome = applyCampaignResult(run, r);
+      this.winGold = this.outcome.gold;
+      if (this.outcome.win && !this.outcome.campaignWon) saveRun(run);
+      else { bankFame(run); clearRun(); }
+      return;
+    }
     const profile = loadProfile();
     profile.best[run.faction] = Math.max(profile.best[run.faction] ?? 0, run.wave);
     if (r.winner === 0) {
@@ -681,14 +692,28 @@ export class BattleScene extends Phaser.Scene {
     const fresh = markObjects(this);
     const PW = 680;
     const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => loadoutLongName(q.unit))).size);
-    const PH = 316 + rowCount * 34;
+    const PH = 316 + rowCount * 34 + (this.run.campaign ? 24 : 0);
     const top = H / 2 - PH / 2;
     panel(this, W / 2 - PW / 2, top, PW, PH, 0.96).setDepth(DEPTH_UI + 11);
     const t = title(this, W / 2, top + 50, win ? 'SIEG' : 'NIEDERLAGE', 54, win ? '#c9a45c' : '#b3241b').setOrigin(0.5).setDepth(D);
     t.setScale(1.4).setAlpha(0);
     this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 400, ease: 'Back.easeOut' });
     let sub: string;
-    if (win) {
+    const oc = this.outcome;
+    if (this.run.campaign && oc) {
+      const lines: string[] = [];
+      if (win) {
+        if (oc.campaignWon) lines.push(`${RIVALS[this.run.campaign.rival].name} ist gefallen. Der Feldzug ist gewonnen!`);
+        else if (oc.regionDone) lines.push(`${oc.rivalFled ? 'Der Rivale flieht in die nächste Region.' : 'Die Festung ist gefallen.'} Rast: dein Heer ist aufgefüllt.`);
+        else lines.push(`${r.survivors[0]} deiner Krieger stehen noch.`);
+        lines.push(`Beute: +${oc.gold} Gold · Ruhm +${oc.fame}${oc.lostSquads ? ` · ${oc.lostSquads} Trupp${oc.lostSquads > 1 ? 's' : ''} vernichtet` : ''}`);
+        if (oc.promoted.length) lines.push(`Aufgestiegen: ${oc.promoted.slice(0, 3).join(', ')}${oc.promoted.length > 3 ? ' …' : ''}`);
+      } else {
+        lines.push(oc.leaderFell ? 'Dein Anführer ist gefallen. Der Feldzug ist verloren.' : 'Dein Heer wurde geschlagen. Der Feldzug ist verloren.');
+        lines.push(`Ruhm dieses Feldzugs: ${this.run.campaign.fame}`);
+      }
+      sub = lines.join('\n');
+    } else if (win) {
       sub = `${r.survivors[0]} deiner Krieger stehen noch.${r.timeout ? ' Der Feind zieht sich zurück.' : ''}\nBeute: +${this.winGold} Gold. Dein ganzes Heer sammelt sich wieder.`;
     } else if (r.winner === -1) {
       sub = 'Beide Heere sind gefallen. Dein Feldzug endet in Asche.';
@@ -711,7 +736,7 @@ export class BattleScene extends Phaser.Scene {
     };
     const mine = agg(0);
     const foes = agg(1);
-    const y0 = top + 152;
+    const y0 = top + 152 + (this.run.campaign ? 24 : 0);
     const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
     const head = ['Truppe', 'Verluste', 'Schaden', 'Erlitten', 'Getötet'];
     head.forEach((h, i) => text(this, cols[i], y0, h, 13, COLOR.gold, { fontFamily: 'Cinzel, serif', fontStyle: '700' })
@@ -744,7 +769,13 @@ export class BattleScene extends Phaser.Scene {
     }
     text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 }).setOrigin(0.5, 0).setDepth(D);
 
-    const b = button(this, W / 2, top + PH - 40, 240, 46, win ? 'Ins Feldlager' : 'Weiter', () => {
+    const camp = this.run.campaign;
+    const b = button(this, W / 2, top + PH - 40, 240, 46, camp ? (win && !this.outcome?.campaignWon ? 'Zur Karte' : 'Weiter') : win ? 'Ins Feldlager' : 'Weiter', () => {
+      if (camp) {
+        if (win && !this.outcome?.campaignWon) fadeTo(this, 'Map');
+        else fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction, campaign: { won: !!this.outcome?.campaignWon, fame: camp.fame, battles: camp.battleNo, region: camp.region } });
+        return;
+      }
       if (!win) fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction });
       else fadeTo(this, 'Deploy');
     }, { primary: true, size: 19 });

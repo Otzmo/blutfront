@@ -27,6 +27,14 @@ export interface SquadPlacement {
   groupOrders?: GroupOrders;
   /** Leibwache: Kennung des Trupps, den dieser Trupp schützt. */
   guard?: number;
+  /** Kampagne: Leben je lebender Figur in Promille (fehlt: volle Stärke). Nur so viele Figuren treten an. */
+  hp?: number[];
+  /** Zusätzliche Rüstung (Anführer-Bonus). */
+  armorAdd?: number;
+  /** Zusätzlicher Schaden in Prozent (nur Schaden, nicht Leben). */
+  dmgPct?: number;
+  /** Anführer: 'hold' = fällt der Trupp ganz, verliert seine Seite; 'flee' = sinkt sein Leben auf die Hälfte, flieht er und seine Seite verliert. */
+  leader?: 'hold' | 'flee';
 }
 
 /** Verhalten eines Verbands; beliebig kombinierbar. In jedem Verband enden Warten und Hinterhalt für alle, sobald einer kämpft. */
@@ -102,6 +110,10 @@ export interface SquadStats {
   groupOrders?: GroupOrders;
   /** Index (in squads) des geschützten Trupps. */
   guards?: number;
+  /** Kennung aus der Aufstellung. */
+  id?: number;
+  /** Leben je Figur am Ende in Promille (0 = gefallen), in Reihenfolge der angetretenen Figuren. */
+  endHp?: number[];
 }
 
 export interface BattleResult {
@@ -113,5 +125,7 @@ export interface BattleResult {
   events: Int32Array;
   survivors: [number, number];
   squads: SquadStats[];
+  /** Grund für das Ende, wenn ein Anführer entschied: 'fallen' = Anführer gefallen, 'fled' = Anführer geflohen. */
+  leaderEnd?: { side: Side; how: 'fallen' | 'fled' };
   checksum: number;
 }

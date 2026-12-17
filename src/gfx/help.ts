@@ -14,7 +14,7 @@ const PAGES: Page[] = [
   {
     name: 'Ablauf',
     body: () => [
-      'Blutfront ist ein endloser Feldzug. Jede Welle läuft gleich ab:',
+      'Wellen-Modus: ein endloser Feldzug. Jede Welle läuft gleich ab (die Kampagne hat eine eigene Seite):',
       '',
       '1. Feldlager: Du siehst die nächste feindliche Welle schon vorher. Wirb mit Gold Trupps an, rüste sie aus, gib ihnen Befehle und stelle sie in deinen drei Reihen auf.',
       '2. Schlacht: Die Einheiten kämpfen selbstständig. Du kannst nur zuschauen, die Geschwindigkeit ändern und Trupps anklicken.',
@@ -23,6 +23,19 @@ const PAGES: Page[] = [
       '',
       'Gold: Umrüsten und Entlassen erstatten immer den vollen Preis. Probiere also ruhig herum.',
       'Der Gegner bekommt jede Welle mehr Gold. Hat er mehr, als er für 36 Trupps ausgeben kann, werden seine Trupps zu Veteranen mit mehr Leben und Schaden.',
+    ].join('\n'),
+  },
+  {
+    name: 'Kampagne',
+    body: () => [
+      'Die Kampagne ist ein Feldzug durch drei Regionen: Grenzmark, Schwarzmoor und Aschberge. Jeder Lauf erzeugt neue Wege. Wer verliert, fängt von vorn an.',
+      '',
+      'Start: Du wählst deinen Anführer und deinen Rivalen. Beide geben zwei Boni für bestimmte Archetypen. Die Boni des Rivalen gelten nur in seinen Bossschlachten. Er kauft aber den ganzen Lauf über bevorzugt seine Archetypen.',
+      'Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.',
+      'Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren. Gib ihm eine Leibwache.',
+      'Heer: Nur Archetypen, höchstens 12 Trupps. Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.',
+      'Veteranen: Nach 2 überlebten Schlachten wird ein Trupp Veteran (+10 % Leben und Schaden), nach 5 Elite (+20 %). Winkel über dem Trupp zeigen den Rang.',
+      'Ruhm: Siege bringen Ruhm, auch wenn der Lauf später verloren geht. Mit Ruhm werden später Banner freigeschaltet.',
     ].join('\n'),
   },
   {
@@ -112,7 +125,7 @@ export function openHelp(scene: Phaser.Scene, start = 0) {
   const PW = M ? W - 16 : 900;
   const PH = M ? H - 12 : 600;
   const FS = M ? 22 : 16;
-  const TW = M ? 196 : 134;
+  const TW = Math.min(M ? 196 : 134, Math.floor((PW - 48) / PAGES.length) - 6);
   const x0 = (W - PW) / 2;
   const y0 = (H - PH) / 2;
   add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);

@@ -1,9 +1,9 @@
 // Spielstand eines Feldzugs: Gold, Trupps mit Ausrüstung, aktuelle Welle.
 import { hashInts, randomSeed } from '../sim/rng';
-import { archetypeCost, type ArchetypeDef } from './archetypes';
-import { DEFAULT_GROUP, DEFAULT_ORDERS, GRID, MAX_GROUPS, PLAYER_ROWS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
+import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
+import { DEFAULT_GROUP, DEFAULT_ORDERS, GRID, MAX_GROUPS, MAX_SQUADS, PLAYER_ROWS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
 import {
-  BASES, defaultLoadout, fitExtras, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund,
+  BASES, defaultLoadout, fitExtras, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund, unitDef,
   type BaseType, type Faction, type Loadout,
 } from '../sim/units';
 
@@ -25,7 +25,51 @@ export interface Squad {
   guard?: number;
   /** Bezahlter Preis, wenn er vom Ausrüstungspreis abweicht (Archetypen mit Auf- oder Abschlag). */
   paid?: number;
+  /** Kampagne: Leben je lebender Figur in Promille (fehlt: volle Stärke). */
+  hp?: number[];
+  /** Kampagne: überlebte Schlachten (Veteranenrang). */
+  xp?: number;
+  /** Kampagne: der eigene Anführer (darf nicht fallen, kann nicht entlassen werden). */
+  leader?: boolean;
 }
+
+// ---------- Kampagne (Typen; Regeln in campaign.ts) ----------
+export type LeaderId = 'ulrich' | 'mechthild' | 'anselm';
+export type RivalId = 'murgash' | 'vrakka' | 'dhurok';
+export type NodeType = 'schlacht' | 'schwer' | 'dorf' | 'lager' | 'schmiede' | 'boss';
+export interface MapNode {
+  t: NodeType;
+  /** Verbindungen zu Orten der nächsten Stufe (Indizes). */
+  links: number[];
+  /** Stärkefaktor des Gegners in Prozent (nur Schlachten). */
+  str?: number;
+}
+export interface CampaignState {
+  leader: LeaderId;
+  rival: RivalId;
+  /** Je Region: Stufen 0–5 und Stufe 6 = Boss. */
+  map: MapNode[][][];
+  region: number;
+  /** Aktuelle Stufe (-1 = am Eingang der Region) und Ort. */
+  stage: number;
+  node: number;
+  /** Gegangener Weg: [Region, Stufe, Ort]. */
+  path: [number, number, number][];
+  /** Gewählte Schlacht, die gerade geschlagen wird. */
+  target?: [number, number];
+  /** Anzahl geschlagener Schlachten im Lauf. */
+  battleNo: number;
+  /** Dorf besucht: nächstes Anwerben billiger. */
+  discount?: boolean;
+  /** In diesem Lauf verdienter Ruhm. */
+  fame: number;
+  /** Kampagne gewonnen. */
+  won?: boolean;
+}
+
+export const CAMPAIGN_MAX_SQUADS = 12;
+export const CAMPAIGN_DISCOUNT_PCT = 25;
+export const CAMPAIGN_SELL_PCT = 50;
 
 /** Wert eines Trupps: was er gekostet hat. */
 export function squadValue(sq: Squad): number {
@@ -48,6 +92,25 @@ export interface RunState {
   groups?: Record<string, GroupOrders>;
   /** Archetypen-Modus: beide Seiten nur mit festen Trupps, kein freies Ausrüsten. */
   archetypes?: boolean;
+  /** Kampagne statt Wellen-Modus. */
+  campaign?: CampaignState;
+}
+
+/** Höchstzahl der Trupps im Heer. */
+export function maxSquads(run: RunState): number {
+  return run.campaign ? CAMPAIGN_MAX_SQUADS : MAX_SQUADS;
+}
+
+/** Anwerbepreis eines Archetyps (Kampagne: Dorf-Rabatt). */
+export function recruitPrice(run: RunState, a: ArchetypeDef): number {
+  const c = archetypeCost(a);
+  return run.campaign?.discount ? Math.floor((c * (100 - CAMPAIGN_DISCOUNT_PCT)) / 100) : c;
+}
+
+/** Anteil lebender Kraft eines Trupps in Promille (Kampagne). */
+export function strengthPermille(sq: Squad, size: number): number {
+  if (!sq.hp) return 1000;
+  return Math.floor(sq.hp.reduce((a, b) => a + b, 0) / Math.max(1, size));
 }
 
 export function newRun(faction: Faction, archetypes = false): RunState {
@@ -80,8 +143,8 @@ export function recruit(run: RunState, base: BaseType): Squad | null {
 
 /** Archetyp anwerben: feste Ausrüstung und Grundbefehle. */
 export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
-  const cost = archetypeCost(a);
-  if (run.gold < cost) return null;
+  const cost = recruitPrice(run, a);
+  if (run.gold < cost || run.squads.length >= maxSquads(run)) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null };
   if (cost !== loadoutCost(a.unit)) sq.paid = cost;
@@ -90,13 +153,20 @@ export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
   return sq;
 }
 
+/** Preis für „Nochmal“: in der Kampagne der Anwerbepreis des Archetyps. */
+export function duplicatePrice(run: RunState, src: Squad): number {
+  if (run.campaign) { const a = archetypeOf(src.unit); if (a) return recruitPrice(run, a); }
+  return squadValue(src);
+}
+
 /** Trupp mit gleicher Ausrüstung und gleichen Befehlen nochmal anwerben. */
 export function duplicate(run: RunState, src: Squad): Squad | null {
-  const cost = squadValue(src);
-  if (run.gold < cost) return null;
+  const cost = duplicatePrice(run, src);
+  if (run.gold < cost || run.squads.length >= maxSquads(run)) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...src.unit }, cx: null, cy: null };
-  if (src.paid !== undefined) sq.paid = src.paid;
+  if (run.campaign) { if (cost !== loadoutCost(src.unit)) sq.paid = cost; }
+  else if (src.paid !== undefined) sq.paid = src.paid;
   if (src.orders) sq.orders = { ...src.orders };
   if (src.group) sq.group = src.group;
   run.squads.push(sq);
@@ -130,19 +200,34 @@ export function changeLoadout(run: RunState, sq: Squad, change: Partial<Loadout>
 
 /** Alle Trupps entlassen; gibt das erstattete Gold zurück. */
 export function dismissAll(run: RunState): number {
-  const gold = run.squads.reduce((sum, q) => sum + dismissValue(q), 0);
+  const gone = run.squads.filter((q) => !q.leader);
+  const gold = gone.reduce((sum, q) => sum + dismissValue(q, run), 0);
   run.gold += gold;
-  run.squads = [];
+  run.squads = run.squads.filter((q) => q.leader);
+  for (const q of run.squads) delete q.guard;
+  for (const q of run.squads) delete q.group;
   run.groups = {};
   return gold;
 }
 
-export function dismissValue(sq: Squad): number {
+/** Erstattung beim Entlassen: Wellen-Modus voll, Kampagne die Hälfte der lebenden Kraft. */
+export function dismissValue(sq: Squad, run?: RunState): number {
+  if (sq.leader) return 0;
+  if (run?.campaign) {
+    const size = sq.hp ? Math.max(sq.hp.length, 1) : 1;
+    const full = sq.hp ? Math.floor((squadValue(sq) * strengthPermille(sq, squadSizeOf(sq, size))) / 1000) : squadValue(sq);
+    return Math.floor((full * CAMPAIGN_SELL_PCT) / 100);
+  }
   return refund(squadValue(sq));
 }
 
+function squadSizeOf(sq: Squad, fallback: number): number {
+  try { return unitDef(sq.unit).squadSize; } catch { return fallback; }
+}
+
 export function dismiss(run: RunState, sq: Squad) {
-  run.gold += dismissValue(sq);
+  if (sq.leader) return;
+  run.gold += dismissValue(sq, run);
   run.squads = run.squads.filter((s) => s.id !== sq.id);
   for (const q of run.squads) if (q.guard === sq.id) delete q.guard;
   cleanGroups(run);
@@ -250,22 +335,37 @@ export function baseCost(base: BaseType): number {
 export { BASES };
 
 // ---------- Speichern ----------
-const RUN_KEY = 'blutfront.run.v2';
+export type GameMode = 'wellen' | 'kampagne';
+const MODE_KEY = 'blutfront.mode';
+const RUN_KEYS: Record<GameMode, string> = { wellen: 'blutfront.run.v2', kampagne: 'blutfront.campaign.v1' };
+let mode: GameMode = (() => { try { return localStorage.getItem(MODE_KEY) === 'kampagne' ? 'kampagne' : 'wellen'; } catch { return 'wellen'; } })();
+
+/** Aktiver Modus: bestimmt, welcher Spielstand geladen und gespeichert wird. */
+export function setMode(m: GameMode) {
+  mode = m;
+  try { localStorage.setItem(MODE_KEY, m); } catch { /* egal */ }
+}
+export function getMode(): GameMode { return mode; }
+const runKey = () => RUN_KEYS[mode];
 const PROFILE_KEY = 'blutfront.profile.v2';
 
 export interface Profile {
   /** Höchste erreichte Welle je Fraktion. */
   best: Record<Faction, number>;
   campaigns: number;
+  /** Ruhm aus der Kampagne je Fraktion. */
+  fame?: Record<Faction, number>;
+  /** Gewonnene Kampagnen je Fraktion. */
+  wins?: Record<Faction, number>;
 }
 
 export function saveRun(run: RunState) {
-  try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch { /* Speicher voll oder gesperrt */ }
+  try { localStorage.setItem(runKey(), JSON.stringify(run)); } catch { /* Speicher voll oder gesperrt */ }
 }
 
 export function loadRun(): RunState | null {
   try {
-    const raw = localStorage.getItem(RUN_KEY);
+    const raw = localStorage.getItem(runKey());
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
     if (run.version !== 2) return null;
@@ -288,10 +388,17 @@ export function loadRun(): RunState | null {
   }
 }
 
+/** Spielstand eines bestimmten Modus lesen, ohne den aktiven Modus zu wechseln. */
+export function peekRun(m: GameMode): RunState | null {
+  const prev = mode;
+  mode = m;
+  try { return loadRun(); } finally { mode = prev; }
+}
+
 export function clearRun() {
   try {
-    localStorage.removeItem(RUN_KEY);
-    localStorage.removeItem('blutfront.run.v1');
+    localStorage.removeItem(runKey());
+    if (mode === 'wellen') localStorage.removeItem('blutfront.run.v1');
   } catch { /* egal */ }
 }
 
@@ -301,7 +408,7 @@ export function loadProfile(): Profile {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (raw) {
       const p = JSON.parse(raw) as Partial<Profile>;
-      return { best: { ...empty.best, ...(p.best ?? {}) }, campaigns: p.campaigns ?? 0 };
+      return { ...p, best: { ...empty.best, ...(p.best ?? {}) }, campaigns: p.campaigns ?? 0 };
     }
   } catch { /* egal */ }
   return empty;

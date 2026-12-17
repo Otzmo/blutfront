@@ -154,22 +154,37 @@ function enemyGroups(rng: Rng, squads: SquadPlacement[], wave: number): SquadPla
   return squads;
 }
 
-export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[], onlyArchetypes = false): Wave {
-  const rng = new Rng(hashInts(seed, wave, 0x3a7e));
+/** Vorgaben für Kampagnenschlachten. */
+export interface WaveOpts {
+  budget?: number;
+  maxSquads?: number;
+  /** Gewicht je Archetyp-Ausrüstung in Prozent (bevorzugte Archetypen des Rivalen). */
+  weight?: (l: Loadout) => number;
+  /** Preis je Ausrüstung (z. B. Rabatt des Rivalen). */
+  price?: (l: Loadout) => number;
+  terrainKinds?: TerrainId[];
+  /** Kein Veteranenbonus aus übrigem Gold. */
+  noVet?: boolean;
+  /** Zufalls-Schlüssel, damit verschiedene Schlachten gleicher Stufe verschieden ausfallen. */
+  salt?: number;
+}
+
+export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[], onlyArchetypes = false, opts: WaveOpts = {}): Wave {
+  const rng = new Rng(opts.salt !== undefined ? hashInts(seed, wave, 0x3a7e, opts.salt) : hashInts(seed, wave, 0x3a7e));
   const archetypes: Archetype[] = wave <= 2 ? ['horde', 'schuetzen', 'gemischt'] : ['horde', 'schuetzen', 'sturm', 'gemischt', 'geschuetz'];
   const arch = rng.pick(archetypes);
   const weights = ARCHETYPE_WEIGHTS[arch];
-  const budget = enemyBudget(wave);
+  const budget = opts.budget ?? enemyBudget(wave);
   // Mit steigender Welle wird die Ausrüstung im Schnitt teurer; bei viel Gold sowieso.
-  const targetCost = Math.min(280, Math.max(70 + wave * 9, Math.floor(budget / MAX_SQUADS)));
+  const maxSquads = opts.maxSquads ?? MAX_SQUADS;
+  const targetCost = Math.min(280, Math.max(70 + wave * 9, Math.floor(budget / maxSquads)));
   const maxMachines = wave < 3 ? 0 : 1 + Math.floor(wave / 5);
-  const maxSquads = MAX_SQUADS;
   // Ab Welle 3 stellt sich der Gegner auf das zuletzt gesichtete Heer ein, später immer stärker.
   const sc = wave >= 3 ? scout(scouted) : null;
   const counterPct = Math.min(100, (wave - 2) * 20);
 
-  const terrain = generateTerrain(seed, wave);
-  const price = onlyArchetypes ? archetypePrice : loadoutCost;
+  const terrain = generateTerrain(opts.salt !== undefined ? hashInts(seed, opts.salt) : seed, wave, opts.terrainKinds);
+  const price = opts.price ?? (onlyArchetypes ? archetypePrice : loadoutCost);
   const chosen: Loadout[] = [];
   let left = budget;
   let machines = 0;
@@ -185,7 +200,7 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
     const w = avail.map((l) => {
       const c = price(l);
       const near = Math.max(4, 100 - Math.abs(c - targetCost));
-      const base = weights[unitDef(l).role] * near;
+      const base = Math.floor((weights[unitDef(l).role] * near * (opts.weight ? opts.weight(l) : 100)) / 100);
       return sc ? Math.floor((base * (100 * (100 - counterPct) + counterWeight(l, sc) * counterPct)) / 10000) : base;
     });
     const pick = rng.weighted(avail, w);
@@ -196,7 +211,7 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
 
   // Übriges Gold (Heer voll) macht die Gegner zu Veteranen: mehr Leben und Schaden.
   const spent = budget - left;
-  const vet = chosen.length >= maxSquads && spent > 0 ? Math.min(400, Math.floor((left * 100) / spent)) : 0;
+  const vet = !opts.noVet && chosen.length >= maxSquads && spent > 0 ? Math.min(400, Math.floor((left * 100) / spent)) : 0;
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
