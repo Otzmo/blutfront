@@ -1,7 +1,7 @@
-# Kampagne – Konzept (Stand: in Arbeit)
+# Kampagne – Konzept (umgesetzt)
 
 Roguelike-Kampagne neben dem bisherigen Modus, der künftig **Wellen-Modus** heißt.
-Zahlen und Balancing erst, wenn der Nutzer es sagt (alle Werte hier sind Richtwerte).
+Umgesetzt (Etappen 1–4). Die Zahlen unten sind nach dem Balancing mit dem Kampagnen-Bot eingestellt; alle Stellschrauben stehen in `BAL` in `src/game/campaign.ts`.
 
 ## Grundregeln
 - Zuerst die **Menschen-Kampagne**; die Ork-Kampagne folgt (Menschen-Anführer werden dort Rivalen).
@@ -33,9 +33,9 @@ Der Rivale ist Boss jedes Kapitels, flieht zweimal, fällt im Finale. Er kauft b
 
 | Rivale (Ork) | Bonus 1 | Bonus 2 |
 |---|---|---|
-| Murgash der Schädelsammler | Schädelspalter +15 % Schaden | Steinwerfer −20 % Preis |
-| Vrakka Wolfsmutter | Wolfshetzer +15 % Tempo | Wolfsschützen +1 Feld Reichweite |
-| Dhurok Steinrufer | Felsschleuder +25 % Flächenradius | Eisenhaut +15 % Leben |
+| Murgash der Schädelsammler | Schädelspalter +15 % Schaden | Steinwerfer −15 % Preis |
+| Vrakka Wolfsmutter | Wolfshetzer +15 % Tempo und +15 % Leben | Wolfsschützen +1 Feld Reichweite |
+| Dhurok Steinrufer | Felsschleuder +25 % Flächenradius | Eisenhaut +25 % Leben |
 
 ## Weltkarte
 - Eine Karte West → Ost: **Grenzmark** (Wald) → **Schwarzmoor** (Sumpf) → **Aschberge** (Hügel, Ruinen; Orkland).
@@ -59,25 +59,33 @@ Der Rivale ist Boss jedes Kapitels, flieht zweimal, fällt im Finale. Er kauft b
 | Reiter | Schlamm | Reiter −30 % Tempo, kein Anlauf |
 | Reiter | Glatteis | Reiter ohne Anlauf, Lanze/Säbel −15 % |
 
-Grenzmark: meist klar, Glutsommer, Regen. Schwarzmoor: Regen, Nebel, Schlamm. Aschberge: Nacht, Frost, Glatteis.
+Grenzmark (30 % der Schlachten): Regen, Nebel, Nacht, Frost, Glatteis. Schwarzmoor (60 %): Regen, Nebel, Schlamm, Nacht. Aschberge (70 %): Glutsommer, Nacht, Nebel, Frost, Glatteis. Schwere Schlachten immer.
 Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 
 ## Banner
 - **Jedes Banner nur einmal** (keine Doppelten). Ein Trupp trägt ein Banner (höchstens eins je Trupp), höchstens **3** Banner getragen; weitere kann man **verkaufen** (Hälfte).
-- Wirkung im Umkreis (z. B. 2 Felder) auf eigene Trupps; Fahne und Kreis sichtbar.
+- Wirkung im Umkreis von 2 Feldern um den Träger (Mitte zu Mitte 3,5 Felder) auf eigene Trupps; Fahne und Kreis sichtbar.
 - Träger vernichtet: Banner fällt **nur für diese Schlacht**.
 - Auch der Rivale trägt in Bossschlachten ein Banner.
 
 | Banner | Wirkung im Umkreis |
 |---|---|
-| Wolkenschild | −20 % Fernkampfschaden |
-| Eiserne Linie | +1 Rüstung |
-| Pfahlwall | +25 % Schaden gegen Reiter |
-| Falkenauge | Schützen +1 Feld Reichweite |
-| Sturmbanner | +15 % Tempo |
-| Blutbanner | +10 % Schaden |
-| Rabenbanner | Feinde im Umkreis −10 % Schaden |
+| Wolkenschild | −35 % Fernkampfschaden |
+| Eiserne Linie | +2 Rüstung |
+| Pfahlwall | +75 % Schaden gegen Reiter |
+| Falkenauge | Schützen +1,5 Felder Reichweite, +10 % Fernkampfschaden |
+| Sturmbanner | +20 % Tempo, +15 % Ansturmschaden |
+| Blutbanner | +20 % Schaden |
+| Rabenbanner | Feinde im Umkreis −30 % Schaden |
 | Wetterfahne | Bedingungen wirken nicht im Umkreis |
+| Kriegstrommel | greifen 20 % schneller an |
+| Schreckensbanner | Feinde im Umkreis −30 % Tempo, greifen 15 % langsamer an |
+| Ahnenbanner | wie ein Rang höher (+10 % Schaden, −10 % erlittener Schaden); Elite +15 % Schaden |
+| Ansturmstandarte | +75 % Ansturmschaden, +10 % Tempo |
+| Banner der Rache | fällt ein Trupp im Umkreis: +35 % Schaden für alle im Umkreis bis Schlachtende |
+| Feldscherbanner | heilt 5 % Leben je Sekunde |
+
+Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
 
 ## Ruhm und Freischaltungen
 - Ruhm nach jedem Lauf, auch bei Niederlage: für Schlachten, schwere Schlachten, Bosse, Feldzugssieg (Mengen erst beim Balancing).
@@ -121,7 +129,7 @@ Neue Technik: Anführer-Figuren (Rivale mit Fluchtregel), Verstärkung während 
 - Je **ein Spielstand** für Kampagne und Wellen-Modus, unabhängig voneinander.
 - Ein Kampagnenlauf kann **aufgegeben** werden (zählt als Niederlage, Ruhm gibt es trotzdem).
 
-## Zahlen (Startwerte, Balancing später)
+## Zahlen (nach Balancing)
 Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 
 **Heer und Gold**
@@ -129,25 +137,25 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 |---|---|
 | Startgold | 600 (Anführer-Trupp kostenlos dazu) |
 | Höchstzahl Trupps | 12 (inkl. Anführer) |
-| Gold: Schlacht | 200 |
+| Gold: Schlacht | 250 |
 | Gold: schwere Schlacht | 250 + Banner (Pool leer: 400) |
 | Gold: Bossschlacht (Kap. 1/2) | 450 + Wahl aus zwei Bannern |
 | Dorf | alle Archetypen −25 % beim nächsten Anwerben |
-| Auffüllen/Heilen | 60 % des Truppenpreises × fehlender Anteil (Leben) |
+| Auffüllen/Heilen | 40 % des Truppenpreises × fehlender Anteil (Leben) |
 | Feldlager, Rast | Auffüllen und Heilen kostenlos |
 | Schmiede | ein Trupp +1 Veteranenrang |
 | Verkaufen (Trupp, Banner) | 50 % (Trupp: nach lebendem Anteil) |
 
 **Anführer**
-- Anführer-Trupp hat von Anfang an Elite-Werte (+20 % Leben und Schaden), kann nicht entlassen werden. Gilt auch für den Rivalen.
+- Anführer-Trupp hat von Anfang an Elite-Werte (+20 % Leben und Schaden) und dazu +40 % Leben (Garde), kann nicht entlassen werden, startet mit „Stellung halten“. Elite-Werte gelten auch für den Rivalen.
 - Rivale flieht in Kapitel 1/2 bei 50 % Leben seines Trupps.
 
 **Veteranen**: Veteran nach 2 überlebten Schlachten (+10 % Leben/Schaden), Elite nach 5 (+20 %).
 
 **Gegner**
-- Gegnergold = (450 + 170 × Nummer der Schlacht im Lauf) × Faktor.
-- Faktor: Schlacht 0,9 / 1,0 / 1,1 (1 / 1 / 2 Totenköpfe), schwere Schlacht 1,3 (3 Totenköpfe), Boss 1,5 (Kap. 3: 1,8).
-- Höchstens 12 Trupps (Boss Kap. 3: 16).
+- Gegnergold = (350 + 75 × Nummer der Schlacht im Lauf) × Faktor.
+- Faktor: Schlacht 0,9 / 1,0 / 1,1 (1 / 1 / 2 Totenköpfe), schwere Schlacht 1,3 (3 Totenköpfe), Boss 1,3 / 1,4 / 1,45 (Kap. 1/2/3).
+- Höchstens 12 Trupps (Boss Kap. 1/2: 10, Kap. 3: 12).
 - Boss Kap. 1: 30 % des Gegnergolds kommen als Verstärkung nach 20 s.
 - Schwere Schlacht: 1 Gegnerbanner, Boss: Rivalenbanner.
 
@@ -158,6 +166,8 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 
 **Banner**: Umkreis 2 Felder, Werte wie in der Banner-Tabelle.
 
+**Messung** (Bot: kauft vor jeder Schlacht 4 zufällige Heere, nimmt das beste; je Paarung 16 Läufe): Feldzugssiege je nach Paarung 15–75 %, im Mittel rund 45 %; die meisten Läufe erreichen Kapitel 3. Ein Mensch, der Konter baut und Befehle gibt, sollte besser abschneiden.
+
 **Ruhm**
 | Wofür | Ruhm |
 |---|---|
@@ -167,12 +177,8 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 | Feldzug gewonnen | 10 |
 | Banner freischalten | 8 (Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild), sonst 12 |
 
-## Umsetzung in Etappen
-1. **Ein Anführer gegen einen Rivalen** (Vorschlag: Bruder Anselm gegen Murgash): Weltkarte mit 3 Regionen, Orte, Verluste, Veteranen, Anführer-Trupps, Bossschlachten, Spielstand, Aufgeben, Menü „Wellen-Modus“/„Kampagne“.
+## Umsetzung in Etappen (alle erledigt)
+1. Ein Anführer gegen einen Rivalen: Weltkarte mit 3 Regionen, Orte, Verluste, Veteranen, Anführer-Trupps, Bossschlachten, Spielstand, Aufgeben, Menü „Wellen-Modus“/„Kampagne“.
 2. Übrige Anführer und Rivalen.
-3. Bedingungen, Banner, Ruhmeshalle.
-4. Ork-Kampagne.
-
-## Noch offen
-- Darstellung im Detail: Anführer-/Rivalenwahl, Weltkarte, Ruhmeshalle, Zwischenszenen und Texte, Endbildschirm mit Ruhm, Hilfe
-- Ork-Kampagne: Richtung der Karte, Regionen, Bossorte
+3. Bedingungen, Banner, Ruhmeshalle, Sonderregeln der Festungen (Verstärkung, Fluss mit Furten, Palisade).
+4. Ork-Kampagne (Aschberge → Schwarzmoor → Grenzmark).

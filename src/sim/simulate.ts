@@ -361,7 +361,7 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   const computeMods = () => {
     for (let q = 0; q < nSq; q++) {
-      mDmg[q] = racheOn[q] ? 15 : 0; mDmgR[q] = 0; mDmgM[q] = 0; mTaken[q] = 100; mRTaken[q] = 100; mArmor[q] = 0;
+      mDmg[q] = racheOn[q] ? 35 : 0; mDmgR[q] = 0; mDmgM[q] = 0; mTaken[q] = 100; mRTaken[q] = 100; mArmor[q] = 0;
       mSpeed[q] = 100; mRange[q] = 0; mRangeCap[q] = 0; mCd[q] = 100; mCharge[q] = 0; mVsR[q] = 0;
       mNoCharge[q] = 0; mHeal[q] = 0; noCond[q] = 0;
     }
@@ -371,21 +371,21 @@ export function simulate(setup: BattleSetup): BattleResult {
       for (let q = 0; q < nSq; q++) {
         if (!sqCnt[q] || !near(q, c)) continue;
         if (sqSide[q] !== sqSide[c]) {
-          if (b === BN_RABE) mDmg[q] -= 10;
-          else if (b === BN_SCHRECK) mSpeed[q] -= 10;
+          if (b === BN_RABE) mDmg[q] -= 30;
+          else if (b === BN_SCHRECK) { mSpeed[q] -= 30; mCd[q] += 15; }
           continue;
         }
         switch (b) {
-          case BN_WOLKE: mRTaken[q] -= 20; break;
-          case BN_EISEN: mArmor[q] += 1; break;
-          case BN_PFAHL: mVsR[q] += 25; break;
-          case BN_FALKE: if (sqDef[q].projectile !== 'none') mRange[q] += 1000; break;
-          case BN_STURM: mSpeed[q] += 15; break;
-          case BN_BLUT: mDmg[q] += 10; break;
+          case BN_WOLKE: mRTaken[q] -= 35; break;
+          case BN_EISEN: mArmor[q] += 2; break;
+          case BN_PFAHL: mVsR[q] += 75; break;
+          case BN_FALKE: if (sqDef[q].projectile !== 'none') { mRange[q] += 1500; mDmgR[q] += 10; } break;
+          case BN_STURM: mSpeed[q] += 20; mCharge[q] += 15; break;
+          case BN_BLUT: mDmg[q] += 20; break;
           case BN_WETTER: noCond[q] = 1; break;
-          case BN_TROMMEL: mCd[q] -= 10; break;
+          case BN_TROMMEL: mCd[q] -= 20; break;
           case BN_AHNEN: if (sqVet[q] >= 20) mDmg[q] += 15; else { mDmg[q] += 10; mTaken[q] -= 9; } break;
-          case BN_ANSTURM: mCharge[q] += 25; break;
+          case BN_ANSTURM: mCharge[q] += 75; mSpeed[q] += 10; break;
           case BN_FELDSCHER: mHeal[q] = 1; break;
           default: break;
         }
@@ -627,7 +627,7 @@ export function simulate(setup: BattleSetup): BattleResult {
     computeMods();
     if (t % 20 === 0) {
       for (let i = 0; i < n; i++) {
-        if (alive[i] && mHeal[squadOf[i]] && hps[i] < maxHps[i]) hps[i] = Math.min(maxHps[i], hps[i] + Math.max(1, idiv(maxHps[i] * 15, 1000)));
+        if (alive[i] && mHeal[squadOf[i]] && hps[i] < maxHps[i]) hps[i] = Math.min(maxHps[i], hps[i] + Math.max(1, idiv(maxHps[i] * 50, 1000)));
       }
     }
 

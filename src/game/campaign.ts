@@ -3,7 +3,7 @@
 import { hashInts, randomSeed, Rng } from '../sim/rng';
 import { BANNER_IDS, BANNERS, CONDITION_IDS, type BannerId, type ConditionId } from '../sim/effects';
 import { addPalisade, addRiver, T_FOREST, T_HILL, T_RUINS, T_SWAMP, type TerrainId } from '../sim/terrain';
-import { ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from '../sim/types';
+import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from '../sim/types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from '../sim/units';
 import { archetypeCost, archetypeOf, ARCHETYPES, type ArchetypeDef } from './archetypes';
 import {
@@ -12,16 +12,34 @@ import {
 } from './run';
 import { generateWave, type Wave } from './waves';
 
-// ---------- Zahlen (Startwerte, Balancing später) ----------
-export const CAMPAIGN_START_GOLD = 600;
-export const GOLD_BATTLE = 200;
-export const GOLD_HARD = 400; // ohne freie Banner
-export const GOLD_HARD_BANNER = 250;
+// ---------- Zahlen ----------
+/** Alle Stellschrauben der Kampagne an einer Stelle (Balancing). */
+export const BAL = {
+  startGold: 600,
+  goldBattle: 250,
+  goldHard: 400,
+  goldHardBanner: 250,
+  goldBoss: 450,
+  healPct: 40,
+  enemyBase: 350,
+  enemyPer: 75,
+  hardStr: 130,
+  bossStr: [130, 140, 145],
+  /** Zusätzliches Leben des Anführer-Trupps in Prozent (seine Garde). */
+  leaderHp: 40,
+  /** Höchstzahl gegnerischer Trupps (normal, Boss Region 1/2, Boss Region 3). */
+  enemyMax: 12,
+  bossMax: [10, 10, 12],
+};
+export const CAMPAIGN_START_GOLD = BAL.startGold;
+export const GOLD_BATTLE = BAL.goldBattle;
+export const GOLD_HARD = BAL.goldHard; // ohne freie Banner
+export const GOLD_HARD_BANNER = BAL.goldHardBanner;
 /** Wert eines Banners; Verkauf bringt die Hälfte. */
 export const BANNER_VALUE = 200;
 export const MAX_CARRIED = 3;
-export const GOLD_BOSS = 450;
-export const HEAL_PCT = 60;
+export const GOLD_BOSS = BAL.goldBoss;
+export const HEAL_PCT = BAL.healPct;
 export const STAGES = 6;
 export const BOSS_STAGE = STAGES;
 const FAME = { schlacht: 1, schwer: 2, boss: 5, sieg: 10 };
@@ -92,14 +110,14 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     desc: 'Trägt die Schädel besiegter Hauptleute am Gürtel. Kommt mit vielen, billigen Kriegern.', weather: 'nebel', banner: 'blutbanner',
     bonuses: [
       { arch: 'schlaechter', text: 'Schädelspalter +15 % Schaden', dmgPct: 15 },
-      { arch: 'plaenkler', text: 'Steinwerfer kosten 20 % weniger', pricePct: 20 },
+      { arch: 'plaenkler', text: 'Steinwerfer kosten 15 % weniger', pricePct: 15 },
     ],
   },
   vrakka: {
     id: 'vrakka', faction: 'orks', name: 'Vrakka Wolfsmutter', arch: 'jaeger', style: 'Wolfsreiter',
     desc: 'Ihre Wolfsrudel umgehen jede Linie.', weather: 'frost', banner: 'sturmbanner',
     bonuses: [
-      { arch: 'jaeger', text: 'Wolfshetzer +15 % Tempo', speedPct: 15 },
+      { arch: 'jaeger', text: 'Wolfshetzer +15 % Tempo und +15 % Leben', speedPct: 15, hpPct: 15 },
       { arch: 'reiterschuetzen', text: 'Wolfsschützen +1 Feld Reichweite', rangeAdd: 1000 },
     ],
   },
@@ -108,7 +126,7 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     desc: 'Lässt Felsen regnen, während seine Eisenhäute die Stellung halten.', weather: 'glutsommer', banner: 'wolkenschild',
     bonuses: [
       { arch: 'belagerung', text: 'Felsschleuder +25 % Flächenradius', splashPct: 25 },
-      { arch: 'schildwall', text: 'Eisenhaut +15 % Leben', hpPct: 15 },
+      { arch: 'schildwall', text: 'Eisenhaut +25 % Leben', hpPct: 25 },
     ],
   },
 };
@@ -218,11 +236,11 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
         nd.t = rng.weighted(pool.map((o) => o[0]), pool.map((o) => o[1]));
       }
       if (nd.t === 'schlacht') nd.str = 90 + rng.int(3) * 10;
-      if (nd.t === 'schwer') nd.str = 130;
+      if (nd.t === 'schwer') nd.str = BAL.hardStr;
       if (nd.t === 'schwer' || (nd.t === 'schlacht' && rng.int(100) < COND_PCT[region])) nd.cond = conds[rng.int(conds.length)];
     }
   }
-  const boss: MapNode = { t: 'boss', links: [], str: region === 2 ? 180 : 150 };
+  const boss: MapNode = { t: 'boss', links: [], str: BAL.bossStr[region] };
   return [...stages, [boss]];
 }
 
@@ -236,11 +254,13 @@ export function newCampaign(leader: CommanderId, rival: CommanderId, seed = rand
   const cheap = COMMANDERS[leader].bonuses.find((b) => b.pricePct);
   if (cheap) c.cheap = { arch: cheap.arch, pct: cheap.pricePct! };
   const run: RunState = {
-    version: 2, faction, enemyFaction: otherFaction(faction), seed, wave: 1, gold: CAMPAIGN_START_GOLD,
+    version: 2, faction, enemyFaction: otherFaction(faction), seed, wave: 1, gold: BAL.startGold,
     squads: [], nextId: 1, battles: 0, archetypes: true, campaign: c,
   };
   const a = archetypeById(LEADERS[leader].arch)!;
-  run.squads.push({ id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null, leader: true, xp: RANK_XP[2], ...(a.orders ? { orders: { ...a.orders } } : {}) });
+  // Der Anführer hält zu Beginn Stellung hinter seinem Heer (Befehl lässt sich im Feldlager ändern).
+  const orders = { ...(a.orders ?? DEFAULT_ORDERS), move: 'stellung' as const };
+  run.squads.push({ id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null, leader: true, xp: RANK_XP[2], orders });
   return run;
 }
 
@@ -281,7 +301,7 @@ export function missingPermille(sq: Squad): number {
 export function healCost(sq: Squad): number {
   const miss = missingPermille(sq);
   if (miss <= 0) return 0;
-  return Math.max(1, Math.ceil((squadValueFull(sq) * HEAL_PCT * miss) / 100000));
+  return Math.max(1, Math.ceil((squadValueFull(sq) * BAL.healPct * miss) / 100000));
 }
 
 /** Voller Preis eines Trupps (der Anführer zählt wie ein angeworbener Trupp). */
@@ -330,7 +350,7 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
       ...(sq.hp ? { hp: sq.hp } : {}),
       ...(RANK_PCT[rank] ? { vet: RANK_PCT[rank] } : {}),
       ...commanderBonus(c.leader, sq.unit),
-      ...(sq.leader ? { leader: 'hold' as const } : {}),
+      ...(sq.leader ? { leader: 'hold' as const, hpPct: (commanderBonus(c.leader, sq.unit).hpPct ?? 0) + BAL.leaderHp } : {}),
       ...(sq.banner ? { banner: sq.banner } : {}),
     };
   });
@@ -344,9 +364,10 @@ export function battlePlacements(run: RunState): SquadPlacement[] {
 // ---------- Gegner ----------
 export const RIVAL_ID = 999;
 
-/** Gegnergold einer Schlacht: (450 + 170 × Nummer der Schlacht) × Stärke. */
+/** Gegnergold einer Schlacht: (Grundwert + Zuwachs × Nummer der Schlacht) × Stärke. */
 export function enemyGold(c: CampaignState, nd: MapNode): number {
-  return Math.floor(((450 + 170 * (c.battleNo + 1)) * (nd.str ?? 100)) / 100);
+  const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : nd.str ?? 100;
+  return Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f) / 100);
 }
 
 export function campaignWave(run: RunState): Wave {
@@ -377,7 +398,7 @@ export function campaignWave(run: RunState): Wave {
     noVet: true,
   };
   const w = generateWave(run.seed, pseudoWave, run.enemyFaction, run.scouted, true, {
-    ...opts, budget: budget - reinf, maxSquads: boss ? (c.region === 2 ? 14 : 10) - (reinf ? 3 : 0) : 12, salt,
+    ...opts, budget: budget - reinf, maxSquads: boss ? BAL.bossMax[c.region] - (reinf ? 3 : 0) : BAL.enemyMax, salt,
   });
   if (reinf) {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
@@ -511,7 +532,7 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
   run.scouted = run.squads.filter((q) => q.cx !== null).map((q) => q.unit);
   out.rivalFled = r.leaderEnd?.side === 1 && r.leaderEnd.how === 'fled';
   if (nd.t === 'boss') {
-    out.gold = c.region < 2 ? GOLD_BOSS : 0;
+    out.gold = c.region < 2 ? BAL.goldBoss : 0;
     out.fame = FAME.boss;
     out.regionDone = true;
     if (c.region < 2) {
@@ -531,15 +552,15 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
       out.fame += FAME.sieg;
     }
   } else {
-    out.gold = GOLD_BATTLE;
+    out.gold = BAL.goldBattle;
     if (nd.t === 'schwer') {
       const pool = bannerPool(run);
       if (pool.length) {
         const id = pool[new Rng(hashInts(run.seed, c.battleNo, 0xba77)).int(pool.length)];
         c.banners = [...(c.banners ?? []), id];
         out.banner = id;
-        out.gold = GOLD_HARD_BANNER;
-      } else out.gold = GOLD_HARD;
+        out.gold = BAL.goldHardBanner;
+      } else out.gold = BAL.goldHard;
     }
     out.fame = nd.t === 'schwer' ? FAME.schwer : FAME.schlacht;
   }

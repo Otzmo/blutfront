@@ -125,6 +125,7 @@ describe('Kampagne', () => {
     const c = run.campaign!;
     expect(c.map[0][6][0].cond).toBe('frost');
     c.target = [6, 0];
+    c.battleNo = 5; // wie bei einem echten Lauf, sonst reicht das Gold nicht für Verstärkung
     const w = campaignWave(run);
     const rival = w.squads.find((q) => q.id === 999)!;
     expect(rival.banner).toBe('ansturmstandarte');
