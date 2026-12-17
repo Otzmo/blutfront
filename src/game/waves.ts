@@ -74,10 +74,10 @@ function counterWeight(l: Loadout, sc: Scout): number {
   const w = WEAPONS[l.weapon];
   let k = 100;
   if ((w.bonusVs.reiter ?? 100) > 100 || (l.ranged && (WEAPONS[l.ranged].bonusVs.reiter ?? 100) > 100)) k += sc.reiter * 2;
-  if (d.hunter || l.base === 'reiter') k += sc.schuetzen;
+  if (l.base === 'reiter') k += sc.schuetzen;
   if (l.armor === 'schwer' && l.base === 'fuss') k += Math.floor(sc.schuetzen / 2);
   if (l.shield) k += Math.floor(sc.schuetzen / 2);
-  if ((w.bonusVs.geraet ?? 100) >= 150 || d.hunter) k += sc.geraet * 2;
+  if ((w.bonusVs.geraet ?? 100) >= 150 ) k += sc.geraet * 2;
   if (w.splash || (d.bonusVs.fuss ?? 100) > 100 || l.base === 'geraet' && d.splash) k += sc.fuss;
   if (l.ranged === 'armbrust') k += sc.schwer;
   return k;

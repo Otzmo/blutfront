@@ -439,14 +439,11 @@ export function simulate(setup: BattleSetup): BattleResult {
     let bestFar = -1;
     let bestFarD = Infinity;
     const minR2 = def.minRange * def.minRange;
-    const hunter = def.hunter;
     for (let j = 0; j < n; j++) {
       if (!alive[j] || sides[j] === sides[i]) continue;
       const dx = xs[j] - xs[i];
       const dy = ys[j] - ys[i];
-      let d2 = dx * dx + dy * dy;
-      // Jäger (leichte Reiter) suchen bevorzugt Schützen und Kriegsgerät.
-      if (hunter && (defs[j].role === 'fernkampf' || defs[j].base === 'geraet')) d2 = idiv(d2 * 30, 100);
+      const d2 = dx * dx + dy * dy;
       if (d2 < bestD) { bestD = d2; best = j; }
       if (minR2 > 0 && d2 >= minR2 && d2 < bestFarD) { bestFarD = d2; bestFar = j; }
     }

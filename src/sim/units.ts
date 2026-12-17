@@ -100,8 +100,6 @@ export interface WeaponDef {
   move?: string;
   /** Berittene Schützen: weichen Nahkämpfern aus. */
   kite?: boolean;
-  /** Jagt bevorzugt Schützen und Kriegsgerät. */
-  hunter?: boolean;
   /** Nur Kriegsgerät: eigene Lebenspunkte, Tempo, Grundrüstung, Radius. */
   hp?: number;
   speed?: number;
@@ -125,7 +123,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   langbogen: W({ id: 'langbogen', base: 'fuss', name: 'Bogen', desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.', cost: 45, damage: 14, cooldown: 30, range: 8500, projectile: 'arrow', projSpeed: 440, bonusVs: { fuss: 125 }, twoHanded: true, role: 'fernkampf' }),
   armbrust: W({ id: 'armbrust', base: 'fuss', name: 'Armbrust', desc: 'Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer.', cost: 40, damage: 26, cooldown: 46, range: 7000, projectile: 'bolt', projSpeed: 480, bonusVs: { reiter: 125 }, twoHanded: true, role: 'fernkampf' }),
   // ---- Reiter ----
-  saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter Ansturm. Jagt Schützen und Kriegsgerät hinter der Front.', cost: 0, damage: 21, cooldown: 20, range: 200, charge: 160, speedPct: 108, hunter: true, role: 'kavallerie' }),
+  saebel: W({ id: 'saebel', base: 'reiter', name: 'Säbel', desc: 'Leichter, schneller Ansturm.', cost: 0, damage: 21, cooldown: 20, range: 200, charge: 160, speedPct: 108, role: 'kavallerie' }),
   lanze: W({ id: 'lanze', base: 'reiter', name: 'Lanze', desc: 'Schwere Stöße mit viel mehr Schaden als der Säbel.', cost: 25, damage: 29, cooldown: 20, range: 300, role: 'kavallerie' }),
   reiterbogen: W({ id: 'reiterbogen', base: 'reiter', name: 'Reiterbogen', desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.', cost: 45, damage: 36, cooldown: 30, range: 6000, projectile: 'arrow', projSpeed: 420, kite: true, twoHanded: true, move: 'weicht Nahkämpfern aus und schießt im Zurückreiten weiter', role: 'kavallerie' }),
   reiterarmbrust: W({ id: 'reiterarmbrust', base: 'reiter', name: 'Reiterarmbrust', desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.', cost: 40, damage: 92, cooldown: 46, range: 6500, projectile: 'bolt', projSpeed: 480, twoHanded: true, move: 'reitet auf Schussweite heran und bleibt dann stehen', role: 'kavallerie' }),
@@ -288,8 +286,6 @@ export interface UnitDef {
   weapon: WeaponDef;
   /** Nahkampfwaffe, auf die gewechselt wird, wenn ein Feind näher als 1 Feld ist (nur bei Fernkampf-Hauptwaffe). */
   melee: Attack | null;
-  /** Jagt bevorzugt Schützen und Kriegsgerät (Säbel). */
-  hunter: boolean;
   role: Role;
   squadSize: number;
   cost: number;
@@ -344,7 +340,6 @@ export function unitDef(l: Loadout): UnitDef {
     base: l.base,
     weapon: w,
     melee,
-    hunter: m.hunter === true,
     role: w.role,
     squadSize: b.squadSize,
     cost: loadoutCost(l),

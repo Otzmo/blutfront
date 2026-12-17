@@ -20,12 +20,12 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { dashLine, orderBadge } from '../gfx/orderIcons';
 import {
-  DEFAULT_ORDERS, ENEMY_ROWS, FIELD, PATH_MAX_POINTS, GRID, PLAYER_ROWS, type Orders, type SquadPlacement,
+  CELL, DEFAULT_ORDERS, ENEMY_ROWS, FIELD, PATH_MAX_POINTS, GRID, PLAYER_ROWS, type Orders, type SquadPlacement,
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
   BASE_ORDER, BASES, OFFHAND_PCT, RANGED_ORDER, SHIELD_RANGED_PCT, WEAPON_ORDER, WEAPONS, armorLabel, armorsFor, canShield, fmtFields,
-  loadoutCost, loadoutLongName, loadoutName, meleeName, offhandsFor, unitDef, type BaseType, type Faction, type Loadout, type UnitDef, type WeaponId,
+  loadoutCost, loadoutLongName, loadoutName, meleeName, offhandsFor, unitDef, type ArmorId, type BaseType, type Faction, type Loadout, type UnitDef, type WeaponId,
 } from '../sim/units';
 import { archetypeOf, ARCHETYPES } from '../game/archetypes';
 import { autoPlace } from '../game/autoplace';
@@ -87,10 +87,22 @@ interface Sel {
   enemy?: SquadPlacement;
 }
 
-/** Fenster liegen immer über der Aufstellungszone des Gegners (rechts), damit das eigene Heer frei bleibt. */
+/** Fenster liegen genau über der Aufstellungszone des Gegners (rechter Rand) und nicht darüber hinaus. */
+const ZONE_X0 = Math.round(toScreen(0, (ENEMY_ROWS[ENEMY_ROWS.length - 1] + 1) * CELL).x);
+const ZONE_X1 = Math.round(toScreen(0, 0).x);
+/** Breite aller Feldlager-Fenster: so breit wie die feindliche Zone. */
+const PW = ZONE_X1 - ZONE_X0;
+/** Innenrand und nutzbare Breite. */
+const M = 12;
+const IW = PW - 2 * M;
+const PANEL_Y = 8;
 function sidePanelX(_right: boolean, w: number): number {
-  const zoneRight = toScreen(0, 0).x; // rechte Kante der feindlichen Zone
-  return Math.max(6, Math.min(W - 6, zoneRight + 8) - w);
+  return ZONE_X1 - w;
+}
+/** Text höchstens `w` breit: schrumpft lange Zeilen statt sie überlaufen zu lassen. */
+function fitW<T extends Phaser.GameObjects.Text>(t: T, w: number): T {
+  if (t.width > w) t.setScale(w / t.width);
+  return t;
 }
 
 export class DeployScene extends Phaser.Scene {
@@ -128,6 +140,8 @@ export class DeployScene extends Phaser.Scene {
   private plansBtn!: Button;
   private planHint: Phaser.GameObjects.Text | null = null;
   private panelWrap: Wrap | null = null;
+  /** Erklärtext der Befehlsseite (für Darüberfahren an anderen Knöpfen). */
+  private ordersBase = '';
   private panelRect: { px: number; py: number; PW: number; PH: number; right: boolean } | null = null;
   private dismissAllBtn!: Button;
   private healAllBtn: Button | null = null;
@@ -441,33 +455,43 @@ export class DeployScene extends Phaser.Scene {
       if (g) g.n++; else byKey.set(k, { l: e.unit, n: 1, ord });
     }
     const all = [...byKey.values()].sort((a, b) => b.n * loadoutCost(b.l) - a.n * loadoutCost(a.l));
-    const list = all.slice(0, 11);
-    const PW = 560;
-    const ROW = 46;
-    const PH = 92 + list.length * ROW;
     const px = sidePanelX(true, PW);
-    const py = Math.max(8, (PANEL_TOP - PH) / 2);
+    const py = PANEL_Y;
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
-    const g = add(panel(this, px, py, PW, PH, 0.97));
-    g.setDepth(D);
-    g.lineStyle(2, COLOR.bloodHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
-    add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
     const w = this.wave;
-    add(title(this, px + 16, py + 10, 'Gegner', 18, '#e0a090').setDepth(D + 1));
+    add(title(this, px + M, py + 10, 'Gegner', 18, '#e0a090').setDepth(D + 1));
+    add(button(this, px + PW - 18, py + 20, 24, 24, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
     const vet = w.squads[0]?.vet ?? 0;
-    add(text(this, px + 16, py + 36, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''} · Feind antippen: Werte und Plan`, 13, vet ? COLOR.bad : COLOR.dim).setDepth(D + 1));
-    add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
-    list.forEach((e, i) => {
-      const y = py + 62 + i * ROW;
-      const img = add(this.add.image(px + 34, y + 36, ensureUnitTexture(this, this.run.enemyFaction, e.l)).setOrigin(0.5, 1).setFlipX(true).setDepth(D + 1));
-      img.setScale(Math.min(0.6, 28 / img.height, 34 / img.width));
-      add(text(this, px + 62, y + 2, `${e.n}×  ${this.unitName(e.l, this.run.enemyFaction)}`, 15, COLOR.text).setDepth(D + 1));
-      add(text(this, px + 62, y + 22, e.ord, 13, '#e0a090', { fontStyle: 'italic' }).setDepth(D + 1));
-    });
-    if (all.length > list.length) add(text(this, px + PW - 16, py + PH - 22, `+${all.length - list.length} weitere`, 13, COLOR.dim).setOrigin(1, 0).setDepth(D + 1));
-    this.panelRect = { px, py, PW, PH, right: false };
+    const head = add(text(this, px + M, py + 36, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}\nFeind antippen: Werte und Plan`, 13, vet ? COLOR.bad : COLOR.dim, { wordWrap: { width: IW }, lineSpacing: -3 }).setDepth(D + 1));
+    let y = head.y + head.height + 8;
+    const maxY = PANEL_TOP - 8 - 26;
+    let shown = 0;
+    for (const e of all) {
+      if (shown && y + 40 > maxY) break;
+      const img = add(this.add.image(px + M + 14, y + 32, ensureUnitTexture(this, this.run.enemyFaction, e.l)).setOrigin(0.5, 1).setFlipX(true).setDepth(D + 1));
+      img.setScale(Math.min(0.6, 28 / img.height, 28 / img.width));
+      const t1 = add(text(this, px + M + 34, y, `${e.n}×  ${this.unitName(e.l, this.run.enemyFaction)}`, 14, COLOR.text, { wordWrap: { width: IW - 34 }, lineSpacing: -4 }).setDepth(D + 1));
+      const t2 = add(text(this, px + M + 34, t1.y + t1.height, e.ord, 12, '#e0a090', { fontStyle: 'italic', wordWrap: { width: IW - 34 }, lineSpacing: -3 }).setDepth(D + 1));
+      y = Math.max(y + 38, t2.y + t2.height + 6);
+      shown++;
+    }
+    if (all.length > shown) {
+      add(text(this, px + PW - M, y, `+${all.length - shown} weitere`, 13, COLOR.dim).setOrigin(1, 0).setDepth(D + 1));
+      y += 20;
+    }
+    this.frame(px, py, y - py + 4, COLOR.bloodHex, false);
     this.finishPanel();
+  }
+
+  /** Rahmen eines Feldlager-Fensters, nach dem Inhalt gezeichnet (Höhe aus dem Inhalt). */
+  private frame(px: number, py: number, PH: number, color: number, right: boolean) {
+    const D = DEPTH_UI + 6;
+    const g = this.padd(panel(this, px, py, PW, PH, 0.97));
+    g.setDepth(D);
+    g.lineStyle(2, color, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
+    this.padd(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
+    this.panelRect = { px, py, PW, PH, right };
   }
 
   /** Name eines Trupps: im Archetypen-Modus der Name des Archetyps. */
@@ -483,42 +507,41 @@ export class DeployScene extends Phaser.Scene {
     this.sel = null;
     this.multi = [];
     const f = this.run.faction;
-    const PW = 520;
-    const ROW = 50;
-    const PH = 70 + ARCHETYPES.length * ROW;
+    const ROW = 46;
     const px = sidePanelX(true, PW);
-    const py = Math.max(8, (PANEL_TOP - PH) / 2);
+    const py = PANEL_Y;
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
-    const g = add(panel(this, px, py, PW, PH, 0.97));
-    g.setDepth(D);
-    g.lineStyle(2, COLOR.goldHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
-    add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
-    add(title(this, px + 16, py + 10, 'Anwerben', 18, COLOR.gold).setDepth(D + 1));
-    add(text(this, px + 16, py + 36, `${this.run.gold} Gold · ${this.run.squads.length}/${maxSquads(this.run)} Trupps · Antippen wirbt einen Trupp an`, 13, COLOR.dim).setDepth(D + 1));
-    add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
-    ARCHETYPES.forEach((a, i) => {
-      const y = py + 62 + i * ROW;
+    add(title(this, px + M, py + 10, 'Anwerben', 18, COLOR.gold).setDepth(D + 1));
+    add(button(this, px + PW - 18, py + 20, 24, 24, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
+    add(text(this, px + M, py + 36, `${this.run.gold} Gold · ${this.run.squads.length}/${maxSquads(this.run)} Trupps`, 13, COLOR.dim).setDepth(D + 1));
+    let y = py + 58;
+    const NOTE = 'Antippen wirbt einen Trupp an. Darüberfahren (lange drücken) zeigt, was er kann.';
+    let note: Phaser.GameObjects.Text | null = null;
+    ARCHETYPES.forEach((a) => {
       const cost = recruitPrice(this.run, a);
       const ok = this.run.gold >= cost && this.run.squads.length < maxSquads(this.run);
-      const b = button(this, px + PW / 2, y + ROW / 2 - 2, PW - 20, ROW - 6, '', () => {
+      const b = button(this, px + PW / 2, y + ROW / 2 - 2, IW, ROW - 4, '', () => {
         if (!ok || !recruitArchetype(this.run, a)) return;
         autoPlace(this.run);
         sfx.play('pick');
         this.changed();
         this.showArchetypePicker();
-      }, { size: 13 });
+      }, { size: 13, onHover: (on) => note?.setText(on ? `${a.name[f]}: ${a.desc}` : NOTE).setColor(on ? COLOR.text : COLOR.dim) });
       b.setEnabled(ok);
-      const img = this.add.image(-PW / 2 + 34, ROW / 2 - 6, ensureUnitTexture(this, f, a.unit)).setOrigin(0.5, 1);
-      img.setScale(Math.min(0.6, 34 / img.height, 40 / img.width));
-      const t1 = this.add.text(-PW / 2 + 62, -ROW / 2 + 5, `${a.name[f]}  `, { fontFamily: '"Cinzel", serif', fontSize: '15px', fontStyle: '700', color: ok ? COLOR.gold : COLOR.dim });
-      const t2 = this.add.text(-PW / 2 + 62, 1, `Stark: ${a.strong} · Schwach: ${a.weak}`, { fontFamily: '"EB Garamond", serif', fontSize: '13px', color: COLOR.text });
-      const t3 = this.add.text(PW / 2 - 24, 0, `${cost} Gold`, { fontFamily: '"Cinzel", serif', fontSize: '14px', fontStyle: '700', color: ok ? '#e0c27a' : COLOR.bad }).setOrigin(1, 0.5);
-      const t4 = this.add.text(t1.x + t1.width, -ROW / 2 + 8, a.desc, { fontFamily: '"EB Garamond", serif', fontSize: '12px', fontStyle: 'italic', color: COLOR.dim });
-      b.container.addAt([img, t1, t4, t2, t3], 2);
+      const L = -IW / 2;
+      const img = this.add.image(L + 20, ROW / 2 - 6, ensureUnitTexture(this, f, a.unit)).setOrigin(0.5, 1);
+      img.setScale(Math.min(0.6, 32 / img.height, 32 / img.width));
+      const t3 = this.add.text(IW / 2 - 8, -ROW / 2 + 6, `${cost} Gold`, { fontFamily: '"Cinzel", serif', fontSize: '13px', fontStyle: '700', color: ok ? '#e0c27a' : COLOR.bad }).setOrigin(1, 0);
+      const t1 = fitW(this.add.text(L + 42, -ROW / 2 + 5, a.name[f], { fontFamily: '"Cinzel", serif', fontSize: '14px', fontStyle: '700', color: ok ? COLOR.gold : COLOR.dim }), IW / 2 - 8 - t3.width - 6 - (L + 42));
+      const t2 = fitW(this.add.text(L + 42, 2, `▲ ${a.strong}  ▼ ${a.weak}`, { fontFamily: '"EB Garamond", serif', fontSize: '12px', color: COLOR.text }), IW - 50);
+      b.container.addAt([img, t1, t2, t3], 2);
       add(b.container).setDepth(D + 2);
+      y += ROW;
     });
-    this.panelRect = { px, py, PW, PH, right: true };
+    note = add(text(this, px + M, y + 4, NOTE, 13, COLOR.dim, { wordWrap: { width: IW }, lineSpacing: -3 }).setDepth(D + 1));
+    y += 4 + 56;
+    this.frame(px, py, y - py, COLOR.goldHex, true);
     this.finishPanel();
   }
 
@@ -543,7 +566,7 @@ export class DeployScene extends Phaser.Scene {
     if (!MOBILE || !r || this.panelWrap) return;
     // Der Bedienblock unten (Gold, Knöpfe) bleibt sichtbar.
     const top = 6;
-    const k = Math.min(MOBILE_PANEL_SCALE, (PANEL_TOP - top - 4) / r.PH, (W * 0.62) / r.PW);
+    const k = Math.min(MOBILE_PANEL_SCALE, (PANEL_TOP - top - 4) / r.PH, PW / r.PW);
     const tx = sidePanelX(r.right, r.PW * k);
     const ty = top;
     this.panelWrap = wrapScaled(this, this.panelObjs, r.px, r.py, k, tx, ty);
@@ -570,50 +593,59 @@ export class DeployScene extends Phaser.Scene {
     const tId = this.terrainAt(cx, cy);
     this.drawRange(d, cx, cy, sel.side, TERRAIN[tId].rangePct);
 
-    // Panel auf die Seite, die dem Trupp gegenüberliegt
-    const PW = 460;
     const right = cy >= GRID / 2;
     const px = sidePanelX(right, PW);
+    const py = PANEL_Y;
     const enemy = sel.side === 1;
     const weapons = enemy ? [] : WEAPON_ORDER[l.base];
     const rangedList: (WeaponId | null)[] = enemy || !RANGED_ORDER[l.base].length ? [] : [null, ...RANGED_ORDER[l.base]];
-    const COLS = 3;
+    const COLS = 2;
     const rows = (k: number) => Math.ceil(k / COLS);
     const ROW = 24;
-    const section = (k: number) => (k ? 16 + rows(k) * ROW + 3 : 0);
     const ordersTab = !enemy && this.tab === 'orders';
     const offList: (WeaponId | null)[] = enemy ? [] : offhandsFor(l.base, l.weapon);
     if (offList.length) offList.unshift(null);
-    const so = !enemy && sel.squad ? squadOrders(sel.squad) : null;
-    const subRows = so?.move === 'warten' ? 1 : so?.move === 'flanke' ? (so.path?.length ? 2 : 1) : 0;
-    const PH = enemy ? 212 : ordersTab ? 284 + subRows * 28
-      : 198 + section(weapons.length) + section(rangedList.length) + section(offList.length) + 16 + 22 + 12;
-    const py = Math.max(8, Math.min(40, PANEL_TOP - 4 - PH));
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
-    const g = add(panel(this, px, py, PW, PH, 0.97));
-    g.setDepth(D);
-    g.lineStyle(2, enemy ? COLOR.bloodHex : COLOR.goldHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
-    this.panelRect = { px, py, PW, PH, right };
-    const blocker = add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
-    void blocker;
+    const frame = (bottom: number) => this.frame(px, py, bottom - py + 10, enemy ? COLOR.bloodHex : COLOR.goldHex, right);
     const faction = enemy ? this.run.enemyFaction : this.run.faction;
-    const icon = add(this.add.image(px + 36, py + 60, ensureUnitTexture(this, faction, l)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
-    icon.setScale(Math.min(0.9, 50 / icon.height, 54 / icon.width));
-    add(title(this, px + 70, py + 10, (this.run.archetypes && archetypeOf(l)?.name[enemy ? this.run.enemyFaction : this.run.faction]) || (l.base === 'geraet' ? WEAPONS[l.weapon].name : BASES[l.base].name), 19, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
+    const icon = add(this.add.image(px + M + 16, py + 52, ensureUnitTexture(this, faction, l)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
+    icon.setScale(Math.min(0.9, 44 / icon.height, 36 / icon.width));
+    const name = (this.run.archetypes && archetypeOf(l)?.name[faction]) || (l.base === 'geraet' ? WEAPONS[l.weapon].name : BASES[l.base].name);
+    add(fitW(title(this, px + 48, py + 8, name, 17, enemy ? '#d0483a' : COLOR.gold), PW - 48 - 36).setDepth(D + 1));
+    add(button(this, px + PW - 18, py + 20, 24, 24, '×', () => { this.sel = null; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
     const sub = l.base === 'geraet' ? `Kriegsgerät · ${armorLabel(l.base, l.armor)}` : loadoutName(l);
     const csq = !enemy && this.run.campaign ? sel.squad! : null;
+    let subText: string;
+    let subColor: string;
     if (csq) {
       const size = d.squadSize;
       const alive = csq.hp ? csq.hp.length : size;
       const pct = Math.round((1000 - missingPermille(csq)) / 10);
-      add(text(this, px + 70, py + 38, `${csq.leader ? 'Anführer · ' : ''}${RANK_NAMES[rankOf(csq)]}${vet ? ` (+${vet} %)` : ''} · ${alive}/${size} Figuren · Kraft ${pct} %`, 14, pct < 100 ? '#e0a060' : COLOR.dim).setDepth(D + 1));
+      subText = `${csq.leader ? 'Anführer · ' : ''}${RANK_NAMES[rankOf(csq)]}${vet ? ` (+${vet} %)` : ''}\n${alive}/${size} Figuren · Kraft ${pct} %`;
+      subColor = pct < 100 ? '#e0a060' : COLOR.dim;
+    } else if (sel.enemy?.id === RIVAL_ID) {
+      subText = `Rivale · Elite · ${sel.enemy.leader === 'flee' ? 'flieht bei halbem Leben' : 'kämpft bis zum Tod'}${sel.enemy.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}`;
+      subColor = '#e0a090';
+    } else {
+      subText = enemy ? `Feind · ${sub}${sel.enemy?.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}${sel.enemy?.arrive ? ' · Verstärkung' : ''}` : `${sub} · Wert ${loadoutCost(l)} Gold`;
+      subColor = sel.enemy?.banner ? '#e0a090' : COLOR.dim;
+    }
+    const subT = add(text(this, px + 48, py + 31, subText, 13, subColor, { wordWrap: { width: PW - 48 - M }, lineSpacing: -4 }).setDepth(D + 1));
+    let y = Math.max(py + 58, subT.y + subT.height + 4);
+    if (tId !== 0) {
+      add(text(this, px + M, y, `Steht in: ${TERRAIN[tId].name}`, 13, '#9fbf7a').setDepth(D + 1));
+      y += 18;
+    }
+    const hw = (IW - 6) / 2;
+    const half = (i: number) => px + M + hw / 2 + i * (hw + 6);
+    if (csq) {
       const cost = healCost(csq);
       // Banner tragen: durchschalten (keins → eigene Banner), höchstens drei werden getragen.
       const owned = this.run.campaign!.banners ?? [];
       if (owned.length) {
         const cur = csq.banner ?? null;
-        const bb = button(this, px + PW - 52 - 110 - 72, py + 22, 136, 24, cur ? `⚑ ${BANNERS[cur].name}` : '⚑ kein Banner', () => {
+        const bb = button(this, half(0), y + 12, hw, 24, cur ? `⚑ ${BANNERS[cur].name}` : '⚑ kein Banner', () => {
           const list: (BannerId | null)[] = [null, ...owned];
           let k = list.indexOf(cur);
           for (let tries = 0; tries < list.length; tries++) {
@@ -626,7 +658,7 @@ export class DeployScene extends Phaser.Scene {
         add(bb.container).setDepth(D + 3);
       }
       if (cost > 0) {
-        const hb = button(this, px + PW - 22 - 30 - 58, py + 22, 110, 24, `Heilen ${cost}g`, () => {
+        const hb = button(this, half(1), y + 12, hw, 24, `Heilen ${cost}g`, () => {
           if (this.run.gold < cost) return;
           this.run.gold -= cost;
           heal(csq);
@@ -636,14 +668,12 @@ export class DeployScene extends Phaser.Scene {
         hb.setEnabled(this.run.gold >= cost);
         add(hb.container).setDepth(D + 3);
       }
-    } else if (sel.enemy?.id === RIVAL_ID) {
-      add(text(this, px + 70, py + 38, `Rivale · Elite · ${sel.enemy.leader === 'flee' ? 'flieht bei halbem Leben' : 'kämpft bis zum Tod'}${sel.enemy.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}`, 14, '#e0a090').setDepth(D + 1));
-    } else add(text(this, px + 70, py + 38, enemy ? `Feind · ${sub}${sel.enemy?.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}${sel.enemy?.arrive ? ' · Verstärkung' : ''}` : `${sub} · Wert ${loadoutCost(l)} Gold`, 14, sel.enemy?.banner ? '#e0a090' : COLOR.dim).setDepth(D + 1));
-    add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.sel = null; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
+      if (owned.length || cost > 0) y += 30;
+    }
 
-    const stats = add(text(this, px + 16, py + 60, '', 13, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -2 }).setDepth(D + 1));
+    const stats = add(text(this, px + M, y, '', 13, COLOR.text, { wordWrap: { width: IW }, lineSpacing: -2 }).setDepth(D + 1));
     // Truppprofil: Grundwerte und Waffentabelle. Beim Darüberfahren über Ausrüstung: Vorschau mit farbigen Änderungen.
-    const prof = add(this.add.container(px + 16, py + 61).setDepth(D + 1));
+    const prof = add(this.add.container(px + M, y + 1).setDepth(D + 1));
     const baseProf = profileOf(d, l, vet);
     const setStats = (lo: Loadout, note?: string) => {
       if (ordersTab) return;
@@ -651,60 +681,57 @@ export class DeployScene extends Phaser.Scene {
       const cur = lo === l ? baseProf : profileOf(unitDef(lo), lo, vet);
       const cmp = lo === l ? null : baseProf;
       const col = (v: number, old: number | undefined) => (old === undefined || v === old ? COLOR.text : v > old ? '#9fd27a' : '#e0705f');
-      const put = (x: number, y: number, s: string, size: number, color: string, bold = false) => {
-        const t = text(this, x, y, s, size, color, bold ? { fontStyle: '700' } : {});
+      const put = (x: number, yy: number, s: string, size: number, color: string, bold = false) => {
+        const t = text(this, x, yy, s, size, color, bold ? { fontStyle: '700' } : {});
         prof.add(t);
         return t;
       };
       // Grundwerte
-      const stat = (x: number, label: string, value: string, c: string) => {
-        const t = put(x, 0, label, 12, COLOR.dim);
-        put(x + t.width + 5, -1, value, 14, c, true);
+      const stat = (x: number, yy: number, label: string, value: string, c: string) => {
+        const t = put(x, yy, label, 12, COLOR.dim);
+        put(x + t.width + 5, yy - 1, value, 14, c, true);
       };
-      stat(0, 'Leben', `${cur.hp}`, col(cur.hp, cmp?.hp));
-      stat(106, 'Rüstung', `${cur.armor}`, col(cur.armor, cmp?.armor));
-      stat(206, 'Tempo', `${num(cur.speed / 1000)} Felder/s`, col(cur.speed, cmp?.speed));
-      stat(350, 'Figuren', `${cur.n}`, COLOR.text);
+      stat(0, 0, 'Leben', `${cur.hp}`, col(cur.hp, cmp?.hp));
+      stat(92, 0, 'Rüstung', `${cur.armor}`, col(cur.armor, cmp?.armor));
+      stat(178, 0, 'Figuren', `${cur.n}`, COLOR.text);
+      stat(0, 18, 'Tempo', `${num(cur.speed / 1000)} Felder/s`, col(cur.speed, cmp?.speed));
       // Waffentabelle
-      const C1 = 76, C2 = 236, C3 = 330;
-      put(C1, 20, 'Waffe', 11, COLOR.dim);
-      put(C2, 20, 'Schaden/s', 11, COLOR.dim);
-      put(C3, 20, 'Reichweite', 11, COLOR.dim);
+      const C1 = 58, C2 = 146, C3 = 196;
+      put(C1, 38, 'Waffe', 10, COLOR.dim);
+      put(C2, 38, 'Schaden/s', 10, COLOR.dim);
+      put(C3, 38, 'Reichweite', 10, COLOR.dim);
       cur.rows.forEach((r, i) => {
-        const y = 34 + i * 17;
+        const yy = 51 + i * 16;
         const old = cmp?.rows.find((o) => o.label === r.label);
-        put(0, y, r.label, 13, COLOR.dim);
-        put(C1, y, r.name, 13, old && old.name !== r.name ? COLOR.gold : COLOR.text, true);
+        put(0, yy, r.label, 12, COLOR.dim);
+        fitW(put(C1, yy, r.name, 12, old && old.name !== r.name ? COLOR.gold : COLOR.text, true), C2 - C1 - 6);
         if (r.dps > 0) {
-          put(C2, y, num(r.dps), 13, col(r.dps, old?.dps), true);
-          put(C3, y, r.range, 13, col(r.reach, old?.reach), true);
+          put(C2, yy, num(r.dps), 12, col(r.dps, old?.dps), true);
+          fitW(put(C3, yy, r.range.replace(' Felder', ''), 12, col(r.reach, old?.reach), true), IW - C3);
         }
       });
       // Besonderheiten bzw. Beschreibung der gezeigten Waffe
-      const y = 34 + cur.rows.length * 17 + 4;
+      const yy = 51 + cur.rows.length * 16 + 4;
       const extra = note ?? cur.extras.join(' · ');
-      // zwei Zeilen Platz, gut lesbar (nicht kursiv, hell)
-      if (extra) prof.add(text(this, 0, y, extra, 13, '#d8cdb8', { wordWrap: { width: PW - 32 }, lineSpacing: -1 }));
+      if (extra) prof.add(text(this, 0, yy, extra, 12, '#d8cdb8', { wordWrap: { width: IW }, lineSpacing: -2 }));
     };
     setStats(l);
-    if (tId !== 0) {
-      add(text(this, px + PW - 44, py + 12, `Steht in: ${TERRAIN[tId].name}`, 13, '#9fbf7a').setOrigin(1, 0).setDepth(D + 1));
-    }
+    if (enemy) y += prof.getBounds().height + 10;
+    else if (!ordersTab) y += 146;
     if (enemy) {
       const e = sel.enemy!;
-      const lines = [`Befehl: ${ordersShort(e.orders ?? DEFAULT_ORDERS)}`];
-      add(text(this, px + 16, py + PH - 10 - lines.length * 20, lines.join('\n'), 14, '#e0a090', { lineSpacing: 2 }).setDepth(D + 1));
+      const t = add(text(this, px + M, y, `Befehl: ${ordersShort(e.orders ?? DEFAULT_ORDERS)}`, 14, '#e0a090', { wordWrap: { width: IW } }).setDepth(D + 1));
+      frame(t.y + t.height);
       this.drawIntent(e, 1);
       return;
     }
     const sq = sel.squad!;
     if (this.noteFor !== sq) { this.ordersNote = ''; this.noteFor = sq; }
-    let y = py + (ordersTab ? 134 : 166);
     this.drawIntent(sq, 0);
 
     // Reiter: Ausrüstung / Befehle, dazu Nochmal und Entlassen
     (this.run.archetypes ? ['orders'] as const : ['equip', 'orders'] as const).forEach((tb, i) => {
-      const b = button(this, px + 16 + 55 + i * 116, y + 12, 110, 24, tb === 'equip' ? 'Ausrüstung' : 'Befehle', () => {
+      const b = button(this, half(i), y + 12, hw, 24, tb === 'equip' ? 'Ausrüstung' : 'Befehle', () => {
         if (this.tab === tb) return;
         this.tab = tb;
         this.ordersNote = '';
@@ -712,46 +739,53 @@ export class DeployScene extends Phaser.Scene {
         this.renderSelection();
       }, { size: 14 });
       b.setActive(this.tab === tb);
-      if (tb === 'orders') b.container.add(uiIcon(this, 'orders', -44, 0, 16).setDepth(0));
+      if (tb === 'orders') b.container.add(uiIcon(this, 'orders', -hw / 2 + 14, 0, 16).setDepth(0));
       add(b.container).setDepth(D + 2);
     });
+    y += 30;
     // Nochmal kaufen: gleiche Ausrüstung, gleiche Befehle
     const price = duplicatePrice(this.run, sq);
-    const again = button(this, px + PW - 16 - 96 - 6 - 50, y + 12, 100, 24, `Nochmal ${price}g`, () => {
+    const again = button(this, half(0), y + 12, hw, 24, `Nochmal ${price}g`, () => {
       if (this.run.squads.length >= maxSquads(this.run) || !duplicate(this.run, sq)) return;
       autoPlace(this.run);
       sfx.play('pick');
       this.changed();
-    }, { size: 13, font: 'body', onHover: (on) => setStats(l, on ? 'Wirbt einen weiteren Trupp mit gleicher Ausrüstung und gleichen Befehlen an.' : undefined) });
+    }, { size: 13, font: 'body', onHover: (on) => (ordersTab ? stats.setText(on ? 'Wirbt einen weiteren Trupp mit gleicher Ausrüstung und gleichen Befehlen an.' : this.ordersBase) : setStats(l, on ? 'Wirbt einen weiteren Trupp mit gleicher Ausrüstung und gleichen Befehlen an.' : undefined)) });
     if (this.run.gold < price || this.run.squads.length >= maxSquads(this.run)) again.setEnabled(false);
     add(again.container).setDepth(D + 2);
-    const dis = button(this, px + PW - 16 - 48, y + 12, 96, 24, this.confirmDismiss ? 'Sicher?' : 'Entlassen', () => {
+    const disHint = this.run.campaign ? `Entlassen bringt die Hälfte der lebenden Kraft: +${dismissValue(sq, this.run)} Gold.` : `Entlassen erstattet den vollen Wert: +${dismissValue(sq)} Gold. Umrüsten erstattet ebenfalls alles.`;
+    const dis = button(this, half(1), y + 12, hw, 24, this.confirmDismiss ? 'Sicher?' : 'Entlassen', () => {
       if (!this.confirmDismiss) { this.confirmDismiss = true; this.renderSelection(); return; }
       this.confirmDismiss = false;
       dismiss(this.run, sq);
       this.sel = null;
       this.changed();
-    }, { size: 13, font: 'body', onHover: (on) => setStats(l, on ? (this.run.campaign ? `Entlassen bringt die Hälfte der lebenden Kraft: +${dismissValue(sq, this.run)} Gold.` : `Entlassen erstattet den vollen Wert: +${dismissValue(sq)} Gold. Umrüsten erstattet ebenfalls alles.`) : undefined) });
+    }, { size: 13, font: 'body', onHover: (on) => (ordersTab ? stats.setText(on ? disHint : this.ordersBase) : setStats(l, on ? disHint : undefined)) });
     if (sq.leader) dis.setEnabled(false);
     add(dis.container).setDepth(D + 2);
-    y += 32;
-    if (ordersTab) { this.renderOrders(sq, px, y, PW, D, add, stats); return; }
+    y += 34;
+    if (ordersTab) {
+      y = this.renderOrders(sq, px, y, D, add, stats);
+      stats.setPosition(px + M, y);
+      frame(y + 108);
+      return;
+    }
 
-    const cw = (PW - 32 - (COLS - 1) * 6) / COLS;
+    const cw = (IW - (COLS - 1) * 6) / COLS;
     const heading = (label: string, note?: string) => {
-      add(text(this, px + 16, y, label, 14, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
-      if (note) add(text(this, px + PW - 16, y + 2, note, 12, COLOR.dim, { fontStyle: 'italic' }).setOrigin(1, 0).setDepth(D + 1));
-      y += 16;
+      const t = add(text(this, px + M, y, label, 14, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
+      if (note) add(fitW(text(this, px + PW - M, y + 3, note, 11, COLOR.dim, { fontStyle: 'italic' }).setOrigin(1, 0), IW - t.width - 8).setDepth(D + 1));
+      y += 18;
     };
     const grid = <T,>(items: T[], f: (it: T, x: number, yy: number) => void) => {
-      items.forEach((it, i) => f(it, px + 16 + cw / 2 + (i % COLS) * (cw + 6), y + Math.floor(i / COLS) * ROW + 10));
-      y += rows(items.length) * ROW + 3;
+      items.forEach((it, i) => f(it, px + M + cw / 2 + (i % COLS) * (cw + 6), y + Math.floor(i / COLS) * ROW + 10));
+      y += rows(items.length) * ROW + 4;
     };
     const gold = (cost: number) => (cost >= 0 ? `${cost}g` : `+${-cost}g`);
-    const label = (name: string, cur: boolean, cost: number) => (cur ? `${name} ✓` : `${name} ${gold(cost)}`);
+    const label = (nm: string, cur: boolean, cost: number) => (cur ? `${nm} ✓` : `${nm} ${gold(cost)}`);
 
     // Nahkampfwaffe (immer vorhanden) bzw. Maschine
-    heading(l.base === 'geraet' ? 'Maschine' : 'Nahkampfwaffe', 'Werte oben im Profil');
+    heading(l.base === 'geraet' ? 'Maschine' : 'Nahkampfwaffe');
     grid(weapons, (wid, bx, by) => {
       const cur = wid === l.weapon;
       const cost = changeCost(sq, { weapon: wid });
@@ -765,7 +799,7 @@ export class DeployScene extends Phaser.Scene {
 
     // Fernkampfwaffe (optional)
     if (rangedList.length) {
-      heading('Fernkampfwaffe', 'im Nahkampf wechselt der Trupp zur Nahkampfwaffe');
+      heading('Fernkampf', 'im Nahkampf: Nahkampfwaffe');
       grid(rangedList, (rid, bx, by) => {
         const cur = (rid ?? undefined) === l.ranged;
         const change = { ranged: rid ?? undefined };
@@ -782,14 +816,14 @@ export class DeployScene extends Phaser.Scene {
 
     // Zweitwaffe (nur bei einhändiger Nahkampfwaffe; schließt den Schild aus)
     if (offList.length) {
-      heading('Zweitwaffe', `+${OFFHAND_PCT} % ihres Schadens, ihr Bonus zählt dazu · statt Schild`);
+      heading('Zweitwaffe', `+${OFFHAND_PCT} % Schaden · statt Schild`);
       grid(offList, (oid, bx, by) => {
         const cur = (oid ?? undefined) === l.offhand;
         const change = { offhand: oid ?? undefined };
         const cost = changeCost(sq, change);
         const b = button(this, bx, by, cw, 21, label(oid ? WEAPONS[oid].name : 'Keine', cur, cost), () => {
           if (changeLoadout(this.run, sq, change)) { sfx.play('pick'); this.changed(); }
-        }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(nextLoadout(sq, change)) : setStats(l)) });
+        }, { size: 12, font: 'body', onHover: (on) => (on ? setStats(nextLoadout(sq, change), `Zweitwaffe: +${OFFHAND_PCT} % ihres Schadens je Hieb, ihr Bonus zählt zur Hauptwaffe dazu. Schließt den Schild aus.`) : setStats(l)) });
         b.setActive(cur);
         if (!cur && cost > this.run.gold) b.setEnabled(false);
         add(b.container).setDepth(D + 2);
@@ -800,32 +834,32 @@ export class DeployScene extends Phaser.Scene {
     const withShield = l.base !== 'geraet';
     const shieldOk = canShield(l.base, l.weapon, l.ranged);
     heading('Rüstung', !withShield ? undefined : shieldOk
-      ? `Schild: +1 Rüstung, −${100 - SHIELD_RANGED_PCT} % Fernkampfschaden`
-      : 'Schild nur mit einhändiger Waffe, ohne Bogen/Armbrust');
-    const armors = armorsFor(l.base);
-    const nb = armors.length + (withShield ? 1 : 0);
-    const aw = (PW - 32 - (nb - 1) * 6) / nb;
-    armors.forEach((a, i) => {
+      ? `Schild: +1 Rüstung, −${100 - SHIELD_RANGED_PCT} % Fernk.`
+      : 'Schild: einhändig, ohne Bogen');
+    const armorItems: ('shield' | ArmorId)[] = [...armorsFor(l.base), ...(withShield ? ['shield' as const] : [])];
+    grid(armorItems, (a, bx, by) => {
+      if (a === 'shield') {
+        const cur = !!l.shield;
+        const change = { shield: !cur };
+        const cost = changeCost(sq, change);
+        const b = button(this, bx, by, cw, 21, shieldOk ? label('Schild', cur, cost) : 'Schild', () => {
+          if (changeLoadout(this.run, sq, change)) { sfx.play('pick'); this.changed(); }
+        }, { size: 12, font: 'body', onHover: (on) => setStats(on ? nextLoadout(sq, change) : l, on ? (shieldOk ? `Schild: +1 Rüstung, −${100 - SHIELD_RANGED_PCT} % Fernkampfschaden.` : 'Schild nur mit einhändiger Waffe und ohne Bogen oder Armbrust.') : undefined) });
+        b.setActive(cur);
+        if (!shieldOk || (!cur && cost > this.run.gold)) b.setEnabled(false);
+        add(b.container).setDepth(D + 2);
+        return;
+      }
       const cur = a === l.armor;
       const cost = changeCost(sq, { armor: a });
-      const b = button(this, px + 16 + aw / 2 + i * (aw + 6), y + 11, aw, 22, label(armorLabel(l.base, a), cur, cost), () => {
+      const b = button(this, bx, by, cw, 21, label(armorLabel(l.base, a), cur, cost), () => {
         if (changeLoadout(this.run, sq, { armor: a })) { sfx.play('pick'); this.changed(); }
-      }, { size: 13, font: 'body', onHover: (on) => setStats(on ? { ...l, armor: a } : l) });
+      }, { size: 12, font: 'body', onHover: (on) => setStats(on ? { ...l, armor: a } : l) });
       b.setActive(cur);
       if (!cur && cost > this.run.gold) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
     });
-    if (withShield) {
-      const cur = !!l.shield;
-      const change = { shield: !cur };
-      const cost = changeCost(sq, change);
-      const b = button(this, px + 16 + aw / 2 + armors.length * (aw + 6), y + 11, aw, 22, shieldOk ? label('Schild', cur, cost) : 'Schild', () => {
-        if (changeLoadout(this.run, sq, change)) { sfx.play('pick'); this.changed(); }
-      }, { size: 13, font: 'body', onHover: (on) => setStats(on ? nextLoadout(sq, change) : l) });
-      b.setActive(cur);
-      if (!shieldOk || (!cur && cost > this.run.gold)) b.setEnabled(false);
-      add(b.container).setDepth(D + 2);
-    }
+    frame(y - 4);
   }
 
   /** Panel für mehrere gewählte Trupps: gemeinsame Befehle, gemeinsam entlassen. */
@@ -836,35 +870,31 @@ export class DeployScene extends Phaser.Scene {
       this.selG.fillStyle(0xe0c27a, 0.18).fillPoints(cellCorners(q.cx, q.cy), true);
       this.selG.lineStyle(2, 0xe0c27a, 0.95).strokePoints(cellCorners(q.cx, q.cy), true);
     }
-    const PW = 420;
-    const go = squadOrders(group[0]);
-    const PH = 250 + (go.move === 'warten' ? 1 : go.move === 'flanke' ? (go.path?.length ? 2 : 1) : 0) * 28;
     const right = (group[0].cy ?? 0) >= GRID / 2;
     const px = sidePanelX(right, PW);
-    const py = Math.max(8, Math.min(40, PANEL_TOP - 4 - PH));
+    const py = PANEL_Y;
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
-    const g = add(panel(this, px, py, PW, PH, 0.97));
-    g.setDepth(D);
-    g.lineStyle(2, COLOR.goldHex, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
-    this.panelRect = { px, py, PW, PH, right };
-    add(this.add.zone(px, py, PW, PH).setOrigin(0).setInteractive().setDepth(D));
     const value = group.reduce((sum, q) => sum + squadValue(q), 0);
-    add(title(this, px + 16, py + 10, `${group.length} Trupps gewählt`, 19, COLOR.gold).setDepth(D + 1));
-    add(text(this, px + 16, py + 38, `Wert ${value} Gold · Ziehen verschiebt alle gemeinsam`, 13, COLOR.dim).setDepth(D + 1));
-    add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.multi = []; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
-    const stats = add(text(this, px + 16, py + 60, '', 13, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -2 }).setDepth(D + 1));
+    add(fitW(title(this, px + M, py + 8, `${group.length} Trupps gewählt`, 17, COLOR.gold), IW - 30).setDepth(D + 1));
+    add(button(this, px + PW - 18, py + 20, 24, 24, '×', () => { this.multi = []; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
+    const sub = add(text(this, px + M, py + 32, `Wert ${value} Gold · Ziehen verschiebt alle gemeinsam`, 13, COLOR.dim, { wordWrap: { width: IW }, lineSpacing: -3 }).setDepth(D + 1));
+    let y = sub.y + sub.height + 8;
+    const stats = add(text(this, px + M, y, '', 13, COLOR.text, { wordWrap: { width: IW }, lineSpacing: -2 }).setDepth(D + 1));
     for (const q of group) this.drawIntent(q, 0);
-    this.renderOrders(group[0], px, py + 124, PW, D, add, stats, group);
+    y = this.renderOrders(group[0], px, y, D, add, stats, group);
     const back = group.reduce((sum, q) => sum + dismissValue(q, this.run), 0);
-    const dis = button(this, px + PW / 2, py + PH - 22, 260, 24, this.confirmDismiss ? 'Wirklich alle gewählten entlassen?' : `Auswahl entlassen (+${back} Gold)`, () => {
+    const dis = button(this, px + PW / 2, y + 12, IW, 24, this.confirmDismiss ? 'Wirklich alle entlassen?' : `Auswahl entlassen (+${back} Gold)`, () => {
       if (!this.confirmDismiss) { this.confirmDismiss = true; this.renderSelection(); return; }
       this.confirmDismiss = false;
       for (const q of group) dismiss(this.run, q);
       this.multi = [];
       this.changed();
-    }, { size: 13 });
+    }, { size: 13, font: 'body' });
     add(dis.container).setDepth(D + 2);
+    y += 32;
+    stats.setPosition(px + M, y);
+    this.frame(px, py, y + 108 - py, COLOR.goldHex, right);
   }
 
   /** Mehrere Trupps gemeinsam um (dx, dy) Felder verschieben; belegte Ziele tauschen in die frei werdenden Felder. */
@@ -881,14 +911,15 @@ export class DeployScene extends Phaser.Scene {
     return true;
   }
 
-  /** Befehlsseite: Bewegung (mit Unterwahl). Mit `group` für mehrere Trupps. */
+  /** Befehlsseite: Bewegung (mit Unterwahl). Mit `group` für mehrere Trupps. Gibt die Unterkante zurück. */
   private renderOrders(
-    sq: Squad, px: number, y0: number, PW: number, D: number,
+    sq: Squad, px: number, y0: number, D: number,
     add: <T extends Phaser.GameObjects.GameObject>(o: T) => T, stats: Phaser.GameObjects.Text, group?: Squad[],
-  ) {
+  ): number {
     const members = group ?? [sq];
     const o = squadOrders(sq);
     const base = ordersText(o) + (this.ordersNote ? `\n${this.ordersNote}` : '');
+    this.ordersBase = base;
     const explain = (txt?: string) => stats.setText(txt ?? base).setColor(txt ? COLOR.text : '#d8cdb8');
     explain();
     const done = () => {
@@ -905,11 +936,11 @@ export class DeployScene extends Phaser.Scene {
       done();
     };
     const heading = (label: string, yy: number) =>
-      add(text(this, px + 16, yy, label, 15, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
+      add(text(this, px + M, yy, label, 15, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
     const ROWH = 24;
     const BH = 20;
-    const cw = (PW - 32 - 12) / 3;
-    const cell = (i: number, yy: number) => ({ x: px + 16 + cw / 2 + (i % 3) * (cw + 6), y: yy + Math.floor(i / 3) * ROWH + BH / 2 });
+    const cw = (IW - 6) / 2;
+    const cell = (i: number, yy: number) => ({ x: px + M + cw / 2 + (i % 2) * (cw + 6), y: yy + Math.floor(i / 2) * ROWH + BH / 2 });
     let y = y0;
 
     // Bewegung (Ziel ist immer der nächste Feind)
@@ -925,18 +956,20 @@ export class DeployScene extends Phaser.Scene {
       b.setActive(o.move === m);
       add(b.container).setDepth(D + 2);
     });
-    y += 2 * ROWH;
+    y += Math.ceil(choices.length / 2) * ROWH + 2;
     // Unterwahl nur, wo sie gilt
     const opt = (label: string, x: number, w: number, active: boolean, hint: string, f: () => void) => {
       const b = button(this, x + w / 2, y + BH / 2, w, BH, label, f, { size: 12, font: 'body', onHover: (on) => explain(on ? hint : undefined) });
       b.setActive(active);
       add(b.container).setDepth(D + 2);
     };
-    const ox = px + 16 + 70;
-    const ow = PW - 32 - 70;
+    const LW = 58;
+    const ox = px + M + LW;
+    const ow = IW - LW;
     const w2 = (ow - 6) / 2;
+    const rowLabel = (s: string) => add(text(this, px + M, y + BH / 2, s, 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
     if (o.move === 'warten') {
-      add(text(this, px + 16, y + BH / 2, 'Dauer:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
+      rowLabel('Dauer:');
       const w3 = (ow - 12) / 3;
       ([5, 10, 15] as const).forEach((sec, i) => {
         opt(`${sec} s`, ox + i * (w3 + 6), w3, o.wait === sec,
@@ -947,9 +980,9 @@ export class DeployScene extends Phaser.Scene {
     } else if (o.move === 'flanke') {
       const drawing = this.pathDraw !== null && this.pathDraw.members[0] === members[0];
       const has = !!o.path?.length;
-      add(text(this, px + 16, y + BH / 2, 'Weg:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
+      rowLabel('Weg:');
       if (drawing) {
-        add(text(this, ox, y + BH / 2, 'Ziehe den Weg auf dem Feld.', 13, '#9fbf7a').setOrigin(0, 0.5).setDepth(D + 1));
+        add(fitW(text(this, ox, y + BH / 2, 'Auf dem Feld ziehen', 12, '#9fbf7a').setOrigin(0, 0.5), w2).setDepth(D + 1));
         opt('Abbrechen', ox + w2 + 6, w2, false, PATH_TEXT, () => { this.pathDraw = null; this.renderSelection(); });
       } else {
         opt('Automatisch', ox, w2, !has, MOVE_LABEL.flanke[1], () => {
@@ -963,31 +996,32 @@ export class DeployScene extends Phaser.Scene {
       }
       y += ROWH + 4;
       if (has && !drawing) {
-        add(text(this, px + 16, y + BH / 2, 'Am Ende:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
+        rowLabel('Am Ende:');
         opt('Angreifen', ox, w2, !o.pathHold, PATH_ATTACK_TEXT, () => { if (o.pathHold) { const { pathHold: _h, ...rest } = o; void _h; apply(rest); } });
         opt('Halten', ox + w2 + 6, w2, !!o.pathHold, PATH_HOLD_TEXT, () => { if (!o.pathHold) apply({ ...o, pathHold: true }); });
         y += ROWH + 4;
       }
     }
-    y += 6;
-    if (group) return;
+    y += 4;
+    if (group) return y;
     // Befehle übernehmen
     const sameGear = this.run.squads.filter((s) => sameLoadout(s.unit, sq.unit)).length;
     const sameBase = this.run.squads.filter((s) => s.unit.base === sq.unit.base).length;
-    const hw = (PW - 32 - 6) / 2;
-    const share = (scope: 'loadout' | 'base', label: string, count: number, col: number, hint: string) => {
-      const b = button(this, px + 16 + hw / 2 + col * (hw + 6), y + 11, hw, 22, `${label} (${count})`, () => {
+    const share = (scope: 'loadout' | 'base', label: string, count: number, hint: string) => {
+      const b = button(this, px + PW / 2, y + 11, IW, 22, `${label} (${count})`, () => {
         const nr = setOrders(this.run, sq, o, scope);
         this.ordersNote = `Befehle an ${nr} Trupps übernommen.`;
         done();
       }, { size: 12, font: 'body', onHover: (on) => explain(on ? hint : undefined) });
       if (count < 2) b.setEnabled(false);
       add(b.container).setDepth(D + 2);
+      y += 26;
     };
-    share('loadout', 'Befehle an gleiche Ausrüstung', sameGear, 0,
+    share('loadout', 'Befehle an gleiche Ausrüstung', sameGear,
       `Gibt allen Trupps mit genau dieser Ausrüstung (${loadoutLongName(sq.unit)}) dieselben Bewegungsbefehle.`);
-    share('base', `Befehle an alle ${BASE_LABEL[sq.unit.base]}`, sameBase, 1,
+    share('base', `Befehle an alle ${BASE_LABEL[sq.unit.base]}`, sameBase,
       `Gibt allen ${BASE_LABEL[sq.unit.base]} dieselben Bewegungsbefehle, egal wie sie ausgerüstet sind.`);
+    return y + 4;
   }
 
   /** Zeichnet die Absichten aller Gegner (Bewegung) aufs Feld, solange „Feindpläne“ an ist. */
