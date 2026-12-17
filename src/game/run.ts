@@ -20,8 +20,6 @@ export interface Squad {
   cy: number | null;
   /** Befehle; fehlt das Feld (alte Spielstände), gelten die Standardbefehle. */
   orders?: Orders;
-  /** Leibwache: Kennung des Trupps, den dieser Trupp schützt. */
-  guard?: number;
   /** Bezahlter Preis, wenn er vom Ausrüstungspreis abweicht (Archetypen mit Auf- oder Abschlag). */
   paid?: number;
   /** Kampagne: Leben je lebender Figur in Promille (fehlt: volle Stärke). */
@@ -213,7 +211,6 @@ export function dismissAll(run: RunState): number {
   const gold = gone.reduce((sum, q) => sum + dismissValue(q, run), 0);
   run.gold += gold;
   run.squads = run.squads.filter((q) => q.leader);
-  for (const q of run.squads) delete q.guard;
   return gold;
 }
 
@@ -236,13 +233,6 @@ export function dismiss(run: RunState, sq: Squad) {
   if (sq.leader) return;
   run.gold += dismissValue(sq, run);
   run.squads = run.squads.filter((s) => s.id !== sq.id);
-  for (const q of run.squads) if (q.guard === sq.id) delete q.guard;
-}
-
-// ---------- Leibwache ----------
-export function setGuard(sq: Squad, ward: Squad | null) {
-  if (!ward || ward.id === sq.id) delete sq.guard;
-  else sq.guard = ward.id;
 }
 
 export function armyValue(run: RunState): number {
@@ -254,7 +244,6 @@ export function placements(run: RunState): SquadPlacement[] {
     .filter((s) => s.cx !== null && s.cy !== null)
     .map((s) => ({
       unit: s.unit, cx: s.cx!, cy: s.cy!, orders: squadOrders(s), id: s.id,
-      ...(s.guard !== undefined ? { guard: s.guard } : {}),
     }));
 }
 

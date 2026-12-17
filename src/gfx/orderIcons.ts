@@ -64,19 +64,3 @@ export function dashLine(g: Phaser.GameObjects.Graphics, x0: number, y0: number,
     g.lineBetween(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b);
   }
 }
-
-/** Linie von der Leibwache zum Schützling mit kleinem Schild. */
-export function drawGuardLink(g: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: number, y1: number, color = 0xe0c27a) {
-  const n = Math.max(2, Math.floor(Math.hypot(x1 - x0, y1 - y0) / 8));
-  g.lineStyle(1.5, color, 0.7);
-  for (let k = 0; k < n; k += 2) {
-    const a = k / n;
-    const b = Math.min(1, (k + 1) / n);
-    g.lineBetween(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b);
-  }
-  // Schild am Schützling
-  g.fillStyle(color, 0.9);
-  g.beginPath();
-  g.moveTo(x1 - 4, y1 - 5); g.lineTo(x1 + 4, y1 - 5); g.lineTo(x1 + 4, y1); g.lineTo(x1, y1 + 5); g.lineTo(x1 - 4, y1); g.closePath();
-  g.fillPath();
-}

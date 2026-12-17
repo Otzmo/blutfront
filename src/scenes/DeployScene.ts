@@ -18,7 +18,7 @@ import {
 import { BANNERS, CONDITIONS, type BannerId } from '../sim/effects';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
-import { dashLine, drawGuardLink, orderBadge } from '../gfx/orderIcons';
+import { dashLine, orderBadge } from '../gfx/orderIcons';
 import {
   DEFAULT_ORDERS, ENEMY_ROWS, FIELD, PATH_MAX_POINTS, GRID, PLAYER_ROWS, type Orders, type SquadPlacement,
 } from '../sim/types';
@@ -31,11 +31,11 @@ import { archetypeOf, ARCHETYPES } from '../game/archetypes';
 import { autoPlace } from '../game/autoplace';
 import {
   baseCost, changeCost, changeLoadout, dismiss, dismissAll, dismissValue, duplicate,
-  isPlayerCell, loadRun, maxSquads, recruit, recruitArchetype, recruitPrice, duplicatePrice, squadValue, nextLoadout, saveRun, sameLoadout, setGuard,
+  isPlayerCell, loadRun, maxSquads, recruit, recruitArchetype, recruitPrice, duplicatePrice, squadValue, nextLoadout, saveRun, sameLoadout,
   setOrders, squadOrders, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
-import { GUARD_TEXT, MOVE_CHOICES, MOVE_LABEL, ordersShort, ordersText, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
+import { MOVE_CHOICES, MOVE_LABEL, ordersShort, ordersText, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
 
 const BASE_LABEL: Record<BaseType, string> = { fuss: 'Fußtruppen', reiter: 'Reiter', geraet: 'Kriegsgerät' };
 
@@ -133,11 +133,8 @@ export class DeployScene extends Phaser.Scene {
   private healAllBtn: Button | null = null;
   private moreObjs: (Phaser.GameObjects.Container | Phaser.GameObjects.Graphics)[] = [];
   private tab: 'equip' | 'orders' = 'equip';
-  /** Leibwache wählen: der nächste Klick auf einen eigenen Trupp macht ihn zum Schützling. */
-  private pickGuard: Squad | null = null;
   /** Flankenweg zeichnen: Trupps, die den Weg bekommen, und die Punkte (Weltfelder) beim Ziehen. */
   private pathDraw: { members: Squad[]; pts: { x: number; y: number }[] | null } | null = null;
-  private linkG!: Phaser.GameObjects.Graphics;
   private ordersNote = '';
   private noteFor: Squad | null = null;
 
@@ -163,7 +160,6 @@ export class DeployScene extends Phaser.Scene {
     this.box = null;
     this.undoStack = [];
     this.lastState = '';
-    this.pickGuard = null;
     this.pathDraw = null;
     this.cameras.main.fadeIn(300, 0, 0, 0);
     this.input.mouse?.disableContextMenu();
@@ -192,7 +188,6 @@ export class DeployScene extends Phaser.Scene {
       }
     }
     this.selG = this.add.graphics().setDepth(-18950);
-    this.linkG = this.add.graphics().setDepth(-18800);
     this.hoverG = this.add.graphics().setDepth(-18900);
     this.planG = this.add.graphics().setDepth(-18780);
     this.planObjs = [];
@@ -208,11 +203,6 @@ export class DeployScene extends Phaser.Scene {
       if (sq.banner) drawFlag(this.add.graphics().setDepth(9000 + c.y / 10), c.x + 8, c.y - 20, BANNERS[sq.banner].color, 30, true);
       if (sq.id === RIVAL_ID) squadMarks(this, c.x - 22, c.y - 34, { rival: true });
       orderBadge(this, c.x, c.y - 30, sq.orders);
-      const ward = sq.guard !== undefined ? this.wave.squads.find((w) => w.id === sq.guard) : undefined;
-      if (ward) {
-        const w = cellCenter(ward.cx, ward.cy);
-        drawGuardLink(this.add.graphics().setDepth(-18800), c.x, c.y, w.x, w.y, 0xd0483a);
-      }
     }
 
     // Bedingung und Sonderregel der Bossschlacht oben anzeigen
@@ -445,7 +435,7 @@ export class DeployScene extends Phaser.Scene {
     // nach Ausrüstung und Befehl zusammengefasst, damit man gezielt kontern kann
     const byKey = new Map<string, { l: Loadout; n: number; ord: string }>();
     for (const e of this.wave.squads) {
-      const ord = `${ordersShort(e.orders ?? DEFAULT_ORDERS)}${e.guard !== undefined ? ' · Leibwache' : ''}`;
+      const ord = ordersShort(e.orders ?? DEFAULT_ORDERS);
       const k = `${loadoutLongName(e.unit)}|${ord}`;
       const g = byKey.get(k);
       if (g) g.n++; else byKey.set(k, { l: e.unit, n: 1, ord });
@@ -592,12 +582,11 @@ export class DeployScene extends Phaser.Scene {
     const ROW = 24;
     const section = (k: number) => (k ? 16 + rows(k) * ROW + 3 : 0);
     const ordersTab = !enemy && this.tab === 'orders';
-    const enemyExtra = enemy ? (sel.enemy!.guard !== undefined ? 20 : 0) : 0;
     const offList: (WeaponId | null)[] = enemy ? [] : offhandsFor(l.base, l.weapon);
     if (offList.length) offList.unshift(null);
     const so = !enemy && sel.squad ? squadOrders(sel.squad) : null;
     const subRows = so?.move === 'warten' ? 1 : so?.move === 'flanke' ? (so.path?.length ? 2 : 1) : 0;
-    const PH = enemy ? 212 + enemyExtra : ordersTab ? 312 + subRows * 28
+    const PH = enemy ? 212 : ordersTab ? 284 + subRows * 28
       : 198 + section(weapons.length) + section(rangedList.length) + section(offList.length) + 16 + 22 + 12;
     const py = Math.max(8, Math.min(40, PANEL_TOP - 4 - PH));
     const D = DEPTH_UI + 6;
@@ -704,11 +693,7 @@ export class DeployScene extends Phaser.Scene {
     if (enemy) {
       const e = sel.enemy!;
       const lines = [`Befehl: ${ordersShort(e.orders ?? DEFAULT_ORDERS)}`];
-      const ward = e.guard !== undefined ? this.wave.squads.find((w) => w.id === e.guard) : undefined;
-      if (ward) lines.push(`Leibwache für ${loadoutName(ward.unit)}`);
       add(text(this, px + 16, py + PH - 10 - lines.length * 20, lines.join('\n'), 14, '#e0a090', { lineSpacing: 2 }).setDepth(D + 1));
-      // Schützling auf dem Feld markieren
-      if (ward) this.selG.lineStyle(2, 0xd0483a, 0.8).strokePoints(cellCorners(ward.cx, ward.cy), true);
       this.drawIntent(e, 1);
       return;
     }
@@ -896,7 +881,7 @@ export class DeployScene extends Phaser.Scene {
     return true;
   }
 
-  /** Befehlsseite: Bewegung (mit Unterwahl) und Leibwache. Mit `group` für mehrere Trupps. */
+  /** Befehlsseite: Bewegung (mit Unterwahl). Mit `group` für mehrere Trupps. */
   private renderOrders(
     sq: Squad, px: number, y0: number, PW: number, D: number,
     add: <T extends Phaser.GameObjects.GameObject>(o: T) => T, stats: Phaser.GameObjects.Text, group?: Squad[],
@@ -986,27 +971,6 @@ export class DeployScene extends Phaser.Scene {
     }
     y += 6;
     if (group) return;
-    this.markGuard(sq);
-
-    // Leibwache
-    const ward = sq.guard !== undefined ? this.run.squads.find((q) => q.id === sq.guard) : undefined;
-    const sw = 96;
-    if (this.pickGuard === sq) {
-      add(text(this, px + 16, y + BH / 2, 'Klicke den Trupp an, den er schützen soll.', 13, '#9fbf7a').setOrigin(0, 0.5).setDepth(D + 1));
-      opt('Abbrechen', px + PW - 16 - sw, sw, false, GUARD_TEXT, () => { this.pickGuard = null; this.renderSelection(); });
-    } else {
-      add(text(this, px + 16, y + BH / 2, ward ? `Leibwache für: ${BASES[ward.unit.base].name}` : 'Leibwache: keine', 13, ward ? COLOR.text : COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
-      opt(ward ? 'Anderen wählen' : 'Schützling wählen', px + PW - 16 - 2 * sw - 6, sw, false, GUARD_TEXT, () => {
-        this.pickGuard = sq;
-        sfx.play('click');
-        this.renderSelection();
-      });
-      const off = button(this, px + PW - 16 - sw / 2, y + BH / 2, sw, BH, 'Aufheben', () => { setGuard(sq, null); done(); }, { size: 12, font: 'body' });
-      if (!ward) off.setEnabled(false);
-      add(off.container).setDepth(D + 2);
-    }
-    y += ROWH + 4;
-
     // Befehle übernehmen
     const sameGear = this.run.squads.filter((s) => sameLoadout(s.unit, sq.unit)).length;
     const sameBase = this.run.squads.filter((s) => s.unit.base === sq.unit.base).length;
@@ -1021,15 +985,9 @@ export class DeployScene extends Phaser.Scene {
       add(b.container).setDepth(D + 2);
     };
     share('loadout', 'Befehle an gleiche Ausrüstung', sameGear, 0,
-      `Gibt allen Trupps mit genau dieser Ausrüstung (${loadoutLongName(sq.unit)}) dieselben Ziel- und Bewegungsbefehle.`);
+      `Gibt allen Trupps mit genau dieser Ausrüstung (${loadoutLongName(sq.unit)}) dieselben Bewegungsbefehle.`);
     share('base', `Befehle an alle ${BASE_LABEL[sq.unit.base]}`, sameBase, 1,
-      `Gibt allen ${BASE_LABEL[sq.unit.base]} dieselben Ziel- und Bewegungsbefehle, egal wie sie ausgerüstet sind.`);
-  }
-
-  /** Schützling einer Leibwache grün umranden. */
-  private markGuard(sq: Squad) {
-    const ward = sq.guard !== undefined ? this.run.squads.find((q) => q.id === sq.guard) : undefined;
-    if (ward && ward.cx !== null && ward.cy !== null) this.selG.lineStyle(2, 0x9fbf7a, 0.9).strokePoints(cellCorners(ward.cx, ward.cy), true);
+      `Gibt allen ${BASE_LABEL[sq.unit.base]} dieselben Bewegungsbefehle, egal wie sie ausgerüstet sind.`);
   }
 
   /** Zeichnet die Absichten aller Gegner (Bewegung) aufs Feld, solange „Feindpläne“ an ist. */
@@ -1046,14 +1004,11 @@ export class DeployScene extends Phaser.Scene {
     // Zusammenfassung, damit der Knopf auch ohne besondere Pläne etwas zeigt
     const count = new Map<string, number>();
     const inc = (k: string) => count.set(k, (count.get(k) ?? 0) + 1);
-    let guards = 0;
     for (const e of this.wave.squads) {
-      if (e.guard !== undefined) { guards++; continue; }
       inc(MOVE_LABEL[e.orders?.move ?? 'vorruecken'][0]);
     }
     const parts = [...count].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}× ${k}`);
-    if (guards) parts.push(`${guards}× Leibwache`);
-    const plain = count.size === 1 && count.has(MOVE_LABEL.vorruecken[0]) && !guards;
+    const plain = count.size === 1 && count.has(MOVE_LABEL.vorruecken[0]);
     const msg = plain ? 'Feindpläne: alle rücken auf den nächsten Feind vor (Befehle gibt es ab Welle 2)' : `Feindpläne: ${parts.join(' · ')}`;
     const by = FIELD_BOTTOM + 3;
     this.planObjs.push(text(this, W / 2, by, msg, MOBILE ? 19 : 14, '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 4 })
@@ -1062,10 +1017,10 @@ export class DeployScene extends Phaser.Scene {
 
   /** Vorschau auf dem Feld: was der Trupp mit seinem Bewegungsbefehl vorhat. */
   private drawIntent(
-    q: { cx: number | null; cy: number | null; unit: Loadout; orders?: Orders; guard?: number }, side: 0 | 1,
+    q: { cx: number | null; cy: number | null; unit: Loadout; orders?: Orders }, side: 0 | 1,
     g: Phaser.GameObjects.Graphics = this.selG, labels: Phaser.GameObjects.GameObject[] | null = this.panelObjs,
   ) {
-    if (q.cx === null || q.cy === null || q.guard !== undefined) return;
+    if (q.cx === null || q.cy === null) return;
     if (this.pathDraw?.members.some((m) => m === q)) return; // wird gerade neu gezeichnet
     const o = q.orders ?? DEFAULT_ORDERS;
     const col = side === 0 ? 0xe0c27a : 0xe0705f;
@@ -1188,14 +1143,6 @@ export class DeployScene extends Phaser.Scene {
       if (this.run.campaign) imgs.push(...squadMarks(this, c.x - 22, c.y - 34, { leader: s.leader, rank: rankOf(s), strength: s.hp ? 1000 - missingPermille(s) : undefined }));
       if (s.banner) { const fg = this.add.graphics().setDepth(9000 + c.y / 10); drawFlag(fg, c.x + 8, c.y - 20, BANNERS[s.banner].color, 30); imgs.push(fg); }
       this.squadGfx.set(s.id, imgs);
-    }
-    this.linkG.clear();
-    for (const s of this.run.squads) {
-      const w = s.guard !== undefined ? this.run.squads.find((q) => q.id === s.guard) : undefined;
-      if (!w || s.cx === null || s.cy === null || w.cx === null || w.cy === null) continue;
-      const a = cellCenter(s.cx, s.cy);
-      const b = cellCenter(w.cx, w.cy);
-      drawGuardLink(this.linkG, a.x, a.y, b.x, b.y);
     }
   }
 
@@ -1389,15 +1336,6 @@ export class DeployScene extends Phaser.Scene {
       if (!cell) { this.sel = null; this.multi = []; this.info.hide(); this.renderSelection(); return; }
       const own = pend?.squad ?? this.squadAt(cell.cx, cell.cy);
       const foe = this.wave.squads.find((s) => s.cx === cell.cx && s.cy === cell.cy);
-      if (!own && this.pickGuard) this.pickGuard = null;
-      if (own && this.pickGuard) {
-        const g = this.pickGuard;
-        this.pickGuard = null;
-        if (own !== g) { setGuard(g, own); sfx.play('pick'); this.record(); saveRun(this.run); this.renderSquads(); }
-        this.sel = { side: 0, squad: g };
-        this.renderSelection();
-        return;
-      }
       if (own && shift) {
         // Umschalt+Klick: zur Auswahl hinzufügen oder entfernen
         const cur = this.multi.length ? [...this.multi] : this.sel?.squad ? [this.sel.squad] : [];

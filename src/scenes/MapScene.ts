@@ -684,7 +684,7 @@ export class MapScene extends Phaser.Scene {
       lines.push({ t: armyHint(w.squads.map((q) => q.unit)), color: COLOR.dim });
       const eb = w.squads.find((q) => q.banner && q.id !== 999);
       if (eb?.banner) lines.push({ t: `Der Feind trägt das ${BANNERS[eb.banner].name}: ${BANNERS[eb.banner].text}`, size: 14, color: '#e0a090' });
-      if (nd.t === 'boss') lines.push({ t: `${RIVALS[c.rival].name} führt selbst, mit Elite-Leibwache. ${r < 2 ? 'Bei halbem Leben flieht er – dann ist die Schlacht gewonnen.' : 'Er kämpft bis zum Tod.'} Seine Boni gelten hier: ${RIVALS[c.rival].bonuses.map((b) => b.text).join(', ')}. Er trägt das ${BANNERS[RIVALS[c.rival].banner].name}.`, size: 14 });
+      if (nd.t === 'boss') lines.push({ t: `${RIVALS[c.rival].name} führt selbst, mit einem Elite-Trupp vor sich. ${r < 2 ? 'Bei halbem Leben flieht er – dann ist die Schlacht gewonnen.' : 'Er kämpft bis zum Tod.'} Seine Boni gelten hier: ${RIVALS[c.rival].bonuses.map((b) => b.text).join(', ')}. Er trägt das ${BANNERS[RIVALS[c.rival].banner].name}.`, size: 14 });
     }
     const btns = open ? [{ label: isBattle(nd.t) ? 'Aufbrechen ⚔' : 'Hierhin ziehen', primary: true, on: () => this.go(stage, node) }] : [];
     if (!open) lines.push({ t: 'Von hier aus nicht erreichbar.', color: COLOR.dim, size: 14 });

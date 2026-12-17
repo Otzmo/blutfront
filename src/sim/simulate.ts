@@ -44,8 +44,6 @@ const FLANK_ABORT = 3500;
 const FLANK_MAX = 300;
 /** Gezeichneter Flankenweg: Höchstdauer in Ticks (30 s). */
 const PATH_MAX = 600;
-/** Leibwache: so weit darf sie sich vom Schützling entfernen, ohne Angriff auf ihn. */
-const GUARD_DIST = 1800;
 
 interface Pending {
   arrive: number;
@@ -108,8 +106,6 @@ export function simulate(setup: BattleSetup): BattleResult {
   const ordMove: number[] = [];
   const waitTicks: number[] = [];
   const flankEdge: number[] = [];
-  // Leibwache (je Trupp)
-  const sqGuardId: number[] = [];
   /** Gezeichneter Flankenweg je Trupp (Versatz in Milli-Feldern) oder null. */
   const sqPath: (number[] | null)[] = [];
   /** Am Ende des gezeichneten Wegs stehen bleiben und halten. */
@@ -123,7 +119,6 @@ export function simulate(setup: BattleSetup): BattleResult {
   const sqVet: number[] = [];
   const sqHeavy: number[] = [];
   const arriveT: number[] = [];
-  const idToSquad = new Map<string, number>();
 
   let squadIndex = 0;
   // Trupps beider Seiten abwechselnd anlegen, damit keine Seite systematisch zuerst handelt.
@@ -148,7 +143,6 @@ export function simulate(setup: BattleSetup): BattleResult {
         ...(sq.orders ? { orders: sq.orders } : {}),
       });
       sqSide.push(side);
-      sqGuardId.push(sq.guard ?? -1);
       {
         const p = sq.orders?.move === 'flanke' ? sq.orders.path : undefined;
         const len = p ? Math.min(p.length, PATH_MAX_POINTS * 2) & ~1 : 0;
@@ -160,7 +154,6 @@ export function simulate(setup: BattleSetup): BattleResult {
       sqDef.push(def);
       sqVet.push(sq.vet ?? 0);
       sqHeavy.push(sq.unit.armor === 'schwer' ? 1 : 0);
-      if (sq.id !== undefined) idToSquad.set(`${side}:${sq.id}`, squadIndex);
       const o = sq.orders;
       const oM = o ? Math.max(0, MOVE_ORDERS.indexOf(o.move)) : MO_ADVANCE;
       const oW = o ? Math.min(15, Math.max(0, o.wait | 0)) * 20 : 0;
@@ -189,18 +182,6 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   const n = metas.length;
   const nSq = squadIndex;
-  // Leibwache auflösen: Kennung -> Trupp-Index der gleichen Seite
-  const sqGuard = new Int32Array(nSq).fill(-1);
-  const guardersOf: number[][] = Array.from({ length: nSq }, () => []);
-  for (let q = 0; q < nSq; q++) {
-    if (sqGuardId[q] < 0) continue;
-    const p = idToSquad.get(`${sqSide[q]}:${sqGuardId[q]}`);
-    if (p === undefined || p === q) continue;
-    sqGuard[q] = p;
-    guardersOf[p].push(q);
-    squadInfo[q].guards = p;
-  }
-  const guardFocus = new Int32Array(nSq).fill(-1);
   const sqCx = new Int32Array(nSq);
   const sqCy = new Int32Array(nSq);
   const sqCnt = new Int32Array(nSq);
@@ -401,8 +382,6 @@ export function simulate(setup: BattleSetup): BattleResult {
     // Wird ein Teil des Trupps im Nahkampf angegriffen, wechselt der ganze Trupp auf die Nahkampfwaffe.
     if (melee && defs[victim].melee) { sqMelee[squadOf[victim]] = 1; sqEngaged[squadOf[victim]] = 1; }
     squadInfo[squadOf[attacker]].dealt += dmg;
-    const vq = squadOf[victim];
-    for (const gq of guardersOf[vq]) if (guardFocus[gq] < 0 || !alive[guardFocus[gq]]) guardFocus[gq] = attacker;
     squadInfo[squadOf[victim]].taken += dmg;
     lastHit[victim] = attacker;
   };
@@ -455,20 +434,6 @@ export function simulate(setup: BattleSetup): BattleResult {
       retarget[i] = 6 + (i % 4);
       return;
     }
-    // Die Leibwache gibt das Ziel vor, wenn es erreichbar ist.
-    const fixed = (j: number): boolean => {
-      if (j < 0 || !alive[j]) return false;
-      if (def.minRange > 0) {
-        const dx = xs[j] - xs[i];
-        const dy = ys[j] - ys[i];
-        if (dx * dx + dy * dy < def.minRange * def.minRange) return false;
-      }
-      target[i] = j;
-      retarget[i] = 8 + (i % 5);
-      return true;
-    };
-    const q = squadOf[i];
-    if (fixed(guardFocus[q])) return;
     let best = -1;
     let bestD = Infinity;
     let bestFar = -1;
@@ -523,7 +488,6 @@ export function simulate(setup: BattleSetup): BattleResult {
       if (!sqCnt[q]) continue;
       sqCx[q] = idiv(sqCx[q], sqCnt[q]);
       sqCy[q] = idiv(sqCy[q], sqCnt[q]);
-      if (guardFocus[q] >= 0 && !alive[guardFocus[q]]) guardFocus[q] = -1;
     }
     computeMods();
     if (t % 20 === 0) {
@@ -541,11 +505,6 @@ export function simulate(setup: BattleSetup): BattleResult {
       const close = def.melee !== null && sqMelee[squadOf[i]] === 1;
       if (close !== (wasClose[i] === 1)) { wasClose[i] = close ? 1 : 0; retarget[i] = 0; }
       const myQ = squadOf[i];
-      // Neuer Angreifer auf den Schützling: sofort umschwenken.
-      if (!close) {
-        const want = guardFocus[myQ];
-        if (want >= 0 && target[i] !== want && alive[want]) retarget[i] = 0;
-      }
       if (target[i] < 0 || !alive[target[i]] || retarget[i] <= 0) findTarget(i);
       const tg = target[i];
       if (tg < 0) continue;
@@ -609,24 +568,7 @@ export function simulate(setup: BattleSetup): BattleResult {
       // Bewegung
       const terrPct = speedPctOn(terrainAt(xs[i], ys[i]), def.base);
       const speed = Math.max(1, idiv(idiv(def.speed * terrPct, 100) * mSpeed[myQ], 100));
-      const sq = myQ;
       let mv = close ? MO_ADVANCE : ordMove[i];
-      // Leibwache: beim Schützling bleiben, solange er nicht angegriffen wird.
-      const ward = sqGuard[sq];
-      if (!close && ward >= 0 && sqCnt[ward] > 0 && guardFocus[sq] < 0 && !inRange) {
-        const fx = sqCx[ward];
-        const fy = sqCy[ward] + (sides[i] === 0 ? -1200 : 1200);
-        const gx = fx - xs[i];
-        const gy = fy - ys[i];
-        const gd = isqrt(gx * gx + gy * gy);
-        if (gd > GUARD_DIST) {
-          const st = Math.min(speed, gd - GUARD_DIST + 1);
-          xs[i] += idiv(gx * st, gd);
-          ys[i] += idiv(gy * st, gd);
-        }
-        moveTicks[i] = 0;
-        continue;
-      }
       if (mv === MO_WAIT && t > waitTicks[i]) mv = MO_ADVANCE;
       const pth = mv === MO_FLANK ? sqPath[myQ] : null;
       if (pth) {

@@ -29,4 +29,3 @@ export function ordersShort(o: Orders): string {
   return MOVE_LABEL[o.move][0];
 }
 
-export const GUARD_TEXT = 'Leibwache: Der Trupp bleibt vor seinem Schützling und greift alles an, was ihn angreift.';

@@ -5,7 +5,7 @@ import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { button, COLOR, panel, text, title } from './ui';
 import { TERRAIN } from '../sim/terrain';
-import { GUARD_TEXT, MOVE_CHOICES, MOVE_LABEL, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
+import { MOVE_CHOICES, MOVE_LABEL, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
 
 interface Page { name: string; body: () => string }
 
@@ -31,7 +31,7 @@ const PAGES: Page[] = [
       '',
       'Start: Du wählst deinen Anführer und deinen Rivalen. Beide geben zwei Boni für bestimmte Archetypen. Die Boni des Rivalen gelten nur in seinen Bossschlachten. Er kauft aber den ganzen Lauf über bevorzugt seine Archetypen.',
       'Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.',
-      'Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren. Gib ihm eine Leibwache.',
+      'Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren.',
       'Heer: Nur Archetypen, höchstens 12 Trupps. Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.',
       'Veteranen: Nach 2 überlebten Schlachten wird ein Trupp Veteran (+10 % Leben und Schaden), nach 5 Elite (+20 %). Winkel über dem Trupp zeigen den Rang.',
       'Bedingungen: Viele Schlachten haben Wetter oder Boden (Symbol am Ort), schwere Schlachten und Festungen immer. Sie gelten für beide Seiten: Regen (Fernkampf −25 %), Nebel (Schützen 4 Felder), Nacht (Schützen −2 Felder), Glutsommer, Frost, Schlamm, Glatteis.',
@@ -85,8 +85,7 @@ const PAGES: Page[] = [
     body: () => {
       const out = ['Jeder Trupp greift immer den nächsten Feind an. Du gibst ihm einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen die Bewegung, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht: als Abzeichen, beim Antippen eines Feindes, in der Gegnerliste und mit dem Knopf „Feindpläne“ für alle auf einmal. So kannst du gezielt kontern.', '', 'BEWEGUNG'];
       for (const m of MOVE_CHOICES) out.push(`• ${MOVE_LABEL[m][1]}`);
-      out.push(`• ${PATH_TEXT}`, `• ${PATH_ATTACK_TEXT}`, `• ${PATH_HOLD_TEXT}`, '', 'LEIBWACHE');
-      out.push(`• ${GUARD_TEXT}`);
+      out.push(`• ${PATH_TEXT}`, `• ${PATH_ATTACK_TEXT}`, `• ${PATH_HOLD_TEXT}`);
       return out.join('\n');
     },
   },

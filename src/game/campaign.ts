@@ -424,7 +424,7 @@ export function campaignWave(run: RunState): Wave {
   return w;
 }
 
-/** Rivale mit Elite-Leibwache hinten in der Mitte; er trägt sein Banner. */
+/** Rivale mit einem Elite-Trupp vor sich hinten in der Mitte; er trägt sein Banner. Der Elite-Trupp hält die Stellung vor ihm. */
 function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
   const rival = COMMANDERS[c.rival];
   const back = ENEMY_ROWS[0];
@@ -443,7 +443,7 @@ function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
   move(cx, front);
   const base = { unit: { ...a.unit }, vet: RANK_PCT[2], ...commanderBonus(c.rival, a.unit) };
   w.squads.push({ ...base, cx, cy: back, id: RIVAL_ID, leader: c.region === 2 ? 'hold' : 'flee', banner: rival.banner, orders: { move: 'halten', wait: 10 } });
-  w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, guard: RIVAL_ID });
+  w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, orders: { move: 'halten', wait: 10 } });
   w.name = rival.name;
 }
 
@@ -519,7 +519,6 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
     survivors.push(sq);
   }
   run.squads = survivors;
-  for (const q of run.squads) if (q.guard !== undefined && !run.squads.some((w) => w.id === q.guard)) delete q.guard;
   run.battles++;
   delete c.target;
   c.discount = false;

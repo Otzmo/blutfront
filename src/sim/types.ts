@@ -21,10 +21,8 @@ export interface SquadPlacement {
   vet?: number;
   /** Befehle. Fehlt das Feld, gilt „Vorrücken“. */
   orders?: Orders;
-  /** Kennung des Trupps innerhalb seiner Seite (für die Leibwache). */
+  /** Kennung des Trupps innerhalb seiner Seite. */
   id?: number;
-  /** Leibwache: Kennung des Trupps, den dieser Trupp schützt. */
-  guard?: number;
   /** Kampagne: Leben je lebender Figur in Promille (fehlt: volle Stärke). Nur so viele Figuren treten an. */
   hp?: number[];
   /** Zusätzliche Rüstung (Anführer-Bonus). */
@@ -106,8 +104,6 @@ export interface SquadStats {
   kills: number;
   /** Befehle des Trupps (nur Spieler), zur Anzeige. */
   orders?: Orders;
-  /** Index (in squads) des geschützten Trupps. */
-  guards?: number;
   /** Kennung aus der Aufstellung. */
   id?: number;
   /** Leben je Figur am Ende in Promille (0 = gefallen), in Reihenfolge der angetretenen Figuren. */

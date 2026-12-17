@@ -116,44 +116,6 @@ describe('Zweitwaffe', () => {
   });
 });
 
-describe('Leibwache', () => {
-  const foot = { base: 'fuss', weapon: 'schwert', armor: 'leicht' } as const;
-  const hold = { move: 'halten', wait: 10 } as const;
-
-  // Spieler: Trupp A (id 1) wird angegriffen, Trupp B (id 2) steht weit weg. Beide halten.
-  const scene = (guard = false): BattleSetup => {
-    return {
-      seed: 5,
-      sides: [
-        [
-          { unit: foot, cx: 2, cy: 9, orders: hold, id: 1 },
-          { unit: foot, cx: 10, cy: 11, orders: hold, id: 2, ...(guard ? { guard: 1 } : {}) },
-        ],
-        [{ unit: foot, cx: 2, cy: 2, id: 1 }],
-      ],
-    };
-  };
-
-  it('Leibwache rückt zum Schützling', () => {
-    const r = simulate(scene(true));
-    const n = r.units.length;
-    const xAt = (q: number, t: number) => {
-      let s = 0; let c = 0;
-      for (let i = 0; i < n; i++) if (r.units[i].squad === q) { s += r.frames[(t * n + i) * 3]; c++; }
-      return s / c;
-    };
-    const t = Math.min(200, r.ticks);
-    // B (rechts) bewegt sich nach links zu A
-    expect(xAt(2, 0) - xAt(2, t)).toBeGreaterThan(4000);
-  });
-
-  it('sind deterministisch', () => {
-    const a = simulate(scene(true));
-    const b = simulate(scene(true));
-    expect(a.checksum).toBe(b.checksum);
-  });
-});
-
 describe('Schild und Zweitwaffe', () => {
   it('Schild gibt +1 Rüstung und −25 % Fernkampfschaden, Zweitwaffe +50 % ihres Schadens', async () => {
     const u = await import('../src/sim/units');

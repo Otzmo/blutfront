@@ -106,26 +106,6 @@ function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wav
   return o.move === 'vorruecken' ? undefined : o;
 }
 
-/** Gegner stellt ab Welle 3 Leibwachen für sein Kriegsgerät (ab Welle 5 auch für Schützen) ab. */
-function enemyGuards(rng: Rng, squads: SquadPlacement[], wave: number): SquadPlacement[] {
-  if (wave < 3) return squads;
-  const kind = (q: SquadPlacement) => q.unit.base === 'geraet' ? 'geraet' : q.unit.base === 'reiter' ? 'reiter' : q.unit.ranged ? 'schuetzen' : 'fuss';
-  // Leibwache: ein Nahkampftrupp schützt Kriegsgerät oder Schützen.
-  for (const ward of squads) {
-    if (kind(ward) !== 'geraet' && !(kind(ward) === 'schuetzen' && wave >= 5)) continue;
-    if (rng.int(100) >= 45) continue;
-    let best: SquadPlacement | null = null;
-    let bestD = Infinity;
-    for (const q of squads) {
-      if (kind(q) !== 'fuss' || q.guard !== undefined) continue;
-      const d = (q.cx - ward.cx) ** 2 + (q.cy - ward.cy) ** 2;
-      if (d < bestD) { bestD = d; best = q; }
-    }
-    if (best) best.guard = ward.id;
-  }
-  return squads;
-}
-
 /** Vorgaben für Kampagnenschlachten. */
 export interface WaveOpts {
   budget?: number;
@@ -187,10 +167,10 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
-    squads: enemyGuards(rng, placeEnemy(rng, chosen, terrain, sc, wave).map((s, i) => {
+    squads: placeEnemy(rng, chosen, terrain, sc, wave).map((s, i) => {
       const orders = enemyOrders(rng, s, wave, terrain);
       return { ...s, id: i + 1, ...(vet > 0 ? { vet } : {}), ...(orders ? { orders } : {}) };
-    }), wave),
+    }),
     terrain,
   };
 }
