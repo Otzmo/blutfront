@@ -81,13 +81,13 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 ## Bossschlachten
 Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Kombinationen).
 
-**Anführer auf dem Feld (beide Seiten, nur in Bossschlachten)**
-- Rivale und eigener Anführer stehen als eigene Figur auf dem Feld.
+**Anführer auf dem Feld**
+- Der **eigene Anführer** steht in **jeder** Schlacht als eigene Figur auf dem Feld und **darf nicht sterben**: Fällt er, ist die Schlacht verloren und der Lauf vorbei. Er flieht nicht und ist zu Beginn jeder Schlacht wieder voll geheilt.
+- Der **Rivale** steht nur in Bossschlachten auf dem Feld.
 - Rivale: Leibwache aus einem Elite-Trupp seines Lieblings-Archetyps (Befehl „Leibwache“).
 - Eigener Anführer: wird vom Spieler aufgestellt; jeder eigene Trupp kann ihm als Leibwache zugeteilt werden.
-- Kapitel 1 und 2: Wer die Hälfte seines Lebens verliert, flieht; der Rivale flieht → Sieg.
+- Kapitel 1 und 2: Verliert der Rivale die Hälfte seines Lebens, flieht er → Sieg.
 - Kapitel 3: Kampf bis zum Tod; Sieg erst mit dem Fall des Rivalen.
-- Eigener Anführer flieht oder fällt → Bossschlacht verloren (Vorschlag, noch zu bestätigen).
 
 | Kapitel | Schlacht | Sonderregel |
 |---|---|---|
