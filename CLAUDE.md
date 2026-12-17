@@ -11,6 +11,7 @@ Antworten an den Nutzer immer auf Deutsch.
 3. Auf das OK des Nutzers warten. Er testet im Artefakt.
 4. **Erst nach OK** committen/pushen auf `main`. Ein Push löst das öffentliche Deployment auf GitHub Pages aus (https://otzmo.github.io/blutfront/).
 5. PvP erst bauen, wenn der Nutzer es ausdrücklich sagt.
+6. Kein Balancing (Werte ändern, Preise anpassen, nachmessen) ohne ausdrücklichen Auftrag des Nutzers, auch nicht nebenbei bei anderen Änderungen.
 
 ## Befehle
 
