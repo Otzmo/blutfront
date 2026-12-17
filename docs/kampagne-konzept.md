@@ -1,0 +1,76 @@
+# Kampagne – Konzept (Stand: in Arbeit)
+
+Roguelike-Kampagne neben dem bisherigen Modus, der künftig **Wellen-Modus** heißt.
+Zahlen und Balancing erst, wenn der Nutzer es sagt (alle Werte hier sind Richtwerte).
+
+## Grundregeln
+- Zuerst die **Menschen-Kampagne**; die Ork-Kampagne folgt (Menschen-Anführer werden dort Rivalen).
+- Jeder Lauf neu erzeugt (Seed), Niederlage beendet den Lauf.
+- **Nur Archetypen**, kein freies Ausrüsten. **Keine Ereignisse.**
+- **Verluste bleiben**: gefallene Figuren fehlen, vernichtete Trupps sind weg. Auffüllen kostet Gold, im Feldlager kostenlos.
+- **Verkäufe bringen immer die Hälfte** (Trupps: Hälfte des Werts der lebenden Figuren; Banner: Hälfte).
+- **Veteranen**: Rekrut → Veteran (2 überlebte Schlachten, +10 % Leben/Schaden) → Elite (5, +20 %). Aufgefüllte Figuren übernehmen den Rang, vernichteter Trupp verliert ihn. Winkel über dem Trupp.
+
+## Start
+1. Anführer wählen (3 Menschen), 2. Rivalen wählen (3 Orks), 3. Beginn in der Grenzmark.
+Der Rivale ist Boss jedes Kapitels, flieht zweimal, fällt im Finale. Er kauft bevorzugt seine beiden Archetypen.
+
+## Anführer (nur Boni, je zwei, gelten nur für den genannten Archetyp)
+| Anführer | Bonus 1 | Bonus 2 |
+|---|---|---|
+| Markgraf Ulrich Eisenhand | Ritter +15 % Leben | Jäger +25 % Anlaufschaden |
+| Hauptfrau Mechthild vom Grauen Turm | Bogenschützen +1 Feld Reichweite | Armbrustschützen laden 15 % schneller |
+| Bruder Anselm, Feldprediger | Schildwall +1 Rüstung | Pikeniere +20 % Schaden |
+
+| Rivale (Ork) | Bonus 1 | Bonus 2 |
+|---|---|---|
+| Murgash der Schädelsammler | Schädelspalter +15 % Schaden | Steinwerfer −20 % Preis |
+| Vrakka Wolfsmutter | Wolfshetzer +15 % Tempo | Wolfsschützen +1 Feld Reichweite |
+| Dhurok Steinrufer | Felsschleuder +25 % Flächenradius | Eisenhaut +15 % Leben |
+
+## Weltkarte
+- Eine Karte West → Ost: **Grenzmark** (Wald) → **Schwarzmoor** (Sumpf) → **Aschberge** (Hügel, Ruinen; Orkland).
+- Aktuelle Region sichtbar, folgende im Nebel (Umrisse und Boss-Ort).
+- Je Region 6 Stufen + Boss, 2–4 Orte je Stufe, jeder Ort führt zu 1–2 Orten der nächsten Stufe, Wege kreuzen sich nicht.
+- Regeln: Stufe 1 immer Schlacht; Stufe 6 immer Rast (Feldlager/Schmiede); schwere Schlachten ab Stufe 3; jeder Weg ≥ 3 Schlachten; nie zwei Ruhe-Orte hintereinander.
+- Orte: ⚔ Schlacht (Gold), ☠ Schwere Schlacht (stärker, oft ein Rivalen-Archetyp mehr, Belohnung Banner), 🏘 Dorf (Gold oder Rabatt), ⛺ Feldlager (Verluste auffüllen), ⚒ Schmiede (ein Trupp +1 Veteranenrang), 🏰 Festung (Boss). Kein Wachturm.
+- Vor der Wahl sichtbar: Gelände, Bedingung, Stärke (1–3 Totenköpfe), Belohnung, grober Hinweis auf das Gegnerheer.
+- Speichern nach jedem Ort. Nach dem Boss flieht der Rivale (Zwischenszene), Nebel der nächsten Region hebt sich. Niederlage: Rückblick auf den gegangenen Weg.
+- Handy quer: eine Region füllt den Bildschirm, Wischen zwischen Regionen.
+- Hauptmenü: „Wellen-Modus“, „Kampagne“ (Orks gesperrt: „folgt“).
+
+## Bedingungen (gelten für beide Seiten, auf der Karte sichtbar)
+| Gegen | Bedingung | Wirkung (Richtwert) |
+|---|---|---|
+| Schützen | Regen | Fernkampfschaden −25 % |
+| Schützen | Nebel | Fernkampf-Reichweite höchstens 4 Felder |
+| Schützen | Nacht | Reichweite −2 Felder, Hinterhalte stärker |
+| Fußtruppen | Glutsommer | Fußtruppen −15 % Tempo, schwere Rüstung zusätzlich |
+| Fußtruppen | Frost | Fußtruppen −15 % Tempo, −10 % Schaden |
+| Reiter | Schlamm | Reiter −30 % Tempo, kein Anlauf |
+| Reiter | Glatteis | Reiter ohne Anlauf, Lanze/Säbel −15 % |
+
+Grenzmark: meist klar, Glutsommer, Regen. Schwarzmoor: Regen, Nebel, Schlamm. Aschberge: Nacht, Frost, Glatteis.
+Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
+
+## Banner
+- Ein Trupp trägt ein Banner (höchstens eins je Trupp), höchstens **3** Banner getragen; weitere kann man **verkaufen** (Hälfte).
+- Wirkung im Umkreis (z. B. 2 Felder) auf eigene Trupps; Fahne und Kreis sichtbar.
+- Träger vernichtet: Banner fällt **nur für diese Schlacht**.
+- Auch der Rivale trägt in Bossschlachten ein Banner.
+
+| Banner | Wirkung im Umkreis |
+|---|---|
+| Wolkenschild | −20 % Fernkampfschaden |
+| Eiserne Linie | +1 Rüstung |
+| Pfahlwall | +25 % Schaden gegen Reiter |
+| Falkenauge | Schützen +1 Feld Reichweite |
+| Sturmbanner | +15 % Tempo |
+| Blutbanner | +10 % Schaden |
+| Rabenbanner | Feinde im Umkreis −10 % Schaden |
+| Wetterfahne | Bedingungen wirken nicht im Umkreis |
+
+## Noch offen
+- Bossschlachten (Sonderbedingungen je Kapitel und Rivale)
+- Ruhm und Freischaltungen zwischen Läufen
+- Zahlen: Startgold, Gold je Ort, Gegnerstärke je Kapitel (erst auf Ansage)
