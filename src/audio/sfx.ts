@@ -2,7 +2,7 @@
 
 export type SoundName =
   | 'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'horn'
-  | 'victory' | 'defeat' | 'click' | 'pick';
+  | 'victory' | 'defeat' | 'click' | 'pick' | 'step';
 
 const MUTE_KEY = 'blutfront.muted';
 
@@ -47,6 +47,7 @@ class Sfx {
       const d = this.noise.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       if (this.wantMusic) this.startMusic(this.wantMusic);
+      if (this.wantAmb) this.startAmb(this.wantAmb);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => undefined);
   }
@@ -169,12 +170,93 @@ class Sfx {
       case 'click':
         this.tone(t, 'triangle', 700, 500, 0.05, 0.12, out);
         break;
+      case 'step':
+        this.tone(t, 'sine', 95, 45, 0.2, 0.3, out);
+        this.noiseBurst(t, 0.08, 'lowpass', 500, 1, 0.12, out);
+        break;
       case 'pick':
         this.tone(t, 'triangle', 330, 330, 0.5, 0.15, out, 0.01);
         this.tone(t + 0.08, 'triangle', 495, 495, 0.6, 0.12, out, 0.01);
         this.noiseBurst(t, 0.3, 'highpass', 5000, 1, 0.05, out);
         break;
     }
+  }
+
+  // ---------------- Umgebung ----------------
+  private ambNodes: AudioNode[] = [];
+  private ambTimer: number | null = null;
+  private wantAmb: 'wind' | 'moor' | 'ash' | null = null;
+
+  /** Leises Rauschen der Landschaft (Wind, Moor, Glut) mit gelegentlichen Krähen oder Unken. */
+  ambience(kind: 'wind' | 'moor' | 'ash' | null) {
+    if (kind === this.wantAmb && (this.ambNodes.length > 0 || !this.ctx)) return;
+    this.wantAmb = kind;
+    if (!this.ctx) return;
+    this.stopAmb();
+    if (kind) this.startAmb(kind);
+  }
+
+  private startAmb(kind: 'wind' | 'moor' | 'ash') {
+    const ctx = this.ctx!;
+    const t = ctx.currentTime;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, t);
+    bus.gain.exponentialRampToValueAtTime(1, t + 2.5);
+    bus.connect(this.sfxBus);
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = kind === 'moor' ? 'lowpass' : 'bandpass';
+    f.frequency.value = kind === 'wind' ? 500 : kind === 'moor' ? 260 : 340;
+    f.Q.value = kind === 'wind' ? 0.9 : 0.6;
+    const g = ctx.createGain();
+    g.gain.value = kind === 'ash' ? 0.07 : 0.09;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.09;
+    const lg = ctx.createGain();
+    lg.gain.value = kind === 'wind' ? 280 : 120;
+    lfo.connect(lg).connect(f.frequency);
+    src.connect(f).connect(g).connect(bus);
+    src.start();
+    lfo.start();
+    this.ambNodes = [src, lfo, bus];
+    const call = () => {
+      if (!this.ctx || !this.ambNodes.length) return;
+      const now = this.ctx.currentTime + 0.01;
+      if (kind === 'moor') {
+        for (let i = 0; i < 2; i++) this.tone(now + i * 0.22, 'square', 130, 95, 0.14, 0.025, bus);
+      } else if (kind === 'ash') {
+        for (let i = 0; i < 5; i++) this.noiseBurst(now + Math.random() * 0.6, 0.03, 'highpass', 2500, 1, 0.05, bus);
+      } else {
+        for (let i = 0; i < 2; i++) {
+          this.tone(now + i * 0.28, 'sawtooth', 820, 560, 0.16, 0.03, bus, 0.01);
+          this.noiseBurst(now + i * 0.28, 0.12, 'bandpass', 1400, 3, 0.04, bus);
+        }
+      }
+      this.ambTimer = window.setTimeout(call, 5000 + Math.random() * 9000);
+    };
+    this.ambTimer = window.setTimeout(call, 2500);
+  }
+
+  private stopAmb() {
+    if (this.ambTimer !== null) { clearTimeout(this.ambTimer); this.ambTimer = null; }
+    if (!this.ctx) return;
+    const nodes = this.ambNodes;
+    this.ambNodes = [];
+    const bus = nodes[2] as GainNode | undefined;
+    if (bus) {
+      const t = this.ctx.currentTime;
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), t);
+      bus.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    }
+    setTimeout(() => {
+      for (const n of nodes) {
+        if (n instanceof AudioScheduledSourceNode) { try { n.stop(); } catch { /* schon gestoppt */ } }
+        n.disconnect();
+      }
+    }, 1000);
   }
 
   // ---------------- Musik ----------------
