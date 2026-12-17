@@ -157,7 +157,10 @@ const PW = ZONE_X1 - ZONE_X0;
 /** Innenrand und nutzbare Breite. */
 const M = 12;
 const IW = PW - 2 * M;
-const PANEL_Y = 8;
+/** Oben und unten der feindlichen Zone: jedes Fenster deckt genau die Zone ab. */
+const ZONE_Y0 = Math.round(toScreen(0, 0).y);
+const ZONE_Y1 = Math.round(toScreen(FIELD, 0).y);
+const PANEL_Y = ZONE_Y0;
 function sidePanelX(_right: boolean, w: number): number {
   return ZONE_X1 - w;
 }
@@ -527,7 +530,7 @@ export class DeployScene extends Phaser.Scene {
     const vet = w.squads[0]?.vet ?? 0;
     const head = add(text(this, px + M, py + 36, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}\nFeind antippen: Werte und Plan`, 13, vet ? COLOR.bad : COLOR.dim, { wordWrap: { width: IW }, lineSpacing: -3 }).setDepth(D + 1));
     let y = head.y + head.height + 8;
-    const maxY = PANEL_TOP - 8 - 26;
+    const maxY = ZONE_Y1 - 26;
     let shown = 0;
     for (const e of all) {
       if (shown && y + 40 > maxY) break;
@@ -547,8 +550,10 @@ export class DeployScene extends Phaser.Scene {
   }
 
   /** Rahmen eines Feldlager-Fensters, nach dem Inhalt gezeichnet (Höhe aus dem Inhalt). */
-  private frame(px: number, py: number, PH: number, color: number, right: boolean) {
+  private frame(px: number, py: number, _PH: number, color: number, right: boolean) {
     const D = DEPTH_UI + 6;
+    // Immer genau so groß wie die Aufstellungszone des Gegners.
+    const PH = ZONE_Y1 - py;
     const g = this.padd(panel(this, px, py, PW, PH, 0.97));
     g.setDepth(D);
     g.lineStyle(2, color, 0.9).strokeRoundedRect(px, py, PW, PH, 6);
@@ -630,7 +635,7 @@ export class DeployScene extends Phaser.Scene {
     const top = 6;
     const k = Math.min(MOBILE_PANEL_SCALE, (PANEL_TOP - top - 4) / r.PH, PW / r.PW);
     const tx = sidePanelX(r.right, r.PW * k);
-    const ty = top;
+    const ty = r.py;
     this.panelWrap = wrapScaled(this, this.panelObjs, r.px, r.py, k, tx, ty);
     this.panelObjs.push(this.panelWrap.box);
   }
@@ -779,7 +784,7 @@ export class DeployScene extends Phaser.Scene {
       if (extra) prof.add(text(this, 0, yy, extra, 12, '#d8cdb8', { wordWrap: { width: IW }, lineSpacing: -2 }));
     };
     setStats(l);
-    if (!ordersTab && !profTab) y += 146;
+    if (!ordersTab && !profTab) y += 134;
     // Ausführliches Profil (Reiter „Profil“ bzw. beim Feind)
     const detail = (yy: number): number => {
       const mods: StatMods = enemy ? sel.enemy! : this.run.campaign ? commanderBonus(this.run.campaign.leader, l) : {};
