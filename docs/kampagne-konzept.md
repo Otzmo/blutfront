@@ -7,13 +7,22 @@ Zahlen und Balancing erst, wenn der Nutzer es sagt (alle Werte hier sind Richtwe
 - Zuerst die **Menschen-Kampagne**; die Ork-Kampagne folgt (Menschen-Anführer werden dort Rivalen).
 - Jeder Lauf neu erzeugt (Seed), Niederlage beendet den Lauf.
 - **Nur Archetypen**, kein freies Ausrüsten. **Keine Ereignisse.**
-- **Verluste bleiben**: gefallene Figuren fehlen, vernichtete Trupps sind weg. Auffüllen kostet Gold, im Feldlager kostenlos.
+- **Anwerben vor jeder Schlacht**, höchstens **12 Trupps**.
+- **Verluste bleiben**: gefallene Figuren fehlen, vernichtete Trupps sind weg, **Verwundete bleiben verwundet**. Auffüllen und Heilen kostet Gold, im Feldlager kostenlos.
 - **Verkäufe bringen immer die Hälfte** (Trupps: Hälfte des Werts der lebenden Figuren; Banner: Hälfte).
 - **Veteranen**: Rekrut → Veteran (2 überlebte Schlachten, +10 % Leben/Schaden) → Elite (5, +20 %). Aufgefüllte Figuren übernehmen den Rang, vernichteter Trupp verliert ihn. Winkel über dem Trupp.
 
 ## Start
 1. Anführer wählen (3 Menschen), 2. Rivalen wählen (3 Orks), 3. Beginn in der Grenzmark.
 Der Rivale ist Boss jedes Kapitels, flieht zweimal, fällt im Finale. Er kauft bevorzugt seine beiden Archetypen.
+**Rivalen-Boni gelten nur in Bossschlachten.**
+
+## Gegnerheere
+- Gegner haben **keine Veteranen**.
+- In **schweren Schlachten** trägt der Gegner Banner.
+
+## Kapitelwechsel
+- Nach jedem Boss gibt es eine **Rast** vor der nächsten Region.
 
 ## Anführer (nur Boni, je zwei, gelten nur für den genannten Archetyp)
 | Anführer | Bonus 1 | Bonus 2 |
@@ -33,7 +42,7 @@ Der Rivale ist Boss jedes Kapitels, flieht zweimal, fällt im Finale. Er kauft b
 - Aktuelle Region sichtbar, folgende im Nebel (Umrisse und Boss-Ort).
 - Je Region 6 Stufen + Boss, 2–4 Orte je Stufe, jeder Ort führt zu 1–2 Orten der nächsten Stufe, Wege kreuzen sich nicht.
 - Regeln: Stufe 1 immer Schlacht; Stufe 6 immer Rast (Feldlager/Schmiede); schwere Schlachten ab Stufe 3; jeder Weg ≥ 3 Schlachten; nie zwei Ruhe-Orte hintereinander.
-- Orte: ⚔ Schlacht (Gold), ☠ Schwere Schlacht (stärker, oft ein Rivalen-Archetyp mehr, Belohnung Banner), 🏘 Dorf (Gold oder Rabatt), ⛺ Feldlager (Verluste auffüllen), ⚒ Schmiede (ein Trupp +1 Veteranenrang), 🏰 Festung (Boss). Kein Wachturm.
+- Orte: ⚔ Schlacht (Gold), ☠ Schwere Schlacht (stärker, oft ein Rivalen-Archetyp mehr, Belohnung Banner), 🏘 Dorf (alle Archetypen billiger), ⛺ Feldlager (Verluste auffüllen), ⚒ Schmiede (ein Trupp +1 Veteranenrang), 🏰 Festung (Boss). Kein Wachturm.
 - Vor der Wahl sichtbar: Gelände, Bedingung, Stärke (1–3 Totenköpfe), Belohnung, grober Hinweis auf das Gegnerheer.
 - Speichern nach jedem Ort. Nach dem Boss flieht der Rivale (Zwischenszene), Nebel der nächsten Region hebt sich. Niederlage: Rückblick auf den gegangenen Weg.
 - Handy quer: eine Region füllt den Bildschirm, Wischen zwischen Regionen.
@@ -54,7 +63,7 @@ Grenzmark: meist klar, Glutsommer, Regen. Schwarzmoor: Regen, Nebel, Schlamm. As
 Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 
 ## Banner
-- Ein Trupp trägt ein Banner (höchstens eins je Trupp), höchstens **3** Banner getragen; weitere kann man **verkaufen** (Hälfte).
+- **Jedes Banner nur einmal** (keine Doppelten). Ein Trupp trägt ein Banner (höchstens eins je Trupp), höchstens **3** Banner getragen; weitere kann man **verkaufen** (Hälfte).
 - Wirkung im Umkreis (z. B. 2 Felder) auf eigene Trupps; Fahne und Kreis sichtbar.
 - Träger vernichtet: Banner fällt **nur für diese Schlacht**.
 - Auch der Rivale trägt in Bossschlachten ein Banner.
@@ -76,12 +85,13 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 - **Freigeschaltet werden nur neue Banner** (Ruhmeshalle im Hauptmenü). Freigeschaltete Banner kommen in den Beutepool und können in Läufen als Belohnung auftauchen.
 - **Am Anfang kein Banner** im Beutepool; alle Banner werden mit Ruhm freigeschaltet. Solange der Pool leer ist, geben schwere Schlachten statt eines Banners mehr Gold.
 - **Ruhm und Freischaltungen getrennt** für Menschen und Orks.
-- Freischaltbar: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild, Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Ahnenbanner (+1 Veteranenrang im Umkreis), Ansturmstandarte (+25 % Anlaufschaden), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
+- Freischaltbar: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild, Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Ahnenbanner (+1 Veteranenrang im Umkreis; bei Elite stattdessen Schadensbonus), Ansturmstandarte (+25 % Anlaufschaden), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
 
 ## Bossschlachten
 Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Kombinationen).
 
 **Anführer auf dem Feld**
+- Die **Anführer-Figur ist ein Trupp des Archetyps, den sein Bonus stärkt** (sein Bonus gilt auch für ihn). Gilt ebenso für den Rivalen.
 - Der **eigene Anführer** steht in **jeder** Schlacht als eigene Figur auf dem Feld und **darf nicht sterben**: Fällt er, ist die Schlacht verloren und der Lauf vorbei. Er flieht nicht und ist zu Beginn jeder Schlacht wieder voll geheilt.
 - Der **Rivale** steht nur in Bossschlachten auf dem Feld.
 - Rivale: Leibwache aus einem Elite-Trupp seines Lieblings-Archetyps (Befehl „Leibwache“).
@@ -107,13 +117,8 @@ Neue Technik: Anführer-Figuren (Rivale mit Fluchtregel), Verstärkung während 
 
 ## Noch offen
 - Zahlen: Startgold, Gold je Ort, Gegnerstärke je Kapitel (erst auf Ansage)
-- Anführer-Figur: Art (Fuß/Reiter), Kampfwerte, Befehle, zählt sie als Trupp? Zielt der Gegner gezielt auf sie?
-- Rivalen-Boni: nur in Bossschlachten oder im ganzen Lauf für alle Gegner?
-- Gegnerheere: Aufbau je Ort und Stärke, Veteranen beim Gegner, Banner in schweren Schlachten
-- Wirtschaft: wo anwerben/auffüllen (vor jeder Schlacht?), Höchstzahl Trupps, verwundete Überlebende (voll geheilt?)
-- Dorf mit nur Archetypen: Gold, Rabatt oder ein Archetyp billiger?
-- Kapitelwechsel: was passiert mit dem Heer (Rast?)
-- Banner: gleiche Banner doppelt? überlappende Umkreise? Ahnenbanner auf Elite?
+- Anführer-Figur: welcher der beiden Bonus-Archetypen? Zählt sie zu den 12 Trupps? Zielt der Gegner gezielt auf sie?
+- Rast beim Kapitelwechsel: was genau (kostenlos auffüllen und heilen?)
 - Darstellung: Anführer-/Rivalenwahl, Weltkarte, Ruhmeshalle, Zwischenszenen und Texte, Endbildschirm mit Ruhm, Hilfe
 - Spielstand: Kampagne und Wellen-Modus parallel? Lauf aufgeben?
 - Ork-Kampagne: Richtung der Karte, Regionen, Bossorte
