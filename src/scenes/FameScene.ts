@@ -1,8 +1,8 @@
 // Ruhmeshalle: Banner mit Ruhm freischalten (je Fraktion).
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
-import { drawFlag } from '../gfx/campaignMarks';
-import { DEPTH_UI, drawField } from '../gfx/field';
+import { DEPTH_UI } from '../gfx/field';
+import { ensureHallBackdrop, ensureHallBanner } from '../gfx/sceneArt';
 import { H, W } from '../gfx/iso';
 import { MOBILE } from '../gfx/mobile';
 import { button, COLOR, fadeTo, panel, soundButton, text, title } from '../gfx/ui';
@@ -20,7 +20,20 @@ export class FameScene extends Phaser.Scene {
   create() {
     sfx.music('menu');
     this.cameras.main.fadeIn(300, 0, 0, 0);
-    drawField(this, { dim: 0.75 });
+    this.add.image(0, 0, ensureHallBackdrop(this)).setOrigin(0).setDepth(-40000);
+    // Fackeln an den Säulen
+    for (const x of [W / 4 - 60, (W * 3) / 4 + 60]) {
+      const glow = this.add.image(x, 52, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xff9a40).setScale(4, 6).setAlpha(0.35).setDepth(-39000);
+      this.tweens.add({ targets: glow, alpha: 0.22, duration: 180 + x % 90, yoyo: true, repeat: -1 });
+      this.add.particles(x, 46, 'fire', {
+        lifespan: { min: 250, max: 550 }, speedY: { min: -45, max: -20 }, speedX: { min: -6, max: 6 }, scale: { start: 0.7, end: 0 }, frequency: 50, blendMode: 'ADD',
+      }).setDepth(-38999);
+      this.add.rectangle(x, 58, 6, 22, 0x3a2614).setDepth(-38998);
+    }
+    this.add.particles(0, 0, 'dust', {
+      x: { min: 0, max: W }, y: { min: 0, max: H }, lifespan: 8000, speedX: { min: -4, max: 4 }, speedY: { min: 2, max: 8 },
+      scale: { start: 0.3, end: 0.6 }, alpha: { start: 0, end: 0.35, ease: 'Sine.easeInOut' }, frequency: 300, tint: 0xffd0a0,
+    }).setDepth(-38000);
     soundButton(this, 32, 32);
     this.draw();
   }
@@ -47,9 +60,9 @@ export class FameScene extends Phaser.Scene {
       const x = x0 + (k % cols) * (CW + 20);
       const y = y0 + Math.floor(k / cols) * (CH + 6);
       const own = have.has(id);
-      add(panel(this, x, y, CW, CH, own ? 0.95 : 0.85));
-      const g = add(this.add.graphics().setDepth(DEPTH_UI + 2));
-      drawFlag(g, x + 26, y + CH - 12, b.color, 46);
+      add(panel(this, x, y, CW, CH, own ? 0.8 : 0.66));
+      const ban = add(this.add.image(x + 8, y + 2, ensureHallBanner(this, id, b.color, !own)).setOrigin(0).setScale(0.78).setDepth(DEPTH_UI + 2));
+      if (own) this.tweens.add({ targets: ban, angle: 1.5, duration: 1800 + k * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       add(title(this, x + 70, y + 8, b.name, 17, own ? COLOR.gold : COLOR.text));
       add(text(this, x + 70, y + 32, b.text, 14, COLOR.dim, { wordWrap: { width: CW - 250 } }));
       if (own) add(text(this, x + CW - 20, y + CH / 2, 'freigeschaltet', 16, '#9fd27a', { fontStyle: 'italic' }).setOrigin(1, 0.5));
