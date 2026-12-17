@@ -103,7 +103,17 @@ Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Komb
 
 Belohnung: Kapitel 1/2 viel Gold und Ruhm, dazu Wahl aus zwei Bannern (falls Pool nicht leer). Kapitel 3: Feldzug gewonnen, Ruhmbonus.
 
-Neue Technik: Anführer-Figuren mit Fluchtregel, Verstärkung während der Schlacht, Fluss mit Furten, zerstörbare Palisade.
+Neue Technik: Anführer-Figuren (Rivale mit Fluchtregel), Verstärkung während der Schlacht, Fluss mit Furten, zerstörbare Palisade.
 
 ## Noch offen
 - Zahlen: Startgold, Gold je Ort, Gegnerstärke je Kapitel (erst auf Ansage)
+- Anführer-Figur: Art (Fuß/Reiter), Kampfwerte, Befehle, zählt sie als Trupp? Zielt der Gegner gezielt auf sie?
+- Rivalen-Boni: nur in Bossschlachten oder im ganzen Lauf für alle Gegner?
+- Gegnerheere: Aufbau je Ort und Stärke, Veteranen beim Gegner, Banner in schweren Schlachten
+- Wirtschaft: wo anwerben/auffüllen (vor jeder Schlacht?), Höchstzahl Trupps, verwundete Überlebende (voll geheilt?)
+- Dorf mit nur Archetypen: Gold, Rabatt oder ein Archetyp billiger?
+- Kapitelwechsel: was passiert mit dem Heer (Rast?)
+- Banner: gleiche Banner doppelt? überlappende Umkreise? Ahnenbanner auf Elite?
+- Darstellung: Anführer-/Rivalenwahl, Weltkarte, Ruhmeshalle, Zwischenszenen und Texte, Endbildschirm mit Ruhm, Hilfe
+- Spielstand: Kampagne und Wellen-Modus parallel? Lauf aufgeben?
+- Ork-Kampagne: Richtung der Karte, Regionen, Bossorte
