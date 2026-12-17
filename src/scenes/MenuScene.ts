@@ -9,7 +9,7 @@ import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { FACTION_NAMES, type Faction, type Loadout } from '../sim/units';
 import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../game/run';
-import { REGIONS } from '../game/campaign';
+import { regionsOf } from '../game/campaign';
 
 const FACTION_TEXT: Record<Faction, string> = {
   menschen: 'Die letzten Fürstentümer, gehüllt in Stahl und Gebet.\nSchmiede deine Trupps zu einer eisernen Linie.',
@@ -164,28 +164,25 @@ export class MenuScene extends Phaser.Scene {
     // ---- Kampagne ----
     const camp = peekRun('kampagne');
     text(this, RX, 490, 'Anführer gegen Rivale, drei Regionen, Verluste bleiben', M ? 17 : 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5);
-    const campNew = button(this, RX, 540, 300, 50, 'Neue Kampagne', () => {
-      if (this.faction !== 'menschen') return;
-      if (camp && !confirmCamp) { confirmCamp = true; campNew.setLabel('Alte Kampagne verwerfen?'); return; }
-      fadeTo(this, 'CampaignSetup');
-    }, { primary: true, size: 20 });
     let confirmCamp = false;
-    const orcNote = text(this, RX, 568, 'Die Ork-Kampagne folgt.', 15, COLOR.bad, { fontStyle: 'italic' }).setOrigin(0.5, 0);
-    const syncCamp = () => {
-      const ok = this.faction === 'menschen';
-      campNew.setEnabled(ok);
-      orcNote.setVisible(!ok);
-    };
-    syncCamp();
-    onFaction = syncCamp;
+    const campNew = button(this, RX - 80, 540, 220, 50, 'Neue Kampagne', () => {
+      if (camp && !confirmCamp) { confirmCamp = true; campNew.setLabel('Verwerfen?'); return; }
+      fadeTo(this, 'CampaignSetup', { faction: this.faction });
+    }, { primary: true, size: 20 });
+    button(this, RX + 120, 540, 160, 50, 'Ruhmeshalle', () => fadeTo(this, 'Fame', { faction: this.faction }), { size: 17 });
     if (camp?.campaign) {
       const c = camp.campaign;
       button(this, RX, 598, 300, 44, 'Kampagne fortsetzen', () => { setMode('kampagne'); fadeTo(this, c.target ? 'Deploy' : 'Map'); });
-      text(this, RX, 624, `${REGIONS[c.region].name} · ${camp.gold} Gold · ${camp.squads.length} Trupps · Ruhm ${c.fame}`, 14, COLOR.dim).setOrigin(0.5, 0);
+      text(this, RX, 624, `${FACTION_NAMES[camp.faction]} · ${regionsOf(camp)[c.region].name} · ${camp.gold} Gold · ${camp.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
     }
-    const fame = profile.fame?.menschen ?? 0;
-    const wins = profile.wins?.menschen ?? 0;
-    if (fame || wins) text(this, RX, 650, `Ruhm der Menschen: ${fame}${wins ? ` · ${wins} Kampagne${wins > 1 ? 'n' : ''} gewonnen` : ''}`, 14, COLOR.gold).setOrigin(0.5, 0);
+    const fameText = text(this, RX, 650, '', 14, COLOR.gold).setOrigin(0.5, 0);
+    const syncCamp = () => {
+      const fame = profile.fame?.[this.faction] ?? 0;
+      const wins = profile.wins?.[this.faction] ?? 0;
+      fameText.setText(`Ruhm der ${FACTION_NAMES[this.faction]}: ${fame}${wins ? ` · ${wins} Kampagne${wins > 1 ? 'n' : ''} gewonnen` : ''}`);
+    };
+    syncCamp();
+    onFaction = syncCamp;
 
     text(this, W / 2, H - 24, `Feldzüge: ${profile.campaigns}`, 14, COLOR.dim).setOrigin(0.5);
     if (MOBILE && !STANDALONE) {

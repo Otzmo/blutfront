@@ -8,8 +8,12 @@ import { button, COLOR, fadeTo, panel, text, title, wrapAdd, wrapScaled, type Bu
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { squadImages } from '../gfx/units';
-import { squadMarks } from '../gfx/campaignMarks';
-import { battleWave, campaignShort, healAll, healCost, heal, missingPermille, rankOf, RANK_NAMES, RIVAL_ID } from '../game/campaign';
+import { drawFlag, squadMarks } from '../gfx/campaignMarks';
+import {
+  battleWave, campaignShort, healAll, healCost, heal, missingPermille, rankOf, RANK_NAMES, RIVAL_ID, carryBanner, MAX_CARRIED,
+  BOSS_RULES, BOSS_RULE_TEXT, nodeAt,
+} from '../game/campaign';
+import { BANNERS, CONDITIONS, type BannerId } from '../sim/effects';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { dashLine, drawGuardLink, GROUP_COLORS, groupBanner, orderBadge } from '../gfx/orderIcons';
@@ -189,8 +193,13 @@ export class DeployScene extends Phaser.Scene {
 
     // Gegner
     for (const sq of this.wave.squads) {
-      squadImages(this, run.enemyFaction, sq.unit, sq.cx, sq.cy, 1);
+      const eimgs = squadImages(this, run.enemyFaction, sq.unit, sq.cx, sq.cy, 1);
       const c = cellCenter(sq.cx, sq.cy);
+      if (sq.arrive) {
+        (eimgs as Phaser.GameObjects.Image[]).forEach((i) => i.setAlpha(0.35));
+        text(this, c.x, c.y - 44, `+${Math.round(sq.arrive / 20)} s`, 13, '#e0705f').setOrigin(0.5).setDepth(9000 + c.y / 10);
+      }
+      if (sq.banner) drawFlag(this.add.graphics().setDepth(9000 + c.y / 10), c.x + 8, c.y - 20, BANNERS[sq.banner].color, 30, true);
       if (sq.id === RIVAL_ID) squadMarks(this, c.x - 22, c.y - 34, { rival: true });
       orderBadge(this, c.x, c.y - 30, sq.orders);
       if (sq.group) groupBanner(this, c.x + 22, c.y - 34, sq.group);
@@ -201,6 +210,12 @@ export class DeployScene extends Phaser.Scene {
       }
     }
 
+    // Bedingung und Sonderregel der Bossschlacht oben anzeigen
+    const notes: string[] = [];
+    if (this.wave.condition) { const cd = CONDITIONS[this.wave.condition]; notes.push(`${cd.icon} ${cd.name}: ${cd.text}`); }
+    const cc = run.campaign;
+    if (cc?.target && nodeAt(cc, cc.target[0], cc.target[1]).t === 'boss') notes.push(BOSS_RULE_TEXT[BOSS_RULES[cc.region]]);
+    if (notes.length) text(this, W / 2, 8, notes.join('   ·   '), MOBILE ? 17 : 14, '#a8d8f0', { backgroundColor: '#0a0c10cc', padding: { x: 10, y: 4 } }).setOrigin(0.5, 0).setDepth(DEPTH_FX + 12);
     this.info = terrainInfo(this, this.wave.terrain, DEPTH_UI + 18);
     this.info.outline.setDepth(-18850); // Umriss liegt auf dem Feld (zoomt mit)
     this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: false, onGesture: () => this.cancelPointer() });
@@ -599,6 +614,22 @@ export class DeployScene extends Phaser.Scene {
       const pct = Math.round((1000 - missingPermille(csq)) / 10);
       add(text(this, px + 70, py + 38, `${csq.leader ? 'Anführer · ' : ''}${RANK_NAMES[rankOf(csq)]}${vet ? ` (+${vet} %)` : ''} · ${alive}/${size} Figuren · Kraft ${pct} %`, 14, pct < 100 ? '#e0a060' : COLOR.dim).setDepth(D + 1));
       const cost = healCost(csq);
+      // Banner tragen: durchschalten (keins → eigene Banner), höchstens drei werden getragen.
+      const owned = this.run.campaign!.banners ?? [];
+      if (owned.length) {
+        const cur = csq.banner ?? null;
+        const bb = button(this, px + PW - 52 - 110 - 72, py + 22, 136, 24, cur ? `⚑ ${BANNERS[cur].name}` : '⚑ kein Banner', () => {
+          const list: (BannerId | null)[] = [null, ...owned];
+          let k = list.indexOf(cur);
+          for (let tries = 0; tries < list.length; tries++) {
+            k = (k + 1) % list.length;
+            if (carryBanner(this.run, csq, list[k])) break;
+          }
+          sfx.play('pick');
+          this.changed();
+        }, { size: 12, font: 'body', onHover: (on) => setStats(l, on ? (cur ? `${BANNERS[cur].name}: ${BANNERS[cur].text} Klick: nächstes Banner (höchstens ${MAX_CARRIED} getragen).` : `Klick: diesem Trupp ein Banner geben (höchstens ${MAX_CARRIED} getragen). Es wirkt im Umkreis von 2 Feldern.`) : undefined) });
+        add(bb.container).setDepth(D + 3);
+      }
       if (cost > 0) {
         const hb = button(this, px + PW - 22 - 30 - 58, py + 22, 110, 24, `Heilen ${cost}g`, () => {
           if (this.run.gold < cost) return;
@@ -611,8 +642,8 @@ export class DeployScene extends Phaser.Scene {
         add(hb.container).setDepth(D + 3);
       }
     } else if (sel.enemy?.id === RIVAL_ID) {
-      add(text(this, px + 70, py + 38, `Rivale · Elite · ${sel.enemy.leader === 'flee' ? 'flieht bei halbem Leben' : 'kämpft bis zum Tod'}`, 14, '#e0a090').setDepth(D + 1));
-    } else add(text(this, px + 70, py + 38, enemy ? `Feind · ${sub}` : `${sub} · Wert ${loadoutCost(l)} Gold`, 14, COLOR.dim).setDepth(D + 1));
+      add(text(this, px + 70, py + 38, `Rivale · Elite · ${sel.enemy.leader === 'flee' ? 'flieht bei halbem Leben' : 'kämpft bis zum Tod'}${sel.enemy.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}`, 14, '#e0a090').setDepth(D + 1));
+    } else add(text(this, px + 70, py + 38, enemy ? `Feind · ${sub}${sel.enemy?.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}${sel.enemy?.arrive ? ' · Verstärkung' : ''}` : `${sub} · Wert ${loadoutCost(l)} Gold`, 14, sel.enemy?.banner ? '#e0a090' : COLOR.dim).setDepth(D + 1));
     add(button(this, px + PW - 22, py + 22, 26, 26, '×', () => { this.sel = null; this.renderSelection(); }, { size: 16 }).container).setDepth(D + 3);
 
     const stats = add(text(this, px + 16, py + 60, '', 13, COLOR.text, { wordWrap: { width: PW - 32 }, lineSpacing: -2 }).setDepth(D + 1));
@@ -1230,6 +1261,7 @@ export class DeployScene extends Phaser.Scene {
       if (badge) imgs.push(badge);
       if (s.group) imgs.push(groupBanner(this, c.x + 22, c.y - 34, s.group));
       if (this.run.campaign) imgs.push(...squadMarks(this, c.x - 22, c.y - 34, { leader: s.leader, rank: rankOf(s), strength: s.hp ? 1000 - missingPermille(s) : undefined }));
+      if (s.banner) { const fg = this.add.graphics().setDepth(9000 + c.y / 10); drawFlag(fg, c.x + 8, c.y - 20, BANNERS[s.banner].color, 30); imgs.push(fg); }
       this.squadGfx.set(s.id, imgs);
     }
     this.linkG.clear();

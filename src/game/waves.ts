@@ -1,3 +1,4 @@
+import type { ConditionId } from '../sim/effects';
 // Gegnerwellen: die KI kauft mit ihrem Gold zufällig ausgerüstete Trupps.
 import { hashInts, Rng } from '../sim/rng';
 import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
@@ -29,6 +30,8 @@ export interface Wave {
   budget: number;
   squads: SquadPlacement[];
   terrain: TerrainId[];
+  /** Kampagne: Bedingung der Schlacht. */
+  condition?: ConditionId;
 }
 
 /** Gegner-Gold: in Welle 1 so viel wie der Spieler, danach wächst sein Einkommen jede Welle um 4 %. */

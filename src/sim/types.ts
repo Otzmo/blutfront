@@ -1,3 +1,4 @@
+import type { BannerId, ConditionId } from './effects';
 import type { TerrainId } from './terrain';
 import type { Loadout } from './units';
 
@@ -35,6 +36,18 @@ export interface SquadPlacement {
   dmgPct?: number;
   /** Anführer: 'hold' = fällt der Trupp ganz, verliert seine Seite; 'flee' = sinkt sein Leben auf die Hälfte, flieht er und seine Seite verliert. */
   leader?: 'hold' | 'flee';
+  /** Weitere Boni (Anführer/Rivale): Leben, Tempo, Ansturm, Flächenradius und Nachladen in Prozent, Reichweite in Milli-Feldern. */
+  hpPct?: number;
+  speedPct?: number;
+  chargePct?: number;
+  splashPct?: number;
+  /** Nachladezeit in Prozent kürzer. */
+  cdPct?: number;
+  rangeAdd?: number;
+  /** Getragenes Banner (Wirkung im Umkreis, verloren, wenn der Trupp fällt). */
+  banner?: BannerId;
+  /** Verstärkung: erscheint erst in diesem Tick. */
+  arrive?: number;
 }
 
 /** Verhalten eines Verbands; beliebig kombinierbar. In jedem Verband enden Warten und Hinterhalt für alle, sobald einer kämpft. */
@@ -76,6 +89,8 @@ export interface BattleSetup {
   sides: [SquadPlacement[], SquadPlacement[]];
   /** GRID × GRID Geländearten; fehlt es, ist alles Ebene. */
   terrain?: TerrainId[];
+  /** Bedingung der Schlacht (gilt für beide Seiten). */
+  condition?: ConditionId;
 }
 
 export interface UnitMeta {
@@ -93,6 +108,8 @@ export const EV_MELEE = 0;
 export const EV_CLEAVE = 1;
 export const EV_SHOT = 10;
 export const EV_LOB = 20;
+/** Palisadenstück zerstört: a = Zelle. */
+export const EV_WALL = 30;
 export const EV_STRIDE = 6;
 export const PROJ_CODES = ['none', 'arrow', 'bolt', 'spear', 'stone', 'boulder', 'ballbolt'] as const;
 
@@ -114,6 +131,9 @@ export interface SquadStats {
   id?: number;
   /** Leben je Figur am Ende in Promille (0 = gefallen), in Reihenfolge der angetretenen Figuren. */
   endHp?: number[];
+  banner?: BannerId;
+  /** Tick, in dem der Trupp erscheint (Verstärkung). */
+  arrive?: number;
 }
 
 export interface BattleResult {

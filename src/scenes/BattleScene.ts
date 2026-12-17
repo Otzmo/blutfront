@@ -7,12 +7,15 @@ import { RING_DEPTH, teamRing, unitImage } from '../gfx/units';
 import { GROUP_COLORS } from '../gfx/orderIcons';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
-import { terrainInfo } from '../gfx/terrainView';
+import { breakWall, terrainInfo } from '../gfx/terrainView';
+import { drawCrown, drawFlag } from '../gfx/campaignMarks';
+import { BANNER_RADIUS, BANNERS, CONDITIONS, type ConditionId } from '../sim/effects';
+import { CELL as CELL_F, GRID as GRID_N, SCALE as SCALE_M } from '../sim/types';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../sim/simulate';
 import {
-  EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, PROJ_CODES, TICK_RATE,
+  EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, EV_WALL, PROJ_CODES, TICK_RATE,
   type BattleResult, type BattleSetup, type Side, type SquadStats,
 } from '../sim/types';
 import { FACTION_NAMES, loadoutLongName, unitDef, WEAPONS, type Faction, type Loadout } from '../sim/units';
@@ -51,6 +54,10 @@ export class BattleScene extends Phaser.Scene {
   private sprites: Phaser.GameObjects.Image[] = [];
   private rings: Phaser.GameObjects.Image[] = [];
   private hpG!: Phaser.GameObjects.Graphics;
+  private flagG!: Phaser.GameObjects.Graphics;
+  /** Verstärkung: Einheit noch nicht auf dem Feld. */
+  private hidden!: Uint8Array;
+  private leaderId = -1;
   private trailG!: Phaser.GameObjects.Graphics;
   private zc!: ZoomCam;
   private lastHp!: Int32Array;
@@ -105,13 +112,14 @@ export class BattleScene extends Phaser.Scene {
     this.selSquad = -1;
     this.selPanel = [];
     this.selText = null;
+    this.reinfShown = false;
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.music('battle');
 
     if (run.campaign && !run.campaign.target) { this.scene.start('Map'); return; }
     const wave = battleWave(run, currentWave);
     drawField(this, { terrain: wave.terrain });
-    const setup: BattleSetup = { seed: battleSeed(run), sides: [battlePlacements(run), wave.squads], terrain: wave.terrain };
+    const setup: BattleSetup = { seed: battleSeed(run), sides: [battlePlacements(run), wave.squads], terrain: wave.terrain, ...(wave.condition ? { condition: wave.condition } : {}) };
 
     // Alle Anzeigen und Knöpfe liegen unten; die untere Zeile sitzt auf Höhe yb.
     // Eine schmale Leiste unten: Welle, Ton, Hilfe, Zoom, Kräfte, Tempo, Überspringen
@@ -130,6 +138,9 @@ export class BattleScene extends Phaser.Scene {
     info.outline.setDepth(RING_DEPTH - 50);
     this.selG = this.add.graphics().setDepth(-200); // über den Ringen, unter den Figuren
     this.hpG = this.add.graphics().setDepth(9500);
+    this.flagG = this.add.graphics().setDepth(9400);
+    this.leaderId = run.squads.find((q) => q.leader)?.id ?? -1;
+    if (wave.condition) this.showCondition(wave.condition);
     this.trailG = this.add.graphics().setDepth(DEPTH_FX - 4);
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       const panned = this.zc.busy();
@@ -269,8 +280,10 @@ export class BattleScene extends Phaser.Scene {
     this.atkUntil = new Float64Array(n);
     this.meleeMode = new Uint8Array(n);
     this.totals = [0, 0];
+    this.hidden = new Uint8Array(n);
     for (let i = 0; i < n; i++) {
       const u = r.units[i];
+      if (r.squads[u.squad].arrive) this.hidden[i] = 1;
       const p = milliToScreen(r.frames[i * 3], r.frames[i * 3 + 1]);
       const key = ensureUnitTexture(this, this.factionOf(u.side), u.unit);
       this.rings.push(teamRing(this, u.unit, p.x, p.y, u.side));
@@ -278,6 +291,7 @@ export class BattleScene extends Phaser.Scene {
       this.lastHp[i] = r.frames[i * 3 + 2];
       this.prevX[i] = p.x;
       this.totals[u.side]++;
+      if (this.hidden[i]) { this.sprites[i].setVisible(false); this.rings[i].setVisible(false); }
     }
     const banner = title(this, W / 2, H / 2 - 40, 'Zum Angriff!', 48, '#c9a45c').setOrigin(0.5).setAlpha(0);
     this.tweens.add({ targets: banner, alpha: 1, duration: 250, yoyo: true, hold: 700, onComplete: () => banner.destroy() });
@@ -318,6 +332,14 @@ export class BattleScene extends Phaser.Scene {
 
     for (let i = 0; i < n; i++) {
       if (this.dead[i]) continue;
+      if (this.hidden[i]) {
+        if (this.simTick < (r.squads[r.units[i].squad].arrive ?? 0)) { alive[r.units[i].side]++; continue; }
+        this.hidden[i] = 0;
+        this.sprites[i].setVisible(true).setAlpha(0);
+        this.rings[i].setVisible(true);
+        this.tweens.add({ targets: this.sprites[i], alpha: 1, duration: 400 });
+        if (r.units[i].side === 1 && !this.reinfShown) { this.reinfShown = true; this.announce('Verstärkung trifft ein!'); }
+      }
       const s = this.sprites[i];
       const b0 = (f0 * n + i) * 3;
       const b1 = (f1 * n + i) * 3;
@@ -394,6 +416,13 @@ export class BattleScene extends Phaser.Scene {
     const tx = ev[o + 3];
     const ty = ev[o + 4];
     const arrive = ev[o + 5];
+    if (type === EV_WALL) {
+      breakWall(this, tx);
+      const c = milliToScreen((tx % GRID_N) * CELL_F * SCALE_M + CELL_F * SCALE_M / 2, Math.floor(tx / GRID_N) * CELL_F * SCALE_M + CELL_F * SCALE_M / 2);
+      this.emit.dust.explode(14, c.x, c.y - 6);
+      this.sfxAt('thud', c.x, 1);
+      return;
+    }
     const from = this.unitScreen(att);
     const heightOff = -12;
 
@@ -462,7 +491,7 @@ export class BattleScene extends Phaser.Scene {
     let best = -1;
     let bestD = 16 * 16;
     for (let i = 0; i < r.units.length; i++) {
-      if (this.dead[i]) continue;
+      if (this.dead[i] || this.hidden[i]) continue;
       const s = this.sprites[i];
       const dx = s.x - x;
       const dy = s.y - 8 - y;
@@ -561,12 +590,37 @@ export class BattleScene extends Phaser.Scene {
     for (let i = 0; i < n; i++) {
       const q = r.units[i].squad;
       max[q] += r.units[i].maxHp;
-      if (this.dead[i]) continue;
+      if (this.dead[i] || this.hidden[i]) continue;
       hp[q] += Math.max(0, r.frames[(f0 * n + i) * 3 + 2]);
       const s = this.sprites[i];
       sx[q] += s.x;
       top[q] = Math.min(top[q], s.y);
       cnt[q]++;
+    }
+    const fg = this.flagG;
+    fg.clear();
+    for (let q = 0; q < nq; q++) {
+      if (!cnt[q]) continue;
+      const sq = r.squads[q];
+      const mx = sx[q] / cnt[q];
+      const lead = sq.side === 0 ? sq.id === this.leaderId && this.leaderId >= 0 : sq.id === 999;
+      const flagH = sq.unit.base === 'fuss' ? 30 : 38;
+      if (sq.banner) {
+        // Umkreis des Banners (Weltkreis um die Truppmitte) und die Fahne selbst
+        let wx = 0; let wy = 0; let k = 0;
+        for (let i = 0; i < n; i++) if (r.units[i].squad === q && !this.dead[i]) { wx += r.frames[(f0 * n + i) * 3]; wy += r.frames[(f0 * n + i) * 3 + 1]; k++; }
+        if (k) {
+          wx /= k; wy /= k;
+          const pts: Phaser.Math.Vector2[] = [];
+          for (let a = 0; a < 24; a++) {
+            const p = milliToScreen(wx + Math.cos((a / 24) * Math.PI * 2) * BANNER_RADIUS, wy + Math.sin((a / 24) * Math.PI * 2) * BANNER_RADIUS);
+            pts.push(new Phaser.Math.Vector2(p.x, p.y));
+          }
+          fg.lineStyle(1.5, BANNERS[sq.banner].color, 0.45).strokePoints(pts, true);
+        }
+        drawFlag(fg, mx + 10, top[q] - 4, BANNERS[sq.banner].color, flagH, sq.side === 1);
+      }
+      if (lead) drawCrown(fg, mx, top[q] - flagH - 2, sq.side === 1 ? 0xd0483a : 0xe0c27a);
     }
     for (let q = 0; q < nq; q++) {
       if (!cnt[q] || hp[q] >= max[q]) continue;
@@ -683,6 +737,45 @@ export class BattleScene extends Phaser.Scene {
     this.counts?.[1].setText(`${alive[1]} / ${this.totals[1]}  ${FACTION_NAMES[this.run.enemyFaction]}`);
   }
 
+  private reinfShown = false;
+
+  /** Große Meldung in der Mitte (Verstärkung usw.). */
+  private announce(msg: string) {
+    const t = title(this, W / 2, 120, msg, 32, '#e0705f').setOrigin(0.5).setAlpha(0).setDepth(DEPTH_UI + 9);
+    this.tweens.add({ targets: t, alpha: 1, duration: 250, yoyo: true, hold: 1600, onComplete: () => t.destroy() });
+    sfx.play('horn');
+  }
+
+  /** Bedingung der Schlacht: Anzeige oben und ein Schleier über dem Feld. */
+  private showCondition(id: ConditionId) {
+    const c = CONDITIONS[id];
+    const tint: Record<ConditionId, [number, number]> = {
+      regen: [0x1a2838, 0.25], nebel: [0xb8c0c8, 0.22], nacht: [0x060a1c, 0.42], glutsommer: [0xc06018, 0.16],
+      frost: [0xb0d0f0, 0.18], schlamm: [0x3a2812, 0.2], glatteis: [0xc0e0ff, 0.2],
+    };
+    const [col, a] = tint[id];
+    this.add.rectangle(W / 2, H / 2, W * 3, H * 3, col, a).setScrollFactor(0).setDepth(DEPTH_FX + 2);
+    if (id === 'regen') {
+      if (!this.textures.exists('raindrop')) {
+        const g = this.make.graphics({ x: 0, y: 0 }, false);
+        g.lineStyle(1, 0xb8d0e8, 0.7).lineBetween(0, 0, 3, 12);
+        g.generateTexture('raindrop', 4, 13);
+        g.destroy();
+      }
+      this.add.particles(0, 0, 'raindrop', {
+        x: { min: -100, max: W + 100 }, y: -20, lifespan: 900, speedY: { min: 600, max: 800 }, speedX: 120, quantity: 4, frequency: 30, alpha: 0.6,
+      }).setScrollFactor(0).setDepth(DEPTH_FX + 3);
+    }
+    if (id === 'nebel') {
+      for (let k = 0; k < 6; k++) {
+        const f = this.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(60, H - 200), 'smoke').setScale(9).setAlpha(0.13).setScrollFactor(0).setDepth(DEPTH_FX + 3);
+        this.tweens.add({ targets: f, x: f.x + 160, duration: 14000, yoyo: true, repeat: -1 });
+      }
+    }
+    const lbl = text(this, W / 2, 10, `${c.icon} ${c.name}: ${c.text}`, MOBILE ? 18 : 15, '#a8d8f0', { backgroundColor: '#0a0c10cc', padding: { x: 10, y: 4 } }).setOrigin(0.5, 0).setDepth(DEPTH_UI + 4);
+    void lbl;
+  }
+
   private showResult() {
     const r = this.res!;
     const win = r.winner === 0;
@@ -707,6 +800,8 @@ export class BattleScene extends Phaser.Scene {
         else if (oc.regionDone) lines.push(`${oc.rivalFled ? 'Der Rivale flieht in die nächste Region.' : 'Die Festung ist gefallen.'} Rast: dein Heer ist aufgefüllt.`);
         else lines.push(`${r.survivors[0]} deiner Krieger stehen noch.`);
         lines.push(`Beute: +${oc.gold} Gold · Ruhm +${oc.fame}${oc.lostSquads ? ` · ${oc.lostSquads} Trupp${oc.lostSquads > 1 ? 's' : ''} vernichtet` : ''}`);
+        if (oc.banner) lines.push(`Erbeutet: ${BANNERS[oc.banner].name} – ${BANNERS[oc.banner].text}`);
+        if (oc.bannerChoice) lines.push('Auf der Karte wählst du eines von zwei Bannern.');
         if (oc.promoted.length) lines.push(`Aufgestiegen: ${oc.promoted.slice(0, 3).join(', ')}${oc.promoted.length > 3 ? ' …' : ''}`);
       } else {
         lines.push(oc.leaderFell ? 'Dein Anführer ist gefallen. Der Feldzug ist verloren.' : 'Dein Heer wurde geschlagen. Der Feldzug ist verloren.');

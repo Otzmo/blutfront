@@ -411,6 +411,41 @@ function makeTerrainTextures(scene: Phaser.Scene) {
   make(scene, 'prop_rubble', 22, 12, (ctx) => {
     for (const [x, y, w] of [[3, 7, 6], [9, 5, 7], [14, 8, 5], [6, 3, 4]] as const) rect(ctx, x, y, w, 3, '#4a4440', 1);
   });
+  for (let v = 0; v < 2; v++) {
+    cellTex(scene, `ter_river${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#0c1820'; ctx.fillRect(0, 0, CW, CH);
+      const g = ctx.createLinearGradient(0, 0, CW, CH);
+      g.addColorStop(0, 'rgba(30,60,80,0.5)'); g.addColorStop(1, 'rgba(8,16,24,0.5)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+      ctx.strokeStyle = 'rgba(140,180,200,0.22)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 9; i++) {
+        const x = rnd() * CW; const y = rnd() * CH; const w = 8 + rnd() * 16;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + w / 2, y - 2, x + w, y); ctx.stroke();
+      }
+    }, 1601 + v * 31);
+    cellTex(scene, `ter_ford${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#1e2c30'; ctx.fillRect(0, 0, CW, CH);
+      for (let i = 0; i < 14; i++) ell(ctx, rnd() * CW, rnd() * CH, 2 + rnd() * 4, 1.5 + rnd() * 2, `rgba(${80 + rnd() * 30},${84 + rnd() * 20},${80},0.7)`, 0);
+      ctx.strokeStyle = 'rgba(160,200,210,0.25)'; ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) { const x = rnd() * CW; const y = rnd() * CH; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10, y); ctx.stroke(); }
+    }, 1703 + v * 17);
+    cellTex(scene, `ter_palisade${v}`, (ctx, rnd) => {
+      ctx.fillStyle = '#2a2018'; ctx.fillRect(0, 0, CW, CH);
+      speckle(ctx, rnd, 60, (r) => `rgba(${60 + r * 30},${46 + r * 20},${30},0.7)`);
+    }, 1801 + v * 23);
+  }
+  make(scene, 'prop_stake', 30, 46, (ctx) => {
+    for (const [x, h] of [[4, 38], [11, 44], [18, 40], [25, 42]] as const) {
+      poly(ctx, [x - 3, 46, x - 3, 46 - h + 8, x, 46 - h, x + 3, 46 - h + 8, x + 3, 46], grad(ctx, x - 3, 0, x + 3, 46, '#7a5a34', '#3a2614'), 1.2);
+    }
+    line(ctx, 0, 30, 30, 28, '#2a1c10', 2, false);
+    line(ctx, 0, 38, 30, 37, '#2a1c10', 2, false);
+  });
+  make(scene, 'prop_splinters', 30, 14, (ctx) => {
+    for (const [x, y, w, r] of [[2, 8, 12, 0.3], [12, 4, 10, -0.4], [16, 9, 12, 0.1], [6, 2, 8, 0.8]] as const) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(r); rect(ctx, 0, 0, w, 3, '#5a4024', 1); ctx.restore();
+    }
+  });
   make(scene, 'skull_small', 8, 7, (ctx) => {
     ell(ctx, 4, 3, 3, 2.6, BONE, 0.8);
     ell(ctx, 3, 3, 0.7, 0.8, '#111', 0);

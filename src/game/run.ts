@@ -1,3 +1,4 @@
+import type { BannerId, ConditionId } from '../sim/effects';
 // Spielstand eines Feldzugs: Gold, Trupps mit Ausrüstung, aktuelle Welle.
 import { hashInts, randomSeed } from '../sim/rng';
 import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
@@ -31,11 +32,14 @@ export interface Squad {
   xp?: number;
   /** Kampagne: der eigene Anführer (darf nicht fallen, kann nicht entlassen werden). */
   leader?: boolean;
+  /** Kampagne: getragenes Banner. */
+  banner?: BannerId;
 }
 
 // ---------- Kampagne (Typen; Regeln in campaign.ts) ----------
-export type LeaderId = 'ulrich' | 'mechthild' | 'anselm';
-export type RivalId = 'murgash' | 'vrakka' | 'dhurok';
+export type CommanderId = 'ulrich' | 'mechthild' | 'anselm' | 'murgash' | 'vrakka' | 'dhurok';
+export type LeaderId = CommanderId;
+export type RivalId = CommanderId;
 export type NodeType = 'schlacht' | 'schwer' | 'dorf' | 'lager' | 'schmiede' | 'boss';
 export interface MapNode {
   t: NodeType;
@@ -43,6 +47,8 @@ export interface MapNode {
   links: number[];
   /** Stärkefaktor des Gegners in Prozent (nur Schlachten). */
   str?: number;
+  /** Bedingung der Schlacht (Wetter, Tageszeit, Boden). */
+  cond?: ConditionId;
 }
 export interface CampaignState {
   leader: LeaderId;
@@ -65,6 +71,12 @@ export interface CampaignState {
   fame: number;
   /** Kampagne gewonnen. */
   won?: boolean;
+  /** Banner im Besitz (getragen werden sie über Squad.banner, höchstens 3). */
+  banners?: BannerId[];
+  /** Nach der Bossschlacht: zwei Banner zur Wahl. */
+  bannerChoice?: BannerId[];
+  /** Preisnachlass des Anführers für einen Archetyp. */
+  cheap?: { arch: string; pct: number };
 }
 
 export const CAMPAIGN_MAX_SQUADS = 12;
@@ -103,7 +115,9 @@ export function maxSquads(run: RunState): number {
 
 /** Anwerbepreis eines Archetyps (Kampagne: Dorf-Rabatt). */
 export function recruitPrice(run: RunState, a: ArchetypeDef): number {
-  const c = archetypeCost(a);
+  let c = archetypeCost(a);
+  const ch = run.campaign?.cheap;
+  if (ch && ch.arch === a.id) c = Math.floor((c * (100 - ch.pct)) / 100);
   return run.campaign?.discount ? Math.floor((c * (100 - CAMPAIGN_DISCOUNT_PCT)) / 100) : c;
 }
 
@@ -357,6 +371,8 @@ export interface Profile {
   fame?: Record<Faction, number>;
   /** Gewonnene Kampagnen je Fraktion. */
   wins?: Record<Faction, number>;
+  /** In der Ruhmeshalle freigeschaltete Banner je Fraktion. */
+  banners?: Record<Faction, BannerId[]>;
 }
 
 export function saveRun(run: RunState) {

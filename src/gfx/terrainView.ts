@@ -2,13 +2,28 @@
 import { MOBILE, MOBILE_PANEL_SCALE } from './mobile';
 import Phaser from 'phaser';
 import { CELL, GRID } from '../sim/types';
-import { T_FOREST, T_HILL, T_PLAIN, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
+import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
 import { cellCorners, toScreen } from './iso';
 import { DEPTH_GROUND } from './field';
 
 const KEY: Record<number, string> = {
   [T_FOREST]: 'ter_forest', [T_SWAMP]: 'ter_swamp', [T_HILL]: 'ter_hill', [T_RUINS]: 'ter_ruins',
+  [T_RIVER]: 'ter_river', [T_FORD]: 'ter_ford', [T_PALISADE]: 'ter_palisade',
 };
+
+/** Palisadenstücke der zuletzt gezeichneten Karte (Zelle → Bilder), damit die Schlacht sie zerstören kann. */
+export const wallImages = new Map<number, Phaser.GameObjects.Image[]>();
+
+/** Ein Palisadenstück wird zerschlagen: Pfähle weg, Splitter hin. */
+export function breakWall(scene: Phaser.Scene, cell: number) {
+  const imgs = wallImages.get(cell);
+  if (!imgs) return;
+  for (const im of imgs) {
+    scene.add.image(im.x, im.y, 'prop_splinters').setOrigin(0.5, 0.8).setDepth(im.y - 2);
+    scene.tweens.add({ targets: im, alpha: 0, y: im.y + 6, duration: 400, onComplete: () => im.destroy() });
+  }
+  wallImages.delete(cell);
+}
 
 function hash(a: number, b: number, c: number): number {
   let h = Math.imul(a * 374761393 + b * 668265263 + c * 2246822519, 1274126177);
@@ -18,6 +33,7 @@ function hash(a: number, b: number, c: number): number {
 
 export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefined, ground?: Phaser.GameObjects.RenderTexture) {
   const objs: Phaser.GameObjects.GameObject[] = [];
+  wallImages.clear();
   if (!terrain) return objs;
   const rt = ground ?? scene.add.renderTexture(0, 0, scene.scale.width, scene.scale.height).setOrigin(0).setDepth(DEPTH_GROUND + 0.5);
   if (!ground) objs.push(rt);
@@ -29,6 +45,17 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
       const v = hash(cx, cy, 1) % 2;
       rt.draw(`${KEY[t]}${v}`, top.x, top.y);
       // Requisiten
+      if (t === T_PALISADE) {
+        const list: Phaser.GameObjects.Image[] = [];
+        for (let i = 0; i < 3; i++) {
+          const p = toScreen(cx * CELL + 0.35 + i * 0.65, cy * CELL + 1);
+          const img = scene.add.image(p.x, p.y, 'prop_stake').setOrigin(0.5, 0.9).setDepth(p.y - 1);
+          objs.push(img);
+          list.push(img);
+        }
+        wallImages.set(cy * GRID + cx, list);
+        continue;
+      }
       const n = t === T_FOREST ? 3 : t === T_SWAMP ? 3 : t === T_RUINS ? 2 : t === T_HILL ? (hash(cx, cy, 3) % 3 === 0 ? 1 : 0) : 0;
       for (let i = 0; i < n; i++) {
         const h = hash(cx, cy, 10 + i);

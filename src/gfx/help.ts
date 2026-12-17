@@ -28,14 +28,17 @@ const PAGES: Page[] = [
   {
     name: 'Kampagne',
     body: () => [
-      'Die Kampagne ist ein Feldzug durch drei Regionen: Grenzmark, Schwarzmoor und Aschberge. Jeder Lauf erzeugt neue Wege. Wer verliert, fängt von vorn an.',
+      'Die Kampagne ist ein Feldzug durch drei Regionen (Menschen: Grenzmark, Schwarzmoor, Aschberge; Orks umgekehrt). Jeder Lauf erzeugt neue Wege. Wer verliert, fängt von vorn an.',
       '',
       'Start: Du wählst deinen Anführer und deinen Rivalen. Beide geben zwei Boni für bestimmte Archetypen. Die Boni des Rivalen gelten nur in seinen Bossschlachten. Er kauft aber den ganzen Lauf über bevorzugt seine Archetypen.',
       'Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.',
       'Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren. Gib ihm eine Leibwache.',
       'Heer: Nur Archetypen, höchstens 12 Trupps. Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.',
       'Veteranen: Nach 2 überlebten Schlachten wird ein Trupp Veteran (+10 % Leben und Schaden), nach 5 Elite (+20 %). Winkel über dem Trupp zeigen den Rang.',
-      'Ruhm: Siege bringen Ruhm, auch wenn der Lauf später verloren geht. Mit Ruhm werden später Banner freigeschaltet.',
+      'Bedingungen: Viele Schlachten haben Wetter oder Boden (Symbol am Ort), schwere Schlachten und Festungen immer. Sie gelten für beide Seiten: Regen (Fernkampf −25 %), Nebel (Schützen 4 Felder), Nacht (−2 Felder, Hinterhalt +25 %), Glutsommer, Frost, Schlamm, Glatteis.',
+      'Festungen: Region 1 bringt nach 20 s Verstärkung am Rand, Region 2 einen Fluss mit zwei Furten, Region 3 eine Palisade mit zwei Lücken (Schützen dahinter −50 % Fernkampfschaden, Steinschleudern zerschlagen sie).',
+      'Banner: Schwere Schlachten bringen ein Banner, Festungen eines aus zweien zur Wahl. Ein Trupp trägt es (Trupp anklicken, „⚑“); es wirkt im Umkreis von 2 Feldern. Höchstens drei werden getragen, der Rest lässt sich auf der Karte für die Hälfte verkaufen. Fällt der Träger, ist das Banner nur für diese Schlacht weg. Auch der Feind trägt Banner.',
+      'Ruhm: Siege bringen Ruhm, auch wenn der Lauf später verloren geht. In der Ruhmeshalle (Hauptmenü) schaltest du damit Banner frei, je Fraktion. Ohne freigeschaltete Banner bringen schwere Schlachten mehr Gold.',
     ].join('\n'),
   },
   {

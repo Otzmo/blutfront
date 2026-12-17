@@ -8,7 +8,14 @@ export const T_FOREST = 1;
 export const T_SWAMP = 2;
 export const T_HILL = 3;
 export const T_RUINS = 4;
-export type TerrainId = 0 | 1 | 2 | 3 | 4;
+/** Fluss: unpassierbar. */
+export const T_RIVER = 5;
+/** Furt: langsam, kein Ansturm. */
+export const T_FORD = 6;
+/** Palisade: unpassierbar, Deckung für die Seite dahinter, Steinschleudern zerstören sie. */
+export const T_PALISADE = 7;
+export type TerrainId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export const isBlocked = (t: TerrainId) => t === T_RIVER || t === T_PALISADE;
 
 export interface TerrainDef {
   id: TerrainId;
@@ -45,7 +52,46 @@ export const TERRAIN: Record<TerrainId, TerrainDef> = {
     id: 4, name: 'Ruinen', speedFoot: 75, speedMounted: 35, rangedTaken: 50, meleeTaken: 100, rangePct: 100, noCharge: false,
     lines: ['Starke Deckung: −50 % Fernkampfschaden', 'Fußtruppen −25 % Tempo', 'Reiter und Gerät −65 % Tempo'],
   },
+  5: {
+    id: 5, name: 'Fluss', speedFoot: 0, speedMounted: 0, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: true,
+    lines: ['Unpassierbar, nur über die Furten', 'Schützen schießen darüber hinweg'],
+  },
+  6: {
+    id: 6, name: 'Furt', speedFoot: 50, speedMounted: 45, rangedTaken: 100, meleeTaken: 110, rangePct: 100, noCharge: true,
+    lines: ['Fußtruppen −50 % Tempo', 'Reiter und Gerät −55 % Tempo', 'Im Wasser: +10 % Nahkampfschaden erlitten', 'Kein Ansturm möglich'],
+  },
+  7: {
+    id: 7, name: 'Palisade', speedFoot: 0, speedMounted: 0, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: true,
+    lines: ['Unpassierbar, nur durch die Lücken', 'Dahinter: −50 % Fernkampfschaden', 'Steinschleudern zerschlagen sie'],
+  },
 };
+/** Lebenspunkte eines Palisadenstücks. */
+export const PALISADE_HP = 200;
+
+/** Bossort: Fluss quer über das Niemandsland mit zwei Furten. */
+export function addRiver(t: TerrainId[], seed: number): TerrainId[] {
+  const rng = new Rng(hashInts(seed, 0x51f));
+  const out = [...t];
+  const row = 5;
+  const a = 1 + rng.int(3);
+  const b = GRID - 3 - rng.int(3);
+  for (let x = 0; x < GRID; x++) out[row * GRID + x] = x === a || x === a + 1 || x === b || x === b + 1 ? T_FORD : T_RIVER;
+  // Ufer frei von anderem Gelände halten, damit die Furten erreichbar bleiben.
+  for (const r of [row - 1, row + 1]) for (let x = 0; x < GRID; x++) if (out[r * GRID + x] === T_SWAMP || out[r * GRID + x] === T_RUINS) out[r * GRID + x] = T_PLAIN;
+  return out;
+}
+
+/** Bossort: Palisade vor der gegnerischen Aufstellung mit zwei Lücken. */
+export function addPalisade(t: TerrainId[], seed: number): TerrainId[] {
+  const rng = new Rng(hashInts(seed, 0x9a1));
+  const out = [...t];
+  const row = 3;
+  const a = 2 + rng.int(2);
+  const b = GRID - 3 - rng.int(2);
+  for (let x = 0; x < GRID; x++) out[row * GRID + x] = x === a || x === b ? T_PLAIN : T_PALISADE;
+  for (let x = 0; x < GRID; x++) if (out[4 * GRID + x] !== T_PLAIN && out[4 * GRID + x] !== T_HILL) out[4 * GRID + x] = T_PLAIN;
+  return out;
+}
 
 export function speedPctOn(t: TerrainId, base: BaseType): number {
   const d = TERRAIN[t];

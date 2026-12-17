@@ -5,7 +5,7 @@ import { W } from '../gfx/iso';
 import { button, COLOR, fadeTo, text, title, soundButton } from '../gfx/ui';
 import { FACTION_NAMES, type Faction } from '../sim/units';
 import { loadProfile } from '../game/run';
-import { REGIONS } from '../game/campaign';
+import { REGIONS_BY } from '../game/campaign';
 
 export class EndScene extends Phaser.Scene {
   constructor() { super('End'); }
@@ -20,7 +20,7 @@ export class EndScene extends Phaser.Scene {
       const p = loadProfile();
       title(this, W / 2, 190, c.won ? 'SIEG' : c.gaveUp ? 'AUFGEGEBEN' : 'GEFALLEN', 84, c.won ? COLOR.gold : '#8a1a12').setOrigin(0.5);
       text(this, W / 2, 270, c.won ? 'Der Rivale ist tot, die Aschberge brennen. Die Grenzmark ist frei.'
-        : c.gaveUp ? `Du hast den Feldzug in ${REGIONS[c.region].name} beendet.` : `Dein Feldzug endete in ${REGIONS[c.region].name}.`, 24, COLOR.text).setOrigin(0.5);
+        : c.gaveUp ? `Du hast den Feldzug in ${REGIONS_BY[data.faction][c.region].name} beendet.` : `Dein Feldzug endete in ${REGIONS_BY[data.faction][c.region].name}.`, 24, COLOR.text).setOrigin(0.5);
       text(this, W / 2, 312, `${c.battles} Schlachten gewonnen · Ruhm +${c.fame}`, 20, COLOR.gold).setOrigin(0.5);
       text(this, W / 2, 352, `Ruhm der ${FACTION_NAMES[data.faction]} insgesamt: ${p.fame?.[data.faction] ?? 0}. Mit Ruhm werden später Banner freigeschaltet.`, 17, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
       button(this, W / 2, 460, 260, 52, 'Zum Hauptmenü', () => fadeTo(this, 'Menu'), { primary: true, size: 19 });
