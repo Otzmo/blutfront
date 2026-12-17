@@ -286,9 +286,9 @@ export class BattleScene extends Phaser.Scene {
       const u = r.units[i];
       if (r.squads[u.squad].arrive) this.hidden[i] = 1;
       const p = milliToScreen(r.frames[i * 3], r.frames[i * 3 + 1]);
-      const key = ensureUnitTexture(this, this.factionOf(u.side), u.unit);
+      const key = ensureUnitTexture(this, this.factionOf(u.side), u.unit, i);
       this.rings.push(teamRing(this, u.unit, p.x, p.y, u.side));
-      this.sprites.push(unitImage(this, this.factionOf(u.side), u.unit, p.x, p.y, u.side).setTexture(`${key}_anim`, 'idle'));
+      this.sprites.push(unitImage(this, this.factionOf(u.side), u.unit, p.x, p.y, u.side, 1, i).setTexture(`${key}_anim`, 'idle'));
       this.lastHp[i] = r.frames[i * 3 + 2];
       this.prevX[i] = p.x;
       this.totals[u.side]++;
@@ -482,7 +482,7 @@ export class BattleScene extends Phaser.Scene {
     const l: Loadout = on ? { base: u.unit.base, weapon: u.unit.weapon, armor: u.unit.armor } : u.unit;
     const s = this.sprites[i];
     const frame = s.frame.name;
-    s.setTexture(`${ensureUnitTexture(this, this.factionOf(u.side), l)}_anim`, frame);
+    s.setTexture(`${ensureUnitTexture(this, this.factionOf(u.side), l, i)}_anim`, frame);
   }
 
   /** Lebende Einheit unter dem Mauszeiger (oder -1). */

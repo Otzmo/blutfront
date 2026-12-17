@@ -5,8 +5,8 @@ import type { Side } from '../sim/types';
 import { milliToScreen } from './iso';
 import { ensureUnitTexture, UNIT_ORIGIN_Y, UNIT_SCALE } from './unitArt';
 
-export function unitImage(scene: Phaser.Scene, faction: Faction, l: Loadout, x: number, y: number, side: Side, scaleMul = 1) {
-  const key = ensureUnitTexture(scene, faction, l);
+export function unitImage(scene: Phaser.Scene, faction: Faction, l: Loadout, x: number, y: number, side: Side, scaleMul = 1, variant = 0) {
+  const key = ensureUnitTexture(scene, faction, l, variant);
   return scene.add.image(x, y, key)
     .setOrigin(0.5, UNIT_ORIGIN_Y[l.base])
     .setScale(UNIT_SCALE[l.base] * scaleMul)
@@ -25,10 +25,10 @@ export const RING_DEPTH = -9000;
 export function squadImages(scene: Phaser.Scene, faction: Faction, l: Loadout, cx: number, cy: number, side: Side, count?: number) {
   const n = Math.min(BASES[l.base].squadSize, count ?? BASES[l.base].squadSize);
   const out: Phaser.GameObjects.Image[] = [];
-  for (const [x, y] of formation(n, cx, cy)) {
+  formation(n, cx, cy).forEach(([x, y], i) => {
     const p = milliToScreen(x, y);
     out.push(teamRing(scene, l, p.x, p.y, side));
-    out.push(unitImage(scene, faction, l, p.x, p.y, side));
-  }
+    out.push(unitImage(scene, faction, l, p.x, p.y, side, 1, i));
+  });
   return out;
 }
