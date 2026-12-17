@@ -62,19 +62,31 @@ describe('Befehle', () => {
   };
 
   it('sind deterministisch', () => {
-    const o = { target: 'verwundet', strict: true, move: 'flanke', wait: 5 } as const;
+    const o: import('../src/sim/types').Orders = { move: 'flanke', wait: 5, path: [-4000, -2000, -4000, -8000], pathHold: true };
     expect(simulate(one(o)).checksum).toBe(simulate(one(o)).checksum);
   });
 
   it('Halten bleibt stehen, Vorrücken läuft los', () => {
     const adv = simulate(one());
-    const hold = simulate(one({ target: 'naechster', strict: false, move: 'halten', wait: 10 }));
+    const hold = simulate(one({ move: 'halten', wait: 10 }));
     expect(meanY(adv, 40)).toBeLessThan(meanY(adv, 0) - 1000);
     expect(meanY(hold, 40)).toBe(meanY(hold, 0));
   });
 
+  it('Gezeichneter Weg mit Halten: läuft den Weg ab und bleibt am Ende stehen', () => {
+    const path = [-4000, -2000, -4000, -6000];
+    const r = simulate(one({ move: 'flanke', wait: 10, path, pathHold: true }));
+    const n = r.units.length;
+    const at = (t: number) => { let x = 0, y = 0, c = 0; r.units.forEach((u, i) => { if (u.side === 0) { x += r.frames[(t * n + i) * 3]; y += r.frames[(t * n + i) * 3 + 1]; c++; } }); return [x / c, y / c]; };
+    const [x0, y0] = at(0);
+    const t = Math.min(r.ticks, 200);
+    const [x1, y1] = at(t);
+    expect(Math.abs(x1 - (x0 - 4000))).toBeLessThan(300);
+    expect(Math.abs(y1 - (y0 - 6000))).toBeLessThan(300);
+  });
+
   it('Warten rückt erst nach der Wartezeit vor', () => {
-    const r = simulate(one({ target: 'naechster', strict: false, move: 'warten', wait: 5 }));
+    const r = simulate(one({ move: 'warten', wait: 5 }));
     expect(meanY(r, 100)).toBe(meanY(r, 0));
     expect(meanY(r, 140)).toBeLessThan(meanY(r, 0) - 500);
   });
@@ -84,7 +96,7 @@ describe('Zweitwaffe', () => {
   it('Schützen schießen und wechseln im Nahkampf auf die Nahkampfwaffe', () => {
     const archers = { base: 'fuss', weapon: 'axt', ranged: 'langbogen', armor: 'leicht' } as const;
     const foot = { base: 'fuss', weapon: 'axt', armor: 'schwer' } as const;
-    const r = simulate({ seed: 3, sides: [[{ unit: archers, cx: 5, cy: 10, orders: { target: 'naechster', strict: false, move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]] });
+    const r = simulate({ seed: 3, sides: [[{ unit: archers, cx: 5, cy: 10, orders: { move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]] });
     let shots = 0, melee = 0;
     for (let e = 0; e < r.events.length; e += 6) {
       if (r.units[r.events[e + 1]].side !== 0) continue;
@@ -104,42 +116,26 @@ describe('Zweitwaffe', () => {
   });
 });
 
-describe('Verbände und Leibwache', () => {
+describe('Leibwache', () => {
   const foot = { base: 'fuss', weapon: 'schwert', armor: 'leicht' } as const;
-  const hold = { target: 'naechster', strict: false, move: 'halten', wait: 10 } as const;
-  const sqY = (r: ReturnType<typeof simulate>, q: number, t: number) => {
-    const n = r.units.length;
-    let sum = 0;
-    let c = 0;
-    for (let i = 0; i < n; i++) if (r.units[i].squad === q) { sum += r.frames[(t * n + i) * 3 + 1]; c++; }
-    return sum / c;
-  };
+  const hold = { move: 'halten', wait: 10 } as const;
+
   // Spieler: Trupp A (id 1) wird angegriffen, Trupp B (id 2) steht weit weg. Beide halten.
-  const scene = (grouped: boolean, guard = false): BattleSetup => {
-    const g = grouped ? { group: 1, groupOrders: { beistand: true, geschlossen: false, ziel: false } } : {};
+  const scene = (guard = false): BattleSetup => {
     return {
       seed: 5,
       sides: [
         [
-          { unit: foot, cx: 2, cy: 9, orders: hold, id: 1, ...g },
-          { unit: foot, cx: 10, cy: 11, orders: hold, id: 2, ...g, ...(guard ? { guard: 1 } : {}) },
+          { unit: foot, cx: 2, cy: 9, orders: hold, id: 1 },
+          { unit: foot, cx: 10, cy: 11, orders: hold, id: 2, ...(guard ? { guard: 1 } : {}) },
         ],
         [{ unit: foot, cx: 2, cy: 2, id: 1 }],
       ],
     };
   };
 
-  it('Beistand: der ganze Verband greift an, wenn einer angegriffen wird', () => {
-    const alone = simulate(scene(false));
-    const group = simulate(scene(true));
-    // Trupp B ist Index 2 (Trupps beider Seiten werden abwechselnd angelegt: A, Feind, B).
-    const t = Math.min(alone.ticks, group.ticks);
-    expect(Math.abs(sqY(alone, 2, t) - sqY(alone, 2, 0))).toBeLessThan(200);
-    expect(sqY(group, 2, 0) - sqY(group, 2, t)).toBeGreaterThan(2000);
-  });
-
   it('Leibwache rückt zum Schützling', () => {
-    const r = simulate(scene(false, true));
+    const r = simulate(scene(true));
     const n = r.units.length;
     const xAt = (q: number, t: number) => {
       let s = 0; let c = 0;
@@ -151,30 +147,9 @@ describe('Verbände und Leibwache', () => {
     expect(xAt(2, 0) - xAt(2, t)).toBeGreaterThan(4000);
   });
 
-  it('Geschlossen vorrücken hält Reiter beim Fußvolk', () => {
-    const horse = { base: 'reiter', weapon: 'saebel', armor: 'leicht' } as const;
-    const go = { beistand: false, geschlossen: true, ziel: false };
-    const mk = (closed: boolean): BattleSetup => ({
-      seed: 9,
-      sides: [
-        [
-          { unit: foot, cx: 4, cy: 10, ...(closed ? { group: 2, groupOrders: go } : {}) },
-          { unit: horse, cx: 7, cy: 10, ...(closed ? { group: 2, groupOrders: go } : {}) },
-        ],
-        [{ unit: foot, cx: 6, cy: 0, orders: hold }],
-      ],
-    });
-    const free = simulate(mk(false));
-    const closed = simulate(mk(true));
-    const t = 60;
-    const gap = (r: ReturnType<typeof simulate>) => sqY(r, 0, t) - sqY(r, 2, t);
-    expect(gap(free)).toBeGreaterThan(gap(closed) + 1500);
-    expect(Math.abs(gap(closed))).toBeLessThan(1600);
-  });
-
   it('sind deterministisch', () => {
-    const a = simulate(scene(true, true));
-    const b = simulate(scene(true, true));
+    const a = simulate(scene(true));
+    const b = simulate(scene(true));
     expect(a.checksum).toBe(b.checksum);
   });
 });

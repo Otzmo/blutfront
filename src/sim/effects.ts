@@ -12,7 +12,7 @@ export interface ConditionDef {
 export const CONDITIONS: Record<ConditionId, ConditionDef> = {
   regen: { id: 'regen', name: 'Regen', icon: '☂', text: 'Nasse Sehnen: Fernkampf −25 % Schaden.' },
   nebel: { id: 'nebel', name: 'Nebel', icon: '≋', text: 'Schützen sehen nur 4 Felder weit.' },
-  nacht: { id: 'nacht', name: 'Nacht', icon: '☾', text: 'Schützen −2 Felder Reichweite. Hinterhalt +25 % Schaden.' },
+  nacht: { id: 'nacht', name: 'Nacht', icon: '☾', text: 'Schützen −2 Felder Reichweite.' },
   glutsommer: { id: 'glutsommer', name: 'Glutsommer', icon: '☀', text: 'Fußtruppen −15 % Tempo, in schwerer Rüstung −25 %.' },
   frost: { id: 'frost', name: 'Frost', icon: '❄', text: 'Fußtruppen −15 % Tempo und −10 % Schaden.' },
   schlamm: { id: 'schlamm', name: 'Schlamm', icon: '≈', text: 'Reiter −30 % Tempo, kein Ansturm.' },

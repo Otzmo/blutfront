@@ -5,8 +5,7 @@ import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { button, COLOR, panel, text, title } from './ui';
 import { TERRAIN } from '../sim/terrain';
-import { GROUP_LABEL, GROUP_TRIGGER_TEXT, GUARD_TEXT, MOVE_LABEL, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL } from '../game/orderText';
-import { GROUP_FLAGS, TARGET_ORDERS } from '../sim/types';
+import { GUARD_TEXT, MOVE_CHOICES, MOVE_LABEL, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
 
 interface Page { name: string; body: () => string }
 
@@ -35,7 +34,7 @@ const PAGES: Page[] = [
       'Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren. Gib ihm eine Leibwache.',
       'Heer: Nur Archetypen, höchstens 12 Trupps. Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.',
       'Veteranen: Nach 2 überlebten Schlachten wird ein Trupp Veteran (+10 % Leben und Schaden), nach 5 Elite (+20 %). Winkel über dem Trupp zeigen den Rang.',
-      'Bedingungen: Viele Schlachten haben Wetter oder Boden (Symbol am Ort), schwere Schlachten und Festungen immer. Sie gelten für beide Seiten: Regen (Fernkampf −25 %), Nebel (Schützen 4 Felder), Nacht (−2 Felder, Hinterhalt +25 %), Glutsommer, Frost, Schlamm, Glatteis.',
+      'Bedingungen: Viele Schlachten haben Wetter oder Boden (Symbol am Ort), schwere Schlachten und Festungen immer. Sie gelten für beide Seiten: Regen (Fernkampf −25 %), Nebel (Schützen 4 Felder), Nacht (Schützen −2 Felder), Glutsommer, Frost, Schlamm, Glatteis.',
       'Festungen: Region 1 bringt nach 20 s Verstärkung am Rand, Region 2 einen Fluss mit zwei Furten, Region 3 eine Palisade mit zwei Lücken (Schützen dahinter −50 % Fernkampfschaden, Steinschleudern zerschlagen sie).',
       'Banner: Schwere Schlachten bringen ein Banner, Festungen eines aus zweien zur Wahl. Ein Trupp trägt es (Trupp anklicken, „⚑“); es wirkt im Umkreis von 2 Feldern. Höchstens drei werden getragen, der Rest lässt sich auf der Karte für die Hälfte verkaufen. Fällt der Träger, ist das Banner nur für diese Schlacht weg. Auch der Feind trägt Banner.',
       'Ruhm: Siege bringen Ruhm, auch wenn der Lauf später verloren geht. In der Ruhmeshalle (Hauptmenü) schaltest du damit Banner frei, je Fraktion. Ohne freigeschaltete Banner bringen schwere Schlachten mehr Gold.',
@@ -84,12 +83,9 @@ const PAGES: Page[] = [
   {
     name: 'Befehle',
     body: () => {
-      const out = ['Jeder Trupp bekommt einen Ziel- und einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen Bewegung und Ziel, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht: als Abzeichen, beim Antippen eines Feindes, in der Gegnerliste und mit dem Knopf „Feindpläne“ für alle auf einmal (Pfeile, Haltebalken, Kreise, Verbände). So kannst du gezielt kontern.', '', 'ZIEL'];
-      for (const t of TARGET_ORDERS) out.push(`• ${TARGET_LABEL[t][1]}`);
-      out.push(`• ${STRICT_TEXT}`, `• ${PREFER_TEXT}`, '', 'BEWEGUNG');
-      for (const m of ['vorruecken', 'halten', 'stellung', 'warten', 'hinterhalt', 'flanke', 'abstand'] as const) out.push(`• ${MOVE_LABEL[m][1]}`);
-      out.push('', 'VERBÄNDE (mehrere Trupps wählen → „Verband bilden“, bis 6 je Heer, Verhalten kombinierbar)', `• ${GROUP_TRIGGER_TEXT}`);
-      for (const f of GROUP_FLAGS) out.push(`• ${GROUP_LABEL[f][1]}`);
+      const out = ['Jeder Trupp greift immer den nächsten Feind an. Du gibst ihm einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen die Bewegung, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht: als Abzeichen, beim Antippen eines Feindes, in der Gegnerliste und mit dem Knopf „Feindpläne“ für alle auf einmal. So kannst du gezielt kontern.', '', 'BEWEGUNG'];
+      for (const m of MOVE_CHOICES) out.push(`• ${MOVE_LABEL[m][1]}`);
+      out.push(`• ${PATH_TEXT}`, `• ${PATH_ATTACK_TEXT}`, `• ${PATH_HOLD_TEXT}`, '', 'LEIBWACHE');
       out.push(`• ${GUARD_TEXT}`);
       return out.join('\n');
     },

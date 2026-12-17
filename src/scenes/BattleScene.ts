@@ -5,7 +5,6 @@ import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, icon, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
 import { RING_DEPTH, teamRing, unitImage } from '../gfx/units';
-import { GROUP_COLORS } from '../gfx/orderIcons';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
 import { breakWall, terrainInfo } from '../gfx/terrainView';
@@ -740,7 +739,7 @@ export class BattleScene extends Phaser.Scene {
     const icon = add(this.add.image(x + 32, y + 56, ensureUnitTexture(this, this.factionOf(sq.side), sq.unit)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
     icon.setScale(Math.min(0.8, 44 / icon.height, 50 / icon.width));
     add(title(this, x + 64, y + 10, (this.run.archetypes && archetypeOf(sq.unit)?.name[this.factionOf(sq.side)]) || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
-    const extra = `${sq.group ? ` · Verband ${sq.group}` : ''}${sq.guards !== undefined ? ' · Leibwache' : ''}`;
+    const extra = sq.guards !== undefined ? ' · Leibwache' : '';
     add(text(this, x + 64, y + 34, `${enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`}${extra}`, 13, COLOR.dim).setDepth(D + 1));
     this.selText = add(text(this, x + 16, y + 64, '', 14, COLOR.text, { lineSpacing: 2 }).setDepth(D + 1));
     add(button(this, x + 360 - 20, y + 20, 24, 24, '×', () => this.selectSquad(-1), { size: 14 }).container).setDepth(D + 2);
@@ -775,16 +774,14 @@ export class BattleScene extends Phaser.Scene {
       const s = this.sprites[i];
       g.lineStyle(2, col, 1).strokeEllipse(s.x, s.y, 22, 10);
     }
-    // Verband und Schützling dünn mitmarkieren
+    // Schützling dünn mitmarkieren
     for (let i = 0; i < n; i++) {
       if (this.dead[i]) continue;
       const q = r.units[i].squad;
       if (q === this.selSquad) continue;
-      const other = r.squads[q];
-      const inGroup = sq.group !== undefined && other.side === sq.side && other.group === sq.group;
-      if (!inGroup && q !== sq.guards) continue;
+      if (q !== sq.guards) continue;
       const s = this.sprites[i];
-      g.lineStyle(1.2, inGroup ? GROUP_COLORS[sq.group! % GROUP_COLORS.length] : 0x9fbf7a, 0.9).strokeEllipse(s.x, s.y, 20, 9);
+      g.lineStyle(1.2, 0x9fbf7a, 0.9).strokeEllipse(s.x, s.y, 20, 9);
     }
     if (!this.selText) return;
     const d = unitDef(sq.unit);

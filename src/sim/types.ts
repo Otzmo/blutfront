@@ -19,13 +19,10 @@ export interface SquadPlacement {
   cy: number;
   /** Veteranenbonus in Prozent auf Lebenspunkte und Schaden (nur Gegner, wenn er mehr Gold hat, als er ausgeben kann). */
   vet?: number;
-  /** Befehle. Fehlt das Feld, gilt „Nächster Feind“ und „Vorrücken“. */
+  /** Befehle. Fehlt das Feld, gilt „Vorrücken“. */
   orders?: Orders;
   /** Kennung des Trupps innerhalb seiner Seite (für die Leibwache). */
   id?: number;
-  /** Verband 1–6 und dessen Verhalten. */
-  group?: number;
-  groupOrders?: GroupOrders;
   /** Leibwache: Kennung des Trupps, den dieser Trupp schützt. */
   guard?: number;
   /** Kampagne: Leben je lebender Figur in Promille (fehlt: volle Stärke). Nur so viele Figuren treten an. */
@@ -50,39 +47,22 @@ export interface SquadPlacement {
   arrive?: number;
 }
 
-/** Verhalten eines Verbands; beliebig kombinierbar. In jedem Verband enden Warten und Hinterhalt für alle, sobald einer kämpft. */
-export interface GroupOrders {
-  /** Wird ein Trupp angegriffen (auch beschossen), greifen alle den Angreifer an. */
-  beistand: boolean;
-  /** Alle rücken im Tempo des langsamsten Trupps vor und bleiben auf einer Höhe, bis der Kampf beginnt. */
-  geschlossen: boolean;
-  /** Alle greifen den Feind an, der der Mitte des Verbands am nächsten ist. */
-  ziel: boolean;
-}
-export const GROUP_FLAGS: readonly (keyof GroupOrders)[] = ['beistand', 'geschlossen', 'ziel'];
-export const DEFAULT_GROUP: GroupOrders = { beistand: true, geschlossen: false, ziel: false };
-export const MAX_GROUPS = 6;
-
-/** Zielbefehl: welche Feinde ein Trupp zuerst angreift. */
-export type TargetOrder = 'naechster' | 'fuss' | 'reiter' | 'geraet' | 'schuetzen' | 'verwundet';
-/** Bewegungsbefehl. */
-export type MoveOrder = 'vorruecken' | 'halten' | 'warten' | 'hinterhalt' | 'abstand' | 'flanke' | 'stellung';
+/** Bewegungsbefehl. Ziel ist immer der nächste Feind. */
+export type MoveOrder = 'vorruecken' | 'halten' | 'warten' | 'abstand' | 'flanke';
 
 export interface Orders {
-  target: TargetOrder;
-  /** true: nur passende Ziele (solange es welche gibt); false: passende Ziele bevorzugt. */
-  strict: boolean;
   move: MoveOrder;
   /** Wartezeit in Sekunden für „Warten, dann vorrücken“. */
   wait: 5 | 10 | 15;
   /** Flanke mit gezeichnetem Weg: Wegpunkte als [x, y, x, y, …] in Milli-Feldern, relativ zur Mitte der Startzelle (höchstens 8 Punkte). */
   path?: number[];
+  /** Am Ende des gezeichneten Wegs stehen bleiben und halten (sonst danach angreifen). */
+  pathHold?: boolean;
 }
 export const PATH_MAX_POINTS = 8;
 
-export const TARGET_ORDERS: readonly TargetOrder[] = ['naechster', 'fuss', 'reiter', 'geraet', 'schuetzen', 'verwundet'];
-export const MOVE_ORDERS: readonly MoveOrder[] = ['vorruecken', 'halten', 'warten', 'hinterhalt', 'abstand', 'flanke', 'stellung'];
-export const DEFAULT_ORDERS: Orders = { target: 'naechster', strict: false, move: 'vorruecken', wait: 10 };
+export const MOVE_ORDERS: readonly MoveOrder[] = ['vorruecken', 'halten', 'warten', 'abstand', 'flanke'];
+export const DEFAULT_ORDERS: Orders = { move: 'vorruecken', wait: 10 };
 
 /** Höchstzahl an Trupps je Seite im Feld. */
 export const MAX_SQUADS = 36;
@@ -126,8 +106,6 @@ export interface SquadStats {
   kills: number;
   /** Befehle des Trupps (nur Spieler), zur Anzeige. */
   orders?: Orders;
-  group?: number;
-  groupOrders?: GroupOrders;
   /** Index (in squads) des geschützten Trupps. */
   guards?: number;
   /** Kennung aus der Aufstellung. */

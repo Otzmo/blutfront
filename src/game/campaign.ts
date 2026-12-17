@@ -258,8 +258,8 @@ export function newCampaign(leader: CommanderId, rival: CommanderId, seed = rand
     squads: [], nextId: 1, battles: 0, archetypes: true, campaign: c,
   };
   const a = archetypeById(LEADERS[leader].arch)!;
-  // Der Anführer hält zu Beginn Stellung hinter seinem Heer (Befehl lässt sich im Feldlager ändern).
-  const orders = { ...(a.orders ?? DEFAULT_ORDERS), move: 'stellung' as const };
+  // Der Anführer hält zu Beginn hinter seinem Heer (Befehl lässt sich im Feldlager ändern).
+  const orders = { ...(a.orders ?? DEFAULT_ORDERS), move: 'halten' as const };
   run.squads.push({ id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null, leader: true, xp: RANK_XP[2], orders });
   return run;
 }
@@ -404,7 +404,7 @@ export function campaignWave(run: RunState): Wave {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
     const r = generateWave(run.seed, pseudoWave, run.enemyFaction, run.scouted, true, { ...opts, budget: reinf, maxSquads: 4, salt: salt ^ 0x5eed });
     r.squads.forEach((q, k) => {
-      w.squads.push({ ...q, cx: k % 2 ? GRID - 1 : 0, cy: ENEMY_ROWS[Math.floor(k / 2) % ENEMY_ROWS.length], arrive: REINF_TICK, orders: { target: 'naechster', strict: false, move: 'vorruecken', wait: 10 } });
+      w.squads.push({ ...q, cx: k % 2 ? GRID - 1 : 0, cy: ENEMY_ROWS[Math.floor(k / 2) % ENEMY_ROWS.length], arrive: REINF_TICK, orders: { move: 'vorruecken', wait: 10 } });
     });
   }
   if (boss && rule === 'fluss') w.terrain = addRiver(w.terrain, salt);
@@ -442,7 +442,7 @@ function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
   move(cx, back);
   move(cx, front);
   const base = { unit: { ...a.unit }, vet: RANK_PCT[2], ...commanderBonus(c.rival, a.unit) };
-  w.squads.push({ ...base, cx, cy: back, id: RIVAL_ID, leader: c.region === 2 ? 'hold' : 'flee', banner: rival.banner, orders: { target: 'naechster', strict: false, move: 'halten', wait: 10 } });
+  w.squads.push({ ...base, cx, cy: back, id: RIVAL_ID, leader: c.region === 2 ? 'hold' : 'flee', banner: rival.banner, orders: { move: 'halten', wait: 10 } });
   w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, guard: RIVAL_ID });
   w.name = rival.name;
 }

@@ -18,9 +18,9 @@ import {
 import { BANNERS, CONDITIONS, type BannerId } from '../sim/effects';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
-import { dashLine, drawGuardLink, GROUP_COLORS, groupBanner, orderBadge } from '../gfx/orderIcons';
+import { dashLine, drawGuardLink, orderBadge } from '../gfx/orderIcons';
 import {
-  DEFAULT_ORDERS, ENEMY_ROWS, FIELD, PATH_MAX_POINTS, GROUP_FLAGS, GRID, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
+  DEFAULT_ORDERS, ENEMY_ROWS, FIELD, PATH_MAX_POINTS, GRID, PLAYER_ROWS, type Orders, type SquadPlacement,
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
@@ -30,12 +30,12 @@ import {
 import { archetypeOf, ARCHETYPES } from '../game/archetypes';
 import { autoPlace } from '../game/autoplace';
 import {
-  baseCost, changeCost, changeLoadout, disbandGroup, dismiss, dismissAll, dismissValue, duplicate, formGroup,
-  groupMembers, groupOrders, isPlayerCell, leaveGroup, loadRun, maxSquads, recruit, recruitArchetype, recruitPrice, duplicatePrice, squadValue, nextLoadout, saveRun, sameLoadout, setGroupOrders, setGuard,
+  baseCost, changeCost, changeLoadout, dismiss, dismissAll, dismissValue, duplicate,
+  isPlayerCell, loadRun, maxSquads, recruit, recruitArchetype, recruitPrice, duplicatePrice, squadValue, nextLoadout, saveRun, sameLoadout, setGuard,
   setOrders, squadOrders, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
-import { PATH_TEXT, GROUP_LABEL, groupShort, GROUP_TRIGGER_TEXT, GUARD_TEXT, MOVE_CHOICE_LABEL, MOVE_CHOICES, moveChoice, MOVE_LABEL, ordersShort, ordersText, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL, type MoveChoice } from '../game/orderText';
+import { GUARD_TEXT, MOVE_CHOICES, MOVE_LABEL, ordersShort, ordersText, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
 
 const BASE_LABEL: Record<BaseType, string> = { fuss: 'Fußtruppen', reiter: 'Reiter', geraet: 'Kriegsgerät' };
 
@@ -208,7 +208,6 @@ export class DeployScene extends Phaser.Scene {
       if (sq.banner) drawFlag(this.add.graphics().setDepth(9000 + c.y / 10), c.x + 8, c.y - 20, BANNERS[sq.banner].color, 30, true);
       if (sq.id === RIVAL_ID) squadMarks(this, c.x - 22, c.y - 34, { rival: true });
       orderBadge(this, c.x, c.y - 30, sq.orders);
-      if (sq.group) groupBanner(this, c.x + 22, c.y - 34, sq.group);
       const ward = sq.guard !== undefined ? this.wave.squads.find((w) => w.id === sq.guard) : undefined;
       if (ward) {
         const w = cellCenter(ward.cx, ward.cy);
@@ -286,7 +285,7 @@ export class DeployScene extends Phaser.Scene {
       this.showPlans = !this.showPlans;
       this.renderPlans();
     }, { size: fs, onHover: (on) => { this.planHint?.setVisible(on); } });
-    this.planHint = text(this, W / 2, FIELD_BOTTOM - (M ? 70 : 50), 'Zeigt besondere Gegnerpläne: Pfeil = Umgehung oder Abstand, Balken = hält die Stellung, Kreis = lauert oder verfolgt, Rahmen = Verband.\nBefehlsabzeichen über den Trupps: Bewegung und bevorzugtes Ziel.',
+    this.planHint = text(this, W / 2, FIELD_BOTTOM - (M ? 70 : 50), 'Zeigt besondere Gegnerpläne: Pfeil = Abwarten oder Abstand, Balken = hält die Stellung.\nBefehlsabzeichen über den Trupps: Bewegung.',
       M ? 18 : 14, COLOR.text, { align: 'center', backgroundColor: '#0d0a0acc', padding: { x: 10, y: 6 } }).setOrigin(0.5, 1).setDepth(DEPTH_UI + 20).setVisible(false);
     // Gegner: Knopf mit Gold und Trupps, öffnet die Liste mit Befehlen
     const ew = M ? 150 : 150;
@@ -375,7 +374,7 @@ export class DeployScene extends Phaser.Scene {
   // ---------------- Rückgängig ----------------
   private snapshot(): string {
     const r = this.run;
-    return JSON.stringify({ gold: r.gold, nextId: r.nextId, squads: r.squads, groups: r.groups ?? {} });
+    return JSON.stringify({ gold: r.gold, nextId: r.nextId, squads: r.squads });
   }
 
   /** Merkt sich den Zustand vor der letzten Änderung. */
@@ -390,8 +389,7 @@ export class DeployScene extends Phaser.Scene {
   private undo() {
     const prev = this.undoStack.pop();
     if (!prev) return;
-    const st = JSON.parse(prev) as { gold: number; nextId: number; squads: Squad[]; groups?: RunState['groups'] };
-    this.run.groups = st.groups ?? {};
+    const st = JSON.parse(prev) as { gold: number; nextId: number; squads: Squad[] };
     this.run.gold = st.gold;
     this.run.nextId = st.nextId;
     this.run.squads = st.squads;
@@ -447,7 +445,7 @@ export class DeployScene extends Phaser.Scene {
     // nach Ausrüstung und Befehl zusammengefasst, damit man gezielt kontern kann
     const byKey = new Map<string, { l: Loadout; n: number; ord: string }>();
     for (const e of this.wave.squads) {
-      const ord = `${e.orders ? ordersShort(e.orders) : 'Nächster · Vorrücken'}${e.group ? ` · Verband ${e.group}` : ''}${e.guard !== undefined ? ' · Leibwache' : ''}`;
+      const ord = `${ordersShort(e.orders ?? DEFAULT_ORDERS)}${e.guard !== undefined ? ' · Leibwache' : ''}`;
       const k = `${loadoutLongName(e.unit)}|${ord}`;
       const g = byKey.get(k);
       if (g) g.n++; else byKey.set(k, { l: e.unit, n: 1, ord });
@@ -594,10 +592,12 @@ export class DeployScene extends Phaser.Scene {
     const ROW = 24;
     const section = (k: number) => (k ? 16 + rows(k) * ROW + 3 : 0);
     const ordersTab = !enemy && this.tab === 'orders';
-    const enemyExtra = enemy ? (sel.enemy!.group ? 20 : 0) + (sel.enemy!.guard !== undefined ? 20 : 0) : 0;
+    const enemyExtra = enemy ? (sel.enemy!.guard !== undefined ? 20 : 0) : 0;
     const offList: (WeaponId | null)[] = enemy ? [] : offhandsFor(l.base, l.weapon);
     if (offList.length) offList.unshift(null);
-    const PH = enemy ? 212 + enemyExtra : ordersTab ? 434
+    const so = !enemy && sel.squad ? squadOrders(sel.squad) : null;
+    const subRows = so?.move === 'warten' ? 1 : so?.move === 'flanke' ? (so.path?.length ? 2 : 1) : 0;
+    const PH = enemy ? 212 + enemyExtra : ordersTab ? 312 + subRows * 28
       : 198 + section(weapons.length) + section(rangedList.length) + section(offList.length) + 16 + 22 + 12;
     const py = Math.max(8, Math.min(40, PANEL_TOP - 4 - PH));
     const D = DEPTH_UI + 6;
@@ -703,15 +703,12 @@ export class DeployScene extends Phaser.Scene {
     }
     if (enemy) {
       const e = sel.enemy!;
-      const lines = [`Befehl: ${e.orders ? ordersShort(e.orders) : 'Nächster · Vorrücken'}`];
-      if (e.group) lines.push(`Verband ${e.group}: ${groupShort(e.groupOrders)}`);
+      const lines = [`Befehl: ${ordersShort(e.orders ?? DEFAULT_ORDERS)}`];
       const ward = e.guard !== undefined ? this.wave.squads.find((w) => w.id === e.guard) : undefined;
       if (ward) lines.push(`Leibwache für ${loadoutName(ward.unit)}`);
       add(text(this, px + 16, py + PH - 10 - lines.length * 20, lines.join('\n'), 14, '#e0a090', { lineSpacing: 2 }).setDepth(D + 1));
-      // Verband und Schützling auf dem Feld markieren
-      for (const w of this.wave.squads) {
-        if ((e.group && w.group === e.group && w !== e) || w === ward) this.selG.lineStyle(2, 0xd0483a, 0.8).strokePoints(cellCorners(w.cx, w.cy), true);
-      }
+      // Schützling auf dem Feld markieren
+      if (ward) this.selG.lineStyle(2, 0xd0483a, 0.8).strokePoints(cellCorners(ward.cx, ward.cy), true);
       this.drawIntent(e, 1);
       return;
     }
@@ -753,8 +750,6 @@ export class DeployScene extends Phaser.Scene {
     if (sq.leader) dis.setEnabled(false);
     add(dis.container).setDepth(D + 2);
     y += 32;
-    // Verband des Trupps auf dem Feld zeigen
-    if (sq.group) this.markGroup(sq.group, sq);
     if (ordersTab) { this.renderOrders(sq, px, y, PW, D, add, stats); return; }
 
     const cw = (PW - 32 - (COLS - 1) * 6) / COLS;
@@ -857,7 +852,8 @@ export class DeployScene extends Phaser.Scene {
       this.selG.lineStyle(2, 0xe0c27a, 0.95).strokePoints(cellCorners(q.cx, q.cy), true);
     }
     const PW = 420;
-    const PH = 384;
+    const go = squadOrders(group[0]);
+    const PH = 250 + (go.move === 'warten' ? 1 : go.move === 'flanke' ? (go.path?.length ? 2 : 1) : 0) * 28;
     const right = (group[0].cy ?? 0) >= GRID / 2;
     const px = sidePanelX(right, PW);
     const py = Math.max(8, Math.min(40, PANEL_TOP - 4 - PH));
@@ -900,7 +896,7 @@ export class DeployScene extends Phaser.Scene {
     return true;
   }
 
-  /** Befehlsseite: Ziel, Bewegung (mit Unterwahl), Verband und Leibwache. Mit `group` für mehrere Trupps. */
+  /** Befehlsseite: Bewegung (mit Unterwahl) und Leibwache. Mit `group` für mehrere Trupps. */
   private renderOrders(
     sq: Squad, px: number, y0: number, PW: number, D: number,
     add: <T extends Phaser.GameObjects.GameObject>(o: T) => T, stats: Phaser.GameObjects.Text, group?: Squad[],
@@ -931,42 +927,17 @@ export class DeployScene extends Phaser.Scene {
     const cell = (i: number, yy: number) => ({ x: px + 16 + cw / 2 + (i % 3) * (cw + 6), y: yy + Math.floor(i / 3) * ROWH + BH / 2 });
     let y = y0;
 
-    // Ziel
-    heading('Ziel', y);
-    if (o.target !== 'naechster') {
-      const b = button(this, px + PW - 16 - 70, y + 9, 140, 20, o.strict ? 'Nur dieses Ziel ✓' : 'Nur dieses Ziel', () => {
-        apply({ ...o, strict: !o.strict });
-      }, { size: 12, font: 'body', onHover: (on) => explain(on ? (o.strict ? STRICT_TEXT : `${STRICT_TEXT}\n${PREFER_TEXT}`) : undefined) });
-      b.setActive(o.strict);
-      add(b.container).setDepth(D + 2);
-    }
-    y += 22;
-    TARGET_ORDERS.forEach((tg, i) => {
-      const c = cell(i, y);
-      const b = button(this, c.x, c.y, cw, BH, TARGET_LABEL[tg][0], () => {
-        if (o.target !== tg) apply({ ...o, target: tg });
-      }, { size: 13, font: 'body', onHover: (on) => explain(on ? TARGET_LABEL[tg][1] : undefined) });
-      b.setActive(o.target === tg);
-      add(b.container).setDepth(D + 2);
-    });
-    y += 2 * ROWH + 4;
-
-    // Bewegung: Hauptwahl
+    // Bewegung (Ziel ist immer der nächste Feind)
     heading('Bewegung', y);
     y += 22;
     const ranged = members.some((q) => unitDef(q.unit).projectile !== 'none');
-    const choice = moveChoice(o.move);
-    const choices = MOVE_CHOICES.filter((m) => m !== 'abstand' || ranged || choice === 'abstand');
-    const pickMove = (m: MoveChoice) => {
-      if (m === choice) return;
-      apply({ ...o, move: m === 'abwarten' ? 'warten' : m });
-    };
+    const choices = MOVE_CHOICES.filter((m) => m !== 'abstand' || ranged || o.move === 'abstand');
     choices.forEach((m, i) => {
       const c = cell(i, y);
-      const b = button(this, c.x, c.y, cw, BH, MOVE_CHOICE_LABEL[m][0], () => pickMove(m), {
-        size: 13, font: 'body', onHover: (on) => explain(on ? MOVE_CHOICE_LABEL[m][1] : undefined),
+      const b = button(this, c.x, c.y, cw, BH, MOVE_LABEL[m][0], () => { if (o.move !== m) apply({ ...o, move: m }); }, {
+        size: 13, font: 'body', onHover: (on) => explain(on ? MOVE_LABEL[m][1] : undefined),
       });
-      b.setActive(choice === m);
+      b.setActive(o.move === m);
       add(b.container).setDepth(D + 2);
     });
     y += 2 * ROWH;
@@ -978,78 +949,42 @@ export class DeployScene extends Phaser.Scene {
     };
     const ox = px + 16 + 70;
     const ow = PW - 32 - 70;
-    if (choice === 'halten') {
-      add(text(this, px + 16, y + BH / 2, 'Feinde:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
-      const w2 = (ow - 6) / 2;
-      opt('Nicht verfolgen', ox, w2, o.move === 'halten', MOVE_LABEL.halten[1], () => { if (o.move !== 'halten') apply({ ...o, move: 'halten' }); });
-      opt('Verfolgen, zurückkehren', ox + w2 + 6, w2, o.move === 'stellung', MOVE_LABEL.stellung[1], () => { if (o.move !== 'stellung') apply({ ...o, move: 'stellung' }); });
-    } else if (choice === 'abwarten') {
-      add(text(this, px + 16, y + BH / 2, 'Bis:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
-      const w4 = (ow - 18) / 4;
+    const w2 = (ow - 6) / 2;
+    if (o.move === 'warten') {
+      add(text(this, px + 16, y + BH / 2, 'Dauer:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
+      const w3 = (ow - 12) / 3;
       ([5, 10, 15] as const).forEach((sec, i) => {
-        opt(`${sec} s`, ox + i * (w4 + 6), w4, o.move === 'warten' && o.wait === sec,
+        opt(`${sec} s`, ox + i * (w3 + 6), w3, o.wait === sec,
           `Abwarten, dann vorrücken: bleibt ${sec} Sekunden stehen und rückt danach vor.`,
-          () => apply({ ...o, move: 'warten', wait: sec }));
+          () => apply({ ...o, wait: sec }));
       });
-      opt('Feind nah', ox + 3 * (w4 + 6), w4, o.move === 'hinterhalt', MOVE_LABEL.hinterhalt[1], () => { if (o.move !== 'hinterhalt') apply({ ...o, move: 'hinterhalt' }); });
-    } else if (choice === 'flanke') {
+      y += ROWH + 4;
+    } else if (o.move === 'flanke') {
       const drawing = this.pathDraw !== null && this.pathDraw.members[0] === members[0];
+      const has = !!o.path?.length;
       add(text(this, px + 16, y + BH / 2, 'Weg:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
-      const w2 = (ow - 6) / 2;
       if (drawing) {
         add(text(this, ox, y + BH / 2, 'Ziehe den Weg auf dem Feld.', 13, '#9fbf7a').setOrigin(0, 0.5).setDepth(D + 1));
         opt('Abbrechen', ox + w2 + 6, w2, false, PATH_TEXT, () => { this.pathDraw = null; this.renderSelection(); });
       } else {
-        const has = !!o.path?.length;
-        opt('Automatisch', ox, w2, !has, MOVE_LABEL.flanke[1], () => { if (has) { const { path: _p, ...rest } = o; void _p; apply(rest); } });
+        opt('Automatisch', ox, w2, !has, MOVE_LABEL.flanke[1], () => {
+          if (has) { const { path: _p, pathHold: _h, ...rest } = o; void _p; void _h; apply(rest); }
+        });
         opt(has ? 'Neu zeichnen' : 'Selbst zeichnen', ox + w2 + 6, w2, has, PATH_TEXT, () => {
           this.pathDraw = { members, pts: null };
           sfx.play('click');
           this.renderSelection();
         });
       }
+      y += ROWH + 4;
+      if (has && !drawing) {
+        add(text(this, px + 16, y + BH / 2, 'Am Ende:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
+        opt('Angreifen', ox, w2, !o.pathHold, PATH_ATTACK_TEXT, () => { if (o.pathHold) { const { pathHold: _h, ...rest } = o; void _h; apply(rest); } });
+        opt('Halten', ox + w2 + 6, w2, !!o.pathHold, PATH_HOLD_TEXT, () => { if (!o.pathHold) apply({ ...o, pathHold: true }); });
+        y += ROWH + 4;
+      }
     }
-    y += ROWH + 4;
-
-    // Verband
-    const common = members.every((q) => q.group !== undefined && q.group === members[0].group) ? members[0].group : undefined;
-    heading(group ? 'Verband' : 'Verband und Leibwache', y);
-    if (common !== undefined) {
-      const b = button(this, px + PW - 16 - 50, y + 9, 100, 18, group && groupMembers(this.run, common).length === members.length ? 'Auflösen' : 'Verlassen', () => {
-        if (!group) leaveGroup(this.run, sq);
-        else if (groupMembers(this.run, common).length === members.length) disbandGroup(this.run, common);
-        else for (const q of members) leaveGroup(this.run, q);
-        this.ordersNote = '';
-        done();
-      }, { size: 12, font: 'body', onHover: (on) => explain(on ? (group ? 'Die gewählten Trupps verlassen den Verband.' : 'Dieser Trupp verlässt den Verband.') : undefined) });
-      add(b.container).setDepth(D + 2);
-    }
-    y += 22;
-    if (common !== undefined) {
-      const g = common;
-      const go = groupOrders(this.run, g);
-      const flag = add(this.add.graphics().setDepth(D + 1));
-      flag.fillStyle(GROUP_COLORS[g % GROUP_COLORS.length], 1).fillRect(px + 16, y + 4, 12, 10);
-      flag.lineStyle(1.5, 0x1a1412, 1).lineBetween(px + 16, y + 2, px + 16, y + 18);
-      add(text(this, px + 32, y + BH / 2, `${g} (${groupMembers(this.run, g).length})`, 13, COLOR.text).setOrigin(0, 0.5).setDepth(D + 1));
-      const fw = (PW - 32 - 70 - 12) / 3;
-      GROUP_FLAGS.forEach((k, i) => {
-        opt(GROUP_LABEL[k][0], ox + i * (fw + 6), fw, go[k], `${GROUP_LABEL[k][1]}\n${GROUP_TRIGGER_TEXT}`, () => {
-          setGroupOrders(this.run, g, { ...go, [k]: !go[k] });
-          done();
-        });
-      });
-    } else if (group) {
-      const b = button(this, px + 16 + 110, y + BH / 2, 220, BH + 2, 'Verband bilden', () => {
-        if (formGroup(this.run, members) === null) { explain('Alle 6 Verbände sind belegt. Löse zuerst einen auf.'); return; }
-        done();
-      }, { size: 14, primary: true, onHover: (on) => explain(on ? `Fasst die gewählten Trupps zu einem Verband zusammen. Danach stellst du ein, wie sie sich gegenseitig helfen.\n${GROUP_TRIGGER_TEXT}` : undefined) });
-      add(b.container).setDepth(D + 2);
-      if (members.some((q) => q.group !== undefined)) add(text(this, px + 16 + 228, y + BH / 2, 'Trupps aus anderen\nVerbänden wechseln.', 11, COLOR.dim, { fontStyle: 'italic', lineSpacing: -3 }).setOrigin(0, 0.5).setDepth(D + 1));
-    } else {
-      add(text(this, px + 16, y + BH / 2, 'Kein Verband: mehrere Trupps wählen, dann „Verband bilden“.', 12, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0, 0.5).setDepth(D + 1));
-    }
-    y += ROWH + 2;
+    y += 6;
     if (group) return;
     this.markGuard(sq);
 
@@ -1091,47 +1026,22 @@ export class DeployScene extends Phaser.Scene {
       `Gibt allen ${BASE_LABEL[sq.unit.base]} dieselben Ziel- und Bewegungsbefehle, egal wie sie ausgerüstet sind.`);
   }
 
-  /** Zellen eines Verbands auf dem Feld umranden. */
-  private markGroup(g: number, except?: Squad) {
-    const col = GROUP_COLORS[g % GROUP_COLORS.length];
-    for (const q of groupMembers(this.run, g)) {
-      if (q === except || q.cx === null || q.cy === null) continue;
-      this.selG.lineStyle(2, col, 0.85).strokePoints(cellCorners(q.cx, q.cy), true);
-    }
-  }
-
   /** Schützling einer Leibwache grün umranden. */
   private markGuard(sq: Squad) {
     const ward = sq.guard !== undefined ? this.run.squads.find((q) => q.id === sq.guard) : undefined;
     if (ward && ward.cx !== null && ward.cy !== null) this.selG.lineStyle(2, 0x9fbf7a, 0.9).strokePoints(cellCorners(ward.cx, ward.cy), true);
   }
 
-  /** Zeichnet die Absichten aller Gegner (Bewegung, Verbände) aufs Feld, solange „Feindpläne“ an ist. */
+  /** Zeichnet die Absichten aller Gegner (Bewegung) aufs Feld, solange „Feindpläne“ an ist. */
   private renderPlans() {
     this.planG.clear();
     this.planObjs.forEach((o) => o.destroy());
     this.planObjs = [];
     this.plansBtn.setActive(this.showPlans);
     if (!this.showPlans) return;
-    const groups = new Map<number, SquadPlacement[]>();
     for (const e of this.wave.squads) {
       // Einfaches Vorrücken zeigt schon das Abzeichen; Pfeile nur für besondere Bewegungen.
       if ((e.orders?.move ?? 'vorruecken') !== 'vorruecken') this.drawIntent(e, 1, this.planG, null);
-      if (e.group) groups.set(e.group, [...(groups.get(e.group) ?? []), e]);
-    }
-    // Verbände: gestrichelter Rahmen um die Mitglieder mit Nummer
-    for (const [n, members] of groups) {
-      const xs = members.map((m) => m.cx);
-      const ys = members.map((m) => m.cy);
-      const a = cellCorners(Math.min(...xs), Math.max(...ys))[0];
-      const b = cellCorners(Math.max(...xs), Math.min(...ys))[2];
-      const x0 = Math.min(a.x, b.x) - 4, x1 = Math.max(a.x, b.x) + 4;
-      const y0 = Math.min(a.y, b.y) - 4, y1 = Math.max(a.y, b.y) + 4;
-      this.planG.lineStyle(1.5, 0xe0705f, 0.7);
-      dashLine(this.planG, x0, y0, x1, y0, 6); dashLine(this.planG, x1, y0, x1, y1, 6);
-      dashLine(this.planG, x1, y1, x0, y1, 6); dashLine(this.planG, x0, y1, x0, y0, 6);
-      this.planObjs.push(text(this, x1 - 4, y0 + 2, `Verband ${n}`, 12, '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 3 })
-        .setOrigin(1, 0).setDepth(8990));
     }
     // Zusammenfassung, damit der Knopf auch ohne besondere Pläne etwas zeigt
     const count = new Map<string, number>();
@@ -1139,14 +1049,11 @@ export class DeployScene extends Phaser.Scene {
     let guards = 0;
     for (const e of this.wave.squads) {
       if (e.guard !== undefined) { guards++; continue; }
-      inc(MOVE_CHOICE_LABEL[moveChoice(e.orders?.move ?? 'vorruecken')][0]);
+      inc(MOVE_LABEL[e.orders?.move ?? 'vorruecken'][0]);
     }
     const parts = [...count].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}× ${k}`);
     if (guards) parts.push(`${guards}× Leibwache`);
-    if (groups.size) parts.push(groups.size === 1 ? '1 Verband' : `${groups.size} Verbände`);
-    const hunters = this.wave.squads.filter((e) => (e.orders?.target ?? 'naechster') !== 'naechster').length;
-    if (hunters) parts.push(`${hunters}× mit Lieblingsziel`);
-    const plain = count.size === 1 && count.has(MOVE_CHOICE_LABEL.vorruecken[0]) && !guards && !groups.size && !hunters;
+    const plain = count.size === 1 && count.has(MOVE_LABEL.vorruecken[0]) && !guards;
     const msg = plain ? 'Feindpläne: alle rücken auf den nächsten Feind vor (Befehle gibt es ab Welle 2)' : `Feindpläne: ${parts.join(' · ')}`;
     const by = FIELD_BOTTOM + 3;
     this.planObjs.push(text(this, W / 2, by, msg, MOBILE ? 19 : 14, '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 4 })
@@ -1187,15 +1094,6 @@ export class DeployScene extends Phaser.Scene {
       const b = P(x + half, yy);
       g.lineStyle(3, col, 0.9).lineBetween(a.x, a.y, b.x, b.y);
     };
-    const circle = (rTiles: number, alpha: number) => {
-      const c = P(wx, wy);
-      const hw = rTiles * RX;
-      const hh = rTiles * RY;
-      const pts: { x: number; y: number }[] = [];
-      for (let k = 0; k <= 48; k++) pts.push({ x: c.x + Math.cos((k / 48) * Math.PI * 2) * hw, y: c.y + Math.sin((k / 48) * Math.PI * 2) * hh });
-      g.lineStyle(1.5, col, alpha);
-      for (let k = 0; k < 48; k += 2) g.lineBetween(pts[k].x, pts[k].y, pts[k + 1].x, pts[k + 1].y);
-    };
     const label = (s: string, x: number, yy: number, center = false) => {
       if (!labels) return;
       const p = P(x, yy);
@@ -1206,18 +1104,9 @@ export class DeployScene extends Phaser.Scene {
       case 'halten':
         bar(wx, start);
         break;
-      case 'stellung':
-        bar(wx, start);
-        { const r = unitDef(q.unit).range / 1000 + 1 + 2.5; circle(r, 0.75); label('verfolgt bis hier', wx, wy + dir * (r + 0.4), true); }
-        break;
       case 'warten':
         arrow([P(wx, start), P(wx, front)], true);
         label(`nach ${o.wait} s`, wx, start + dir * 1.2);
-        break;
-      case 'hinterhalt':
-        circle(8, 0.75);
-        arrow([P(wx, start), P(wx, front)], true);
-        label('wartet, bis ein Feind hier ist', wx, wy + dir * 8.4, true);
         break;
       case 'abstand': {
         const d = unitDef(q.unit);
@@ -1233,6 +1122,13 @@ export class DeployScene extends Phaser.Scene {
           const pts = [P(wx, wy)];
           for (let k = 0; k + 1 < o.path.length; k += 2) pts.push(P(wx + o.path[k] / 1000, wy + o.path[k + 1] / 1000));
           arrow(pts);
+          if (o.pathHold) {
+            // Haltebalken am Endpunkt
+            const ex = wx + o.path[o.path.length - 2] / 1000;
+            const ey = wy + o.path[o.path.length - 1] / 1000;
+            bar(ex, ey);
+            label('hält hier', ex + 1.3, ey);
+          }
           break;
         }
         const edge = wx < 12 ? 1.2 : 22.8;
@@ -1289,7 +1185,6 @@ export class DeployScene extends Phaser.Scene {
       const c = cellCenter(s.cx, s.cy);
       const badge = orderBadge(this, c.x, c.y - 30, s.orders);
       if (badge) imgs.push(badge);
-      if (s.group) imgs.push(groupBanner(this, c.x + 22, c.y - 34, s.group));
       if (this.run.campaign) imgs.push(...squadMarks(this, c.x - 22, c.y - 34, { leader: s.leader, rank: rankOf(s), strength: s.hp ? 1000 - missingPermille(s) : undefined }));
       if (s.banner) { const fg = this.add.graphics().setDepth(9000 + c.y / 10); drawFlag(fg, c.x + 8, c.y - 20, BANNERS[s.banner].color, 30); imgs.push(fg); }
       this.squadGfx.set(s.id, imgs);

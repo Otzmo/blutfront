@@ -2,7 +2,7 @@ import type { ConditionId } from '../sim/effects';
 // Gegnerwellen: die KI kauft mit ihrem Gold zufällig ausgerüstete Trupps.
 import { hashInts, Rng } from '../sim/rng';
 import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
-import { ENEMY_ROWS, GRID, MAX_GROUPS, MAX_SQUADS, type GroupOrders, type Orders, type SquadPlacement } from '../sim/types';
+import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from '../sim/types';
 import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from '../sim/units';
 import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
@@ -84,71 +84,40 @@ function counterWeight(l: Loadout, sc: Scout): number {
 }
 
 /**
- * Befehle der Gegner-KI, passend zu Einheit, Platz und Gelände:
- * Schützen halten oft Abstand, Reiter an der Flanke umgehen,
- * Reiter in der Mitte warten als Reserve, Nahkämpfer im Wald lauern im Hinterhalt,
- * Speere jagen Reiter, Säbelreiter jagen Schützen (gegen viele Schützen öfter).
+ * Befehle der Gegner-KI, passend zu Einheit, Platz und Gelände (Ziel ist immer der nächste Feind, keine Flanke):
+ * Schützen halten oft Abstand, Schleudern auf Hügeln halten, Reiter in der Mitte warten als Reserve,
+ * Nahkämpfer im Wald warten ab.
  */
-function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wave: number, terrain: TerrainId[], sc: Scout | null): Orders | undefined {
+function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wave: number, terrain: TerrainId[]): Orders | undefined {
   if (wave < 2) return undefined;
   const l = q.unit;
   const d = unitDef(l);
   const t = terrain[q.cy * GRID + q.cx];
   const flank = Math.abs(2 * q.cx - (GRID - 1)) >= 6;
-  const o: Orders = { target: 'naechster', strict: false, move: 'vorruecken', wait: 10 };
+  const o: Orders = { move: 'vorruecken', wait: 10 };
   const roll = rng.int(100);
   if (l.base === 'geraet') {
-    if (d.projectile !== 'none') { if (roll < 50) o.target = 'fuss'; if (t === T_HILL || roll >= 70) o.move = 'halten'; }
-    else if (flank || roll < 40) o.move = 'flanke';
+    if (d.projectile !== 'none' && (t === T_HILL || roll >= 70)) o.move = 'halten';
   } else if (l.ranged) {
     if (roll < 60) o.move = 'abstand';
-    const r2 = rng.int(100);
-    if ((sc?.reiter ?? 0) >= 30 && (WEAPONS[l.ranged].bonusVs.reiter ?? 100) > 100 && r2 < 60) o.target = 'reiter';
-    else if (r2 < 35) o.target = 'verwundet';
   } else if (l.base === 'reiter') {
-    const hunt = d.hunter || (sc?.schuetzen ?? 0) >= 35;
-    if (hunt) o.target = 'schuetzen';
-    if (flank) o.move = roll < 75 ? 'flanke' : 'vorruecken';
-    else { o.move = roll < 55 ? 'warten' : 'vorruecken'; o.wait = roll < 25 ? 5 : 10; }
-  } else {
-    const w = WEAPONS[l.weapon];
-    if ((w.bonusVs.reiter ?? 100) > 100 && (sc?.reiter ?? 0) >= 15) { o.target = 'reiter'; if (roll < 30) o.move = 'stellung'; }
-    else if ((w.bonusVs.reiter ?? 100) > 100 && roll < 30) o.target = 'reiter';
-    else if (t === T_FOREST && roll < 60) o.move = 'hinterhalt';
-    else if (roll < 8) o.move = 'hinterhalt';
-  }
-  return o.target === 'naechster' && o.move === 'vorruecken' ? undefined : o;
+    if (!flank && roll < 55) { o.move = 'warten'; o.wait = roll < 25 ? 5 : 10; }
+  } else if ((t === T_FOREST && roll < 60) || roll < 8) o.move = 'warten';
+  return o.move === 'vorruecken' ? undefined : o;
 }
 
-/** Gegner bildet ab Welle 3 Verbände und stellt Leibwachen für sein Kriegsgerät ab. */
-function enemyGroups(rng: Rng, squads: SquadPlacement[], wave: number): SquadPlacement[] {
+/** Gegner stellt ab Welle 3 Leibwachen für sein Kriegsgerät (ab Welle 5 auch für Schützen) ab. */
+function enemyGuards(rng: Rng, squads: SquadPlacement[], wave: number): SquadPlacement[] {
   if (wave < 3) return squads;
-  const maxGroups = Math.min(MAX_GROUPS, wave >= 7 ? 3 : wave >= 5 ? 2 : 1);
   const kind = (q: SquadPlacement) => q.unit.base === 'geraet' ? 'geraet' : q.unit.base === 'reiter' ? 'reiter' : q.unit.ranged ? 'schuetzen' : 'fuss';
-  const kinds = ['fuss', 'schuetzen', 'reiter'] as const;
-  let g = 0;
-  for (const k of kinds) {
-    if (g >= maxGroups) break;
-    const members = squads.filter((q) => kind(q) === k && !q.group);
-    if (members.length < 2 || rng.int(100) < 30) continue;
-    g++;
-    const pick = members.slice(0, Math.min(6, members.length));
-    const go: GroupOrders = {
-      beistand: k !== 'schuetzen' ? rng.int(100) < 75 : rng.int(100) < 35,
-      geschlossen: k === 'fuss' ? rng.int(100) < 45 : false,
-      ziel: k === 'schuetzen' ? rng.int(100) < 70 : rng.int(100) < 25,
-    };
-    if (!go.beistand && !go.geschlossen && !go.ziel) go.beistand = true;
-    for (const q of pick) { q.group = g; q.groupOrders = go; }
-  }
-  // Leibwache: ein Nahkampftrupp ohne Verband schützt Kriegsgerät oder Schützen.
+  // Leibwache: ein Nahkampftrupp schützt Kriegsgerät oder Schützen.
   for (const ward of squads) {
     if (kind(ward) !== 'geraet' && !(kind(ward) === 'schuetzen' && wave >= 5)) continue;
     if (rng.int(100) >= 45) continue;
     let best: SquadPlacement | null = null;
     let bestD = Infinity;
     for (const q of squads) {
-      if (kind(q) !== 'fuss' || q.group || q.guard !== undefined) continue;
+      if (kind(q) !== 'fuss' || q.guard !== undefined) continue;
       const d = (q.cx - ward.cx) ** 2 + (q.cy - ward.cy) ** 2;
       if (d < bestD) { bestD = d; best = q; }
     }
@@ -218,8 +187,8 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
-    squads: enemyGroups(rng, placeEnemy(rng, chosen, terrain, sc, wave).map((s, i) => {
-      const orders = enemyOrders(rng, s, wave, terrain, sc);
+    squads: enemyGuards(rng, placeEnemy(rng, chosen, terrain, sc, wave).map((s, i) => {
+      const orders = enemyOrders(rng, s, wave, terrain);
       return { ...s, id: i + 1, ...(vet > 0 ? { vet } : {}), ...(orders ? { orders } : {}) };
     }), wave),
     terrain,

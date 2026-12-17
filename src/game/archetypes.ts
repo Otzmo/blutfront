@@ -14,7 +14,7 @@ export interface ArchetypeDef {
   weak: string;
 }
 
-const o = (target: Orders['target'], move: Orders['move']): Orders => ({ target, strict: false, move, wait: 10 });
+const o = (move: Orders['move']): Orders => ({ move, wait: 10 });
 
 const LIST: ArchetypeDef[] = [
   {
@@ -30,13 +30,12 @@ const LIST: ArchetypeDef[] = [
   {
     id: 'pikeniere', name: { menschen: 'Pikeniere', orks: 'Spießrotte' },
     unit: { base: 'fuss', weapon: 'speer', armor: 'mittel', offhand: 'speer' },
-    orders: o('reiter', 'vorruecken'),
     desc: 'Zwei Speere, stoppen Reiter.', strong: 'Reiter', weak: 'Schützen, Äxte',
   },
   {
     id: 'bogen', name: { menschen: 'Bogenschützen', orks: 'Pfeilrotte' },
     unit: { base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' }, extra: 25,
-    orders: o('naechster', 'abstand'),
+    orders: o('abstand'),
     desc: 'Größte Reichweite, Pfeilhagel von hinten.', strong: 'Fußtruppen', weak: 'Reiter',
   },
   {
