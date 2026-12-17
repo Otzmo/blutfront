@@ -1,3 +1,4 @@
+import { ARCH_STATS, type ArchAttack, type ArchStats } from './archStats';
 // Einheiten = Grundtyp + Waffe + Rüstung. Alle Werte sind Ganzzahlen.
 // Distanzen in Milli-Feldern (1000 = 1 Feld), Zeiten in Ticks (20 Ticks = 1 Sekunde),
 // Tempo in Milli-Feldern pro Tick.
@@ -307,6 +308,8 @@ export interface UnitDef {
 }
 
 export function loadoutCost(l: Loadout): number {
+  const a = archStatsOf(l);
+  if (a) return a.price;
   return BASES[l.base].cost + WEAPONS[l.weapon].cost + (l.ranged ? WEAPONS[l.ranged].cost : 0) + ARMORS[l.armor].cost[l.base]
     + shieldCost(l) + offhandCost(l.offhand);
 }
@@ -358,8 +361,31 @@ export function unitDef(l: Loadout): UnitDef {
     bonusVs: r ? r.bonusVs : mAtk.bonusVs,
     rangedTakenPct: l.shield ? SHIELD_RANGED_PCT : 100,
   };
+  const arch = ARCH_BY_KEY.get(archKey(l));
+  if (arch) applyArch(def, arch);
   cache.set(key, def);
   return def;
+}
+
+/** Archetypen haben feste Werte aus der Tabelle des Nutzers (`archStats.ts`), unabhängig von den Waffenwerten. */
+const archKey = (l: Loadout) => `${l.base}:${loadoutKey(l)}`;
+const ARCH_BY_KEY = new Map(ARCH_STATS.map((a) => [archKey(a.unit), a]));
+
+function applyArch(def: UnitDef, a: ArchStats) {
+  def.hp = a.hp;
+  def.armor = a.armor;
+  def.speed = a.speed;
+  def.cost = a.price;
+  def.charge = 0;
+  const atk = (x: ArchAttack) => ({ damage: x.damage, cooldown: x.cooldown, range: x.range, minRange: x.minRange ?? 0, splash: x.splash ?? 0, bonusVs: x.bonusVs ?? {} });
+  const main = atk(a.ranged ?? a.melee);
+  Object.assign(def, main);
+  if (a.ranged && def.melee) def.melee = { ...def.melee, ...atk(a.melee), charge: 0 };
+}
+
+/** Feste Werte eines Archetyps, falls die Ausrüstung einer ist. */
+export function archStatsOf(l: Loadout): ArchStats | undefined {
+  return ARCH_BY_KEY.get(archKey(l));
 }
 
 export function isValidLoadout(l: Loadout | undefined | null): l is Loadout {

@@ -1,16 +1,16 @@
 import type { BannerId, ConditionId } from '../sim/effects';
-// Spielstand eines Feldzugs: Gold, Trupps mit Ausrüstung, aktuelle Welle.
+// Spielstand eines Feldzugs: Gold, Trupps (Archetypen), aktuelle Welle.
 import { hashInts, randomSeed } from '../sim/rng';
-import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
+import { archetypeCost, archetypeOf, isArchetype, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from '../sim/types';
 import {
-  BASES, defaultLoadout, fitExtras, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund, unitDef,
+  BASES, defaultLoadout, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund, unitDef,
   type BaseType, type Faction, type Loadout,
 } from '../sim/units';
 
 export const START_GOLD = 500;
 export const GOLD_PER_WIN = 250;
-/** Beim Umrüsten oder Entlassen gibt es diesen Anteil zurück (Prozent). */
+/** Beim Entlassen gibt es diesen Anteil zurück (Prozent). */
 export const REFUND_PCT = 100;
 
 export interface Squad {
@@ -96,8 +96,6 @@ export interface RunState {
   battles: number;
   /** Heer des Spielers in der letzten gewonnenen Schlacht: die Gegner-KI stellt sich darauf ein. */
   scouted?: Loadout[];
-  /** Archetypen-Modus: beide Seiten nur mit festen Trupps, kein freies Ausrüsten. */
-  archetypes?: boolean;
   /** Kampagne statt Wellen-Modus. */
   campaign?: CampaignState;
 }
@@ -121,9 +119,8 @@ export function strengthPermille(sq: Squad, size: number): number {
   return Math.floor(sq.hp.reduce((a, b) => a + b, 0) / Math.max(1, size));
 }
 
-export function newRun(faction: Faction, archetypes = false): RunState {
+export function newRun(faction: Faction): RunState {
   return {
-    ...(archetypes ? { archetypes: true } : {}),
     version: 2,
     faction,
     enemyFaction: otherFaction(faction),
@@ -137,17 +134,6 @@ export function newRun(faction: Faction, archetypes = false): RunState {
 }
 
 const refund = (v: number) => Math.floor((v * REFUND_PCT) / 100);
-
-/** Neuen Trupp mit Grundausrüstung anwerben. Gibt null zurück, wenn das Gold fehlt. */
-export function recruit(run: RunState, base: BaseType): Squad | null {
-  const unit = defaultLoadout(base);
-  const cost = loadoutCost(unit);
-  if (run.gold < cost) return null;
-  run.gold -= cost;
-  const sq: Squad = { id: run.nextId++, unit, cx: null, cy: null };
-  run.squads.push(sq);
-  return sq;
-}
 
 /** Archetyp anwerben: feste Ausrüstung und Grundbefehle. */
 export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
@@ -167,7 +153,7 @@ export function duplicatePrice(run: RunState, src: Squad): number {
   return squadValue(src);
 }
 
-/** Trupp mit gleicher Ausrüstung und gleichen Befehlen nochmal anwerben. */
+/** Trupp derselben Art mit gleichen Befehlen nochmal anwerben. */
 export function duplicate(run: RunState, src: Squad): Squad | null {
   const cost = duplicatePrice(run, src);
   if (run.gold < cost || run.squads.length >= maxSquads(run)) return null;
@@ -178,31 +164,6 @@ export function duplicate(run: RunState, src: Squad): Squad | null {
   if (src.orders) sq.orders = { ...src.orders };
   run.squads.push(sq);
   return sq;
-}
-
-/** Neue Ausrüstung: Schild und Zweitwaffe fallen weg, wenn sie nicht mehr passen. */
-export function nextLoadout(sq: Squad, change: Partial<Loadout>): Loadout {
-  const l: Loadout = { ...sq.unit, ...change };
-  // Schild und Zweitwaffe schließen sich aus: das zuletzt gewählte gilt.
-  if (change.shield) delete l.offhand;
-  if (change.offhand) delete l.shield;
-  for (const k of ['ranged', 'offhand', 'shield'] as const) if (l[k] === undefined || l[k] === null || l[k] === false) delete l[k];
-  return fitExtras(l);
-}
-
-/** Preis eines Umrüstens: neuer Preis minus Erstattung des alten. */
-export function changeCost(sq: Squad, change: Partial<Loadout>): number {
-  return loadoutCost(nextLoadout(sq, change)) - refund(loadoutCost(sq.unit));
-}
-
-export function changeLoadout(run: RunState, sq: Squad, change: Partial<Loadout>): boolean {
-  const next = nextLoadout(sq, change);
-  if (sameLoadout(next, sq.unit) || !isValidLoadout(next)) return false;
-  const cost = changeCost(sq, change);
-  if (run.gold < cost) return false;
-  run.gold -= cost;
-  sq.unit = next;
-  return true;
 }
 
 /** Alle Trupps entlassen; gibt das erstattete Gold zurück. */
@@ -259,7 +220,7 @@ export function squadOrders(s: Squad): Orders {
   return out;
 }
 
-/** Befehle setzen: nur für diesen Trupp, für alle mit gleicher Ausrüstung oder für alle des gleichen Grundtyps. */
+/** Befehle setzen: nur für diesen Trupp, für alle derselben Truppart oder für alle des gleichen Grundtyps. */
 export function setOrders(run: RunState, squad: Squad, orders: Orders, scope: 'one' | 'loadout' | 'base'): number {
   let count = 0;
   for (const s of run.squads) {
@@ -332,7 +293,9 @@ export function loadRun(): RunState | null {
       q.unit = migrateLoadout(q.unit);
     }
     if (run.scouted) run.scouted = run.scouted.map(migrateLoadout).filter((l) => isValidLoadout(l));
-    run.squads = run.squads.filter((q) => isValidLoadout(q.unit));
+    // Es gibt nur noch Archetypen: Trupps mit eigener Ausrüstung fallen aus alten Spielständen heraus.
+    run.squads = run.squads.filter((q) => isValidLoadout(q.unit) && isArchetype(q.unit));
+    delete (run as RunState & { archetypes?: boolean }).archetypes;
     // Felder außerhalb der eigenen Reihen (z. B. nach geänderter Kartenaufteilung) neu aufstellen lassen
     const seen = new Set<string>();
     for (const q of run.squads) {

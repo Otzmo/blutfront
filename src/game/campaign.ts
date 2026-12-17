@@ -86,7 +86,7 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     desc: 'Ein Mönch in Kettenhemd, der Gebete und Befehle gleich laut brüllt.', weather: 'schlamm', banner: 'eiserne_linie',
     bonuses: [
       { arch: 'schildwall', text: 'Schildwall +1 Rüstung', armorAdd: 1 },
-      { arch: 'pikeniere', text: 'Pikeniere +20 % Schaden', dmgPct: 20 },
+      { arch: 'pikeniere', text: 'Speerträger +20 % Schaden', dmgPct: 20 },
     ],
   },
   ulrich: {
@@ -94,7 +94,7 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     desc: 'Alter Grenzgraf, der seine Ritter selbst in den Sturm führt.', weather: 'frost', banner: 'ansturmstandarte',
     bonuses: [
       { arch: 'ritter', text: 'Ritter +15 % Leben', hpPct: 15 },
-      { arch: 'jaeger', text: 'Jäger +25 % Ansturmschaden', chargePct: 25 },
+      { arch: 'jaeger', text: 'Jäger +15 % Schaden', dmgPct: 15 },
     ],
   },
   mechthild: {
@@ -110,7 +110,7 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     desc: 'Trägt die Schädel besiegter Hauptleute am Gürtel. Kommt mit vielen, billigen Kriegern.', weather: 'nebel', banner: 'blutbanner',
     bonuses: [
       { arch: 'schlaechter', text: 'Schädelspalter +15 % Schaden', dmgPct: 15 },
-      { arch: 'plaenkler', text: 'Steinwerfer kosten 15 % weniger', pricePct: 15 },
+      { arch: 'schildwall', text: 'Eisenhaut kosten 15 % weniger', pricePct: 15 },
     ],
   },
   vrakka: {
@@ -255,7 +255,7 @@ export function newCampaign(leader: CommanderId, rival: CommanderId, seed = rand
   if (cheap) c.cheap = { arch: cheap.arch, pct: cheap.pricePct! };
   const run: RunState = {
     version: 2, faction, enemyFaction: otherFaction(faction), seed, wave: 1, gold: BAL.startGold,
-    squads: [], nextId: 1, battles: 0, archetypes: true, campaign: c,
+    squads: [], nextId: 1, battles: 0, campaign: c,
   };
   const a = archetypeById(LEADERS[leader].arch)!;
   // Der Anführer hält zu Beginn hinter seinem Heer (Befehl lässt sich im Feldlager ändern).

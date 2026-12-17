@@ -99,7 +99,7 @@ describe('Kampagne', () => {
   });
 
   it('Verstärkung erscheint erst später und zählt bis dahin mit', () => {
-    const r = simulate({ seed: 2, sides: [[{ unit: A('ritter'), cx: 5, cy: 10 }], [{ unit: A('plaenkler'), cx: 5, cy: 2 }, { unit: A('schlaechter'), cx: 0, cy: 0, arrive: 400 }]] });
+    const r = simulate({ seed: 2, sides: [[{ unit: A('ritter'), cx: 5, cy: 10 }], [{ unit: A('bogen'), cx: 5, cy: 2 }, { unit: A('schlaechter'), cx: 0, cy: 0, arrive: 400 }]] });
     const q = r.squads.findIndex((s) => s.arrive === 400);
     const n = r.units.length;
     const i = r.units.findIndex((u) => u.squad === q);

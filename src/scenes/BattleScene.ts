@@ -738,7 +738,7 @@ export class BattleScene extends Phaser.Scene {
     const enemy = sq.side === 1;
     const icon = add(this.add.image(x + 32, y + 56, ensureUnitTexture(this, this.factionOf(sq.side), sq.unit)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
     icon.setScale(Math.min(0.8, 44 / icon.height, 50 / icon.width));
-    add(title(this, x + 64, y + 10, (this.run.archetypes && archetypeOf(sq.unit)?.name[this.factionOf(sq.side)]) || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
+    add(title(this, x + 64, y + 10, archetypeOf(sq.unit)?.name[this.factionOf(sq.side)] || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
     add(text(this, x + 64, y + 34, `${enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`}`, 13, COLOR.dim).setDepth(D + 1));
     this.selText = add(text(this, x + 16, y + 64, '', 14, COLOR.text, { lineSpacing: 2 }).setDepth(D + 1));
     add(button(this, x + 360 - 20, y + 20, 24, 24, '×', () => this.selectSquad(-1), { size: 14 }).container).setDepth(D + 2);

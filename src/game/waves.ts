@@ -294,5 +294,5 @@ function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout 
 
 /** Die Welle, gegen die der Feldzug als Nächstes kämpft. */
 export function currentWave(run: RunState): Wave {
-  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, !!run.archetypes);
+  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, true);
 }

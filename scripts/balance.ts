@@ -6,13 +6,14 @@ import { battleSeed, GOLD_PER_WIN, newRun, placements } from '../src/game/run';
 import { autoPlace } from '../src/game/autoplace';
 import { Rng } from '../src/sim/rng';
 import { MAX_SQUADS } from '../src/sim/types';
-import { allLoadouts, loadoutCost, type Faction } from '../src/sim/units';
+import { loadoutCost, type Faction } from '../src/sim/units';
+import { ARCHETYPE_LOADOUTS } from '../src/game/archetypes';
 
 const RUNS = Number(process.argv[2] ?? 30);
 /** Wie viele Einkaufsvarianten der Bot gegen die sichtbare Welle ausprobiert (1 = rein zufällig). */
 const TRIES = Number(process.argv[3] ?? 6);
 const MAX_WAVE = 60;
-const ALL = allLoadouts();
+const ALL = ARCHETYPE_LOADOUTS;
 
 for (const faction of ['menschen', 'orks'] as Faction[]) {
   const reached: number[] = [];

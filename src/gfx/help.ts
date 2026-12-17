@@ -5,6 +5,8 @@ import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { button, COLOR, panel, text, title } from './ui';
 import { TERRAIN } from '../sim/terrain';
+import { loadoutCost } from '../sim/units';
+import { ARCHETYPES } from '../game/archetypes';
 import { MOVE_CHOICES, MOVE_LABEL, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
 
 interface Page { name: string; body: () => string }
@@ -15,12 +17,12 @@ const PAGES: Page[] = [
     body: () => [
       'Wellen-Modus: ein endloser Feldzug. Jede Welle läuft gleich ab (die Kampagne hat eine eigene Seite):',
       '',
-      '1. Feldlager: Du siehst die nächste feindliche Welle schon vorher. Wirb mit Gold Trupps an, rüste sie aus, gib ihnen Befehle und stelle sie in deinen drei Reihen auf.',
+      '1. Feldlager: Du siehst die nächste feindliche Welle schon vorher. Wirb mit Gold Trupps an („Anwerben ▸“), gib ihnen Befehle und stelle sie in deinen drei Reihen auf.',
       '2. Schlacht: Die Einheiten kämpfen selbstständig. Du kannst nur zuschauen, die Geschwindigkeit ändern und Trupps anklicken.',
       '3. Sieg: +250 Gold, und dein ganzes Heer steht in der nächsten Welle wieder bereit. Gefallene sind nicht verloren.',
       '4. Niederlage: Der Feldzug endet. Gespeichert wird die höchste Welle je Fraktion.',
       '',
-      'Gold: Umrüsten und Entlassen erstatten immer den vollen Preis. Probiere also ruhig herum.',
+      'Gold: Entlassen erstattet im Feldlager immer den vollen Preis. Probiere also ruhig herum.',
       'Der Gegner bekommt jede Welle mehr Gold. Hat er mehr, als er für 36 Trupps ausgeben kann, werden seine Trupps zu Veteranen mit mehr Leben und Schaden.',
     ].join('\n'),
   },
@@ -43,34 +45,26 @@ const PAGES: Page[] = [
   {
     name: 'Kampf',
     body: () => [
-      'Schaden: Jeder Treffer macht den Schaden der Waffe (±10 % Zufall), verändert durch Boni gegen Fußtruppen, Reiter oder Kriegsgerät.',
-      'Rüstung: Jeder Rüstungspunkt zieht 2 Schaden ab. Mindestens ein Fünftel des Schadens kommt immer durch.',
+      'Schaden: Jeder Treffer macht den Schaden des Trupps (±10 % Zufall), verändert durch Boni gegen Fußtruppen, Reiter oder Kriegsgerät.',
+      'Rüstung: Jeder Rüstungspunkt zieht 2 Schaden ab, bei Reiterhieben 3. Mindestens ein Fünftel des Schadens kommt immer durch.',
+      'Schild: 25 % weniger Fernkampfschaden (Schildwall, Speerträger, Ritter).',
       '',
-      'Ansturm: Säbelreiter und Streitwagen, die eine Weile Anlauf genommen haben, treffen den ersten Schlag mit Ansturm-Bonus. Wald und Sumpf verhindern ihn.',
-      'Flächenschaden: Steinschleuder, Kriegswagen und Streitwagen treffen mehrere Gegner. Die Speerschleuder durchschlägt eine ganze Reihe.',
-      'Schild: +1 Rüstung und 25 % weniger Fernkampfschaden. Nur mit einhändiger Nahkampfwaffe (Schwert, Axt, Speer, Säbel, Lanze) und ohne Bogen oder Armbrust.',
-      'Zweitwaffe: Ohne Schild kann ein Trupp mit einhändiger Waffe eine zweite einhändige Waffe führen. Jeder Hieb macht zusätzlich die Hälfte ihres Schadens, und ihr Bonus zählt zum Bonus der Hauptwaffe (zwei Äxte: +50 % gegen Fußtruppen, Schwert und Axt: +25 %). Preis: Waffe + 30 Gold.',
+      'Schützen: Ein Schützentrupp schießt, bis ein Teil von ihm im Nahkampf angegriffen wird. Dann zieht der ganze Trupp die Nahkampfwaffe und kämpft, bis kein Feind mehr näher als 1 Feld steht.',
+      'Reiterschützen weichen Nahkämpfern aus und schießen im Zurückreiten weiter.',
+      'Steinschleuder: trifft mit Flächenschaden, aber nichts, was näher als 3 Felder ist. Im Nahkampf wehrt sich ihre Mannschaft.',
       '',
-      'Zwei Waffen: Jeder Fußtrupp und Reiter trägt immer eine Nahkampfwaffe und kann zusätzlich eine Fernkampfwaffe bekommen. Ein Schützentrupp schießt, bis ein Teil von ihm im Nahkampf angegriffen wird. Dann zieht der ganze Trupp die Nahkampfwaffe und kämpft, bis kein Feind mehr näher als 1 Feld steht. Schützen zu Fuß machen im Nahkampf nur halben Schaden, berittene Schützen vollen.',
-      'Kriegsgerät mit Fernkampf wehrt sich im Nahkampf mit seiner Mannschaft. Die Steinschleuder trifft nichts, was näher als 3,5 Felder ist.',
+      'Im Feldlager zeigt der Reiter „Profil“ eines Trupps alle Werte: Leben, Rüstung, Tempo, Schaden, Abklingzeit, Reichweite und Boni.',
     ].join('\n'),
   },
   {
     name: 'Einheiten',
-    body: () => [
-      'Fußtrupp (9 Krieger): billig und vielseitig. Nahkampfwaffen Schwert, Axt oder Speer, dazu optional Schleuder, Bogen oder Armbrust.',
-      'Reiter (3 Reiter): schnell und wuchtig. Säbel sind schnell. Lanzen schlagen viel härter zu als Säbel. Reiterbogen weichen Nahkämpfern aus und schießen im Zurückreiten weiter, die Reiterarmbrust reitet auf Schussweite heran und bleibt dann stehen. Reiterwaffen haben keine Boni gegen Grundtypen.',
-      'Kriegsgerät (1 Maschine): teuer und mächtig. Stein- und Speerschleuder schießen sehr weit, der Kriegswagen ist eine rollende Festung, der Streitwagen mäht durch Linien.',
-      '',
-      'Rüstung: Leicht (+0, schneller), Mittel (+2), Schwer (+4, langsamer), dazu wahlweise ein Schild (+1). Kriegsgerät kann beschlagen werden (+3).',
-      '',
-      'Konter in Kürze:',
-      '• Speer gegen Reiter',
-      '• Harte Einzeltreffer (Axt, Armbrust) verlieren an Rüstung weniger als viele leichte',
-      '• Säbel-Reiter gegen Schützen und Kriegsgerät hinter der Front',
-      '',
-      'Im Feldlager zeigt ein Klick auf einen Trupp alle Werte. Fährst du über eine Waffe, siehst du die Werte vorab.',
-    ].join('\n'),
+    body: () => {
+      const out = ['Beide Seiten haben dieselben 9 Trupparten, nur mit anderen Namen (Menschen / Orks). Fußtrupps haben 9 Krieger, Reiter 3, Kriegsgerät 1 Maschine.', ''];
+      for (const a of ARCHETYPES) {
+        out.push(`${a.name.menschen} / ${a.name.orks} (${loadoutCost(a.unit)} Gold): ${a.desc} Stark gegen ${a.strong}, schwach gegen ${a.weak}.`);
+      }
+      return out.join('\n');
+    },
   },
   {
     name: 'Gelände',
@@ -93,19 +87,18 @@ const PAGES: Page[] = [
     name: 'Bedienung',
     body: () => [
       'Feldlager:',
-      '• Klick auf einen Trupp: Werte, Reichweite, Ausrüstung und Befehle',
+      '• Klick auf einen Trupp: Profil mit allen Werten, Reichweite und Befehle',
       '• Trupp ziehen: auf ein freies Feld stellen oder mit einem anderen Trupp tauschen',
       '• Umschalt + Klick oder Rahmen aufziehen: mehrere Trupps wählen und gemeinsam verschieben',
       '• „Zurück“ (oder Strg+Z) nimmt den letzten Schritt zurück',
       '• Klick auf ein Geländefeld zeigt seine Wirkung, Klick auf einen Feind seine Werte',
       '• ☰ unten: Alle entlassen, Hilfe, Ton und Hauptmenü',
-      '• Archetypen-Modus (Haken im Hauptmenü): nur feste Trupps über „Anwerben ▸“, kein freies Ausrüsten, auch der Gegner nutzt nur Archetypen',
       '',
       'Schlacht:',
       '• 1×, 2×, 4× Geschwindigkeit oder „Überspringen“',
       '• Klick auf eine Einheit zeigt ihren Trupp: Figuren, Leben, Befehl und aktuelle Waffe',
       '',
-      'Taste M schaltet den Ton stumm. Auf Touch-Geräten löst kurzes Antippen sofort aus, langes Drücken zeigt nur die Erklärung. Mit zwei Fingern zoomst und verschiebst du das Feld (im Feldlager und in der Schlacht). Tipp fürs Handy: Im Browser „Teilen“ → „Zum Home-Bildschirm“, dann startet Blutfront wie eine App ohne Browserleisten.',
+      'Taste M schaltet den Ton stumm. Auf Touch-Geräten löst kurzes Antippen sofort aus, langes Drücken zeigt nur die Erklärung. Tipp fürs Handy: Im Browser „Teilen“ → „Zum Home-Bildschirm“, dann startet Blutfront wie eine App ohne Browserleisten.',
     ].join('\n'),
   },
 ];

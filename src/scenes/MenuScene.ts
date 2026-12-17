@@ -19,7 +19,6 @@ const FACTION_TEXT: Record<Faction, string> = {
   orks: 'Die Horden aus den Aschebergen.\nWölfe, rostige Klingen und rohe Kriegsmaschinen.',
 };
 
-const ARCH_KEY = 'blutfront.archetypes';
 
 const SHOWCASE: Loadout[] = [
   { base: 'fuss', weapon: 'speer', armor: 'schwer', shield: true },
@@ -174,33 +173,8 @@ export class MenuScene extends Phaser.Scene {
     title(this, LX, 450, 'Wellen-Modus', 24, COLOR.gold).setOrigin(0.5);
     title(this, RX, 450, 'Kampagne', 24, COLOR.gold).setOrigin(0.5);
 
-    // ---- Archetypen-Modus (nur Wellen-Modus) ----
     const M = MOBILE;
-    let arch = (() => { try { return localStorage.getItem(ARCH_KEY) === '1'; } catch { return false; } })();
-    const box = this.add.graphics().setDepth(DEPTH_UI + 2);
-    const bs = M ? 28 : 20;
-    const CY = 490;
-    const label = text(this, 0, CY, 'Nur Archetypen (auch beim Gegner)', M ? 20 : 16, COLOR.text).setOrigin(0, 0.5);
-    const bx = LX - (label.width + bs + 10) / 2;
-    label.setX(bx + bs + 10);
-    const drawBox = () => {
-      box.clear();
-      box.fillStyle(0x1e1816, 1).fillRoundedRect(bx, CY - bs / 2, bs, bs, 4);
-      box.lineStyle(2, arch ? COLOR.goldHex : COLOR.panelEdge, 1).strokeRoundedRect(bx, CY - bs / 2, bs, bs, 4);
-      if (arch) {
-        box.lineStyle(3, COLOR.goldHex, 1);
-        box.beginPath(); box.moveTo(bx + bs * 0.22, CY); box.lineTo(bx + bs * 0.42, CY + bs * 0.22); box.lineTo(bx + bs * 0.8, CY - bs * 0.25); box.strokePath();
-      }
-      label.setColor(arch ? COLOR.gold : COLOR.text);
-    };
-    drawBox();
-    const hit = this.add.zone(bx - 6, CY - (bs + 12) / 2, label.width + bs + 22, bs + 12).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
-    hit.on('pointerup', () => {
-      arch = !arch;
-      try { localStorage.setItem(ARCH_KEY, arch ? '1' : '0'); } catch { /* egal */ }
-      drawBox();
-      sfx.play('click');
-    });
+    text(this, LX, 490, 'Endlose Wellen, wie weit kommst du?', M ? 17 : 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5);
 
     // ---- Wellen-Modus: Start ----
     const saved = peekRun('wellen');
@@ -213,14 +187,14 @@ export class MenuScene extends Phaser.Scene {
       }
       setMode('wellen');
       clearRun();
-      const run = newRun(this.faction, arch);
+      const run = newRun(this.faction);
       saveRun(run);
       fadeTo(this, 'Deploy');
     }, { primary: true, size: 20 });
 
     if (saved) {
       button(this, LX, 598, 300, 44, 'Feldzug fortsetzen', () => { setMode('wellen'); fadeTo(this, 'Deploy'); });
-      text(this, LX, 624, `${FACTION_NAMES[saved.faction]}${saved.archetypes ? ' (Archetypen)' : ''} · Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
+      text(this, LX, 624, `${FACTION_NAMES[saved.faction]} · Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
     }
 
     // ---- Kampagne ----
