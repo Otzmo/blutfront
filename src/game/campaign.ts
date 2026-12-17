@@ -22,7 +22,7 @@ export const BAL = {
   goldBoss: 450,
   healPct: 40,
   enemyBase: 350,
-  enemyPer: 75,
+  enemyPer: 80,
   hardStr: 130,
   bossStr: [130, 140, 145],
   /** Zusätzliches Leben des Anführer-Trupps in Prozent (seine Garde). */

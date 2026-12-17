@@ -57,17 +57,17 @@ const LIST: ArchetypeDef[] = [
   },
   {
     id: 'ritter', name: { menschen: 'Ritter', orks: 'Panzerwölfe' },
-    unit: { base: 'reiter', weapon: 'lanze', armor: 'schwer', shield: true }, extra: -15,
+    unit: { base: 'reiter', weapon: 'lanze', armor: 'schwer', shield: true }, extra: -30,
     desc: 'Schwerer Stoß durch die Mitte.', strong: 'Fußtruppen', weak: 'Speere, Armbrust',
   },
   {
     id: 'reiterschuetzen', name: { menschen: 'Reiterschützen', orks: 'Wolfsschützen' },
-    unit: { base: 'reiter', weapon: 'saebel', ranged: 'reiterbogen', armor: 'leicht' }, extra: -15,
+    unit: { base: 'reiter', weapon: 'saebel', ranged: 'reiterbogen', armor: 'leicht' }, extra: 10,
     desc: 'Schießt aus der Bewegung und weicht aus.', strong: 'Langsame Fußtruppen', weak: 'Armbrust, Jäger',
   },
   {
     id: 'belagerung', name: { menschen: 'Steinschleuder', orks: 'Felsschleuder' },
-    unit: { base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' }, extra: -50,
+    unit: { base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' }, extra: -65,
     desc: 'Felsbrocken auf Massen, von weit hinten.', strong: 'Fußtruppen in Masse', weak: 'Reiter an der Flanke',
   },
 ];

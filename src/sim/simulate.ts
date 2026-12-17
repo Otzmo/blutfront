@@ -458,7 +458,8 @@ export function simulate(setup: BattleSetup): BattleResult {
   };
   record(0);
 
-  /** Rüstung ist reine Verteidigung: jeder Treffer verliert 2 je Rüstungspunkt, mindestens ein Fünftel bleibt. */
+  /** Rüstung ist reine Verteidigung: jeder Treffer verliert 2 je Rüstungspunkt, mindestens ein Fünftel bleibt.
+   *  Ein Reiterhieb zählt wie drei Fußhiebe (3 Reiter = 9 Krieger), daher bremst Rüstung ihn dreifach. */
   const computeDamage = (attacker: number, victim: number, base: number, ranged: boolean): number => {
     const vdef = defs[victim];
     const adef = defs[attacker];
@@ -468,7 +469,7 @@ export function simulate(setup: BattleSetup): BattleResult {
     if (vdef.base === 'reiter') bonus += mVsR[aq];
     const variance = 90 + rng.int(21);
     const raw = idiv(idiv(base * bonus, 100) * variance, 100);
-    let dmg = Math.max(idiv(raw, 5) + 1, raw - (vdef.armor + mArmor[vq]) * 2);
+    let dmg = Math.max(idiv(raw, 5) + 1, raw - (vdef.armor + mArmor[vq]) * (adef.base === 'reiter' ? 3 : 2));
     const tv = TERRAIN[terrainAt(xs[victim], ys[victim])];
     if (ranged) {
       dmg = idiv(idiv(idiv(dmg * tv.rangedTaken, 100) * vdef.rangedTakenPct, 100) * mRTaken[vq], 100);
