@@ -98,8 +98,8 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     ],
   },
   mechthild: {
-    id: 'mechthild', faction: 'menschen', name: 'Hauptfrau Mechthild vom Grauen Turm', arch: 'bogen', style: 'Schützen',
-    desc: 'Befehligt die Turmschützen; trifft auf 200 Schritt ein Krähenauge.', weather: 'glutsommer', banner: 'falkenauge',
+    id: 'mechthild', faction: 'menschen', name: 'Hauptfrau Mechthild vom Grauen Turm', arch: 'pikeniere', style: 'Speerwache',
+    desc: 'Führt die Turmwache mit Speer und Schild; an ihrer Linie zerbricht jeder Reiterangriff.', weather: 'glutsommer', banner: 'falkenauge',
     bonuses: [
       { arch: '*', text: 'Alle Schützen +1 Feld Reichweite', rangeAdd: 1000 },
       { arch: '*', text: 'Alle Trupps greifen 15 % schneller an', cdPct: 15 },
