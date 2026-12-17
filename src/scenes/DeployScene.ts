@@ -6,7 +6,7 @@ import { sfx } from '../audio/sfx';
 import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { cellCenter, cellCorners, FIELD_BOTTOM, H, PANEL_TOP, RX, RY, screenToCell, toScreen, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, panel, text, title, wrapAdd, wrapScaled, type Button, type Wrap } from '../gfx/ui';
+import { icon as uiIcon, button, COLOR, fadeTo, panel, text, title, wrapAdd, wrapScaled, type Button, type Wrap } from '../gfx/ui';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { squadImages } from '../gfx/units';
@@ -248,7 +248,8 @@ export class DeployScene extends Phaser.Scene {
     const infoW = M ? 128 : 132;
     if (run.campaign) title(this, x, T + 4, campaignShort(run), M ? 17 : 15);
     else title(this, x, T + 4, `Welle ${run.wave}`, M ? 19 : 17);
-    this.goldText = title(this, x, T + (M ? 27 : 24), '', M ? 18 : 15, '#e0c27a');
+    uiIcon(this, 'gold', x + 8, T + (M ? 38 : 33), M ? 20 : 17);
+    this.goldText = title(this, x + (M ? 21 : 19), T + (M ? 27 : 24), '', M ? 18 : 15, '#e0c27a');
     this.armyText = text(this, x, T + (M ? 50 : 43), '', M ? 13 : 11, COLOR.dim);
     next(infoW);
     if (run.archetypes) {
@@ -726,6 +727,7 @@ export class DeployScene extends Phaser.Scene {
         this.renderSelection();
       }, { size: 14 });
       b.setActive(this.tab === tb);
+      if (tb === 'orders') b.container.add(uiIcon(this, 'orders', -44, 0, 16).setDepth(0));
       add(b.container).setDepth(D + 2);
     });
     // Nochmal kaufen: gleiche Ausrüstung, gleiche Befehle

@@ -3,7 +3,7 @@ import { helpButton } from '../gfx/help';
 import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, icon, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
 import { RING_DEPTH, teamRing, unitImage } from '../gfx/units';
 import { GROUP_COLORS } from '../gfx/orderIcons';
 import { ensureUnitTexture } from '../gfx/unitArt';
@@ -305,9 +305,11 @@ export class BattleScene extends Phaser.Scene {
     const [a, b] = this.hudX;
     const fs = M ? 16 : 13;
     this.bars = this.add.graphics().setDepth(DEPTH_UI + 1);
+    icon(this, 'troops', a + 8, yc - 12, M ? 18 : 15);
+    icon(this, 'troops', b - 8, yc - 12, M ? 18 : 15).setFlipX(true).setTint(0xff9a8a);
     this.counts = [
-      text(this, a, yc - 4, '', fs, COLOR.text).setOrigin(0, 1),
-      text(this, b, yc - 4, '', fs, COLOR.text).setOrigin(1, 1),
+      text(this, a + 20, yc - 4, '', fs, COLOR.text).setOrigin(0, 1),
+      text(this, b - 20, yc - 4, '', fs, COLOR.text).setOrigin(1, 1),
     ];
     const sw = M ? 64 : 52;
     const s0 = M ? 848 : 900;

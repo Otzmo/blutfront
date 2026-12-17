@@ -74,7 +74,7 @@ function ensureTextures(scene: Phaser.Scene) {
   make(scene, 'light_s1', W, H, (ctx) => {
     // Schwarzmoor: fahles Zwielicht, grünlich unten, violett oben
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(70,50,110,0.22)'); g.addColorStop(0.6, 'rgba(30,60,50,0.12)'); g.addColorStop(1, 'rgba(20,50,40,0.25)');
+    g.addColorStop(0, 'rgba(70,50,110,0.15)'); g.addColorStop(0.6, 'rgba(30,60,50,0.07)'); g.addColorStop(1, 'rgba(20,50,40,0.16)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = radial(ctx, W * 0.15, 0, 420, [[0, 'rgba(180,200,220,0.14)'], [1, 'rgba(0,0,0,0)']]);
     ctx.fillRect(0, 0, W, H);

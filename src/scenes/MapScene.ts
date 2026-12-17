@@ -8,7 +8,7 @@ import { helpButton } from '../gfx/help';
 import { H, W } from '../gfx/iso';
 import { drawRegionIcon, ensureNodeTextures, paintLand } from '../gfx/mapArt';
 import { MOBILE } from '../gfx/mobile';
-import { button, COLOR, fadeTo, markObjects, soundButton, text, title } from '../gfx/ui';
+import { button, COLOR, fadeTo, icon, markObjects, panel, soundButton, text, title } from '../gfx/ui';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { hashInts } from '../sim/rng';
 import { TERRAIN } from '../sim/terrain';
@@ -587,8 +587,10 @@ export class MapScene extends Phaser.Scene {
     const bh = H - T - 6;
     this.barPanel(6, T, W - 12, bh);
     const M = MOBILE;
-    title(this, 18, T + 8, `${run.gold} Gold`, M ? 20 : 17, '#e0c27a');
-    text(this, 18, T + 34, `Ruhm ${c.fame} · Schlachten ${c.battleNo} · ${run.squads.length}/12 Trupps${c.discount ? ' · Dorf-Rabatt' : ''}`, 14, COLOR.dim);
+    icon(this, 'gold', 28, T + 19, M ? 22 : 19);
+    title(this, 42, T + 8, `${run.gold} Gold`, M ? 20 : 17, '#e0c27a');
+    icon(this, 'fame', 27, T + 43, 17);
+    text(this, 40, T + 34, `Ruhm ${c.fame} · Schlachten ${c.battleNo} · ${run.squads.length}/12 Trupps${c.discount ? ' · Dorf-Rabatt' : ''}`, 14, COLOR.dim);
     text(this, 18, T + 54, `${LEADERS[c.leader].name.split(',')[0]} gegen ${RIVALS[c.rival].name.split(' ')[0]}`, 13, COLOR.dim);
     // Heer: Figuren mit Rang, Banner und Lebensbalken
     const x0 = 236;
@@ -752,12 +754,7 @@ export class MapScene extends Phaser.Scene {
 
   /** Leiste unten im Stil eines Kartentischs. */
   private barPanel(x: number, y: number, w: number, h: number) {
-    const g = this.add.graphics().setDepth(DEPTH_UI);
-    g.fillStyle(0x1a120c, 0.97).fillRoundedRect(x, y, w, h, 6);
-    for (let k = 0; k < 6; k++) g.lineStyle(1, 0x000000, 0.18).lineBetween(x + 6, y + 10 + k * 16, x + w - 6, y + 12 + k * 16);
-    g.lineStyle(2, 0x5a4630, 1).strokeRoundedRect(x, y, w, h, 6);
-    g.lineStyle(1, 0xc9a45c, 0.35).strokeRoundedRect(x + 4, y + 4, w - 8, h - 8, 4);
-    return g;
+    return panel(this, x, y, w, h, 0.97);
   }
 
   /** Nach dem Boss: eines von zwei Bannern wählen. */

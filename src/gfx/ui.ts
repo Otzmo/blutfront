@@ -42,14 +42,51 @@ export function title(scene: Phaser.Scene, x: number, y: number, str: string, si
   }).setDepth(DEPTH_UI + 2);
 }
 
+function hash3(a: number, b: number, c: number) {
+  let h = Math.imul((a | 0) * 374761393 + (b | 0) * 668265263 + c * 2246822519, 1274126177);
+  h = (h ^ (h >>> 13)) >>> 0;
+  return h;
+}
+
+/** Eckbeschlag aus Eisen mit Nieten (dx/dy = Richtung ins Innere). */
+function cornerPlate(g: Phaser.GameObjects.Graphics, x: number, y: number, dx: number, dy: number, s: number) {
+  g.fillStyle(0x0a0808, 1).fillTriangle(x, y, x + dx * (s + 2), y, x, y + dy * (s + 2));
+  g.fillStyle(0x4a4642, 1).fillTriangle(x + dx, y + dy, x + dx * s, y + dy, x + dx, y + dy * s);
+  g.fillStyle(0x8a847c, 0.5).fillTriangle(x + dx, y + dy, x + dx * s * 0.6, y + dy, x + dx, y + dy * 1.6);
+  g.fillStyle(0x0a0808, 1).fillCircle(x + dx * 4.5, y + dy * 4.5, 2);
+  g.fillStyle(0xb0a898, 1).fillCircle(x + dx * 4.5 - 0.4, y + dy * 4.5 - 0.4, 1.1);
+}
+
+/** Fenster aus dunklem Holz mit Eisenrahmen, Eckbeschlägen und feiner Goldkante. */
 export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: number, alpha = 0.88) {
   const g = scene.add.graphics().setDepth(DEPTH_UI);
-  g.fillStyle(COLOR.panel, alpha);
-  g.fillRoundedRect(x, y, w, h, 6);
-  g.lineStyle(2, COLOR.panelEdge, 1);
-  g.strokeRoundedRect(x, y, w, h, 6);
-  g.lineStyle(1, 0x2a2018, 1);
-  g.strokeRoundedRect(x + 4, y + 4, w - 8, h - 8, 4);
+  g.fillStyle(0x000000, 0.3 * alpha).fillRect(x + 3, y + 4, w, h);
+  // Bretter mit leicht wechselndem Ton und Maserung
+  const plank = 24;
+  for (let yy = 0, i = 0; yy < h; yy += plank, i++) {
+    const hh = Math.min(plank, h - yy);
+    const r = hash3(x, y, i);
+    const tone = [0x1d1511, 0x211813, 0x1a130f, 0x1f1612][r % 4];
+    g.fillStyle(tone, alpha).fillRect(x, y + yy, w, hh);
+    // Maserung: wenige lange, dunkle Linien
+    for (let k = 0; k < 2 && hh > 8; k++) {
+      const ly = y + yy + 4 + ((r >>> (4 + k * 5)) % Math.max(1, hh - 8));
+      g.fillStyle(0x000000, 0.16 * alpha).fillRect(x + ((r >>> 9) % 40), ly, w - 40 - ((r >>> 13) % 60), 1);
+    }
+    g.fillStyle(0xffe0b0, 0.03 * alpha).fillRect(x, y + yy, w, 1);
+    if (yy + hh < h) g.fillStyle(0x000000, 0.4 * alpha).fillRect(x, y + yy + hh - 1, w, 1);
+  }
+  // Eisenrahmen
+  g.lineStyle(4, 0x0a0808, 1).strokeRect(x, y, w, h);
+  g.lineStyle(2, 0x47423e, 1).strokeRect(x + 1, y + 1, w - 2, h - 2);
+  g.lineStyle(1, COLOR.panelEdge, 0.9).strokeRect(x + 4, y + 4, w - 8, h - 8);
+  if (w > 40 && h > 30) {
+    const s = Math.min(16, h / 3, w / 3);
+    cornerPlate(g, x, y, 1, 1, s);
+    cornerPlate(g, x + w, y, -1, 1, s);
+    cornerPlate(g, x, y + h, 1, -1, s);
+    cornerPlate(g, x + w, y + h, -1, -1, s);
+  }
   return g;
 }
 
@@ -95,12 +132,22 @@ export function button(
   let active = false;
   const draw = () => {
     g.clear();
-    const base = opts.primary ? 0x5a1410 : 0x1e1816;
-    const fill = !enabled ? 0x141010 : hover ? (opts.primary ? 0x7a1c14 : 0x2e2420) : active ? 0x3a2a1a : base;
-    g.fillStyle(fill, 0.95);
-    g.fillRoundedRect(-w / 2, -h / 2, w, h, 5);
-    g.lineStyle(2, !enabled ? 0x3a3028 : hover || active ? 0xd8b46a : COLOR.panelEdge, 1);
-    g.strokeRoundedRect(-w / 2, -h / 2, w, h, 5);
+    // Holz (rot lackiert bei Hauptknöpfen) mit Eisenrand und Nieten
+    const [top, bot] = !enabled ? [0x1a1414, 0x100c0c]
+      : opts.primary ? (hover ? [0x9a2a1c, 0x5a120c] : [0x7a1c14, 0x420c08])
+        : active ? [0x4e3a22, 0x2a1e12] : hover ? [0x3e3024, 0x221a14] : [0x2c221a, 0x17110e];
+    g.fillStyle(0x000000, 0.45).fillRect(-w / 2 + 1, -h / 2 + 3, w, h);
+    g.fillGradientStyle(top, top, bot, bot, 0.97).fillRect(-w / 2, -h / 2, w, h);
+    g.fillStyle(0xffffff, enabled ? 0.07 : 0.02).fillRect(-w / 2 + 2, -h / 2 + 2, w - 4, Math.min(3, h / 6));
+    g.lineStyle(3, 0x0a0808, 1).strokeRect(-w / 2, -h / 2, w, h);
+    const edge = !enabled ? 0x3a3028 : hover || active ? 0xd8b46a : opts.primary ? 0xa07840 : 0x6a625a;
+    g.lineStyle(1.5, edge, 1).strokeRect(-w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 3);
+    if (h >= 28 && w >= 60) {
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        g.fillStyle(0x0a0808, 1).fillCircle(sx * (w / 2 - 5), sy * (h / 2 - 5), 1.9);
+        g.fillStyle(enabled ? 0xb0a898 : 0x5a5450, 1).fillCircle(sx * (w / 2 - 5) - 0.4, sy * (h / 2 - 5) - 0.4, 1.1);
+      }
+    }
     t.setAlpha(enabled ? 1 : 0.4);
   };
   draw();
@@ -147,10 +194,131 @@ export function button(
   };
 }
 
+/** Vorhang für Übergänge: dunkles, rauchiges Tuch mit glühender Kante. */
+function ensureCurtain(scene: Phaser.Scene) {
+  const key = 'ui_curtain';
+  if (scene.textures.exists(key)) return key;
+  const cw = 700;
+  const ch = 720;
+  const tex = scene.textures.createCanvas(key, cw, ch)!;
+  const ctx = tex.getContext();
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  // zerfranste Kante rechts
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  const edge: [number, number][] = [];
+  for (let y = 0; y <= ch; y += 18) edge.push([cw - 60 + rnd() * 40 + Math.sin(y / 70) * 14, y]);
+  for (const [x, y] of edge) ctx.lineTo(x, y);
+  ctx.lineTo(0, ch); ctx.closePath();
+  const g = ctx.createLinearGradient(0, 0, cw, 0);
+  g.addColorStop(0, '#050303'); g.addColorStop(0.85, '#0c0707'); g.addColorStop(1, '#1a0c08');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,110,40,0.75)'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,170,80,0.25)'; ctx.lineWidth = 9; ctx.stroke();
+  tex.refresh();
+  return key;
+}
+
+const CURTAIN_MS = 280;
+
+/** Zwei Vorhanghälften schließen sich über dem Bild (für Szenenwechsel). */
+function closeCurtain(scene: Phaser.Scene, done: () => void) {
+  const key = ensureCurtain(scene);
+  const W = scene.scale.width;
+  const H = scene.scale.height;
+  const D = DEPTH_UI + 1000;
+  const l = scene.add.image(-W / 2 - 60, 0, key).setOrigin(0, 0).setDisplaySize(W / 2 + 60, H).setDepth(D).setScrollFactor(0);
+  const r = scene.add.image(W + W / 2 + 60, 0, key).setOrigin(0, 0).setDisplaySize(W / 2 + 60, H).setFlipX(true).setDepth(D).setScrollFactor(0);
+  r.setOrigin(1, 0);
+  scene.tweens.add({ targets: l, x: 0, duration: CURTAIN_MS, ease: 'Cubic.easeIn' });
+  scene.tweens.add({ targets: r, x: W, duration: CURTAIN_MS, ease: 'Cubic.easeIn', onComplete: done });
+}
+
+/** Öffnet den Vorhang zu Beginn einer neuen Szene. */
+function openCurtain(scene: Phaser.Scene) {
+  const key = ensureCurtain(scene);
+  const W = scene.scale.width;
+  const H = scene.scale.height;
+  const D = DEPTH_UI + 1000;
+  const l = scene.add.image(0, 0, key).setOrigin(0, 0).setDisplaySize(W / 2 + 60, H).setDepth(D).setScrollFactor(0);
+  const r = scene.add.image(W, 0, key).setOrigin(1, 0).setDisplaySize(W / 2 + 60, H).setFlipX(true).setDepth(D).setScrollFactor(0);
+  scene.tweens.add({ targets: l, x: -W / 2 - 60, duration: CURTAIN_MS + 120, delay: 60, ease: 'Cubic.easeOut', onComplete: () => l.destroy() });
+  scene.tweens.add({ targets: r, x: W + W / 2 + 60, duration: CURTAIN_MS + 120, delay: 60, ease: 'Cubic.easeOut', onComplete: () => r.destroy() });
+}
+
+let fading = false;
+
 export function fadeTo(scene: Phaser.Scene, key: string, data?: object) {
-  for (const cam of scene.cameras.cameras) if (cam !== scene.cameras.main) cam.fadeOut(250, 0, 0, 0);
-  scene.cameras.main.fadeOut(250, 0, 0, 0);
-  scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
+  if (fading) return;
+  fading = true;
+  scene.events.once('shutdown', () => { fading = false; });
+  sfx.play('whoosh', 0, 0.35);
+  closeCurtain(scene, () => {
+    fading = false;
+    const target = scene.scene.get(key);
+    target.events.once('create', () => openCurtain(target));
+    scene.scene.start(key, data);
+  });
+}
+
+/** Kleine Symbole: Gold, Ruhm, Trupps, Befehle. */
+export type IconName = 'gold' | 'fame' | 'troops' | 'orders';
+export function icon(scene: Phaser.Scene, name: IconName, x: number, y: number, size = 18) {
+  const key = `ic_${name}`;
+  if (!scene.textures.exists(key)) {
+    const tex = scene.textures.createCanvas(key, 48, 48)!;
+    const c = tex.getContext();
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    const OUT = '#0a0808';
+    if (name === 'gold') {
+      // Münzstapel
+      for (const [x, y] of [[20, 34], [20, 28], [28, 22]] as const) {
+        c.fillStyle = OUT; c.beginPath(); c.ellipse(x, y, 15, 7.5, 0, 0, 7); c.fill();
+        c.fillStyle = '#8a6420'; c.beginPath(); c.ellipse(x, y + 1, 13, 6, 0, 0, 7); c.fill();
+        c.fillStyle = '#e8c060'; c.beginPath(); c.ellipse(x, y - 1, 13, 6, 0, 0, 7); c.fill();
+        c.strokeStyle = '#a07a2a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(x, y - 1, 8.5, 3.6, 0, 0, 7); c.stroke();
+        c.fillStyle = 'rgba(255,250,220,0.8)'; c.beginPath(); c.ellipse(x - 5, y - 3, 3, 1.2, -0.3, 0, 7); c.fill();
+      }
+    } else if (name === 'fame') {
+      // Lorbeerkranz mit Stern
+      for (const side of [-1, 1]) {
+        c.strokeStyle = OUT; c.lineWidth = 3.5; c.beginPath(); c.arc(24, 22, 16, side < 0 ? 1.9 : -0.4, side < 0 ? 3.9 + 0.5 : 1.25); c.stroke();
+        c.strokeStyle = '#7a8a3a'; c.lineWidth = 1.8; c.stroke();
+        for (let k = 0; k < 6; k++) {
+          const a = side < 0 ? 2.0 + k * 0.38 : 1.15 - k * 0.38;
+          const x = 24 + Math.cos(a) * 16; const y = 22 + Math.sin(a) * 16;
+          c.save(); c.translate(x, y); c.rotate(a + (side < 0 ? 0.9 : -0.9));
+          c.fillStyle = OUT; c.beginPath(); c.ellipse(0, 0, 6, 3.2, 0, 0, 7); c.fill();
+          c.fillStyle = k % 2 ? '#a8b850' : '#8a9a3a'; c.beginPath(); c.ellipse(0, 0, 4.8, 2.2, 0, 0, 7); c.fill();
+          c.restore();
+        }
+      }
+      c.beginPath();
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? 4.5 : 10; const a = -Math.PI / 2 + (k * Math.PI) / 5; c.lineTo(24 + Math.cos(a) * r, 22 + Math.sin(a) * r); }
+      c.closePath(); c.fillStyle = '#f0d070'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
+    } else if (name === 'troops') {
+      // Helm mit Nasenschutz
+      c.fillStyle = OUT; c.beginPath(); c.moveTo(8, 36); c.quadraticCurveTo(6, 6, 24, 6); c.quadraticCurveTo(42, 6, 40, 36); c.closePath(); c.fill();
+      const g = c.createLinearGradient(10, 0, 38, 0);
+      g.addColorStop(0, '#6a6e74'); g.addColorStop(0.4, '#d0d4d8'); g.addColorStop(1, '#4a4e54');
+      c.fillStyle = g; c.beginPath(); c.moveTo(11, 34); c.quadraticCurveTo(9, 9, 24, 9); c.quadraticCurveTo(39, 9, 37, 34); c.closePath(); c.fill();
+      c.fillStyle = OUT; c.fillRect(14, 20, 20, 5); c.fillRect(22, 20, 4, 16);
+      c.fillStyle = '#a3231a'; c.beginPath(); c.moveTo(24, 9); c.quadraticCurveTo(30, 0, 40, 3); c.quadraticCurveTo(32, 4, 26, 11); c.fill();
+    } else {
+      // Befehl: Schriftrolle mit Siegel
+      c.fillStyle = OUT; c.fillRect(8, 8, 30, 32);
+      c.fillStyle = '#e0cc9a'; c.fillRect(10, 10, 26, 28);
+      c.strokeStyle = '#7a5a30'; c.lineWidth = 1.6;
+      for (const y of [16, 22, 28]) { c.beginPath(); c.moveTo(14, y); c.lineTo(32, y); c.stroke(); }
+      c.fillStyle = OUT; c.beginPath(); c.ellipse(23, 7, 17, 4.5, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(23, 40, 17, 4.5, 0, 0, 7); c.fill();
+      c.fillStyle = '#b09060'; c.beginPath(); c.ellipse(23, 7, 15.5, 3.2, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(23, 40, 15.5, 3.2, 0, 0, 7); c.fill();
+      c.fillStyle = OUT; c.beginPath(); c.arc(35, 34, 7.5, 0, 7); c.fill();
+      c.fillStyle = '#a3231a'; c.beginPath(); c.arc(35, 34, 6, 0, 7); c.fill();
+    }
+    tex.refresh();
+  }
+  return scene.add.image(x, y, key).setDisplaySize(size, size).setDepth(DEPTH_UI + 3);
 }
 
 /** Runder Knopf mit Lautsprecher-Symbol zum Stummschalten (Taste M wirkt ebenso). */
