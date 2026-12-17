@@ -74,10 +74,10 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 - Ruhm nach jedem Lauf, auch bei Niederlage: für Schlachten, schwere Schlachten, Bosse, Feldzugssieg (Mengen erst beim Balancing).
 - **Keine Härtegrade.** Anführer, Rivalen und Archetypen sind von Anfang an offen.
 - **Freigeschaltet werden nur neue Banner** (Ruhmeshalle im Hauptmenü). Freigeschaltete Banner kommen in den Beutepool und können in Läufen als Belohnung auftauchen.
-- Start-Beutepool: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild.
-- Freischaltbar: Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Ahnenbanner (+1 Veteranenrang im Umkreis), Ansturmstandarte (+25 % Anlaufschaden), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
+- **Am Anfang kein Banner** im Beutepool; alle Banner werden mit Ruhm freigeschaltet. Solange der Pool leer ist, geben schwere Schlachten statt eines Banners mehr Gold.
+- **Ruhm und Freischaltungen getrennt** für Menschen und Orks.
+- Freischaltbar: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild, Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Ahnenbanner (+1 Veteranenrang im Umkreis), Ansturmstandarte (+25 % Anlaufschaden), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
 
 ## Noch offen
 - Bossschlachten (Sonderbedingungen je Kapitel und Rivale)
-- Ruhm gemeinsam für beide Fraktionen oder getrennt
 - Zahlen: Startgold, Gold je Ort, Gegnerstärke je Kapitel (erst auf Ansage)
