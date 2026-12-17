@@ -78,6 +78,32 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 - **Ruhm und Freischaltungen getrennt** für Menschen und Orks.
 - Freischaltbar: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild, Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Ahnenbanner (+1 Veteranenrang im Umkreis), Ansturmstandarte (+25 % Anlaufschaden), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
 
+## Bossschlachten
+Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Kombinationen).
+
+**Anführer auf dem Feld (beide Seiten, nur in Bossschlachten)**
+- Rivale und eigener Anführer stehen als eigene Figur auf dem Feld.
+- Rivale: Leibwache aus einem Elite-Trupp seines Lieblings-Archetyps (Befehl „Leibwache“).
+- Eigener Anführer: wird vom Spieler aufgestellt; jeder eigene Trupp kann ihm als Leibwache zugeteilt werden.
+- Kapitel 1 und 2: Wer die Hälfte seines Lebens verliert, flieht; der Rivale flieht → Sieg.
+- Kapitel 3: Kampf bis zum Tod; Sieg erst mit dem Fall des Rivalen.
+- Eigener Anführer flieht oder fällt → Bossschlacht verloren (Vorschlag, noch zu bestätigen).
+
+| Kapitel | Schlacht | Sonderregel |
+|---|---|---|
+| 1 Grenzmark | Der Überfall auf Wolfsbrück (brennendes Dorf, Wald) | Verstärkung: nach 20 s erscheint ein zweiter Schwarm am Rand |
+| 2 Schwarzmoor | Die Krähenfurt | Fluss quer übers Feld, nur über zwei Furten passierbar (langsam) |
+| 3 Aschberge | Die Feste des Rivalen | Palisade mit zwei Lücken vor der Feindzone; Schützen dahinter geschützt, Steinschleudern zerstören Palisadenstücke; deutlich mehr Gegner |
+
+| Rivale | Heer | Banner | Wetter (ersetzt das der Region) |
+|---|---|---|---|
+| Murgash | Schädelspalter + Steinwerfer in Masse | Blutbanner | Nebel |
+| Vrakka | Wolfshetzer + Wolfsschützen | Sturmbanner | Frost |
+| Dhurok | Felsschleudern hinter Eisenhaut | Wolkenschild | Glutsommer |
+
+Belohnung: Kapitel 1/2 viel Gold und Ruhm, dazu Wahl aus zwei Bannern (falls Pool nicht leer). Kapitel 3: Feldzug gewonnen, Ruhmbonus.
+
+Neue Technik: Anführer-Figuren mit Fluchtregel, Verstärkung während der Schlacht, Fluss mit Furten, zerstörbare Palisade.
+
 ## Noch offen
-- Bossschlachten (Sonderbedingungen je Kapitel und Rivale)
 - Zahlen: Startgold, Gold je Ort, Gegnerstärke je Kapitel (erst auf Ansage)
