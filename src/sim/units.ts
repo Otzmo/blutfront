@@ -60,7 +60,7 @@ export const BASES: Record<BaseType, BaseDef> = {
     squadSize: 9, hp: 90, speed: 60, radius: 300, cost: 60, defaultWeapon: 'schwert',
   },
   reiter: {
-    id: 'reiter', name: 'Reiter', desc: '3 Reiter. Jeder so stark wie drei Fußkrieger: schnell und wuchtig, aber teuer.',
+    id: 'reiter', name: 'Reiter', desc: '3 Reiter: schnell und wuchtig, aber teuer.',
     squadSize: 3, hp: 270, speed: 130, radius: 420, cost: 75, defaultWeapon: 'saebel',
   },
   geraet: {

@@ -46,7 +46,7 @@ Antworten an den Nutzer immer auf Deutsch.
 
 ## Regeln für die Simulation
 
-- Trupps: Fußtrupp 9 Krieger, Reiter 3. Ziel (Wunsch des Nutzers): 3 Reiter sind gleich stark wie 9 Fußkrieger mit der gleichen Waffe, nur schneller. Leben 270 zu 90; Rüstung bremst Reiterhiebe mit 3 statt 2 je Punkt; Reiterschaden ist per Messung so gesetzt, dass gleich viele Reiter- und Fußtrupps (Säbel–Schwert, Lanze–Axt, Reiterbogen–Bogen, Reiterarmbrust–Armbrust) über leichte, mittlere und schwere Rüstung im Mittel gleich ausgehen (Säbel 21, Lanze 29, Reiterbogen 36, Reiterarmbrust 92). Reiter-Grundpreis 75 statt 60 Fuß: der Aufpreis ist das Tempo.
+- Trupps: Fußtrupp 9 Krieger, Reiter 3. Die frühere Regel „3 Reiter so stark wie 9 Fußkrieger“ gilt nicht mehr (Wunsch des Nutzers); die Reiterwerte legt der Nutzer in der Archetypen-Tabelle fest. Rüstung bremst Reiterhiebe mit 3 statt 2 je Punkt.
 
 - Nur Ganzzahlen (Milli-Kacheln, `SCALE = 1000`), fester Takt mit 20 Ticks/s. Kein `Math.random`, keine Gleitkommazahlen in der Logik. Wurzeln über `isqrt`.
 - Zufall nur über `Rng` (mulberry32) mit Seed. Schaden wird pro Tick gesammelt und gleichzeitig angewendet.
