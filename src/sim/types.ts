@@ -75,7 +75,10 @@ export interface Orders {
   move: MoveOrder;
   /** Wartezeit in Sekunden für „Warten, dann vorrücken“. */
   wait: 5 | 10 | 15;
+  /** Flanke mit gezeichnetem Weg: Wegpunkte als [x, y, x, y, …] in Milli-Feldern, relativ zur Mitte der Startzelle (höchstens 8 Punkte). */
+  path?: number[];
 }
+export const PATH_MAX_POINTS = 8;
 
 export const TARGET_ORDERS: readonly TargetOrder[] = ['naechster', 'fuss', 'reiter', 'geraet', 'schuetzen', 'verwundet'];
 export const MOVE_ORDERS: readonly MoveOrder[] = ['vorruecken', 'halten', 'warten', 'hinterhalt', 'abstand', 'flanke', 'stellung'];

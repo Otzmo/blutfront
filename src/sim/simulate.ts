@@ -7,7 +7,7 @@ import { Rng } from './rng';
 import { BANNER_IDS, BANNER_RADIUS, type BannerId } from './effects';
 import { isBlocked, PALISADE_HP, speedPctOn, TERRAIN, T_PALISADE, T_PLAIN, type TerrainId } from './terrain';
 import {
-  CELL, EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, EV_WALL, type SquadPlacement, FIELD, GRID, MAX_TICKS, MOVE_ORDERS, PROJ_CODES, SCALE,
+  CELL, EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, EV_WALL, type SquadPlacement, FIELD, GRID, MAX_TICKS, MOVE_ORDERS, PATH_MAX_POINTS, PROJ_CODES, SCALE,
   TARGET_ORDERS,
   type BattleResult, type BattleSetup, type Side, type SquadStats, type UnitMeta,
 } from './types';
@@ -46,6 +46,8 @@ const FLANK_EDGE = 1200;
 const FLANK_ABORT = 3500;
 /** Flanke: Höchstdauer des Umgehens in Ticks (15 s). */
 const FLANK_MAX = 300;
+/** Gezeichneter Flankenweg: Höchstdauer in Ticks (30 s). */
+const PATH_MAX = 600;
 /** Stellung halten: Feinde so weit außerhalb der eigenen Reichweite werden nicht verfolgt. */
 const LEASH = 2500;
 /** Leibwache: so weit darf sie sich vom Schützling entfernen, ohne Angriff auf ihn. */
@@ -121,6 +123,8 @@ export function simulate(setup: BattleSetup): BattleResult {
   // Verbände und Leibwache (je Trupp)
   const sqGrp: number[] = [];
   const sqGuardId: number[] = [];
+  /** Gezeichneter Flankenweg je Trupp (Versatz in Milli-Feldern) oder null. */
+  const sqPath: (number[] | null)[] = [];
   const sqSide: Side[] = [];
   /** Anführer je Trupp: 0 = nein, 1 = darf nicht fallen, 2 = flieht bei halbem Leben. */
   const sqLeader: number[] = [];
@@ -164,6 +168,11 @@ export function simulate(setup: BattleSetup): BattleResult {
       sqGrp.push(gk);
       sqSide.push(side);
       sqGuardId.push(sq.guard ?? -1);
+      {
+        const p = sq.orders?.move === 'flanke' ? sq.orders.path : undefined;
+        const len = p ? Math.min(p.length, PATH_MAX_POINTS * 2) & ~1 : 0;
+        sqPath.push(len >= 2 ? p!.slice(0, len).map((v) => Math.max(-FIELD_MAX, Math.min(FIELD_MAX, Math.trunc(v) || 0))) : null);
+      }
       sqLeader.push(sq.leader === 'hold' ? 1 : sq.leader === 'flee' ? 2 : 0);
       sqBanner.push(sq.banner ? BANNER_IDS.indexOf(sq.banner) : -1);
       sqDef.push(def);
@@ -251,6 +260,7 @@ export function simulate(setup: BattleSetup): BattleResult {
   const homeY = Int32Array.from(ys);
   /** Flanke: 0 = seitwärts, 1 = am Rand vorrücken, 2 = normal angreifen. */
   const flankPhase = new Uint8Array(n);
+  const pathIdx = new Int32Array(n);
   const flankTicks = new Int32Array(n);
   /** Hinterhalt ausgelöst (je Trupp). */
   const awake = new Uint8Array(squadIndex);
@@ -745,6 +755,27 @@ export function simulate(setup: BattleSetup): BattleResult {
           if (myG >= 0 && gAusl[myG]) grpContact[myG] = 1;
         }
         if (awake[sq]) mv = MO_ADVANCE;
+      }
+      const pth = mv === MO_FLANK ? sqPath[myQ] : null;
+      if (pth) {
+        // Gezeichneter Weg: Wegpunkt für Wegpunkt, versetzt um den eigenen Startplatz (Formation bleibt).
+        if (pathIdx[i] < pth.length) {
+          flankTicks[i]++;
+          if (dist < FLANK_ABORT || inRange || flankTicks[i] > PATH_MAX) pathIdx[i] = pth.length;
+          else {
+            const wx = Math.max(0, Math.min(FIELD_MAX - 1, homeX[i] + pth[pathIdx[i]]));
+            const wy = Math.max(0, Math.min(FIELD_MAX - 1, homeY[i] + pth[pathIdx[i] + 1]));
+            const ex = wx - xs[i];
+            const ey = wy - ys[i];
+            const ed = isqrt(ex * ex + ey * ey);
+            if (ed <= speed) { xs[i] = wx; ys[i] = wy; pathIdx[i] += 2; moveTicks[i]++; continue; }
+            const nx = xs[i] + idiv(ex * speed, ed);
+            const ny = ys[i] + idiv(ey * speed, ed);
+            if (barrierRows.length && blockedAt(nx, ny)) pathIdx[i] = pth.length;
+            else { xs[i] = nx; ys[i] = ny; moveTicks[i]++; continue; }
+          }
+        }
+        mv = MO_ADVANCE;
       }
       if (mv === MO_FLANK) {
         if (flankPhase[i] < 2) {

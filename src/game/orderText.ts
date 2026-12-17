@@ -18,8 +18,10 @@ export const MOVE_LABEL: Record<MoveOrder, [string, string]> = {
   warten: ['Abwarten', 'Abwarten, dann vorrücken: bleibt die gewählten Sekunden stehen (greift aber an, was in Reichweite ist) und rückt danach vor.'],
   hinterhalt: ['Abwarten bis Feind nah', 'Abwarten bis Feind nah (Hinterhalt): bleibt stehen, bis ein Feind näher als 4 Felder kommt oder der Trupp Schaden nimmt. Dann rückt er vor.'],
   abstand: ['Auf Reichweite', 'Auf Reichweite bleiben: rückt nur bis zur eigenen Reichweite vor und weicht Nahkämpfern aus. Nur für Trupps mit Fernkampf.'],
-  flanke: ['Flanke', 'Flanke: weicht erst seitlich zum näheren Kartenrand aus, rückt am Rand vor und greift dann von der Seite an. Kommt vorher ein Feind nah, wird sofort gekämpft.'],
+  flanke: ['Flanke', 'Flanke: weicht erst seitlich zum näheren Kartenrand aus, rückt am Rand vor und greift dann von der Seite an. Kommt vorher ein Feind nah, wird sofort gekämpft. Den Weg kannst du auch selbst zeichnen.'],
 };
+
+export const PATH_TEXT = 'Eigener Weg: klicke „Selbst zeichnen“ und ziehe dann auf dem Feld den Weg, den der Trupp nehmen soll (Startpunkt ist der Trupp). Er folgt ihm, bis ein Feind näher als knapp 2 Felder ist, er in Reichweite kommt oder 30 Sekunden vorbei sind, und greift dann an. Wird der Trupp verschoben, wandert der Weg mit.';
 
 /** Bewegungsbefehle, wie das Feldlager sie zeigt: Halten und Abwarten haben eine Unterwahl. */
 export type MoveChoice = 'vorruecken' | 'halten' | 'abwarten' | 'flanke' | 'abstand';
@@ -40,14 +42,14 @@ export function moveChoice(m: MoveOrder): MoveChoice {
 /** Kurzbeschreibung der Befehle eines Trupps. */
 export function ordersText(o: Orders): string {
   const tgt = TARGET_LABEL[o.target][1] + (o.target === 'naechster' ? '' : ` (${o.strict ? 'nur dieses Ziel' : 'bevorzugt'})`);
-  const mv = MOVE_LABEL[o.move][1].replace('die gewählten Sekunden', `${o.wait} Sekunden`);
+  const mv = o.move === 'flanke' && o.path?.length ? 'Flanke auf eigenem Weg: folgt dem gezeichneten Weg, bis ein Feind nah ist, dann Angriff.' : MOVE_LABEL[o.move][1].replace('die gewählten Sekunden', `${o.wait} Sekunden`);
   return `${tgt}\n${mv}`;
 }
 
 /** Kurzer Name der Befehle, z. B. „Reiter (streng) · Halten“. */
 export function ordersShort(o: Orders): string {
   const t = TARGET_LABEL[o.target][0] + (o.target === 'naechster' ? '' : o.strict ? ' (nur)' : ' (bevorzugt)');
-  const m = o.move === 'warten' ? `Abwarten ${o.wait} s` : MOVE_LABEL[o.move][0];
+  const m = o.move === 'warten' ? `Abwarten ${o.wait} s` : o.move === 'flanke' && o.path?.length ? 'Flanke (eigener Weg)' : MOVE_LABEL[o.move][0];
   return `${t} · ${m}`;
 }
 

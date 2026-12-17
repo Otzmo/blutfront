@@ -5,7 +5,7 @@ import { openHelp } from '../gfx/help';
 import { sfx } from '../audio/sfx';
 import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
-import { cellCenter, cellCorners, FIELD_BOTTOM, H, PANEL_TOP, RX, RY, screenToCell, toScreen, W } from '../gfx/iso';
+import { cellCenter, cellCorners, FIELD_BOTTOM, H, PANEL_TOP, RX, RY, screenToCell, toScreen, toWorld, W } from '../gfx/iso';
 import { icon as uiIcon, button, COLOR, fadeTo, panel, text, title, wrapAdd, wrapScaled, type Button, type Wrap } from '../gfx/ui';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
@@ -20,7 +20,7 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { dashLine, drawGuardLink, GROUP_COLORS, groupBanner, orderBadge } from '../gfx/orderIcons';
 import {
-  DEFAULT_ORDERS, ENEMY_ROWS, GROUP_FLAGS, GRID, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
+  DEFAULT_ORDERS, ENEMY_ROWS, FIELD, PATH_MAX_POINTS, GROUP_FLAGS, GRID, PLAYER_ROWS, TARGET_ORDERS, type Orders, type SquadPlacement,
 } from '../sim/types';
 import { TERRAIN, type TerrainId } from '../sim/terrain';
 import {
@@ -35,7 +35,7 @@ import {
   setOrders, squadOrders, type RunState, type Squad,
 } from '../game/run';
 import { currentWave, type Wave } from '../game/waves';
-import { GROUP_LABEL, groupShort, GROUP_TRIGGER_TEXT, GUARD_TEXT, MOVE_CHOICE_LABEL, MOVE_CHOICES, moveChoice, MOVE_LABEL, ordersShort, ordersText, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL, type MoveChoice } from '../game/orderText';
+import { PATH_TEXT, GROUP_LABEL, groupShort, GROUP_TRIGGER_TEXT, GUARD_TEXT, MOVE_CHOICE_LABEL, MOVE_CHOICES, moveChoice, MOVE_LABEL, ordersShort, ordersText, PREFER_TEXT, STRICT_TEXT, TARGET_LABEL, type MoveChoice } from '../game/orderText';
 
 const BASE_LABEL: Record<BaseType, string> = { fuss: 'Fußtruppen', reiter: 'Reiter', geraet: 'Kriegsgerät' };
 
@@ -135,6 +135,8 @@ export class DeployScene extends Phaser.Scene {
   private tab: 'equip' | 'orders' = 'equip';
   /** Leibwache wählen: der nächste Klick auf einen eigenen Trupp macht ihn zum Schützling. */
   private pickGuard: Squad | null = null;
+  /** Flankenweg zeichnen: Trupps, die den Weg bekommen, und die Punkte (Weltfelder) beim Ziehen. */
+  private pathDraw: { members: Squad[]; pts: { x: number; y: number }[] | null } | null = null;
   private linkG!: Phaser.GameObjects.Graphics;
   private ordersNote = '';
   private noteFor: Squad | null = null;
@@ -162,6 +164,7 @@ export class DeployScene extends Phaser.Scene {
     this.undoStack = [];
     this.lastState = '';
     this.pickGuard = null;
+    this.pathDraw = null;
     this.cameras.main.fadeIn(300, 0, 0, 0);
     this.input.mouse?.disableContextMenu();
 
@@ -318,7 +321,7 @@ export class DeployScene extends Phaser.Scene {
       fadeTo(this, 'Battle');
     }, { primary: true, size: M ? 22 : 18 });
     this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey) this.undo(); });
-    this.input.keyboard?.on('keydown-ESC', () => { this.multi = []; this.sel = null; this.moreObjs.forEach((o) => o.setVisible(false)); this.renderSelection(); });
+    this.input.keyboard?.on('keydown-ESC', () => { this.pathDraw = null; this.multi = []; this.sel = null; this.moreObjs.forEach((o) => o.setVisible(false)); this.renderSelection(); });
     this.lastState = this.snapshot();
     this.refreshCamp();
   }
@@ -989,6 +992,22 @@ export class DeployScene extends Phaser.Scene {
           () => apply({ ...o, move: 'warten', wait: sec }));
       });
       opt('Feind nah', ox + 3 * (w4 + 6), w4, o.move === 'hinterhalt', MOVE_LABEL.hinterhalt[1], () => { if (o.move !== 'hinterhalt') apply({ ...o, move: 'hinterhalt' }); });
+    } else if (choice === 'flanke') {
+      const drawing = this.pathDraw !== null && this.pathDraw.members[0] === members[0];
+      add(text(this, px + 16, y + BH / 2, 'Weg:', 13, COLOR.dim).setOrigin(0, 0.5).setDepth(D + 1));
+      const w2 = (ow - 6) / 2;
+      if (drawing) {
+        add(text(this, ox, y + BH / 2, 'Ziehe den Weg auf dem Feld.', 13, '#9fbf7a').setOrigin(0, 0.5).setDepth(D + 1));
+        opt('Abbrechen', ox + w2 + 6, w2, false, PATH_TEXT, () => { this.pathDraw = null; this.renderSelection(); });
+      } else {
+        const has = !!o.path?.length;
+        opt('Automatisch', ox, w2, !has, MOVE_LABEL.flanke[1], () => { if (has) { const { path: _p, ...rest } = o; void _p; apply(rest); } });
+        opt(has ? 'Neu zeichnen' : 'Selbst zeichnen', ox + w2 + 6, w2, has, PATH_TEXT, () => {
+          this.pathDraw = { members, pts: null };
+          sfx.play('click');
+          this.renderSelection();
+        });
+      }
     }
     y += ROWH + 4;
 
@@ -1140,6 +1159,7 @@ export class DeployScene extends Phaser.Scene {
     g: Phaser.GameObjects.Graphics = this.selG, labels: Phaser.GameObjects.GameObject[] | null = this.panelObjs,
   ) {
     if (q.cx === null || q.cy === null || q.guard !== undefined) return;
+    if (this.pathDraw?.members.some((m) => m === q)) return; // wird gerade neu gezeichnet
     const o = q.orders ?? DEFAULT_ORDERS;
     const col = side === 0 ? 0xe0c27a : 0xe0705f;
     const dir = side === 0 ? -1 : 1;
@@ -1209,6 +1229,12 @@ export class DeployScene extends Phaser.Scene {
         break;
       }
       case 'flanke': {
+        if (o.path && o.path.length >= 2) {
+          const pts = [P(wx, wy)];
+          for (let k = 0; k + 1 < o.path.length; k += 2) pts.push(P(wx + o.path[k] / 1000, wy + o.path[k + 1] / 1000));
+          arrow(pts);
+          break;
+        }
         const edge = wx < 12 ? 1.2 : 22.8;
         const inward = wx < 12 ? 4 : -4;
         const mid = (front + wy) / 2;
@@ -1292,11 +1318,72 @@ export class DeployScene extends Phaser.Scene {
     if (this.drag) { this.drag.ghost.destroy(); this.drag = null; this.renderSquads(); }
   }
 
+  /** Punkt des gezeichneten Flankenwegs hinzufügen (Bildschirm → Weltfelder) und die Linie zeigen. */
+  private addPathPoint(sx: number, sy: number) {
+    const pd = this.pathDraw;
+    if (!pd?.pts) return;
+    const wpt = toWorld(sx, sy);
+    const pt = { x: Math.max(0.3, Math.min(FIELD - 0.3, wpt.x)), y: Math.max(0.3, Math.min(FIELD - 0.3, wpt.y)) };
+    const last = pd.pts[pd.pts.length - 1];
+    if (pd.pts.length > 1 && Math.hypot(pt.x - last.x, pt.y - last.y) < 0.4) return;
+    pd.pts.push(pt);
+    const g = this.boxG;
+    g.clear();
+    g.lineStyle(3, 0xe0c27a, 0.9);
+    for (let k = 1; k < pd.pts.length; k++) {
+      const a = toScreen(pd.pts[k - 1].x, pd.pts[k - 1].y);
+      const b = toScreen(pd.pts[k].x, pd.pts[k].y);
+      g.lineBetween(a.x, a.y, b.x, b.y);
+    }
+  }
+
+  /** Gezeichneten Weg auf höchstens PATH_MAX_POINTS Wegpunkte ausdünnen und als Befehl übernehmen. */
+  private finishPath() {
+    const pd = this.pathDraw!;
+    const pts = pd.pts!;
+    this.pathDraw = null;
+    this.boxG.clear();
+    const seg: number[] = [0];
+    for (let k = 1; k < pts.length; k++) seg.push(seg[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y));
+    const len = seg[seg.length - 1];
+    if (len < 1.5) { this.ordersNote = 'Der Weg war zu kurz. Ziehe ihn vom Trupp aus über das Feld.'; this.renderSelection(); return; }
+    // Gleichmäßig verteilte Wegpunkte, etwa alle 3 Felder, Ende immer dabei.
+    const count = Math.max(1, Math.min(PATH_MAX_POINTS, Math.round(len / 3)));
+    const out: { x: number; y: number }[] = [];
+    let k = 1;
+    for (let i = 1; i <= count; i++) {
+      const at = (len * i) / count;
+      while (k < seg.length - 1 && seg[k] < at) k++;
+      const t = seg[k] === seg[k - 1] ? 1 : (at - seg[k - 1]) / (seg[k] - seg[k - 1]);
+      out.push({ x: pts[k - 1].x + (pts[k].x - pts[k - 1].x) * t, y: pts[k - 1].y + (pts[k].y - pts[k - 1].y) * t });
+    }
+    const o0 = pts[0];
+    const path: number[] = [];
+    for (const q of out) path.push(Math.round((q.x - o0.x) * 1000), Math.round((q.y - o0.y) * 1000));
+    for (const q of pd.members) setOrders(this.run, q, { ...squadOrders(q), move: 'flanke', path }, 'one');
+    this.ordersNote = 'Weg gezeichnet. Der Trupp folgt ihm, bis ein Feind nah ist.';
+    sfx.play('pick');
+    this.record();
+    this.refreshCamp();
+    saveRun(this.run);
+    this.renderSquads();
+    this.renderSelection();
+  }
+
   private setupInput() {
     this.boxG = this.add.graphics().setDepth(DEPTH_FX + 6);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (over.length > 0 || p.rightButtonDown() || p.middleButtonDown() || this.zc.busy()) return;
       const w = this.zc.world(p);
+      if (this.pathDraw) {
+        const lead = this.pathDraw.members[0];
+        if (lead.cx === null || lead.cy === null || !this.run.squads.includes(lead)) { this.pathDraw = null; this.renderSelection(); }
+        else {
+          this.pathDraw.pts = [{ x: lead.cx * 2 + 1, y: lead.cy * 2 + 1 }];
+          this.addPathPoint(w.x, w.y);
+          return;
+        }
+      }
       const cell = screenToCell(w.x, w.y);
       const s = cell ? this.squadAt(cell.cx, cell.cy) : undefined;
       if (s) this.pending = { squad: s, x: p.x, y: p.y };
@@ -1306,6 +1393,7 @@ export class DeployScene extends Phaser.Scene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       if (this.zc.busy()) return;
       const w = this.zc.world(p);
+      if (this.pathDraw?.pts) { this.addPathPoint(w.x, w.y); return; }
       // Rahmen aufziehen (in Weltkoordinaten)
       if (this.box) {
         if (!this.box.active && Math.hypot(w.x - this.box.x, w.y - this.box.y) * this.zc.zoom > 10) { this.box.active = true; this.info.hide(); }
@@ -1354,6 +1442,7 @@ export class DeployScene extends Phaser.Scene {
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (this.zc.busy()) { this.cancelPointer(); return; }
       const w = this.zc.world(p);
+      if (this.pathDraw?.pts) { this.addPathPoint(w.x, w.y); this.finishPath(); return; }
       const pend = this.pending;
       this.pending = null;
       const box = this.box;
