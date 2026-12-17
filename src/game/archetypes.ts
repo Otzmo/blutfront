@@ -52,8 +52,7 @@ const LIST: ArchetypeDef[] = [
   {
     id: 'jaeger', name: { menschen: 'Jäger', orks: 'Wolfshetzer' },
     unit: { base: 'reiter', weapon: 'saebel', armor: 'leicht' }, extra: -10,
-    orders: o('schuetzen', 'flanke'),
-    desc: 'Umgeht die Front und jagt Schützen.', strong: 'Schützen, Kriegsgerät', weak: 'Speere, Armbrust',
+    desc: 'Schnelle Säbelreiter, jagen Schützen hinter der Front.', strong: 'Schützen, Kriegsgerät', weak: 'Speere, Armbrust',
   },
   {
     id: 'ritter', name: { menschen: 'Ritter', orks: 'Panzerwölfe' },
