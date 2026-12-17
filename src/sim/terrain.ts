@@ -38,11 +38,11 @@ export const TERRAIN: Record<TerrainId, TerrainDef> = {
   0: { id: 0, name: 'Ebene', speedFoot: 100, speedMounted: 100, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: false, lines: ['Keine Besonderheiten.'] },
   1: {
     id: 1, name: 'Toter Wald', speedFoot: 85, speedMounted: 50, rangedTaken: 60, meleeTaken: 100, rangePct: 100, noCharge: true,
-    lines: ['Deckung: −40 % Fernkampfschaden', 'Fußtruppen −15 % Tempo', 'Reiter und Gerät −50 % Tempo', 'Kein Ansturm möglich'],
+    lines: ['Deckung: −40 % Fernkampfschaden', 'Fußtruppen −15 % Tempo', 'Reiter und Gerät −50 % Tempo'],
   },
   2: {
     id: 2, name: 'Sumpf', speedFoot: 55, speedMounted: 40, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: true,
-    lines: ['Fußtruppen −45 % Tempo', 'Reiter und Gerät −60 % Tempo', 'Kein Ansturm möglich'],
+    lines: ['Fußtruppen −45 % Tempo', 'Reiter und Gerät −60 % Tempo'],
   },
   3: {
     id: 3, name: 'Hügel', speedFoot: 80, speedMounted: 75, rangedTaken: 100, meleeTaken: 85, rangePct: 125, noCharge: false,
@@ -58,7 +58,7 @@ export const TERRAIN: Record<TerrainId, TerrainDef> = {
   },
   6: {
     id: 6, name: 'Furt', speedFoot: 50, speedMounted: 45, rangedTaken: 100, meleeTaken: 110, rangePct: 100, noCharge: true,
-    lines: ['Fußtruppen −50 % Tempo', 'Reiter und Gerät −55 % Tempo', 'Im Wasser: +10 % Nahkampfschaden erlitten', 'Kein Ansturm möglich'],
+    lines: ['Fußtruppen −50 % Tempo', 'Reiter und Gerät −55 % Tempo', 'Im Wasser: +10 % Nahkampfschaden erlitten'],
   },
   7: {
     id: 7, name: 'Palisade', speedFoot: 0, speedMounted: 0, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: true,
