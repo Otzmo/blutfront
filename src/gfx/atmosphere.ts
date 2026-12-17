@@ -210,6 +210,12 @@ function smokeColumn(scene: Phaser.Scene, x: number, y: number, k: number) {
   }).setDepth(DEPTH_FX + 9);
 }
 
+/** Krähen im Hauptmenü. */
+export function menuCrows(scene: Phaser.Scene) {
+  ensureTextures(scene);
+  crows(scene);
+}
+
 /** Ab und zu zieht ein Krähenschwarm über das Feld. */
 function crows(scene: Phaser.Scene) {
   const flock = () => {
