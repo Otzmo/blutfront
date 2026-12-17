@@ -31,7 +31,7 @@ const PAGES: Page[] = [
     body: () => [
       'Die Kampagne ist ein Feldzug durch drei Regionen (Menschen: Grenzmark, Schwarzmoor, Aschberge; Orks umgekehrt). Jeder Lauf erzeugt neue Wege. Wer verliert, fängt von vorn an.',
       '',
-      'Start: Du wählst deinen Anführer und deinen Rivalen. Beide geben zwei Boni für bestimmte Archetypen. Die Boni des Rivalen gelten nur in seinen Bossschlachten. Er kauft aber den ganzen Lauf über bevorzugt seine Archetypen.',
+      'Start: Du wählst deinen Anführer und deinen Rivalen. Beide geben zwei Boni, die für alle eigenen Trupps gelten. Die Boni des Rivalen gelten nur in seinen Bossschlachten. Er kauft aber den ganzen Lauf über bevorzugt seine eigene Truppart.',
       'Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.',
       'Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren.',
       'Heer: Nur Archetypen, höchstens 12 Trupps. Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.',

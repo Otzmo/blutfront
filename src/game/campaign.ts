@@ -50,7 +50,7 @@ const RANK_XP = [0, 2, 5];
 
 // ---------- Anführer und Rivalen ----------
 export interface Bonus {
-  /** Archetyp, für den der Bonus gilt. */
+  /** Archetyp, für den der Bonus gilt; '*' = alle Trupps. */
   arch: string;
   text: string;
   armorAdd?: number;
@@ -85,48 +85,48 @@ export const COMMANDERS: Record<CommanderId, CommanderDef> = {
     id: 'anselm', faction: 'menschen', name: 'Bruder Anselm, Feldprediger', arch: 'schildwall', style: 'Fußvolk',
     desc: 'Ein Mönch in Kettenhemd, der Gebete und Befehle gleich laut brüllt.', weather: 'schlamm', banner: 'eiserne_linie',
     bonuses: [
-      { arch: 'schildwall', text: 'Schildwall +1 Rüstung', armorAdd: 1 },
-      { arch: 'pikeniere', text: 'Speerträger +20 % Schaden', dmgPct: 20 },
+      { arch: '*', text: 'Alle Trupps +1 Rüstung', armorAdd: 1 },
+      { arch: '*', text: 'Alle Trupps +20 % Schaden', dmgPct: 20 },
     ],
   },
   ulrich: {
     id: 'ulrich', faction: 'menschen', name: 'Markgraf Ulrich Eisenhand', arch: 'ritter', style: 'Reiterei',
     desc: 'Alter Grenzgraf, der seine Ritter selbst in den Sturm führt.', weather: 'frost', banner: 'ansturmstandarte',
     bonuses: [
-      { arch: 'ritter', text: 'Ritter +15 % Leben', hpPct: 15 },
-      { arch: 'jaeger', text: 'Jäger +15 % Schaden', dmgPct: 15 },
+      { arch: '*', text: 'Alle Trupps +15 % Leben', hpPct: 15 },
+      { arch: '*', text: 'Alle Trupps +15 % Schaden', dmgPct: 15 },
     ],
   },
   mechthild: {
     id: 'mechthild', faction: 'menschen', name: 'Hauptfrau Mechthild vom Grauen Turm', arch: 'bogen', style: 'Schützen',
     desc: 'Befehligt die Turmschützen; trifft auf 200 Schritt ein Krähenauge.', weather: 'glutsommer', banner: 'falkenauge',
     bonuses: [
-      { arch: 'bogen', text: 'Bogenschützen +1 Feld Reichweite', rangeAdd: 1000 },
-      { arch: 'armbrust', text: 'Armbrustschützen laden 15 % schneller', cdPct: 15 },
+      { arch: '*', text: 'Alle Schützen +1 Feld Reichweite', rangeAdd: 1000 },
+      { arch: '*', text: 'Alle Trupps greifen 15 % schneller an', cdPct: 15 },
     ],
   },
   murgash: {
     id: 'murgash', faction: 'orks', name: 'Murgash der Schädelsammler', arch: 'schlaechter', style: 'Horde',
     desc: 'Trägt die Schädel besiegter Hauptleute am Gürtel. Kommt mit vielen, billigen Kriegern.', weather: 'nebel', banner: 'blutbanner',
     bonuses: [
-      { arch: 'schlaechter', text: 'Schädelspalter +15 % Schaden', dmgPct: 15 },
-      { arch: 'schildwall', text: 'Eisenhaut kosten 15 % weniger', pricePct: 15 },
+      { arch: '*', text: 'Alle Trupps +15 % Schaden', dmgPct: 15 },
+      { arch: '*', text: 'Alle Trupps kosten 15 % weniger', pricePct: 15 },
     ],
   },
   vrakka: {
     id: 'vrakka', faction: 'orks', name: 'Vrakka Wolfsmutter', arch: 'jaeger', style: 'Wolfsreiter',
     desc: 'Ihre Wolfsrudel umgehen jede Linie.', weather: 'frost', banner: 'sturmbanner',
     bonuses: [
-      { arch: 'jaeger', text: 'Wolfshetzer +15 % Tempo und +15 % Leben', speedPct: 15, hpPct: 15 },
-      { arch: 'reiterschuetzen', text: 'Wolfsschützen +1 Feld Reichweite', rangeAdd: 1000 },
+      { arch: '*', text: 'Alle Trupps +15 % Tempo und +15 % Leben', speedPct: 15, hpPct: 15 },
+      { arch: '*', text: 'Alle Schützen +1 Feld Reichweite', rangeAdd: 1000 },
     ],
   },
   dhurok: {
     id: 'dhurok', faction: 'orks', name: 'Dhurok Steinrufer', arch: 'schildwall', style: 'Belagerung',
     desc: 'Lässt Felsen regnen, während seine Eisenhäute die Stellung halten.', weather: 'glutsommer', banner: 'wolkenschild',
     bonuses: [
-      { arch: 'belagerung', text: 'Felsschleuder +25 % Flächenradius', splashPct: 25 },
-      { arch: 'schildwall', text: 'Eisenhaut +25 % Leben', hpPct: 25 },
+      { arch: '*', text: 'Alle Flächenschäden +25 % Radius', splashPct: 25 },
+      { arch: '*', text: 'Alle Trupps +25 % Leben', hpPct: 25 },
     ],
   },
 };
@@ -332,7 +332,7 @@ export function commanderBonus(id: CommanderId, l: Loadout): StatBonus {
   const out: StatBonus = {};
   if (!a) return out;
   for (const b of COMMANDERS[id].bonuses) {
-    if (b.arch !== a.id) continue;
+    if (b.arch !== '*' && b.arch !== a.id) continue;
     for (const k of STAT_KEYS) if (b[k]) out[k] = (out[k] ?? 0) + b[k]!;
   }
   return out;
@@ -376,11 +376,11 @@ export function campaignWave(run: RunState): Wave {
   const nd = nodeAt(c, stage, node);
   const boss = nd.t === 'boss';
   const rival = COMMANDERS[c.rival];
-  const fav = new Set(rival.bonuses.map((b) => b.arch));
+  const fav = new Set([rival.arch]);
   const disc = (l: Loadout) => {
     const a = archetypeOf(l);
     const base = a ? archetypeCost(a) : loadoutCost(l);
-    const off = boss && a ? rival.bonuses.find((b) => b.arch === a.id)?.pricePct ?? 0 : 0;
+    const off = boss && a ? rival.bonuses.find((b) => b.arch === '*' || b.arch === a.id)?.pricePct ?? 0 : 0;
     return Math.floor((base * (100 - off)) / 100);
   };
   const region = regionsOf(run)[c.region];

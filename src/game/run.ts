@@ -109,7 +109,7 @@ export function maxSquads(run: RunState): number {
 export function recruitPrice(run: RunState, a: ArchetypeDef): number {
   let c = archetypeCost(a);
   const ch = run.campaign?.cheap;
-  if (ch && ch.arch === a.id) c = Math.floor((c * (100 - ch.pct)) / 100);
+  if (ch && (ch.arch === '*' || ch.arch === a.id)) c = Math.floor((c * (100 - ch.pct)) / 100);
   return run.campaign?.discount ? Math.floor((c * (100 - CAMPAIGN_DISCOUNT_PCT)) / 100) : c;
 }
 

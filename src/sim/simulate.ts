@@ -327,13 +327,13 @@ export function simulate(setup: BattleSetup): BattleResult {
           case BN_WOLKE: mRTaken[q] -= 35; break;
           case BN_EISEN: mArmor[q] += 2; break;
           case BN_PFAHL: mVsR[q] += 75; break;
-          case BN_FALKE: if (sqDef[q].projectile !== 'none') { mRange[q] += 1500; mDmgR[q] += 10; } break;
+          case BN_FALKE: if (sqDef[q].projectile !== 'none') mRange[q] += 1500; mDmg[q] += 10; break;
           case BN_STURM: mSpeed[q] += 20; mDmgM[q] += 10; break;
           case BN_BLUT: mDmg[q] += 20; break;
           case BN_WETTER: noCond[q] = 1; break;
           case BN_TROMMEL: mCd[q] -= 20; break;
           case BN_AHNEN: if (sqVet[q] >= 20) mDmg[q] += 15; else { mDmg[q] += 10; mTaken[q] -= 9; } break;
-          case BN_ANSTURM: if (sqDef[q].base === 'reiter') mDmg[q] += 25; mSpeed[q] += 10; break;
+          case BN_ANSTURM: mDmg[q] += 15; mSpeed[q] += 10; break;
           case BN_FELDSCHER: mHeal[q] = 1; break;
           default: break;
         }
