@@ -22,7 +22,7 @@ Der Rivale ist Boss jedes Kapitels, flieht zweimal, fällt im Finale. Er kauft b
 - In **schweren Schlachten** trägt der Gegner Banner.
 
 ## Kapitelwechsel
-- Nach jedem Boss gibt es eine **Rast** vor der nächsten Region.
+- Nach jedem Boss gibt es eine **Rast** vor der nächsten Region (wirkt wie ein Feldlager: kostenlos auffüllen und heilen).
 
 ## Anführer (nur Boni, je zwei, gelten nur für den genannten Archetyp)
 | Anführer | Bonus 1 | Bonus 2 |
@@ -92,6 +92,8 @@ Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Komb
 
 **Anführer auf dem Feld**
 - Die **Anführer-Figur ist ein Trupp des Archetyps, den sein Bonus stärkt** (sein Bonus gilt auch für ihn). Gilt ebenso für den Rivalen.
+  Ulrich = Ritter, Mechthild = Bogenschützen, Anselm = Schildwall; Murgash = Schädelspalter, Vrakka = Wolfshetzer, Dhurok = Eisenhaut.
+  Der Anführer **zählt zu den 12 Trupps**. Gegner zielen **nicht gezielt** auf ihn.
 - Der **eigene Anführer** steht in **jeder** Schlacht als eigene Figur auf dem Feld und **darf nicht sterben**: Fällt er, ist die Schlacht verloren und der Lauf vorbei. Er flieht nicht und ist zu Beginn jeder Schlacht wieder voll geheilt.
 - Der **Rivale** steht nur in Bossschlachten auf dem Feld.
 - Rivale: Leibwache aus einem Elite-Trupp seines Lieblings-Archetyps (Befehl „Leibwache“).
@@ -117,8 +119,6 @@ Neue Technik: Anführer-Figuren (Rivale mit Fluchtregel), Verstärkung während 
 
 ## Noch offen
 - Zahlen: Startgold, Gold je Ort, Gegnerstärke je Kapitel (erst auf Ansage)
-- Anführer-Figur: welcher der beiden Bonus-Archetypen? Zählt sie zu den 12 Trupps? Zielt der Gegner gezielt auf sie?
-- Rast beim Kapitelwechsel: was genau (kostenlos auffüllen und heilen?)
 - Darstellung: Anführer-/Rivalenwahl, Weltkarte, Ruhmeshalle, Zwischenszenen und Texte, Endbildschirm mit Ruhm, Hilfe
 - Spielstand: Kampagne und Wellen-Modus parallel? Lauf aufgeben?
 - Ork-Kampagne: Richtung der Karte, Regionen, Bossorte
