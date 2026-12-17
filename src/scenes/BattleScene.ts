@@ -26,7 +26,7 @@ import {
   battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, saveProfile, saveRun, type RunState,
 } from '../game/run';
 import { currentWave } from '../game/waves';
-import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, RIVALS, type CampaignOutcome } from '../game/campaign';
+import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, type CampaignOutcome } from '../game/campaign';
 import { archetypeOf } from '../game/archetypes';
 import { droppedWeapon, ensureWarBanner } from '../gfx/battleFx';
 import { addWeather, breathPuff } from '../gfx/atmosphere';
@@ -190,7 +190,7 @@ export class BattleScene extends Phaser.Scene {
     const rivalHere = wave.squads.some((q) => q.id === 999) && run.campaign;
     this.introInfo = {
       place: battleLabel(run),
-      foe: rivalHere ? `${RIVALS[run.campaign!.rival].name} führt den Feind selbst` : `Gegner: Heer der ${FACTION_NAMES[run.enemyFaction]}`,
+      foe: rivalHere ? `${run.campaign!.rival.name} führt den Feind selbst` : `Gegner: Heer der ${FACTION_NAMES[run.enemyFaction]}`,
       weather: wave.condition ? `${CONDITIONS[wave.condition].icon} ${CONDITIONS[wave.condition].name}` : 'Klarer Himmel',
     };
     this.trailG = this.add.graphics().setDepth(DEPTH_FX - 4);
@@ -1015,7 +1015,7 @@ export class BattleScene extends Phaser.Scene {
   /** Der Anführer einer Seite ist gefallen: Lichtsäule, Zeitlupe, Meldung. */
   private leaderFell(side: Side, x: number, y: number) {
     const c = this.run.campaign;
-    const name = side === 0 ? 'Dein Anführer ist gefallen!' : `${c ? RIVALS[c.rival].name.split(',')[0] : 'Der feindliche Anführer'} ist gefallen!`;
+    const name = side === 0 ? 'Dein Anführer ist gefallen!' : `${c ? c.rival.name : 'Der feindliche Anführer'} ist gefallen!`;
     this.slowMo(1000, 0.3);
     const ray = this.add.image(x, y + 4, 'fx_ray').setOrigin(0.5, 1).setBlendMode(Phaser.BlendModes.ADD)
       .setTint(side === 0 ? 0xff6040 : 0xffd890).setScale(0.6, 0.35).setAlpha(0).setDepth(DEPTH_FX - 1);
@@ -1123,7 +1123,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.run.campaign && oc) {
       const lines: string[] = [];
       if (win) {
-        if (oc.campaignWon) lines.push(`${RIVALS[this.run.campaign.rival].name} ist gefallen. Der Feldzug ist gewonnen!`);
+        if (oc.campaignWon) lines.push(`${this.run.campaign.rival.name} ist gefallen. Der Feldzug ist gewonnen!`);
         else if (oc.regionDone) lines.push(`${oc.rivalFled ? 'Der Rivale flieht in die nächste Region.' : 'Die Festung ist gefallen.'} Rast: dein Heer ist aufgefüllt.`);
         else lines.push(`${r.survivors[0]} deiner Krieger stehen noch.`);
         lines.push(`Beute: +${oc.gold} Gold · Ruhm +${oc.fame}${oc.lostSquads ? ` · ${oc.lostSquads} Trupp${oc.lostSquads > 1 ? 's' : ''} vernichtet` : ''}`);

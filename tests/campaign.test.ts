@@ -57,7 +57,7 @@ describe('Kampagne', () => {
   });
 
   it('Ein Lauf: Schlacht schlagen, Verluste bleiben, Gold und Ruhm kommen', () => {
-    const run = newCampaign('anselm', 'murgash');
+    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] });
     expect(run.squads.length).toBe(1);
     expect(run.squads[0].leader).toBe(true);
     const [s, i] = reachable(run.campaign!)[0];
@@ -118,17 +118,17 @@ describe('Kampagne', () => {
     expect(simulate({ seed: 4, sides, condition: 'regen' }).checksum).toBe(rain.checksum);
   });
 
-  it('Ork-Kampagne: Ork-Anführer, Menschen als Rivalen, Bossschlacht mit Rivalenbanner', () => {
-    const run = newCampaign('vrakka', 'ulrich', 42);
+  it('Ork-Kampagne: Ork-Held, zufälliger Menschen-Rivale, Bossschlacht mit Rivalenbanner', () => {
+    const run = newCampaign('orks', { name: 'Test', arch: 'pikeniere', bonuses: ['tempo', 'leben'] }, 42);
     expect(run.faction).toBe('orks');
     expect(run.enemyFaction).toBe('menschen');
     const c = run.campaign!;
-    expect(c.map[0][6][0].cond).toBe('frost');
+    expect(c.map[0][6][0].cond).toBe(c.rival.weather);
     c.target = [6, 0];
     c.battleNo = 5; // wie bei einem echten Lauf, sonst reicht das Gold nicht für Verstärkung
     const w = campaignWave(run);
     const rival = w.squads.find((q) => q.id === 999)!;
-    expect(rival.banner).toBe('ansturmstandarte');
+    expect(rival.banner).toBe(c.rival.banner);
     expect(w.squads.some((q) => q.arrive)).toBe(true);
   });
 });

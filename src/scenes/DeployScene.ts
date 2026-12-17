@@ -664,7 +664,7 @@ export class DeployScene extends Phaser.Scene {
     stats = add(text(this, px + M, y, '', 13, COLOR.text, { wordWrap: { width: IW }, lineSpacing: -2 }).setDepth(D + 1));
     // Ausführliches Profil (Reiter „Profil“ bzw. beim Feind)
     const detail = (yy: number): number => {
-      const mods: StatMods = enemy ? sel.enemy! : this.run.campaign ? commanderBonus(this.run.campaign.leader, l) : {};
+      const mods: StatMods = enemy ? sel.enemy! : this.run.campaign ? commanderBonus(this.run.campaign.leader) : {};
       const extra: DetailLine[] = [];
       if (csq?.leader) extra.push({ t: `Anführer: +${BAL.leaderHp} % Leben (Garde). Fällt er, ist die Schlacht verloren.`, color: '#9fd27a' });
       if (sel.enemy?.leader) extra.push({ t: sel.enemy.leader === 'flee' ? 'Rivale: flieht bei halbem Leben' : 'Rivale: fällt er, ist die Schlacht gewonnen', color: '#e0a090' });

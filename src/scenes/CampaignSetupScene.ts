@@ -1,29 +1,38 @@
-// Kampagne: Anführer und Rivalen wählen.
+// Kampagne: eigenen Helden zusammenstellen. Der Rivale wird zufällig erzeugt und zeigt sich erst im Feldzug.
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
 import { ensureMenuBackdrop } from '../gfx/menuArt';
-import { ensureMedallion, ensureMedallionBg, ensureParchment, ensureSeal } from '../gfx/sceneArt';
+import { ensureMedallion, ensureMedallionBg, ensureParchment } from '../gfx/sceneArt';
 import { helpButton } from '../gfx/help';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, soundButton, text, title } from '../gfx/ui';
+import { button, COLOR, fadeTo, FONT_TITLE, soundButton, text, title, type Button } from '../gfx/ui';
 import { ensureUnitTexture } from '../gfx/unitArt';
-import { archetypeById, commandersOf, newCampaign, type CommanderDef } from '../game/campaign';
-import { clearRun, saveRun, setMode, type CommanderId } from '../game/run';
-import { CONDITIONS, BANNERS } from '../sim/effects';
-import { otherFaction, type Faction } from '../sim/units';
+import {
+  archetypeById, HERO_ARCHS, HERO_BONUS_SLOTS, HERO_BONUSES, heroName, newCampaign, unlockedBonuses,
+} from '../game/campaign';
+import { clearRun, loadProfile, saveProfile, saveRun, setMode, type HeroDef } from '../game/run';
+import { FACTION_NAMES, otherFaction, type Faction } from '../sim/units';
+
+const INK = '#2a1a0e';
 
 export class CampaignSetupScene extends Phaser.Scene {
-  private leader: CommanderId = 'anselm';
-  private rival: CommanderId = 'murgash';
   private faction: Faction = 'menschen';
+  private hero!: HeroDef;
 
   constructor() { super('CampaignSetup'); }
 
   init(data: { faction?: Faction }) {
     this.faction = data?.faction ?? 'menschen';
-    this.leader = commandersOf(this.faction)[0].id;
-    this.rival = commandersOf(otherFaction(this.faction))[0].id;
+    const open = new Set(unlockedBonuses(this.faction));
+    const last = loadProfile().lastHero?.[this.faction];
+    const bonuses = (last?.bonuses ?? []).filter((b) => open.has(b));
+    for (const b of ['ruestung', 'schaden', 'leben']) if (bonuses.length < HERO_BONUS_SLOTS && !bonuses.includes(b)) bonuses.push(b);
+    this.hero = {
+      name: last?.name ?? heroName(this.faction, Math.floor(Math.random() * 1e9)),
+      arch: last && HERO_ARCHS.includes(last.arch) ? last.arch : HERO_ARCHS[0],
+      bonuses,
+    };
   }
 
   create() {
@@ -44,66 +53,107 @@ export class CampaignSetupScene extends Phaser.Scene {
       ? 'Die Orks brechen über die Grenzmark herein. Wirf sie zurück und trage den Krieg in die Aschberge.'
       : 'Die Clans sammeln sich in den Aschbergen. Brich durch das Schwarzmoor und brenne die Grenzmark nieder.', 17, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
 
-    const CW = 380;
-    const CH = 206;
-    const xs = [W / 2 - CW * 1.5 - 20, W / 2 - CW / 2, W / 2 + CW / 2 + 20];
-    const INK = '#2a1a0e';
-    const parch = ensureParchment(this, CW, CH, 3);
-    const row = (label: string, y: number, defs: CommanderDef[], faction: Faction, get: () => string, set: (id: string) => void) => {
-      title(this, xs[0], y - 30, label, 20, COLOR.text);
-      const enemy = faction === foe;
-      const frames: Phaser.GameObjects.Graphics[] = [];
-      const papers: Phaser.GameObjects.Image[] = [];
-      const seals: Phaser.GameObjects.Image[] = [];
-      const redraw = () => defs.forEach((d, i) => {
-        const g = frames[i];
-        const on = d.id === get();
-        g.clear();
-        if (on) g.lineStyle(3, enemy ? 0xd0483a : COLOR.goldHex, 1).strokeRoundedRect(xs[i] - 4, y - 4, CW + 8, CH + 8, 6);
-        papers[i].setTint(on ? 0xffffff : 0xa89880);
-        seals[i].setVisible(on);
-        if (on) { seals[i].setScale(1.6).setAlpha(0); this.tweens.add({ targets: seals[i], scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' }); }
-      });
-      defs.forEach((d, i) => {
-        const x = xs[i];
-        papers.push(this.add.image(x, y, parch).setOrigin(0).setDepth(DEPTH_UI));
-        frames.push(this.add.graphics().setDepth(DEPTH_UI + 1));
-        const a = archetypeById(d.arch)!;
-        // großes Bildnis im Medaillon
-        const mx = x + 64;
-        const my = y + 64;
-        this.add.image(mx, my, ensureMedallionBg(this, enemy)).setDepth(DEPTH_UI + 1.5);
-        const img = this.add.image(mx, y + 150, ensureUnitTexture(this, faction, a.unit)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2)
-          .setScale(a.unit.base === 'fuss' ? 1.9 : 1.45).setFlipX(enemy);
-        const mask = this.make.graphics({}, false).fillCircle(mx, my, 37);
-        img.setMask(mask.createGeometryMask());
-        this.add.image(mx, my, ensureMedallion(this, enemy)).setDepth(DEPTH_UI + 2.5);
-        const nameCol = enemy ? '#7a1a10' : '#4a2a0a';
-        text(this, x + 122, y + 12, d.name, d.name.length > 22 ? 15 : 17, nameCol, { fontFamily: FONT_TITLE, fontStyle: '700', wordWrap: { width: CW - 136 } });
-        text(this, x + 122, y + 54, `${d.style} · Trupp: ${a.name[faction]}`, 13, '#5a4028', { wordWrap: { width: CW - 136 } });
-        text(this, x + 122, y + 74, d.desc, 13, INK, { wordWrap: { width: CW - 136 }, fontStyle: 'italic' });
-        d.bonuses.forEach((b, k) => text(this, x + 18, y + 128 + k * 19, `• ${b.text}`, 15, '#2e5a14'));
-        if (enemy) text(this, x + 18, y + CH - 24, `Bossschlacht: ${CONDITIONS[d.weather].name}, ${BANNERS[d.banner].name}`, 13, '#5a4028', { fontStyle: 'italic' });
-        seals.push(this.add.image(x + CW - 30, y + CH - 30, ensureSeal(this, enemy ? 0x8a1a12 : 0x9a2018)).setDepth(DEPTH_UI + 3).setVisible(false));
-        const zone = this.add.zone(x, y, CW, CH).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
-        zone.on('pointerup', () => {
-          set(d.id);
-          redraw();
-          sfx.play('click');
-        });
-      });
-      redraw();
-    };
-    row('Dein Anführer', 128, commandersOf(own), own, () => this.leader, (id) => { this.leader = id as CommanderId; });
-    row('Dein Rivale', 384, commandersOf(foe), foe, () => this.rival, (id) => { this.rival = id as CommanderId; });
-    text(this, W / 2, 606, 'Der Anführer kämpft in jeder Schlacht mit und darf nicht fallen. Der Rivale stellt sich dir am Ende jeder Region.', 15, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    const Y = 100;
+    const CH = 486;
+    // ---- Eigener Held ----
+    const HX = 50;
+    const HW = 730;
+    this.add.image(HX, Y, ensureParchment(this, HW, CH, 5)).setOrigin(0).setDepth(DEPTH_UI);
+    const portrait = this.medallion(HX + 70, Y + 72, own, false);
+    const nameT = text(this, HX + 150, Y + 22, '', 24, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    text(this, HX + 150, Y + 58, 'Dein Held kämpft in jeder Schlacht mit und darf nicht fallen.', 14, INK, { fontStyle: 'italic' }).setDepth(DEPTH_UI + 3);
+    button(this, HX + 150 + 80, Y + 100, 160, 32, 'Anderer Name', () => {
+      this.hero.name = heroName(own, Math.floor(Math.random() * 1e9), this.hero.name);
+      sfx.play('click');
+      refresh();
+    }, { size: 14, font: 'body' }).container.setDepth(DEPTH_UI + 4);
 
-    button(this, W / 2 - 170, H - 56, 220, 50, 'Zurück', () => fadeTo(this, 'Menu'), { size: 18 });
-    button(this, W / 2 + 130, H - 56, 300, 50, 'Feldzug beginnen', () => {
+    text(this, HX + 24, Y + 150, 'Truppart (Nahkampf zu Fuß)', 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    const archBtns: [string, Button][] = HERO_ARCHS.map((id, i) => {
+      const a = archetypeById(id)!;
+      const b = button(this, HX + 24 + 112 + i * 232, Y + 194, 224, 36, a.name[own], () => {
+        this.hero.arch = id;
+        sfx.play('click');
+        refresh();
+      }, { size: 15 });
+      b.container.setDepth(DEPTH_UI + 4);
+      return [id, b];
+    });
+    const archDesc = text(this, HX + 24, Y + 218, '', 14, INK, { wordWrap: { width: HW - 48 } }).setDepth(DEPTH_UI + 3);
+
+    const fame = loadProfile().fame?.[own] ?? 0;
+    text(this, HX + 24, Y + 256, `Boni (${HERO_BONUS_SLOTS} wählen, gelten für alle Trupps)`, 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    const open = new Set(unlockedBonuses(own));
+    const bonusBtns: [string, Button][] = HERO_BONUSES.map((b, i) => {
+      const unlocked = open.has(b.id);
+      const label = unlocked ? b.text.replace('Alle Trupps ', '') : `${b.text.replace('Alle Trupps ', '')}\n🔒 ${b.fame} Ruhm`;
+      const btn = button(this, HX + 24 + 112 + (i % 3) * 232, Y + 304 + Math.floor(i / 3) * 52, 224, 46, label, () => {
+        const k = this.hero.bonuses.indexOf(b.id);
+        if (k >= 0) this.hero.bonuses.splice(k, 1);
+        else {
+          if (this.hero.bonuses.length >= HERO_BONUS_SLOTS) this.hero.bonuses.shift();
+          this.hero.bonuses.push(b.id);
+        }
+        sfx.play('click');
+        refresh();
+      }, { size: 13, font: 'body' });
+      btn.setEnabled(unlocked);
+      btn.container.setDepth(DEPTH_UI + 4);
+      return [b.id, btn];
+    });
+    text(this, HX + 24, Y + CH - 34, `Gesperrte Boni schaltest du in der Ruhmeshalle frei (Hauptmenü). Ruhm der ${FACTION_NAMES[own]}: ${fame}`, 14, INK, { fontStyle: 'italic' }).setDepth(DEPTH_UI + 3);
+
+    // ---- Rivale: unbekannt ----
+    const RX = 810;
+    const RW = 420;
+    this.add.image(RX, Y, ensureParchment(this, RW, CH, 6)).setOrigin(0).setDepth(DEPTH_UI);
+    const shade = this.medallion(RX + 70, Y + 72, foe, true);
+    shade.setTexture(ensureUnitTexture(this, foe, archetypeById(HERO_ARCHS[1])!.unit)).setTint(0x000000).setAlpha(0.85);
+    title(this, RX + 70, Y + 72, '?', 46, '#e0c27a').setOrigin(0.5).setDepth(DEPTH_UI + 4);
+    text(this, RX + 150, Y + 22, 'Dein Rivale', 24, '#7a1a10', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    text(this, RX + 150, Y + 58, `Ein unbekannter Heerführer der ${FACTION_NAMES[foe]}.`, 14, INK, { fontStyle: 'italic', wordWrap: { width: RW - 170 } }).setDepth(DEPTH_UI + 3);
+    text(this, RX + 24, Y + 160, [
+      'Er wartet am Ende jeder Region in seiner Festung.',
+      '',
+      'Sein Trupp, seine zwei Boni, sein Banner und das Wetter seiner Festungen werden zufällig bestimmt.',
+      '',
+      'Jede gewonnene Schlacht verrät dir eine Angabe über ihn. Vor seiner Festung weißt du alles.',
+      '',
+      'Seine Boni gelten nur in seinen Festungen.',
+    ].join('\n'), 16, INK, { wordWrap: { width: RW - 48 } }).setDepth(DEPTH_UI + 3);
+
+    const start = button(this, W / 2 + 130, H - 56, 300, 50, 'Feldzug beginnen', () => {
+      if (this.hero.bonuses.length < HERO_BONUS_SLOTS) return;
+      const p = loadProfile();
+      p.lastHero = { ...(p.lastHero ?? {}), [own]: { ...this.hero, bonuses: [...this.hero.bonuses] } };
+      saveProfile(p);
       setMode('kampagne');
       clearRun();
-      saveRun(newCampaign(this.leader, this.rival));
+      saveRun(newCampaign(own, this.hero));
       fadeTo(this, 'Map');
     }, { primary: true, size: 20 });
+    button(this, W / 2 - 170, H - 56, 220, 50, 'Zurück', () => fadeTo(this, 'Menu'), { size: 18 });
+
+    const refresh = () => {
+      nameT.setText(this.hero.name);
+      const a = archetypeById(this.hero.arch)!;
+      portrait.setTexture(ensureUnitTexture(this, own, a.unit));
+      archDesc.setText(`${a.desc} Stark gegen ${a.strong}.`);
+      for (const [id, b] of archBtns) b.setActive(id === this.hero.arch);
+      for (const [id, b] of bonusBtns) b.setActive(this.hero.bonuses.includes(id));
+      start.setEnabled(this.hero.bonuses.length === HERO_BONUS_SLOTS);
+    };
+    refresh();
+  }
+
+  /** Medaillon mit Bildnis; gibt das Bild zurück, damit es wechseln kann. */
+  private medallion(mx: number, my: number, f: Faction, enemy: boolean): Phaser.GameObjects.Image {
+    this.add.image(mx, my, ensureMedallionBg(this, enemy)).setDepth(DEPTH_UI + 1.5);
+    const img = this.add.image(mx, my + 86, ensureUnitTexture(this, f, archetypeById(HERO_ARCHS[0])!.unit))
+      .setOrigin(0.5, 1).setDepth(DEPTH_UI + 2).setScale(1.9).setFlipX(enemy);
+    const mask = this.make.graphics({}, false).fillCircle(mx, my, 37);
+    img.setMask(mask.createGeometryMask());
+    this.add.image(mx, my, ensureMedallion(this, enemy)).setDepth(DEPTH_UI + 2.5);
+    return img;
   }
 }

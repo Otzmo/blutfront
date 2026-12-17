@@ -199,7 +199,7 @@ export class MenuScene extends Phaser.Scene {
 
     // ---- Kampagne ----
     const camp = peekRun('kampagne');
-    text(this, RX, 490, 'Anführer gegen Rivale, drei Regionen, Verluste bleiben', M ? 17 : 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5);
+    text(this, RX, 490, 'Eigener Held gegen unbekannten Rivalen, Verluste bleiben', M ? 17 : 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5);
     let confirmCamp = false;
     const campNew = button(this, RX - 80, 540, 220, 50, 'Neue Kampagne', () => {
       if (camp && !confirmCamp) { confirmCamp = true; campNew.setLabel('Verwerfen?'); return; }

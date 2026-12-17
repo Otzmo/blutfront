@@ -1,4 +1,4 @@
-// Ruhmeshalle: Banner mit Ruhm freischalten (je Fraktion).
+// Ruhmeshalle: Banner und Heldenboni mit Ruhm freischalten (je Fraktion).
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
@@ -6,13 +6,14 @@ import { ensureHallBackdrop, ensureHallBanner } from '../gfx/sceneArt';
 import { H, W } from '../gfx/iso';
 import { MOBILE } from '../gfx/mobile';
 import { button, COLOR, fadeTo, panel, soundButton, text, title } from '../gfx/ui';
-import { unlockBanner } from '../game/campaign';
+import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../game/campaign';
 import { loadProfile } from '../game/run';
 import { BANNER_IDS, BANNERS } from '../sim/effects';
 import { FACTION_NAMES, type Faction } from '../sim/units';
 
 export class FameScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
+  private tab: 'banner' | 'boni' = 'banner';
   constructor() { super('Fame'); }
 
   init(data: { faction?: Faction }) { this.faction = data?.faction ?? 'menschen'; }
@@ -49,22 +50,51 @@ export class FameScene extends Phaser.Scene {
     const fame = p.fame?.[f] ?? 0;
     const have = new Set(p.banners?.[f] ?? []);
     add(title(this, W / 2, 34, `Ruhmeshalle der ${FACTION_NAMES[f]}`, 32, COLOR.gold).setOrigin(0.5));
-    add(text(this, W / 2, 68, `Ruhm: ${fame} · Freigeschaltete Banner kann man in der Kampagne erbeuten (schwere Schlachten und Bosse).`, MOBILE ? 18 : 16, COLOR.text).setOrigin(0.5));
+    add(text(this, W / 2, 68, this.tab === 'banner'
+      ? `Ruhm: ${fame} · Freigeschaltete Banner kann man in der Kampagne erbeuten (schwere Schlachten und Bosse).`
+      : `Ruhm: ${fame} · Freigeschaltete Boni kann dein Held zu Beginn der Kampagne wählen (zwei je Held).`, MOBILE ? 18 : 16, COLOR.text).setOrigin(0.5));
+    (['banner', 'boni'] as const).forEach((tb, i) => {
+      const b = button(this, W / 2 + (i - 0.5) * 226, 106, 214, MOBILE ? 40 : 34, tb === 'banner' ? 'Banner' : 'Heldenboni', () => {
+        if (this.tab === tb) return;
+        this.tab = tb;
+        sfx.play('click');
+        this.draw();
+      }, { size: 16 });
+      b.setActive(this.tab === tb);
+      add(b.container);
+    });
     const cols = 2;
     const CW = 600;
-    const CH = MOBILE ? 72 : 70;
+    const CH = MOBILE ? 66 : 62;
     const x0 = W / 2 - CW - 10;
-    const y0 = 96;
-    BANNER_IDS.forEach((id, k) => {
+    const y0 = 132;
+    if (this.tab === 'boni') {
+      const haveB = new Set(p.heroBonuses?.[f] ?? []);
+      HERO_BONUSES.forEach((b, k) => {
+        const x = x0 + (k % cols) * (CW + 20);
+        const y = y0 + Math.floor(k / cols) * (CH + 6);
+        const own = b.fame === 0 || haveB.has(b.id);
+        add(panel(this, x, y, CW, CH, own ? 0.8 : 0.66));
+        add(title(this, x + 20, y + CH / 2, b.text, 18, own ? COLOR.gold : COLOR.text).setOrigin(0, 0.5));
+        if (own) add(text(this, x + CW - 20, y + CH / 2, b.fame === 0 ? 'von Anfang an frei' : 'freigeschaltet', 16, '#9fd27a', { fontStyle: 'italic' }).setOrigin(1, 0.5));
+        else {
+          const btn = button(this, x + CW - 86, y + CH / 2, 150, MOBILE ? 52 : 40, `${b.fame} Ruhm`, () => {
+            if (unlockHeroBonus(f, b.id)) { sfx.play('pick'); this.draw(); }
+          }, { size: 16, primary: fame >= b.fame });
+          btn.setEnabled(fame >= b.fame);
+          add(btn.container);
+        }
+      });
+    } else BANNER_IDS.forEach((id, k) => {
       const b = BANNERS[id];
       const x = x0 + (k % cols) * (CW + 20);
       const y = y0 + Math.floor(k / cols) * (CH + 6);
       const own = have.has(id);
       add(panel(this, x, y, CW, CH, own ? 0.8 : 0.66));
-      const ban = add(this.add.image(x + 8, y + 2, ensureHallBanner(this, id, b.color, !own)).setOrigin(0).setScale(0.78).setDepth(DEPTH_UI + 2));
+      const ban = add(this.add.image(x + 8, y + 2, ensureHallBanner(this, id, b.color, !own)).setOrigin(0).setScale(0.78 * CH / 70).setDepth(DEPTH_UI + 2));
       if (own) this.tweens.add({ targets: ban, angle: 1.5, duration: 1800 + k * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      add(title(this, x + 70, y + 8, b.name, 17, own ? COLOR.gold : COLOR.text));
-      add(text(this, x + 70, y + 32, b.text, 14, COLOR.dim, { wordWrap: { width: CW - 250 } }));
+      add(title(this, x + 70, y + 6, b.name, 17, own ? COLOR.gold : COLOR.text));
+      add(text(this, x + 70, y + 29, b.text, 14, COLOR.dim, { wordWrap: { width: CW - 250 }, lineSpacing: -3 }));
       if (own) add(text(this, x + CW - 20, y + CH / 2, 'freigeschaltet', 16, '#9fd27a', { fontStyle: 'italic' }).setOrigin(1, 0.5));
       else {
         const btn = button(this, x + CW - 86, y + CH / 2, 150, MOBILE ? 52 : 40, `${b.fame} Ruhm`, () => {

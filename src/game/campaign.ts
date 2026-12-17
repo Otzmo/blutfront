@@ -1,14 +1,14 @@
 // Kampagne: Weltkarte mit drei Regionen, Anführer und Rivale, bleibende Verluste, Veteranen.
 // Konzept: docs/kampagne-konzept.md
 import { hashInts, randomSeed, Rng } from '../sim/rng';
-import { BANNER_IDS, BANNERS, CONDITION_IDS, type BannerId, type ConditionId } from '../sim/effects';
+import { BANNER_IDS, BANNERS, CONDITION_IDS, CONDITIONS, type BannerId, type ConditionId } from '../sim/effects';
 import { addPalisade, addRiver, T_FOREST, T_HILL, T_RUINS, T_SWAMP, type TerrainId } from '../sim/terrain';
 import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from '../sim/types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from '../sim/units';
 import { archetypeCost, archetypeOf, ARCHETYPES, type ArchetypeDef } from './archetypes';
 import {
   loadProfile, placements, saveProfile, squadValue, strengthPermille,
-  type CampaignState, type CommanderId, type MapNode, type NodeType, type RunState, type Squad,
+  type CampaignState, type HeroDef, type MapNode, type RivalDef, type NodeType, type RunState, type Squad,
 } from './run';
 import { generateWave, type Wave } from './waves';
 
@@ -49,92 +49,90 @@ export const RANK_NAMES = ['Rekrut', 'Veteran', 'Elite'];
 const RANK_XP = [0, 2, 5];
 
 // ---------- Anführer und Rivalen ----------
+/** Ein Heldenbonus: gilt für alle eigenen Trupps. Freigeschaltet mit Ruhm (0 = von Anfang an frei). */
 export interface Bonus {
-  /** Archetyp, für den der Bonus gilt; '*' = alle Trupps. */
-  arch: string;
+  id: string;
   text: string;
+  fame: number;
   armorAdd?: number;
   dmgPct?: number;
   hpPct?: number;
   speedPct?: number;
-  chargePct?: number;
-  splashPct?: number;
   cdPct?: number;
-  rangeAdd?: number;
   /** Preisnachlass in Prozent. */
   pricePct?: number;
 }
 
-export interface CommanderDef {
-  id: CommanderId;
-  faction: Faction;
-  name: string;
-  /** Archetyp seines Trupps auf dem Feld. */
-  arch: string;
-  style: string;
-  desc: string;
-  bonuses: Bonus[];
-  /** Bedingung in seiner Bossschlacht. */
-  weather: ConditionId;
-  /** Banner, das er in der Bossschlacht trägt. */
-  banner: BannerId;
+/** Vorrat der Heldenboni (eigener Held und Rivale ziehen daraus). */
+export const HERO_BONUSES: Bonus[] = [
+  { id: 'ruestung', text: 'Alle Trupps +1 Rüstung', fame: 0, armorAdd: 1 },
+  { id: 'leben', text: 'Alle Trupps +15 % Leben', fame: 0, hpPct: 15 },
+  { id: 'schaden', text: 'Alle Trupps +15 % Schaden', fame: 0, dmgPct: 15 },
+  { id: 'tempo', text: 'Alle Trupps +15 % Tempo', fame: 6, speedPct: 15 },
+  { id: 'eifer', text: 'Alle Trupps greifen 15 % schneller an', fame: 8, cdPct: 15 },
+  { id: 'sold', text: 'Alle Trupps kosten 15 % weniger', fame: 8, pricePct: 15 },
+  { id: 'zaeh', text: 'Alle Trupps +25 % Leben', fame: 10, hpPct: 25 },
+  { id: 'wut', text: 'Alle Trupps +20 % Schaden', fame: 10, dmgPct: 20 },
+  { id: 'panzer', text: 'Alle Trupps +2 Rüstung', fame: 12, armorAdd: 2 },
+];
+export const BONUS_BY_ID = new Map(HERO_BONUSES.map((b) => [b.id, b]));
+/** Höchstzahl der Boni eines Helden. */
+export const HERO_BONUS_SLOTS = 2;
+/** Trupparten, die ein Held führen kann: nur Nahkämpfer zu Fuß. */
+export const HERO_ARCHS = ['schildwall', 'schlaechter', 'pikeniere'];
+
+const HERO_NAMES: Record<Faction, string[]> = {
+  menschen: [
+    'Bruder Anselm', 'Markgraf Ulrich', 'Hauptfrau Mechthild', 'Ritter Konrad', 'Gräfin Adelheid', 'Hauptmann Gerold',
+    'Vogt Eberhard', 'Schwester Irmgard', 'Bannerherr Wolfram', 'Freiherr Dietmar', 'Hauptfrau Kunigunde', 'Ritter Rupprecht',
+  ],
+  orks: [
+    'Murgash Schädelsammler', 'Vrakka Wolfsmutter', 'Dhurok Steinrufer', 'Gorzak Eisenzahn', 'Skarra Blutauge', 'Uthrak der Graue',
+    'Brogha Knochenbrecher', 'Nazgra Aschfaust', 'Krull Spaltschädel', 'Yrga Rabenkralle', 'Thokk der Lange', 'Grishna Feuermaul',
+  ],
+};
+/** Zufälliger Heldenname (für Held und Rivale). */
+export function heroName(f: Faction, seed: number, avoid?: string): string {
+  const list = HERO_NAMES[f].filter((n) => n !== avoid);
+  return list[new Rng(seed).int(list.length)];
 }
 
-export const COMMANDERS: Record<CommanderId, CommanderDef> = {
-  anselm: {
-    id: 'anselm', faction: 'menschen', name: 'Bruder Anselm, Feldprediger', arch: 'schildwall', style: 'Fußvolk',
-    desc: 'Ein Mönch in Kettenhemd, der Gebete und Befehle gleich laut brüllt.', weather: 'schlamm', banner: 'eiserne_linie',
-    bonuses: [
-      { arch: '*', text: 'Alle Trupps +1 Rüstung', armorAdd: 1 },
-      { arch: '*', text: 'Alle Trupps +20 % Schaden', dmgPct: 20 },
-    ],
-  },
-  ulrich: {
-    id: 'ulrich', faction: 'menschen', name: 'Markgraf Ulrich Eisenhand', arch: 'schlaechter', style: 'Sturmtrupp',
-    desc: 'Alter Grenzgraf mit zwei Äxten, der als Erster in die feindliche Linie bricht.', weather: 'frost', banner: 'ansturmstandarte',
-    bonuses: [
-      { arch: '*', text: 'Alle Trupps +15 % Leben', hpPct: 15 },
-      { arch: '*', text: 'Alle Trupps +15 % Schaden', dmgPct: 15 },
-    ],
-  },
-  mechthild: {
-    id: 'mechthild', faction: 'menschen', name: 'Hauptfrau Mechthild vom Grauen Turm', arch: 'pikeniere', style: 'Speerwache',
-    desc: 'Führt die Turmwache mit Speer und Schild; an ihrer Linie zerbricht jeder Reiterangriff.', weather: 'glutsommer', banner: 'falkenauge',
-    bonuses: [
-      { arch: '*', text: 'Alle Trupps +1 Rüstung', armorAdd: 1 },
-      { arch: '*', text: 'Alle Trupps greifen 15 % schneller an', cdPct: 15 },
-    ],
-  },
-  murgash: {
-    id: 'murgash', faction: 'orks', name: 'Murgash der Schädelsammler', arch: 'schlaechter', style: 'Horde',
-    desc: 'Trägt die Schädel besiegter Hauptleute am Gürtel. Kommt mit vielen, billigen Kriegern.', weather: 'nebel', banner: 'blutbanner',
-    bonuses: [
-      { arch: '*', text: 'Alle Trupps +15 % Schaden', dmgPct: 15 },
-      { arch: '*', text: 'Alle Trupps kosten 15 % weniger', pricePct: 15 },
-    ],
-  },
-  vrakka: {
-    id: 'vrakka', faction: 'orks', name: 'Vrakka Wolfsmutter', arch: 'pikeniere', style: 'Spießrudel',
-    desc: 'Ihre Spieße stehen dicht wie Wolfszähne; jeder Reiter beißt sich daran fest.', weather: 'frost', banner: 'sturmbanner',
-    bonuses: [
-      { arch: '*', text: 'Alle Trupps +15 % Tempo und +15 % Leben', speedPct: 15, hpPct: 15 },
-      { arch: '*', text: 'Alle Trupps +10 % Schaden', dmgPct: 10 },
-    ],
-  },
-  dhurok: {
-    id: 'dhurok', faction: 'orks', name: 'Dhurok Steinrufer', arch: 'schildwall', style: 'Bollwerk',
-    desc: 'Ein Fels von einem Ork; hinter seinen Eisenhäuten zerbricht jeder Ansturm.', weather: 'glutsommer', banner: 'wolkenschild',
-    bonuses: [
-      { arch: '*', text: 'Alle Trupps +1 Rüstung', armorAdd: 1 },
-      { arch: '*', text: 'Alle Trupps +25 % Leben', hpPct: 25 },
-    ],
-  },
-};
-/** Anführer und Rivalen sind dieselben Figuren: wer nicht spielt, ist Rivale. */
-export const LEADERS = COMMANDERS;
-export const RIVALS = COMMANDERS;
-export function commandersOf(f: Faction): CommanderDef[] {
-  return Object.values(COMMANDERS).filter((c) => c.faction === f);
+/** Zufälliger Rivale: Truppart, zwei Boni, Banner und Wetter seiner Festungen. */
+export function randomRival(f: Faction, seed: number): RivalDef {
+  const rng = new Rng(hashInts(seed, 0x51a1));
+  const pool = HERO_BONUSES.map((b) => b.id);
+  const bonuses: string[] = [];
+  while (bonuses.length < HERO_BONUS_SLOTS) bonuses.push(pool.splice(rng.int(pool.length), 1)[0]);
+  return {
+    name: HERO_NAMES[f][rng.int(HERO_NAMES[f].length)],
+    arch: HERO_ARCHS[rng.int(HERO_ARCHS.length)],
+    bonuses,
+    banner: BANNER_IDS[rng.int(BANNER_IDS.length)],
+    weather: CONDITION_IDS[rng.int(CONDITION_IDS.length)],
+  };
+}
+
+/** Was man über den Rivalen weiß: Reihenfolge Wetter, Banner, Bonus 1, Bonus 2. Vor der Festung alles. */
+export const RIVAL_FACTS = 2 + HERO_BONUS_SLOTS;
+export function rivalKnown(c: CampaignState): number {
+  if (c.region > 0 || c.stage >= BOSS_STAGE - 1) return RIVAL_FACTS;
+  return Math.min(RIVAL_FACTS, c.rivalKnown ?? 0);
+}
+/** Bekannte Angaben über den Rivalen als Zeilen; Unbekanntes als „?“. */
+export function rivalLines(c: CampaignState): string[] {
+  const r = c.rival;
+  const k = rivalKnown(c);
+  const out = [
+    k > 0 ? `Wetter seiner Festung: ${CONDITIONS[r.weather].name}` : 'Wetter seiner Festung: ?',
+    k > 1 ? `Banner: ${BANNERS[r.banner].name} (${BANNERS[r.banner].text})` : 'Banner: ?',
+  ];
+  r.bonuses.forEach((id, i) => out.push(k > 2 + i ? `Bonus: ${BONUS_BY_ID.get(id)!.text}` : 'Bonus: ?'));
+  return out;
+}
+
+/** Heldenboni als Liste. */
+export function heroBonuses(ids: string[]): Bonus[] {
+  return ids.map((id) => BONUS_BY_ID.get(id)).filter((b): b is Bonus => !!b);
 }
 
 // ---------- Regionen ----------
@@ -244,20 +242,21 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
   return [...stages, [boss]];
 }
 
-export function newCampaign(leader: CommanderId, rival: CommanderId, seed = randomSeed()): RunState {
-  const faction = COMMANDERS[leader].faction;
+export function newCampaign(faction: Faction, hero: HeroDef, seed = randomSeed()): RunState {
+  const leader: HeroDef = { name: hero.name, arch: hero.arch, bonuses: hero.bonuses.slice(0, HERO_BONUS_SLOTS) };
+  const rival = randomRival(otherFaction(faction), seed);
   const map = [0, 1, 2].map((r) => generateRegion(seed, r, faction));
-  for (const reg of map) reg[BOSS_STAGE][0].cond = COMMANDERS[rival].weather;
+  for (const reg of map) reg[BOSS_STAGE][0].cond = rival.weather;
   const c: CampaignState = {
-    leader, rival, map, region: 0, stage: -1, node: 0, path: [], battleNo: 0, fame: 0, banners: [],
+    leader, rival, rivalKnown: 0, map, region: 0, stage: -1, node: 0, path: [], battleNo: 0, fame: 0, banners: [],
   };
-  const cheap = COMMANDERS[leader].bonuses.find((b) => b.pricePct);
-  if (cheap) c.cheap = { arch: cheap.arch, pct: cheap.pricePct! };
+  const cheap = heroBonuses(leader.bonuses).find((b) => b.pricePct);
+  if (cheap) c.cheap = { arch: '*', pct: cheap.pricePct! };
   const run: RunState = {
     version: 2, faction, enemyFaction: otherFaction(faction), seed, wave: 1, gold: BAL.startGold,
     squads: [], nextId: 1, battles: 0, campaign: c,
   };
-  const a = archetypeById(LEADERS[leader].arch)!;
+  const a = archetypeById(leader.arch)!;
   // Der Anführer hält zu Beginn hinter seinem Heer (Befehl lässt sich im Feldlager ändern).
   const orders = { ...(a.orders ?? DEFAULT_ORDERS), move: 'halten' as const };
   run.squads.push({ id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null, leader: true, xp: RANK_XP[2], orders });
@@ -325,16 +324,11 @@ export function aliveFigures(sq: Squad): number {
 
 // ---------- Boni ----------
 type StatBonus = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'chargePct' | 'splashPct' | 'cdPct' | 'rangeAdd'>;
-const STAT_KEYS = ['armorAdd', 'dmgPct', 'hpPct', 'speedPct', 'chargePct', 'splashPct', 'cdPct', 'rangeAdd'] as const;
-/** Werte-Boni eines Befehlshabers für einen Trupp (ohne Preisnachlass). */
-export function commanderBonus(id: CommanderId, l: Loadout): StatBonus {
-  const a = archetypeOf(l);
+const STAT_KEYS = ['armorAdd', 'dmgPct', 'hpPct', 'speedPct', 'cdPct'] as const;
+/** Werte-Boni eines Helden (gelten für alle Trupps; ohne Preisnachlass). */
+export function commanderBonus(h: HeroDef): StatBonus {
   const out: StatBonus = {};
-  if (!a) return out;
-  for (const b of COMMANDERS[id].bonuses) {
-    if (b.arch !== '*' && b.arch !== a.id) continue;
-    for (const k of STAT_KEYS) if (b[k]) out[k] = (out[k] ?? 0) + b[k]!;
-  }
+  for (const b of heroBonuses(h.bonuses)) for (const k of STAT_KEYS) if (b[k]) out[k] = (out[k] ?? 0) + b[k]!;
   return out;
 }
 
@@ -349,8 +343,8 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
       ...p,
       ...(sq.hp ? { hp: sq.hp } : {}),
       ...(RANK_PCT[rank] ? { vet: RANK_PCT[rank] } : {}),
-      ...commanderBonus(c.leader, sq.unit),
-      ...(sq.leader ? { leader: 'hold' as const, hpPct: (commanderBonus(c.leader, sq.unit).hpPct ?? 0) + BAL.leaderHp } : {}),
+      ...commanderBonus(c.leader),
+      ...(sq.leader ? { leader: 'hold' as const, hpPct: (commanderBonus(c.leader).hpPct ?? 0) + BAL.leaderHp } : {}),
       ...(sq.banner ? { banner: sq.banner } : {}),
     };
   });
@@ -375,12 +369,13 @@ export function campaignWave(run: RunState): Wave {
   const [stage, node] = c.target ?? [0, 0];
   const nd = nodeAt(c, stage, node);
   const boss = nd.t === 'boss';
-  const rival = COMMANDERS[c.rival];
+  const rival = c.rival;
   const fav = new Set([rival.arch]);
+  const rivalOff = heroBonuses(rival.bonuses).find((b) => b.pricePct)?.pricePct ?? 0;
   const disc = (l: Loadout) => {
     const a = archetypeOf(l);
     const base = a ? archetypeCost(a) : loadoutCost(l);
-    const off = boss && a ? rival.bonuses.find((b) => b.arch === '*' || b.arch === a.id)?.pricePct ?? 0 : 0;
+    const off = boss && a ? rivalOff : 0;
     return Math.floor((base * (100 - off)) / 100);
   };
   const region = regionsOf(run)[c.region];
@@ -412,7 +407,7 @@ export function campaignWave(run: RunState): Wave {
   if (nd.cond) w.condition = nd.cond;
   if (boss) {
     // Rivalen-Boni gelten nur in der Bossschlacht.
-    for (const q of w.squads) Object.assign(q, commanderBonus(c.rival, q.unit));
+    for (const q of w.squads) Object.assign(q, commanderBonus(c.rival));
     addRival(w, c, rivalArch);
   } else if (nd.t === 'schwer') {
     // Schwere Schlacht: der Feind trägt ein Banner im vordersten, mittleren Trupp.
@@ -426,7 +421,7 @@ export function campaignWave(run: RunState): Wave {
 
 /** Rivale mit einem Elite-Trupp vor sich hinten in der Mitte; er trägt sein Banner. Der Elite-Trupp hält die Stellung vor ihm. */
 function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
-  const rival = COMMANDERS[c.rival];
+  const rival = c.rival;
   const back = ENEMY_ROWS[0];
   const front = ENEMY_ROWS[1];
   const cx = Math.floor(GRID / 2);
@@ -441,7 +436,7 @@ function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
   };
   move(cx, back);
   move(cx, front);
-  const base = { unit: { ...a.unit }, vet: RANK_PCT[2], ...commanderBonus(c.rival, a.unit) };
+  const base = { unit: { ...a.unit }, vet: RANK_PCT[2], ...commanderBonus(c.rival) };
   w.squads.push({ ...base, cx, cy: back, id: RIVAL_ID, leader: c.region === 2 ? 'hold' : 'flee', banner: rival.banner, orders: { move: 'halten', wait: 10 } });
   w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, orders: { move: 'halten', wait: 10 } });
   w.name = rival.name;
@@ -552,6 +547,8 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
     }
   } else {
     out.gold = BAL.goldBattle;
+    // Jede gewonnene Schlacht verrät eine Angabe über den Rivalen.
+    c.rivalKnown = Math.min(RIVAL_FACTS, (c.rivalKnown ?? 0) + 1);
     if (nd.t === 'schwer') {
       const pool = bannerPool(run);
       if (pool.length) {
@@ -650,6 +647,26 @@ export function chooseBanner(run: RunState, id: BannerId) {
 }
 
 /** Ruhmeshalle: Banner mit Ruhm freischalten. */
+/** In der Ruhmeshalle freigeschaltete Heldenboni (die freien immer dabei). */
+export function unlockedBonuses(f: Faction): string[] {
+  const have = new Set(loadProfile().heroBonuses?.[f] ?? []);
+  return HERO_BONUSES.filter((b) => b.fame === 0 || have.has(b.id)).map((b) => b.id);
+}
+
+export function unlockHeroBonus(f: Faction, id: string): boolean {
+  const b = BONUS_BY_ID.get(id);
+  const p = loadProfile();
+  const fame = p.fame?.[f] ?? 0;
+  const have = p.heroBonuses?.[f] ?? [];
+  if (!b || b.fame === 0 || have.includes(id) || fame < b.fame) return false;
+  p.fame = { menschen: 0, orks: 0, ...(p.fame ?? {}) };
+  p.fame[f] -= b.fame;
+  p.heroBonuses = { menschen: [], orks: [], ...(p.heroBonuses ?? {}) };
+  p.heroBonuses[f] = [...have, id];
+  saveProfile(p);
+  return true;
+}
+
 export function unlockBanner(f: Faction, id: BannerId): boolean {
   const p = loadProfile();
   const fame = p.fame?.[f] ?? 0;

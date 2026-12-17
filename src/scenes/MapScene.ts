@@ -15,7 +15,7 @@ import { TERRAIN } from '../sim/terrain';
 import { archetypeOf } from '../game/archetypes';
 import {
   BOSS_STAGE, campaignWave, canPromote, enemyGold, enterNode, isBattle, missingPermille, NODE_INFO, nodeAt, promote,
-  rankOf, RANK_NAMES, reachable, regionsOf, RIVALS, bankFame, LEADERS, BOSS_RULES, BOSS_RULE_TEXT, BANNER_VALUE,
+  rankOf, RANK_NAMES, reachable, regionsOf, bankFame, rivalLines, heroBonuses, archetypeById, BOSS_RULES, BOSS_RULE_TEXT, BANNER_VALUE,
   chooseBanner, sellBanner, MAX_CARRIED, type RegionDef,
 } from '../game/campaign';
 import { BANNERS, CONDITIONS } from '../sim/effects';
@@ -25,6 +25,8 @@ import { clearRun, loadRun, saveRun, type RunState } from '../game/run';
 const styleOf = (R: RegionDef) => (R.name === 'Die Grenzmark' ? 0 : R.name === 'Das Schwarzmoor' ? 1 : 2);
 const STYLE_COLOR = [0x2c3a22, 0x1c2c2a, 0x3a2620];
 const MAP_TOP = 64;
+/** Flaggenfarbe des eigenen Helden. */
+const HERO_FLAG = 0xc8a040;
 const MAP_BOTTOM = 600;
 const MX = 30;
 const MW = W - 60;
@@ -41,8 +43,8 @@ interface Link { pts: Pt[]; walked: boolean; opt: boolean }
 /** Erzähltext zum Kapitelbeginn. */
 function story(run: RunState, r: number): string {
   const c = run.campaign!;
-  const L = LEADERS[c.leader].name.split(',')[0];
-  const R = RIVALS[c.rival].name.split(',')[0];
+  const L = c.leader.name;
+  const R = c.rival.name;
   const M = run.faction === 'menschen'
     ? [
       `Die Orks brennen die Dörfer der Grenzmark nieder. ${L} sammelt jeden, der ein Schwert halten kann, und zieht ihnen entgegen.`,
@@ -277,7 +279,7 @@ export class MapScene extends Phaser.Scene {
       if (!was && !fog) this.nodeLife(nd.t, p, sc, st);
       if (boss) {
         const fg = this.L(this.add.graphics());
-        const col = BANNERS[RIVALS[c.rival].banner].color;
+        const col = BANNERS[c.rival.banner].color;
         drawFlag(fg, p.x - 6, p.y - 62, col, 34, true);
         drawCrown(fg, p.x + 4, p.y - 104, 0xd0483a);
         this.L(this.label(p.x, p.y + 30, RR.boss, '#e0a090'));
@@ -446,14 +448,13 @@ export class MapScene extends Phaser.Scene {
 
   /** Spielfigur des eigenen Heeres: Anführer mit Banner auf einem Sockel. */
   private makeToken(x: number, y: number) {
-    const c = this.run.campaign!;
     const lead = this.run.squads.find((q) => q.leader) ?? this.run.squads[0];
     const box = this.L(this.add.container(x, y));
     const g = this.add.graphics();
     g.fillStyle(0x000000, 0.45).fillEllipse(3, 3, 40, 14);
     g.fillStyle(0x2a1a0e, 1).fillEllipse(0, 0, 36, 13);
     g.lineStyle(2, 0xe0c27a, 1).strokeEllipse(0, 0, 36, 13);
-    drawFlag(g, 12, -4, BANNERS[LEADERS[c.leader].banner].color, 40);
+    drawFlag(g, 12, -4, HERO_FLAG, 40);
     box.add(g);
     if (lead) {
       const img = this.add.image(-2, 2, ensureUnitTexture(this, this.run.faction, lead.unit)).setOrigin(0.5, 1);
@@ -490,7 +491,7 @@ export class MapScene extends Phaser.Scene {
       g.lineStyle(now ? 3 : 2, now ? 0xffe08a : done ? 0xa8281c : 0x5a4630, 1).strokeCircle(x, 30, 20);
       if (done) { g.fillStyle(0xa8281c, 1).fillCircle(x + 15, 16, 7); }
       if (done) this.m(text(this, x + 15, 16, '✓', 11, '#fff').setOrigin(0.5).setDepth(4));
-      if (now) drawFlag(g, x + 12, 22, BANNERS[LEADERS[c.leader].banner].color, 22);
+      if (now) drawFlag(g, x + 12, 22, HERO_FLAG, 22);
       const lbl = lbls[k];
       if (k === this.view) g.lineStyle(2, 0xc9a45c, 0.9).lineBetween(x + 30, 44, x + 30 + lbl.width, 44);
       const z = this.m(this.add.zone(x + 100, 30, 250, 50).setInteractive({ useHandCursor: true }).setDepth(4));
@@ -591,7 +592,7 @@ export class MapScene extends Phaser.Scene {
     title(this, 42, T + 8, `${run.gold} Gold`, M ? 20 : 17, '#e0c27a');
     icon(this, 'fame', 27, T + 43, 17);
     text(this, 40, T + 34, `Ruhm ${c.fame} · Schlachten ${c.battleNo} · ${run.squads.length}/12 Trupps${c.discount ? ' · Dorf-Rabatt' : ''}`, 14, COLOR.dim);
-    text(this, 18, T + 54, `${LEADERS[c.leader].name.split(',')[0]} gegen ${RIVALS[c.rival].name.split(' ')[0]}`, 13, COLOR.dim);
+    button(this, 122, T + 76, 216, M ? 30 : 26, 'Held und Rivale ▸', () => this.heroInfo(), { size: M ? 15 : 13, font: 'body' });
     // Heer: Figuren mit Rang, Banner und Lebensbalken
     const x0 = 236;
     const n = run.squads.length;
@@ -626,6 +627,23 @@ export class MapScene extends Phaser.Scene {
       fadeTo(this, 'End', { wave: 0, faction: this.run.faction, campaign: { won: false, gaveUp: true, fame: c.fame, battles: c.battleNo, region: c.region } });
     }, { size: M ? 17 : 15 });
     void quit;
+  }
+
+  /** Eigener Held und was man über den Rivalen weiß. */
+  private heroInfo() {
+    const c = this.run.campaign!;
+    const own = archetypeById(c.leader.arch);
+    const foe = archetypeById(c.rival.arch);
+    const lines: { t: string; size?: number; color?: string; title?: boolean }[] = [
+      { t: c.leader.name, title: true },
+      { t: `Führt ${own?.name[this.run.faction] ?? 'einen Trupp'} · Boni für alle Trupps:`, size: 15, color: COLOR.dim },
+      ...heroBonuses(c.leader.bonuses).map((b) => ({ t: b.text, size: 15, color: '#9fd27a' })),
+      { t: `Rivale: ${c.rival.name}`, title: true, color: '#e0a090' },
+      { t: `Führt ${foe?.name[this.run.enemyFaction] ?? 'einen Trupp'}`, size: 15, color: COLOR.dim },
+      ...rivalLines(c).map((t) => ({ t, size: 15, color: t.endsWith('?') ? COLOR.dim : '#e0a090' })),
+      { t: 'Jede gewonnene Schlacht verrät eine Angabe über ihn. Vor seiner Festung weißt du alles. Seine Boni gelten nur in seinen Festungen.', size: 13, color: COLOR.dim },
+    ];
+    this.popup(lines, []);
   }
 
   // ---------- Ort anzeigen ----------
@@ -684,7 +702,7 @@ export class MapScene extends Phaser.Scene {
       lines.push({ t: armyHint(w.squads.map((q) => q.unit)), color: COLOR.dim });
       const eb = w.squads.find((q) => q.banner && q.id !== 999);
       if (eb?.banner) lines.push({ t: `Der Feind trägt das ${BANNERS[eb.banner].name}: ${BANNERS[eb.banner].text}`, size: 14, color: '#e0a090' });
-      if (nd.t === 'boss') lines.push({ t: `${RIVALS[c.rival].name} führt selbst, mit einem Elite-Trupp vor sich. ${r < 2 ? 'Bei halbem Leben flieht er – dann ist die Schlacht gewonnen.' : 'Er kämpft bis zum Tod.'} Seine Boni gelten hier: ${RIVALS[c.rival].bonuses.map((b) => b.text).join(', ')}. Er trägt das ${BANNERS[RIVALS[c.rival].banner].name}.`, size: 14 });
+      if (nd.t === 'boss') lines.push({ t: `${c.rival.name} führt selbst, mit einem Elite-Trupp vor sich. ${r < 2 ? 'Bei halbem Leben flieht er – dann ist die Schlacht gewonnen.' : 'Er kämpft bis zum Tod.'} Seine Boni gelten hier: ${heroBonuses(c.rival.bonuses).map((b) => b.text).join(', ')}. Er trägt das ${BANNERS[c.rival.banner].name}.`, size: 14 });
     }
     const btns = open ? [{ label: isBattle(nd.t) ? 'Aufbrechen ⚔' : 'Hierhin ziehen', primary: true, on: () => this.go(stage, node) }] : [];
     if (!open) lines.push({ t: 'Von hier aus nicht erreichbar.', color: COLOR.dim, size: 14 });

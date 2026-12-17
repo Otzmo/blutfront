@@ -33,9 +33,21 @@ export interface Squad {
 }
 
 // ---------- Kampagne (Typen; Regeln in campaign.ts) ----------
-export type CommanderId = 'ulrich' | 'mechthild' | 'anselm' | 'murgash' | 'vrakka' | 'dhurok';
-export type LeaderId = CommanderId;
-export type RivalId = CommanderId;
+/** Eigener Held: im Feldlager selbst zusammengestellt. */
+export interface HeroDef {
+  name: string;
+  /** Archetyp seines Trupps (nur Nahkämpfer zu Fuß). */
+  arch: string;
+  /** Ids der Heldenboni (gelten für alle eigenen Trupps). */
+  bonuses: string[];
+}
+/** Rivale: zufällig erzeugt, zeigt sich im Lauf nach und nach. */
+export interface RivalDef extends HeroDef {
+  /** Banner, das er in seinen Festungen trägt. */
+  banner: BannerId;
+  /** Bedingung seiner Festungen. */
+  weather: ConditionId;
+}
 export type NodeType = 'schlacht' | 'schwer' | 'dorf' | 'lager' | 'schmiede' | 'boss';
 export interface MapNode {
   t: NodeType;
@@ -47,8 +59,10 @@ export interface MapNode {
   cond?: ConditionId;
 }
 export interface CampaignState {
-  leader: LeaderId;
-  rival: RivalId;
+  leader: HeroDef;
+  rival: RivalDef;
+  /** Wie viele Angaben über den Rivalen schon bekannt sind (Wetter, Banner, Boni). */
+  rivalKnown?: number;
   /** Je Region: Stufen 0–5 und Stufe 6 = Boss. */
   map: MapNode[][][];
   region: number;
@@ -71,7 +85,7 @@ export interface CampaignState {
   banners?: BannerId[];
   /** Nach der Bossschlacht: zwei Banner zur Wahl. */
   bannerChoice?: BannerId[];
-  /** Preisnachlass des Anführers für einen Archetyp. */
+  /** Preisnachlass des Helden ('*' = alle Trupparten). */
   cheap?: { arch: string; pct: number };
 }
 
@@ -276,6 +290,10 @@ export interface Profile {
   wins?: Record<Faction, number>;
   /** In der Ruhmeshalle freigeschaltete Banner je Fraktion. */
   banners?: Record<Faction, BannerId[]>;
+  /** In der Ruhmeshalle freigeschaltete Heldenboni je Fraktion. */
+  heroBonuses?: Record<Faction, string[]>;
+  /** Zuletzt gewählter Held je Fraktion. */
+  lastHero?: Partial<Record<Faction, HeroDef>>;
 }
 
 export function saveRun(run: RunState) {
@@ -288,6 +306,7 @@ export function loadRun(): RunState | null {
     if (!raw) return null;
     const run = JSON.parse(raw) as RunState;
     if (run.version !== 2) return null;
+    if (run.campaign && typeof run.campaign.leader !== 'object') return null; // alte Kampagne mit festen Befehlshabern
     for (const q of run.squads) {
       run.gold += removedRefund(q.unit);
       q.unit = migrateLoadout(q.unit);
