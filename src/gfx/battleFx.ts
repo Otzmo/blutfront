@@ -57,6 +57,11 @@ export function createBattleFxTextures(scene: Phaser.Scene) {
     stroke(ctx, [4, 11, 6.5, 3.5], '#6a5038', 1.6);
     fillPoly(ctx, [5.2, 4.4, 8.8, 1.2, 7.4, 5.2], '#5a6068', 0.6);
   });
+  // Fackelstiel (Ursprung oben)
+  make(scene, 'fx_torch', 6, 14, (ctx) => {
+    stroke(ctx, [3, 1.5, 3, 13], '#5a3c22', 1.6);
+    ctx.fillStyle = '#2a1a10'; ctx.fillRect(1.5, 0.5, 3, 3);
+  });
   // Krater des Felsbrockens
   make(scene, 'fx_crater', 56, 26, (ctx) => {
     const r = rnd(41);

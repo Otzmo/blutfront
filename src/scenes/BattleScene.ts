@@ -35,6 +35,8 @@ import { battleLabel } from '../game/campaign';
 type ProjName = (typeof PROJ_CODES)[number];
 /** Grundtempo der Wiedergabe: 1× zeigt die Schlacht doppelt so schnell wie in Echtzeit. */
 const PLAY_SPEED = 2;
+/** Dauer einer Nahkampfbewegung (Ausholen und Stoß) in ms. */
+const LUNGE_MS = 230;
 const PROJ_KEY: Record<ProjName, string> = {
   none: 'p_stone', arrow: 'p_arrow', bolt: 'p_bolt', spear: 'p_spear', stone: 'p_stone', boulder: 'p_boulder', ballbolt: 'p_ballbolt',
 };
@@ -116,6 +118,11 @@ export class BattleScene extends Phaser.Scene {
   private stuck = 0;
   private splinter!: Phaser.GameObjects.Particles.ParticleEmitter;
   private introInfo = { place: '', foe: '', weather: '' };
+  private cond: ConditionId | null = null;
+  /** Zurückzucken nach einem Treffer bis zu dieser Zeit. */
+  private hitUntil!: Float64Array;
+  /** Fackel je Einheit (Licht und Flamme) bei Nacht und Nebel. */
+  private torches: ([Phaser.GameObjects.Image, Phaser.GameObjects.Image, Phaser.GameObjects.Image] | null)[] = [];
 
   constructor() { super('Battle'); }
 
@@ -146,6 +153,8 @@ export class BattleScene extends Phaser.Scene {
     this.finalTick = -1;
     this.finalDone = false;
     this.glows = [];
+    this.torches = [];
+    this.cond = null;
     this.leaderAlive = new Map();
     this.decals = 0;
     this.stuck = 0;
@@ -177,6 +186,7 @@ export class BattleScene extends Phaser.Scene {
     this.flagG = this.add.graphics().setDepth(9400);
     this.leaderId = run.squads.find((q) => q.leader)?.id ?? -1;
     if (wave.condition) this.showCondition(wave.condition);
+    this.cond = wave.condition ?? null;
     const rivalHere = wave.squads.some((q) => q.id === 999) && run.campaign;
     this.introInfo = {
       place: battleLabel(run),
@@ -350,6 +360,20 @@ export class BattleScene extends Phaser.Scene {
       } else this.glows.push(null);
     }
     this.charged = new Uint8Array(n);
+    this.hitUntil = new Float64Array(n);
+    // Bei Nacht und Nebel trägt jede vierte Figur eine Fackel
+    const dark = this.cond === 'nacht' || this.cond === 'nebel';
+    for (let i = 0; i < n; i++) {
+      const u = r.units[i];
+      if (!dark || u.unit.base === 'geraet' || (i * 7 + u.squad) % 4 !== 0) { this.torches.push(null); continue; }
+      const s = this.sprites[i];
+      const light = this.add.image(s.x, s.y - 14, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(0xffa040).setScale(1.5).setAlpha(this.cond === 'nacht' ? 0.42 : 0.3).setDepth(DEPTH_FX + 3).setVisible(s.visible);
+      const flame = this.add.image(s.x, s.y - 22, 'fire').setBlendMode(Phaser.BlendModes.ADD).setScale(0.32).setDepth(DEPTH_FX + 3).setVisible(s.visible);
+      this.tweens.add({ targets: flame, scaleY: 0.42, scaleX: 0.26, duration: 110 + (i % 5) * 20, yoyo: true, repeat: -1 });
+      const stick = this.add.image(s.x, s.y - 20, 'fx_torch').setOrigin(0.5, 0).setDepth(DEPTH_FX + 2.5).setVisible(s.visible).setTint(0x8a7060);
+      this.torches.push([light, flame, stick]);
+    }
     // Tick des letzten Todes: dort läuft der Schluss in Zeitlupe
     if (r.winner !== -1 && !r.timeout) {
       for (let i = 0; i < n; i++) {
@@ -468,6 +492,7 @@ export class BattleScene extends Phaser.Scene {
         this.rings[i].setVisible(true);
         this.tweens.add({ targets: this.sprites[i], alpha: 1, duration: 400 });
         this.glows[i]?.setVisible(true);
+        this.torches[i]?.forEach((o) => o.setVisible(true));
         if (r.units[i].side === 1 && !this.reinfShown) { this.reinfShown = true; this.announce('Verstärkung trifft ein!'); }
       }
       const s = this.sprites[i];
@@ -481,12 +506,34 @@ export class BattleScene extends Phaser.Scene {
       const moving = Math.abs(fr[b1] - fr[b0]) + Math.abs(fr[b1 + 1] - fr[b0 + 1]) > 5;
       let ox = 0;
       let oy = moving ? -Math.abs(Math.sin(time / 85 + i)) * 2.2 : 0;
+      let ang = 0;
+      let sy = 1;
+      const face = s.flipX ? -1 : 1;
       if (this.lunge[i] > time) {
-        const k = (this.lunge[i] - time) / 140;
-        ox += this.lungeDX[i] * 4 * k;
-        oy += this.lungeDY[i] * 4 * k;
+        // Ausholen (kurz zurück und nach hinten lehnen), dann Stoß nach vorn
+        const t = 1 - (this.lunge[i] - time) / LUNGE_MS;
+        const f = t < 0.35 ? -(t / 0.35) * 0.6 : Math.sin(((t - 0.35) / 0.65) * Math.PI) * 1.5;
+        ox += this.lungeDX[i] * 3.2 * f;
+        oy += this.lungeDY[i] * 3.2 * f;
+        ang = f * 6 * face;
+      } else if (!moving) {
+        // Atmen im Stand
+        sy = 1 + Math.sin(time / 520 + i * 1.7) * 0.022;
       }
-      s.setPosition(p.x + ox, p.y + oy).setDepth(p.y);
+      if (this.hitUntil[i] > time) {
+        // Zurückzucken nach einem Treffer
+        const k = (this.hitUntil[i] - time) / 130;
+        ox -= face * 2.4 * k;
+        ang -= face * 5 * k;
+      }
+      s.setPosition(p.x + ox, p.y + oy).setDepth(p.y).setAngle(ang);
+      s.scaleY = s.scaleX * sy;
+      const torch = this.torches[i];
+      if (torch) {
+        torch[0].setPosition(p.x + ox + face * 5, p.y + oy - 16);
+        torch[1].setPosition(p.x + ox + face * 5, p.y + oy - 24);
+        torch[2].setPosition(p.x + ox + face * 5, p.y + oy - 22);
+      }
       this.rings[i].setPosition(p.x, p.y).setDepth(RING_DEPTH + p.y);
       this.glows[i]?.setPosition(p.x, p.y).setDepth(RING_DEPTH + p.y + 0.5);
       // Staub hinter Reitern und Kriegsgerät in Bewegung
@@ -501,6 +548,7 @@ export class BattleScene extends Phaser.Scene {
       const hp = fr[b0 + 2];
       if (hp < this.lastHp[i]) {
         this.flashUntil[i] = time + 90;
+        this.hitUntil[i] = time + 130;
         s.setTint(0xff6a5a);
         if (!this.skipping && r.units[i].unit.base !== 'geraet') {
           this.emit.blood.explode(2, p.x, p.y - 10);
@@ -574,7 +622,7 @@ export class BattleScene extends Phaser.Scene {
       this.setMeleeMode(att, true);
       const tp = milliToScreen(tx, ty);
       const d = Math.hypot(tp.x - from.x, tp.y - from.y) || 1;
-      this.lunge[att] = time + 140;
+      this.lunge[att] = time + LUNGE_MS;
       this.lungeDX[att] = (tp.x - from.x) / d;
       this.lungeDY[att] = (tp.y - from.y) / d;
       if (!this.skipping) {
@@ -787,7 +835,7 @@ export class BattleScene extends Phaser.Scene {
           }
           fg.lineStyle(1.5, BANNERS[sq.banner].color, 0.45).strokePoints(pts, true);
         }
-        drawFlag(fg, mx + 10, top[q] - 4, BANNERS[sq.banner].color, flagH, sq.side === 1);
+        drawFlag(fg, mx + 10, top[q] - 4, BANNERS[sq.banner].color, flagH, sq.side === 1, this.time.now + q * 300);
       }
       if (lead) drawCrown(fg, mx, top[q] - flagH - 2, sq.side === 1 ? 0xd0483a : 0xe0c27a);
     }
@@ -941,11 +989,33 @@ export class BattleScene extends Phaser.Scene {
       this.cameras.main.shake(260, 0.006);
       this.sfxAt('thud', x, 1);
     }
-    s.setFrame('idle').setTint(mech ? 0x3a3030 : 0x6a4040).setDepth(DEPTH_CORPSE + y);
-    if (this.simTick >= this.res!.ticks) {
-      s.setAngle(s.flipX ? -80 : 80).setAlpha(0.7);
+    const torch = this.torches[i];
+    if (torch) {
+      this.torches[i] = null;
+      // die Fackel fällt und glimmt am Boden aus
+      this.tweens.add({ targets: [torch[1], torch[2]], y: y - 2, duration: 250 });
+      this.tweens.add({ targets: torch[2], angle: 80, duration: 250 });
+      this.tweens.add({ targets: torch, alpha: 0, duration: 2500, delay: 400, onComplete: () => torch.forEach((o) => o.destroy()) });
+    }
+    s.setFrame('idle').setDepth(DEPTH_CORPSE + y);
+    s.scaleY = s.scaleX;
+    // fällt nach hinten (vom Gegner weg)
+    const back = s.flipX ? 1 : -1;
+    const fall = mech ? 0 : back * -84;
+    const dark = mech ? 0x3a3030 : 0x6a4040;
+    if (this.simTick >= this.res!.ticks || this.skipping) {
+      s.setAngle(mech ? 4 : fall).setAlpha(0.75).setTint(dark).setPosition(x, y + 2);
     } else {
-      this.tweens.add({ targets: s, angle: s.flipX ? -80 : 80, alpha: 0.7, y: y + 2, duration: 260, ease: 'Quad.easeIn' });
+      s.setTint(0xb07060);
+      this.tweens.chain({
+        targets: s,
+        tweens: [
+          { x: x + back * 4, y: y - 5, angle: fall * 0.15, duration: 110, ease: 'Quad.easeOut' },
+          { x: x + back * 7, y: y + 2, angle: mech ? 6 : fall, duration: 240, ease: 'Quad.easeIn' },
+          { angle: mech ? 4 : fall * 0.94, duration: 90, yoyo: true, ease: 'Sine.easeOut' },
+        ],
+      });
+      this.tweens.add({ targets: s, alpha: 0.75, duration: 700, delay: 300, onStart: () => s.setTint(dark) });
     }
   }
 

@@ -32,24 +32,41 @@ export function squadMarks(scene: Phaser.Scene, x: number, y: number, o: { leade
   return out;
 }
 
-/** Kleine Fahne: Stange mit Schwalbenschwanz-Tuch in der Farbe des Banners. `s` = Größe (Höhe der Stange). */
-export function drawFlag(g: Phaser.GameObjects.Graphics, x: number, y: number, color: number, s = 24, enemy = false) {
+/** Kleine Fahne: Stange mit Schwalbenschwanz-Tuch in der Farbe des Banners. `s` = Größe (Höhe der Stange).
+ *  Mit `t` (Zeit in ms) weht das Tuch im Wind: Wellen laufen von der Stange zum Ende, Falten werden schattiert. */
+export function drawFlag(g: Phaser.GameObjects.Graphics, x: number, y: number, color: number, s = 24, enemy = false, t?: number) {
   const w = s * 0.62;
   const h = s * 0.42;
+  const edge = enemy ? 0xd0483a : 0xe0c27a;
   g.lineStyle(Math.max(2, s / 12), 0x2a1c10, 1);
   g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s); g.strokePath();
-  g.fillStyle(0x000000, 0.5).fillRect(x + 1, y - s + 1, w + 1, h + 1);
-  g.fillStyle(color, 1);
-  g.fillPoints([
-    new Phaser.Math.Vector2(x, y - s), new Phaser.Math.Vector2(x + w, y - s), new Phaser.Math.Vector2(x + w * 0.72, y - s + h / 2),
-    new Phaser.Math.Vector2(x + w, y - s + h), new Phaser.Math.Vector2(x, y - s + h),
-  ], true);
-  g.lineStyle(1.5, enemy ? 0xd0483a : 0xe0c27a, 1);
-  g.strokePoints([
-    new Phaser.Math.Vector2(x, y - s), new Phaser.Math.Vector2(x + w, y - s), new Phaser.Math.Vector2(x + w * 0.72, y - s + h / 2),
-    new Phaser.Math.Vector2(x + w, y - s + h), new Phaser.Math.Vector2(x, y - s + h),
-  ], true);
-  g.fillStyle(enemy ? 0xd0483a : 0xe0c27a, 1).fillCircle(x, y - s, Math.max(1.5, s / 14));
+  const N = t === undefined ? 1 : 6;
+  const V = Phaser.Math.Vector2;
+  // Wellenversatz an der Stelle k (0 = Stange)
+  const wave = (k: number) => (t === undefined ? 0 : Math.sin(t / 170 - k * 1.1) * h * 0.22 * (k / N));
+  const top: Phaser.Math.Vector2[] = [];
+  const bot: Phaser.Math.Vector2[] = [];
+  for (let k = 0; k <= N; k++) {
+    const xx = x + (w * k) / N - (t === undefined ? 0 : (1 - Math.cos(t / 170 - k * 1.1)) * w * 0.03 * (k / N));
+    top.push(new V(xx, y - s + wave(k)));
+    bot.push(new V(xx, y - s + h + wave(k)));
+  }
+  const tip = new V(x + w * 0.72, y - s + h / 2 + wave(N * 0.85));
+  const outline = [...top, tip, ...bot.slice().reverse()];
+  g.fillStyle(0x000000, 0.5).fillPoints(outline.map((p) => new V(p.x + 1.2, p.y + 1.2)), true);
+  g.fillStyle(color, 1).fillPoints(outline, true);
+  if (t !== undefined) {
+    // Falten: Streifen je nach Neigung heller oder dunkler
+    for (let k = 0; k < N; k++) {
+      const slope = wave(k + 1) - wave(k);
+      const a = Math.min(0.35, Math.abs(slope) / (h * 0.12) * 0.18);
+      const last = k === N - 1;
+      const quad = last ? [top[k], top[k + 1], tip, bot[k + 1], bot[k]] : [top[k], top[k + 1], bot[k + 1], bot[k]];
+      g.fillStyle(slope > 0 ? 0x000000 : 0xffffff, slope > 0 ? a : a * 0.5).fillPoints(quad, true);
+    }
+  }
+  g.lineStyle(1.5, edge, 1).strokePoints(outline, true);
+  g.fillStyle(edge, 1).fillCircle(x, y - s, Math.max(1.5, s / 14));
 }
 
 /** Krone über Anführer und Rivale. */
