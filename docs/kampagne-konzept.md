@@ -117,8 +117,62 @@ Belohnung: Kapitel 1/2 viel Gold und Ruhm, dazu Wahl aus zwei Bannern (falls Poo
 
 Neue Technik: Anführer-Figuren (Rivale mit Fluchtregel), Verstärkung während der Schlacht, Fluss mit Furten, zerstörbare Palisade.
 
+## Spielstand
+- Je **ein Spielstand** für Kampagne und Wellen-Modus, unabhängig voneinander.
+- Ein Kampagnenlauf kann **aufgegeben** werden (zählt als Niederlage, Ruhm gibt es trotzdem).
+
+## Zahlen (Startwerte, Balancing später)
+Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
+
+**Heer und Gold**
+| Wert | Startwert |
+|---|---|
+| Startgold | 600 (Anführer-Trupp kostenlos dazu) |
+| Höchstzahl Trupps | 12 (inkl. Anführer) |
+| Gold: Schlacht | 200 |
+| Gold: schwere Schlacht | 250 + Banner (Pool leer: 400) |
+| Gold: Bossschlacht (Kap. 1/2) | 450 + Wahl aus zwei Bannern |
+| Dorf | alle Archetypen −25 % beim nächsten Anwerben |
+| Auffüllen/Heilen | 60 % des Truppenpreises × fehlender Anteil (Leben) |
+| Feldlager, Rast | Auffüllen und Heilen kostenlos |
+| Schmiede | ein Trupp +1 Veteranenrang |
+| Verkaufen (Trupp, Banner) | 50 % (Trupp: nach lebendem Anteil) |
+
+**Anführer**
+- Anführer-Trupp hat von Anfang an Elite-Werte (+20 % Leben und Schaden), kann nicht entlassen werden. Gilt auch für den Rivalen.
+- Rivale flieht in Kapitel 1/2 bei 50 % Leben seines Trupps.
+
+**Veteranen**: Veteran nach 2 überlebten Schlachten (+10 % Leben/Schaden), Elite nach 5 (+20 %).
+
+**Gegner**
+- Gegnergold = (450 + 170 × Nummer der Schlacht im Lauf) × Faktor.
+- Faktor: Schlacht 0,9 / 1,0 / 1,1 (1 / 1 / 2 Totenköpfe), schwere Schlacht 1,3 (3 Totenköpfe), Boss 1,5 (Kap. 3: 1,8).
+- Höchstens 12 Trupps (Boss Kap. 3: 16).
+- Boss Kap. 1: 30 % des Gegnergolds kommen als Verstärkung nach 20 s.
+- Schwere Schlacht: 1 Gegnerbanner, Boss: Rivalenbanner.
+
+**Karte**
+- 6 Stufen + Boss je Region, 2–4 Orte je Stufe.
+- Ortsmischung (ohne feste Stufen): Schlacht 50 %, schwere Schlacht 15 % (ab Stufe 3), Dorf 15 %, Feldlager 10 %, Schmiede 10 %.
+- Bedingung bei normalen Schlachten: Grenzmark 30 %, Schwarzmoor 60 %, Aschberge 70 %; schwere Schlachten immer.
+
+**Banner**: Umkreis 2 Felder, Werte wie in der Banner-Tabelle.
+
+**Ruhm**
+| Wofür | Ruhm |
+|---|---|
+| Schlacht gewonnen | 1 |
+| Schwere Schlacht gewonnen | 2 |
+| Boss geschlagen | 5 |
+| Feldzug gewonnen | 10 |
+| Banner freischalten | 8 (Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild), sonst 12 |
+
+## Umsetzung in Etappen
+1. **Ein Anführer gegen einen Rivalen** (Vorschlag: Bruder Anselm gegen Murgash): Weltkarte mit 3 Regionen, Orte, Verluste, Veteranen, Anführer-Trupps, Bossschlachten, Spielstand, Aufgeben, Menü „Wellen-Modus“/„Kampagne“.
+2. Übrige Anführer und Rivalen.
+3. Bedingungen, Banner, Ruhmeshalle.
+4. Ork-Kampagne.
+
 ## Noch offen
-- Zahlen: Startgold, Gold je Ort, Gegnerstärke je Kapitel (erst auf Ansage)
-- Darstellung: Anführer-/Rivalenwahl, Weltkarte, Ruhmeshalle, Zwischenszenen und Texte, Endbildschirm mit Ruhm, Hilfe
-- Spielstand: Kampagne und Wellen-Modus parallel? Lauf aufgeben?
+- Darstellung im Detail: Anführer-/Rivalenwahl, Weltkarte, Ruhmeshalle, Zwischenszenen und Texte, Endbildschirm mit Ruhm, Hilfe
 - Ork-Kampagne: Richtung der Karte, Regionen, Bossorte
