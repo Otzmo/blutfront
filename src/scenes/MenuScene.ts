@@ -13,21 +13,13 @@ import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../sim/units';
 import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../game/run';
-import { regionsOf } from '../game/campaign';
+import { archetypeById, regionsOf } from '../game/campaign';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
 const PLAYABLE: Faction[] = ['menschen'];
 
-/** Bild auf der Kampagnenkarte: Ritter gegen Ritter. */
-const HERO_SHOW: Loadout = { base: 'reiter', weapon: 'lanze', armor: 'schwer', shield: true };
-
-const SHOWCASE: Loadout[] = [
-  { base: 'fuss', weapon: 'speer', armor: 'schwer', shield: true },
-  { base: 'fuss', weapon: 'schwert', ranged: 'armbrust', armor: 'schwer' },
-  { base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' },
-  { base: 'reiter', weapon: 'lanze', armor: 'schwer' },
-  { base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' },
-];
+/** Bild auf der Wellen-Karte: fünf der 9 Trupparten. */
+const SHOWCASE_IDS = ['pikeniere', 'armbrust', 'bogen', 'ritter', 'belagerung'];
 
 export class MenuScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
@@ -108,16 +100,11 @@ export class MenuScene extends Phaser.Scene {
       out.push([horse, 226, 642], [horse, 240, 680]);
       return out;
     };
-    lineup('menschen', 0, army(
-      { base: 'fuss', weapon: 'schwert', ranged: 'armbrust', armor: 'mittel' }, { base: 'fuss', weapon: 'schwert', armor: 'schwer', shield: true },
-      { base: 'fuss', weapon: 'speer', offhand: 'speer', armor: 'mittel' }, { base: 'reiter', weapon: 'lanze', armor: 'schwer' },
-      { base: 'geraet', weapon: 'steinschleuder', armor: 'leicht' },
-    ));
-    lineup('orks', 1, army(
-      { base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' }, { base: 'fuss', weapon: 'axt', armor: 'mittel' },
-      { base: 'fuss', weapon: 'axt', offhand: 'axt', armor: 'schwer' }, { base: 'reiter', weapon: 'saebel', armor: 'mittel' },
-      { base: 'geraet', weapon: 'kriegswagen', armor: 'schwer' },
-    ));
+    // Beide Heere nur aus den 9 Trupparten (Orks haben dieselben Einheiten, Regel 8).
+    const u = (id: string): Loadout => ({ ...archetypeById(id)!.unit });
+    for (const [f, side] of [['menschen', 0], ['orks', 1]] as const) {
+      lineup(f, side, army(u('bogen'), u('schildwall'), u('pikeniere'), u('ritter'), u('belagerung')));
+    }
     this.add.rectangle(0, 0, W, H, 0x000000, 0.12).setOrigin(0).setDepth(DEPTH_UI - 1);
     // Kriegsbanner hinter beiden Heeren
     for (const [f, x, flip] of [['menschen', 236, false], ['orks', W - 236, true], ['menschen', 30, false], ['orks', W - 30, true]] as const) {
@@ -152,8 +139,8 @@ export class MenuScene extends Phaser.Scene {
     // Wellen-Modus: kleine Schlachtreihe als Bild
     const best = profile.best[f] ?? 0;
     card(LX, 'Wellen-Modus', 'Endlose Wellen. Wie weit kommst du?', best > 0 ? `Beste Welle: ${best}` : 'Noch kein Feldzug');
-    SHOWCASE.forEach((l, i) => {
-      const img = this.add.image(LX + CW / 2 + (i - 2) * 50, CY + 96, ensureUnitTexture(this, f, l)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
+    SHOWCASE_IDS.forEach((id, i) => {
+      const img = this.add.image(LX + CW / 2 + (i - 2) * 50, CY + 96, ensureUnitTexture(this, f, archetypeById(id)!.unit)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
       img.setScale(Math.min(0.85, 52 / img.height, 52 / img.width));
     });
     // Kampagne: Banner und Krone des Rivalen
@@ -163,7 +150,7 @@ export class MenuScene extends Phaser.Scene {
     // Dein Held gegen den Rivalen (mit Krone), dazwischen ein Banner
     const duel: [Faction, number, boolean][] = [[f, -52, false], [otherFaction(f), 52, true]];
     for (const [ff, dx, flip] of duel) {
-      const img = this.add.image(RX + CW / 2 + dx, CY + 98, ensureUnitTexture(this, ff, HERO_SHOW)).setOrigin(0.5, 1).setFlipX(flip).setDepth(DEPTH_UI + 2);
+      const img = this.add.image(RX + CW / 2 + dx, CY + 98, ensureUnitTexture(this, ff, archetypeById('ritter')!.unit)).setOrigin(0.5, 1).setFlipX(flip).setDepth(DEPTH_UI + 2);
       img.setScale(Math.min(1, 50 / img.height, 66 / img.width));
     }
     const fg = this.add.graphics().setDepth(DEPTH_UI + 2);

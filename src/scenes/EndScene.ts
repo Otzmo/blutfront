@@ -8,7 +8,7 @@ import { button, COLOR, FONT_TITLE, fadeTo, text, title, soundButton } from '../
 import { FACTION_NAMES, type Faction, type Loadout } from '../sim/units';
 import { unitImage } from '../gfx/units';
 import { loadProfile } from '../game/run';
-import { REGIONS_BY } from '../game/campaign';
+import { archetypeById, REGIONS_BY } from '../game/campaign';
 
 const INK = '#2a1a0e';
 
@@ -74,11 +74,7 @@ export class EndScene extends Phaser.Scene {
       const sun = this.add.image(W * 0.56, MENU_HORIZON, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd080).setScale(14, 10).setAlpha(0.45).setDepth(-39400);
       this.tweens.add({ targets: sun, alpha: 0.3, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       // das siegreiche Heer jubelt im Vordergrund
-      const army: Loadout[] = [
-        { base: 'fuss', weapon: 'speer', armor: 'mittel', shield: true }, { base: 'fuss', weapon: 'schwert', armor: 'schwer', shield: true },
-        { base: 'fuss', weapon: 'axt', armor: 'mittel' }, { base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' },
-        { base: 'reiter', weapon: 'lanze', armor: 'schwer' },
-      ];
+      const army: Loadout[] = ['pikeniere', 'schildwall', 'schlaechter', 'bogen', 'ritter'].map((id) => ({ ...archetypeById(id)!.unit }));
       for (let i = 0; i < 17; i++) {
         const l = army[(i * 3) % army.length];
         const x = 30 + i * 76 + (i % 2) * 18;
