@@ -123,7 +123,7 @@ export class CampaignSetupScene extends Phaser.Scene {
     text(this, RX + 24, Y + 160, [
       'Er wartet am Ende jeder Region in seiner Festung.',
       '',
-      'Sein Trupp, seine zwei Boni, sein Banner und das Wetter seiner Festungen werden zufällig bestimmt.',
+      'Sein Trupp, seine Kriegsordnung, seine zwei Boni, sein Banner und das Wetter seiner Festungen werden zufällig bestimmt.',
       '',
       'Jede gewonnene Schlacht verrät dir eine Angabe über ihn. Vor seiner Festung weißt du alles.',
       '',

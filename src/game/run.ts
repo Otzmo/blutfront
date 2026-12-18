@@ -47,6 +47,8 @@ export interface RivalDef extends HeroDef {
   banner: BannerId;
   /** Bedingung seiner Festungen. */
   weather: ConditionId;
+  /** Kriegsordnung: nach ihr stellt er alle seine Heere zusammen (`DOCTRINES` in campaign.ts). */
+  doctrine?: string;
 }
 export type NodeType = 'schlacht' | 'schwer' | 'dorf' | 'lager' | 'schmiede' | 'boss';
 export interface MapNode {

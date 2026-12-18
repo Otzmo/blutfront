@@ -119,6 +119,8 @@ export interface WaveOpts {
   noVet?: boolean;
   /** Zufalls-Schlüssel, damit verschiedene Schlachten gleicher Stufe verschieden ausfallen. */
   salt?: number;
+  /** Fest vorgegebenes Heer (Kampagne): ersetzt den Einkauf. */
+  picks?: Loadout[];
 }
 
 export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[], onlyArchetypes = false, opts: WaveOpts = {}): Wave {
@@ -140,7 +142,11 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   const chosen: Loadout[] = [];
   let left = budget;
   let machines = 0;
-  while (chosen.length < maxSquads) {
+  if (opts.picks) {
+    chosen.push(...opts.picks);
+    left -= opts.picks.reduce((s, l) => s + price(l), 0);
+  }
+  while (!opts.picks && chosen.length < maxSquads) {
     const avail = (onlyArchetypes ? ARCHETYPE_LOADOUTS : ALL).filter((l) => {
       const c = price(l);
       if (c > left) return false;

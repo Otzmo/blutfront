@@ -97,6 +97,57 @@ export function heroName(f: Faction, seed: number, avoid?: string): string {
   return list[new Rng(seed).int(list.length)];
 }
 
+type Role = 'nahkampf' | 'fernkampf' | 'kavallerie' | 'schwer';
+/** Kriegsordnung des Rivalen: Anteile der Rollen (in Prozent der Trupps) für alle seine Heere. */
+export interface Doctrine { id: string; name: string; text: string; share: Record<Role, number> }
+export const DOCTRINES: Doctrine[] = [
+  { id: 'schildmauer', name: 'Schildmauer', text: 'viel Fußvolk, wenig Schützen', share: { nahkampf: 60, fernkampf: 25, kavallerie: 10, schwer: 5 } },
+  { id: 'schuetzenwall', name: 'Schützenwall', text: 'viele Schützen hinter dünner Front', share: { nahkampf: 30, fernkampf: 50, kavallerie: 10, schwer: 10 } },
+  { id: 'reiterei', name: 'Reiterei', text: 'viele Reiter, wenig Fußvolk', share: { nahkampf: 30, fernkampf: 20, kavallerie: 45, schwer: 5 } },
+  { id: 'belagerung', name: 'Belagerung', text: 'Steinschleudern hinter starker Front', share: { nahkampf: 45, fernkampf: 25, kavallerie: 10, schwer: 20 } },
+  { id: 'gemischt', name: 'Gemischte Ordnung', text: 'von allem etwas', share: { nahkampf: 40, fernkampf: 30, kavallerie: 20, schwer: 10 } },
+];
+export const doctrineOf = (r: RivalDef): Doctrine => DOCTRINES.find((d) => d.id === r.doctrine) ?? DOCTRINES[DOCTRINES.length - 1];
+/** Höchstens so viele Trupps einer Truppart in einem Heer. */
+export const MAX_SAME_ARCH = 3;
+
+/**
+ * Heer des Rivalen: folgt seiner Kriegsordnung (Anteile je Rolle), seine Truppart macht etwa ein Viertel aus,
+ * keine Truppart mehr als `MAX_SAME_ARCH`-mal. Kein Kontern gegen das Heer des Spielers.
+ */
+export function rivalArmy(rng: Rng, budget: number, maxSquads: number, rival: RivalDef, price: (l: Loadout) => number, battleNo: number, prior: Loadout[] = []): Loadout[] {
+  const share = doctrineOf(rival).share;
+  const all = [...prior];
+  const out: Loadout[] = [];
+  let left = budget;
+  const targetCost = Math.min(280, Math.max(70 + (2 + battleNo) * 9, Math.floor(budget / Math.max(1, maxSquads))));
+  const maxMachines = battleNo < 1 ? 0 : 1 + Math.floor((2 + battleNo) / 5);
+  const count = (id: string) => all.filter((l) => archetypeOf(l)?.id === id).length;
+  const roleCount = (r: Role) => all.filter((l) => unitDef(l).role === r).length;
+  const ok = (a: ArchetypeDef) => price(a.unit) <= left && count(a.id) < MAX_SAME_ARCH
+    && !(a.unit.base === 'geraet' && all.filter((l) => l.base === 'geraet').length >= maxMachines);
+  while (out.length < maxSquads) {
+    const n = all.length + 1;
+    const fav = ARCHETYPES.find((a) => a.id === rival.arch);
+    let pick: ArchetypeDef | undefined;
+    if (fav && ok(fav) && count(fav.id) * 4 < n) pick = fav;
+    if (!pick) {
+      // Rolle mit dem größten Rückstand auf ihren Anteil, die noch etwas Kaufbares hat.
+      const roles = (Object.keys(share) as Role[])
+        .filter((r) => ARCHETYPES.some((a) => unitDef(a.unit).role === r && ok(a)))
+        .sort((p, q) => (share[q] * n - roleCount(q) * 100) - (share[p] * n - roleCount(p) * 100));
+      if (!roles.length) break;
+      const cands = ARCHETYPES.filter((a) => unitDef(a.unit).role === roles[0] && ok(a));
+      pick = rng.weighted(cands, cands.map((a) => Math.max(4, 100 - Math.abs(price(a.unit) - targetCost))));
+    }
+    const l = { ...pick.unit };
+    out.push(l);
+    all.push(l);
+    left -= price(l);
+  }
+  return out;
+}
+
 /** Zufälliger Rivale: Truppart, zwei Boni, Banner und Wetter seiner Festungen. */
 export function randomRival(f: Faction, seed: number): RivalDef {
   const rng = new Rng(hashInts(seed, 0x51a1));
@@ -109,11 +160,12 @@ export function randomRival(f: Faction, seed: number): RivalDef {
     bonuses,
     banner: BANNER_IDS[rng.int(BANNER_IDS.length)],
     weather: CONDITION_IDS[rng.int(CONDITION_IDS.length)],
+    doctrine: DOCTRINES[rng.int(DOCTRINES.length)].id,
   };
 }
 
-/** Was man über den Rivalen weiß: Reihenfolge Wetter, Banner, Bonus 1, Bonus 2. Vor der Festung alles. */
-export const RIVAL_FACTS = 2 + HERO_BONUS_SLOTS;
+/** Was man über den Rivalen weiß: Reihenfolge Kriegsordnung, Wetter, Banner, Bonus 1, Bonus 2. Vor der Festung alles. */
+export const RIVAL_FACTS = 3 + HERO_BONUS_SLOTS;
 export function rivalKnown(c: CampaignState): number {
   if (c.region > 0 || c.stage >= BOSS_STAGE - 1) return RIVAL_FACTS;
   return Math.min(RIVAL_FACTS, c.rivalKnown ?? 0);
@@ -122,11 +174,13 @@ export function rivalKnown(c: CampaignState): number {
 export function rivalLines(c: CampaignState): string[] {
   const r = c.rival;
   const k = rivalKnown(c);
+  const d = doctrineOf(r);
   const out = [
-    k > 0 ? `Wetter seiner Festung: ${CONDITIONS[r.weather].name}` : 'Wetter seiner Festung: ?',
-    k > 1 ? `Banner: ${BANNERS[r.banner].name} (${BANNERS[r.banner].text})` : 'Banner: ?',
+    k > 0 ? `Kriegsordnung: ${d.name} (${d.text})` : 'Kriegsordnung: ?',
+    k > 1 ? `Wetter seiner Festung: ${CONDITIONS[r.weather].name}` : 'Wetter seiner Festung: ?',
+    k > 2 ? `Banner: ${BANNERS[r.banner].name} (${BANNERS[r.banner].text})` : 'Banner: ?',
   ];
-  r.bonuses.forEach((id, i) => out.push(k > 2 + i ? `Bonus: ${BONUS_BY_ID.get(id)!.text}` : 'Bonus: ?'));
+  r.bonuses.forEach((id, i) => out.push(k > 3 + i ? `Bonus: ${BONUS_BY_ID.get(id)!.text}` : 'Bonus: ?'));
   return out;
 }
 
@@ -376,7 +430,6 @@ export function campaignWave(run: RunState): Wave {
   const nd = nodeAt(c, stage, node);
   const boss = nd.t === 'boss';
   const rival = c.rival;
-  const fav = new Set([rival.arch]);
   const rivalOff = heroBonuses(rival.bonuses).find((b) => b.pricePct)?.pricePct ?? 0;
   const disc = (l: Loadout) => {
     const a = archetypeOf(l);
@@ -392,18 +445,16 @@ export function campaignWave(run: RunState): Wave {
   const reinf = boss && rule === 'verstaerkung' ? Math.floor((budget * REINF_PCT) / 100) : 0;
   const pseudoWave = Math.min(12, 2 + c.battleNo);
   const salt = hashInts(c.region, stage, node, 0xc4a);
-  const opts = {
-    weight: (l: Loadout) => (fav.has(archetypeOf(l)?.id ?? '') ? 300 : 100),
-    price: disc,
-    terrainKinds: region.terrain,
-    noVet: true,
-  };
-  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, run.scouted, true, {
-    ...opts, budget: budget - reinf, maxSquads: boss ? BAL.bossMax[c.region] - (reinf ? 3 : 0) : BAL.enemyMax, salt,
-  });
+  const opts = { price: disc, terrainKinds: region.terrain, noVet: true };
+  // Heer nach der Kriegsordnung des Rivalen; kein Kontern gegen das Heer des Spielers.
+  const army = new Rng(hashInts(run.seed, salt, 0xa2));
+  const maxMain = boss ? BAL.bossMax[c.region] - (reinf ? 3 : 0) : BAL.enemyMax;
+  const main = rivalArmy(army, budget - reinf, maxMain, rival, disc, c.battleNo);
+  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, { ...opts, budget: budget - reinf, maxSquads: maxMain, salt, picks: main });
   if (reinf) {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
-    const r = generateWave(run.seed, pseudoWave, run.enemyFaction, run.scouted, true, { ...opts, budget: reinf, maxSquads: 4, salt: salt ^ 0x5eed });
+    const extra = rivalArmy(army, reinf, 4, rival, disc, c.battleNo, main);
+    const r = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, { ...opts, budget: reinf, maxSquads: 4, salt: salt ^ 0x5eed, picks: extra });
     r.squads.forEach((q, k) => {
       w.squads.push({ ...q, cx: k % 2 ? GRID - 1 : 0, cy: ENEMY_ROWS[Math.floor(k / 2) % ENEMY_ROWS.length], arrive: REINF_TICK, orders: { move: 'vorruecken', wait: 10 } });
     });
