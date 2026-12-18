@@ -78,8 +78,8 @@ export const HERO_BONUSES: Bonus[] = [
 export const BONUS_BY_ID = new Map(HERO_BONUSES.map((b) => [b.id, b]));
 /** Höchstzahl der Boni eines Helden. */
 export const HERO_BONUS_SLOTS = 2;
-/** Trupparten, die ein Held führen kann: nur Nahkämpfer zu Fuß. */
-export const HERO_ARCHS = ['schildwall', 'schlaechter', 'pikeniere'];
+/** Trupparten, die ein Held führen kann: alle Archetypen. */
+export const HERO_ARCHS = ARCHETYPES.map((a) => a.id);
 
 const HERO_NAMES: Record<Faction, string[]> = {
   menschen: [

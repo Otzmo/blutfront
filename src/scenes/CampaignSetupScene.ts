@@ -6,7 +6,7 @@ import { ensureMenuBackdrop } from '../gfx/menuArt';
 import { ensureMedallion, ensureMedallionBg, ensureParchment } from '../gfx/sceneArt';
 import { helpButton } from '../gfx/help';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, soundButton, text, title, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, FONT_TITLE, icon, soundButton, text, title, type Button } from '../gfx/ui';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import {
   archetypeById, CAMPAIGN_START_GOLD, heroCost, HERO_ARCHS, HERO_BONUS_SLOTS, HERO_BONUSES, heroName, newCampaign, unlockedBonuses,
@@ -54,7 +54,7 @@ export class CampaignSetupScene extends Phaser.Scene {
       : 'Die Clans sammeln sich in den Aschbergen. Brich durch das Schwarzmoor und brenne die Grenzmark nieder.', 17, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
 
     const Y = 100;
-    const CH = 486;
+    const CH = 520;
     // ---- Eigener Held ----
     const HX = 50;
     const HW = 730;
@@ -68,26 +68,34 @@ export class CampaignSetupScene extends Phaser.Scene {
       refresh();
     }, { size: 14, font: 'body' }).container.setDepth(DEPTH_UI + 4);
 
-    text(this, HX + 24, Y + 150, 'Truppart (Nahkampf zu Fuß)', 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    // Goldrechnung: Startgold, Preis des Heldentrupps, Rest zum Anwerben.
+    const GX = HX + HW - 250;
+    this.add.rectangle(GX, Y + 18, 226, 112, 0x3a2410, 0.16).setOrigin(0).setStrokeStyle(2, 0x6a4a20, 0.7).setDepth(DEPTH_UI + 2);
+    icon(this, 'gold', GX + 22, Y + 40, 22).setDepth(DEPTH_UI + 3);
+    text(this, GX + 40, Y + 30, `Startgold: ${CAMPAIGN_START_GOLD}`, 18, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    const goldCost = text(this, GX + 14, Y + 62, '', 15, INK).setDepth(DEPTH_UI + 3);
+    const goldLeft = text(this, GX + 14, Y + 90, '', 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+
+    text(this, HX + 24, Y + 150, 'Truppart (Preis geht vom Startgold ab)', 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
     const archBtns: [string, Button][] = HERO_ARCHS.map((id, i) => {
       const a = archetypeById(id)!;
-      const b = button(this, HX + 24 + 112 + i * 232, Y + 194, 224, 36, `${a.name[own]} · ${heroCost(id)} Gold`, () => {
+      const b = button(this, HX + 24 + 112 + (i % 3) * 232, Y + 186 + Math.floor(i / 3) * 34, 224, 30, `${a.name[own]} · ${heroCost(id)} Gold`, () => {
         this.hero.arch = id;
         sfx.play('click');
         refresh();
-      }, { size: 14 });
+      }, { size: 13 });
       b.container.setDepth(DEPTH_UI + 4);
       return [id, b];
     });
-    const archDesc = text(this, HX + 24, Y + 218, '', 14, INK, { wordWrap: { width: HW - 48 } }).setDepth(DEPTH_UI + 3);
+    const archDesc = text(this, HX + 24, Y + 274, '', 14, INK, { wordWrap: { width: HW - 48 } }).setDepth(DEPTH_UI + 3);
 
     const fame = loadProfile().fame?.[own] ?? 0;
-    text(this, HX + 24, Y + 256, `Boni (${HERO_BONUS_SLOTS} wählen, gelten für alle Trupps)`, 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    text(this, HX + 24, Y + 318, `Boni (${HERO_BONUS_SLOTS} wählen, gelten für alle Trupps)`, 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
     const open = new Set(unlockedBonuses(own));
     const bonusBtns: [string, Button][] = HERO_BONUSES.map((b, i) => {
       const unlocked = open.has(b.id);
       const label = unlocked ? b.text.replace('Alle Trupps ', '') : `${b.text.replace('Alle Trupps ', '')}\n🔒 ${b.fame} Ruhm`;
-      const btn = button(this, HX + 24 + 112 + (i % 3) * 232, Y + 304 + Math.floor(i / 3) * 52, 224, 46, label, () => {
+      const btn = button(this, HX + 24 + 112 + (i % 3) * 232, Y + 364 + Math.floor(i / 3) * 46, 224, 42, label, () => {
         const k = this.hero.bonuses.indexOf(b.id);
         if (k >= 0) this.hero.bonuses.splice(k, 1);
         else {
@@ -101,7 +109,7 @@ export class CampaignSetupScene extends Phaser.Scene {
       btn.container.setDepth(DEPTH_UI + 4);
       return [b.id, btn];
     });
-    text(this, HX + 24, Y + CH - 34, `Gesperrte Boni schaltest du in der Ruhmeshalle frei (Hauptmenü). Ruhm der ${FACTION_NAMES[own]}: ${fame}`, 14, INK, { fontStyle: 'italic' }).setDepth(DEPTH_UI + 3);
+    text(this, HX + 24, Y + CH - 30, `Gesperrte Boni schaltest du in der Ruhmeshalle frei (Hauptmenü). Ruhm der ${FACTION_NAMES[own]}: ${fame}`, 14, INK, { fontStyle: 'italic' }).setDepth(DEPTH_UI + 3);
 
     // ---- Rivale: unbekannt ----
     const RX = 810;
@@ -137,8 +145,10 @@ export class CampaignSetupScene extends Phaser.Scene {
     const refresh = () => {
       nameT.setText(this.hero.name);
       const a = archetypeById(this.hero.arch)!;
-      portrait.setTexture(ensureUnitTexture(this, own, a.unit));
-      archDesc.setText(`${a.desc} Kostet ${heroCost(this.hero.arch)} Gold vom Startgold, ${CAMPAIGN_START_GOLD - heroCost(this.hero.arch)} bleiben zum Anwerben.`);
+      portrait.setTexture(ensureUnitTexture(this, own, a.unit)).setScale(a.unit.base === 'fuss' ? 1.9 : 1.25).setY(Y + 72 + (a.unit.base === 'fuss' ? 86 : a.unit.base === 'reiter' ? 52 : 34));
+      archDesc.setText(a.desc);
+      goldCost.setText(`− Heldentrupp: ${heroCost(this.hero.arch)}`);
+      goldLeft.setText(`= ${CAMPAIGN_START_GOLD - heroCost(this.hero.arch)} zum Anwerben`);
       for (const [id, b] of archBtns) b.setActive(id === this.hero.arch);
       for (const [id, b] of bonusBtns) b.setActive(this.hero.bonuses.includes(id));
       start.setEnabled(this.hero.bonuses.length === HERO_BONUS_SLOTS);

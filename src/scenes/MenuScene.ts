@@ -19,6 +19,8 @@ const FACTION_TEXT: Record<Faction, string> = {
   orks: 'Die Horden aus den Aschebergen.\nWölfe, rostige Klingen und rohe Kriegsmaschinen.',
 };
 
+/** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
+const PLAYABLE: Faction[] = ['menschen'];
 
 const SHOWCASE: Loadout[] = [
   { base: 'fuss', weapon: 'speer', armor: 'schwer', shield: true },
@@ -134,8 +136,9 @@ export class MenuScene extends Phaser.Scene {
     let onFaction = () => { /* wird unten gesetzt */ };
     // ---- Fraktionen ----
     const cards = {} as Record<Faction, Phaser.GameObjects.Graphics>;
-    (['menschen', 'orks'] as Faction[]).forEach((f, idx) => {
-      const x = idx === 0 ? 220 : 660;
+    const cardX = (idx: number) => (PLAYABLE.length === 1 ? W / 2 - 200 : idx === 0 ? 220 : 660);
+    PLAYABLE.forEach((f, idx) => {
+      const x = cardX(idx);
       const y = 170;
       const w = 400;
       const h = 250;
@@ -155,11 +158,11 @@ export class MenuScene extends Phaser.Scene {
       zone.on('pointerup', () => { this.faction = f; drawSel(); onFaction(); sfx.play('click'); });
     });
     const drawSel = () => {
-      (['menschen', 'orks'] as Faction[]).forEach((f, idx) => {
+      PLAYABLE.forEach((f, idx) => {
         const g = cards[f];
         g.clear();
         if (f === this.faction) {
-          const x = idx === 0 ? 220 : 660;
+          const x = cardX(idx);
           g.lineStyle(3, COLOR.goldHex, 1);
           g.strokeRoundedRect(x - 3, 167, 406, 256, 8);
         }
