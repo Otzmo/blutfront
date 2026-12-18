@@ -13,7 +13,7 @@ import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../sim/units';
 import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../game/run';
-import { archetypeById, regionsOf } from '../game/campaign';
+import { archetypeById, regionsOf, updateNotice } from '../game/campaign';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
 const PLAYABLE: Faction[] = ['menschen'];
@@ -200,6 +200,11 @@ export class MenuScene extends Phaser.Scene {
       () => fadeTo(this, 'CampaignSetup', { faction: f }),
       'Neue Kampagne', ['Ruhmeshalle', () => fadeTo(this, 'Fame', { faction: f })]);
 
+    if (updateNotice) {
+      const ny = CY - (MOBILE && !STANDALONE ? 60 : 22);
+      this.add.rectangle(W / 2, ny, 900, 32, 0x050404, 0.85).setStrokeStyle(1, COLOR.goldHex, 0.6).setDepth(DEPTH_UI + 1);
+      text(this, W / 2, ny, updateNotice, M ? 17 : 15, COLOR.gold, { fontStyle: 'italic' }).setOrigin(0.5).setDepth(DEPTH_UI + 2);
+    }
     // Fußzeile
     text(this, W / 2, H - 16, `Feldzüge: ${profile.campaigns} · Version ${__APP_VERSION__}`, M ? 15 : 13, COLOR.dim).setOrigin(0.5);
     if (MOBILE && !STANDALONE) {

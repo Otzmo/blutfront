@@ -51,4 +51,4 @@ Antworten an den Nutzer immer auf Deutsch.
 - Nur Ganzzahlen (Milli-Kacheln, `SCALE = 1000`), fester Takt mit 20 Ticks/s. Kein `Math.random`, keine Gleitkommazahlen in der Logik. Wurzeln über `isqrt`.
 - Zufall nur über `Rng` (mulberry32) mit Seed. Schaden wird pro Tick gesammelt und gleichzeitig angewendet.
 - Nach Änderungen an `src/sim/` muss `npm test` grün bleiben.
-- Spielstände sind versioniert (`blutfront.run.v2`). Alte Spielstände muss man nicht prüfen, testen oder eigens umstellen (Wunsch des Nutzers: egal).
+- Spielstände sind versioniert (`blutfront.run.v2`). Alte Spielstände muss man nicht prüfen, testen oder eigens umstellen (Wunsch des Nutzers: egal). Jede neue Version (jeder Build, `__BUILD_ID__` in `vite.config.ts`) löscht beim Start alle Spielstände (`resetOnUpdate` in `campaign.ts`, aufgerufen in `main.ts`): Läufe, Kampagnen, beste Welle, Siege, Banner und Heldenboni; nur der Ruhm bleibt, freigeschaltete Banner und Boni werden erstattet, damit man ihn neu vergeben kann. Ton-Einstellung bleibt. Das Hauptmenü zeigt dann einen Hinweis (`updateNotice`).
