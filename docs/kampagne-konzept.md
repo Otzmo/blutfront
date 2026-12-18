@@ -135,7 +135,7 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 **Heer und Gold**
 | Wert | Startwert |
 |---|---|
-| Startgold | 600 (Anführer-Trupp kostenlos dazu) |
+| Startgold | 700 (der Heldentrupp kostet seinen Preis davon) |
 | Höchstzahl Trupps | 12 (inkl. Anführer) |
 | Gold: Schlacht | 250 |
 | Gold: schwere Schlacht | 250 + Banner (Pool leer: 400) |
@@ -153,7 +153,7 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 **Veteranen**: Veteran nach 2 überlebten Schlachten (+10 % Leben/Schaden), Elite nach 5 (+20 %).
 
 **Gegner**
-- Gegnergold = (350 + 80 × Nummer der Schlacht im Lauf) × Faktor.
+- Gegnergold = (350 + 60 × Nummer der Schlacht im Lauf) × Faktor.
 - Faktor: Schlacht 0,9 / 1,0 / 1,1 (1 / 1 / 2 Totenköpfe), schwere Schlacht 1,3 (3 Totenköpfe), Boss 1,3 / 1,4 / 1,45 (Kap. 1/2/3).
 - Höchstens 12 Trupps (Boss Kap. 1/2: 10, Kap. 3: 12).
 - Boss Kap. 1: 30 % des Gegnergolds kommen als Verstärkung nach 20 s.

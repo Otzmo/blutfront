@@ -15,14 +15,14 @@ import { FORMATION_IDS, generateWave, type Wave } from './waves';
 // ---------- Zahlen ----------
 /** Alle Stellschrauben der Kampagne an einer Stelle (Balancing). */
 export const BAL = {
-  startGold: 600,
+  startGold: 700,
   goldBattle: 250,
   goldHard: 400,
   goldHardBanner: 250,
   goldBoss: 450,
   healPct: 40,
   enemyBase: 350,
-  enemyPer: 80,
+  enemyPer: 60,
   hardStr: 130,
   bossStr: [130, 140, 145],
   /** Zusätzliches Leben des Anführer-Trupps in Prozent (seine Garde). */
