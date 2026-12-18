@@ -9,7 +9,7 @@ import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, FONT_TITLE, soundButton, text, title, type Button } from '../gfx/ui';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import {
-  archetypeById, HERO_ARCHS, HERO_BONUS_SLOTS, HERO_BONUSES, heroName, newCampaign, unlockedBonuses,
+  archetypeById, CAMPAIGN_START_GOLD, heroCost, HERO_ARCHS, HERO_BONUS_SLOTS, HERO_BONUSES, heroName, newCampaign, unlockedBonuses,
 } from '../game/campaign';
 import { clearRun, loadProfile, saveProfile, saveRun, setMode, type HeroDef } from '../game/run';
 import { FACTION_NAMES, otherFaction, type Faction } from '../sim/units';
@@ -71,11 +71,11 @@ export class CampaignSetupScene extends Phaser.Scene {
     text(this, HX + 24, Y + 150, 'Truppart (Nahkampf zu Fuß)', 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
     const archBtns: [string, Button][] = HERO_ARCHS.map((id, i) => {
       const a = archetypeById(id)!;
-      const b = button(this, HX + 24 + 112 + i * 232, Y + 194, 224, 36, a.name[own], () => {
+      const b = button(this, HX + 24 + 112 + i * 232, Y + 194, 224, 36, `${a.name[own]} · ${heroCost(id)} Gold`, () => {
         this.hero.arch = id;
         sfx.play('click');
         refresh();
-      }, { size: 15 });
+      }, { size: 14 });
       b.container.setDepth(DEPTH_UI + 4);
       return [id, b];
     });
@@ -138,7 +138,7 @@ export class CampaignSetupScene extends Phaser.Scene {
       nameT.setText(this.hero.name);
       const a = archetypeById(this.hero.arch)!;
       portrait.setTexture(ensureUnitTexture(this, own, a.unit));
-      archDesc.setText(`${a.desc} Stark gegen ${a.strong}.`);
+      archDesc.setText(`${a.desc} Kostet ${heroCost(this.hero.arch)} Gold vom Startgold, ${CAMPAIGN_START_GOLD - heroCost(this.hero.arch)} bleiben zum Anwerben.`);
       for (const [id, b] of archBtns) b.setActive(id === this.hero.arch);
       for (const [id, b] of bonusBtns) b.setActive(this.hero.bonuses.includes(id));
       start.setEnabled(this.hero.bonuses.length === HERO_BONUS_SLOTS);

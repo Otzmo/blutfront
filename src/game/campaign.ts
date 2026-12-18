@@ -253,7 +253,7 @@ export function newCampaign(faction: Faction, hero: HeroDef, seed = randomSeed()
   const cheap = heroBonuses(leader.bonuses).find((b) => b.pricePct);
   if (cheap) c.cheap = { arch: '*', pct: cheap.pricePct! };
   const run: RunState = {
-    version: 2, faction, enemyFaction: otherFaction(faction), seed, wave: 1, gold: BAL.startGold,
+    version: 2, faction, enemyFaction: otherFaction(faction), seed, wave: 1, gold: BAL.startGold - heroCost(leader.arch),
     squads: [], nextId: 1, battles: 0, campaign: c,
   };
   const a = archetypeById(leader.arch)!;
@@ -261,6 +261,12 @@ export function newCampaign(faction: Faction, hero: HeroDef, seed = randomSeed()
   const orders = { ...(a.orders ?? DEFAULT_ORDERS), move: 'halten' as const };
   run.squads.push({ id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null, leader: true, xp: RANK_XP[2], orders });
   return run;
+}
+
+/** Der Trupp des Helden kostet zu Beginn seinen Anwerbepreis vom Startgold. */
+export function heroCost(arch: string): number {
+  const a = archetypeById(arch);
+  return a ? archetypeCost(a) : 0;
 }
 
 export function archetypeById(id: string): ArchetypeDef | undefined {
