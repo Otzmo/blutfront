@@ -59,6 +59,8 @@ export interface MapNode {
   str?: number;
   /** Bedingung der Schlacht (Wetter, Tageszeit, Boden). */
   cond?: ConditionId;
+  /** Auftrag des Feindheers (`TASKS` in campaign.ts), nur normale und schwere Schlachten. */
+  task?: string;
 }
 export interface CampaignState {
   leader: HeroDef;

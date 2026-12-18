@@ -16,8 +16,9 @@ import { archetypeOf } from '../game/archetypes';
 import {
   BOSS_STAGE, campaignWave, canPromote, enemyGold, enterNode, isBattle, missingPermille, NODE_INFO, nodeAt, promote,
   rankOf, RANK_NAMES, reachable, regionsOf, bankFame, rivalLines, heroBonuses, archetypeById, BOSS_RULES, BOSS_RULE_TEXT, BANNER_VALUE,
-  chooseBanner, sellBanner, MAX_CARRIED, type RegionDef,
+  chooseBanner, sellBanner, MAX_CARRIED, taskOf, type RegionDef,
 } from '../game/campaign';
+import { FORMATIONS } from '../game/waves';
 import { BANNERS, CONDITIONS } from '../sim/effects';
 import { clearRun, loadRun, saveRun, type RunState } from '../game/run';
 
@@ -289,6 +290,13 @@ export class MapScene extends Phaser.Scene {
         this.L(this.add.circle(bx, by, 11, 0x0c1418, 0.95).setStrokeStyle(1.5, 0x7ab0c8, 1));
         this.L(text(this, bx, by, CONDITIONS[nd.cond].icon, 13, '#a8d8f0').setOrigin(0.5));
       }
+      const task = taskOf(nd);
+      if (task && !was) {
+        // Auftrag des Feindheers als Abzeichen links am Ort.
+        const bx = p.x - 30, by = p.y + 14;
+        this.L(this.add.circle(bx, by, 11, 0x1a0c0a, 0.95).setStrokeStyle(1.5, 0xc86a50, 1));
+        this.L(text(this, bx, by, task.icon, 12, '#f0b0a0').setOrigin(0.5));
+      }
       if (nd.str && isBattle(nd.t) && !was) {
         this.L(text(this, boss ? p.x : p.x - 16, p.y - (boss ? 108 : 24), '☠'.repeat(skulls(nd.str)), 13, '#e0503b', { stroke: '#000', strokeThickness: 3 }).setOrigin(boss ? 0.5 : 1, 1));
       }
@@ -296,7 +304,7 @@ export class MapScene extends Phaser.Scene {
       zone.on('pointerover', () => {
         if (this.busy) return;
         img.setScale(sc * 1.1);
-        if (!boss) hover.setText(NODE_INFO[nd.t].name).setPosition(p.x, p.y + 28).setVisible(true);
+        if (!boss) hover.setText(task && !was ? `${NODE_INFO[nd.t].name} · ${task.name}` : NODE_INFO[nd.t].name).setPosition(p.x, p.y + 28).setVisible(true);
       });
       zone.on('pointerout', () => { img.setScale(sc); hover.setVisible(false); });
       zone.on('pointerup', () => {
@@ -699,7 +707,10 @@ export class MapScene extends Phaser.Scene {
       const w = campaignWave(this.run);
       c.target = prev;
       lines.push({ t: `Stärke ${'☠'.repeat(skulls(nd.str ?? 100))} · Gegnergold etwa ${enemyGold(c, nd)} · ${w.squads.length} Trupps`, color: '#e0705f' });
+      const task = taskOf(nd);
+      if (task) lines.push({ t: `${task.icon} ${task.name}: ${task.text}`, color: '#f0b0a0', size: 15 });
       lines.push({ t: armyHint(w.squads.map((q) => q.unit)), color: COLOR.dim });
+      if (w.formation) lines.push({ t: `Schlachtordnung: ${FORMATIONS[w.formation].name} (${FORMATIONS[w.formation].text})`, color: COLOR.dim, size: 14 });
       const eb = w.squads.find((q) => q.banner && q.id !== 999);
       if (eb?.banner) lines.push({ t: `Der Feind trägt das ${BANNERS[eb.banner].name}: ${BANNERS[eb.banner].text}`, size: 14, color: '#e0a090' });
       if (nd.t === 'boss') lines.push({ t: `${c.rival.name} führt selbst, mit einem Elite-Trupp vor sich. ${r < 2 ? 'Bei halbem Leben flieht er – dann ist die Schlacht gewonnen.' : 'Er kämpft bis zum Tod.'} Seine Boni gelten hier: ${heroBonuses(c.rival.bonuses).map((b) => b.text).join(', ')}. Er trägt das ${BANNERS[c.rival.banner].name}.`, size: 14 });

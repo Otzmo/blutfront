@@ -32,7 +32,19 @@ export interface Wave {
   terrain: TerrainId[];
   /** Kampagne: Bedingung der Schlacht. */
   condition?: ConditionId;
+  /** Kampagne: Schlachtordnung der Aufstellung. */
+  formation?: Formation;
 }
+
+/** Schlachtordnungen der Gegner-Aufstellung (Kampagne). */
+export type Formation = 'keil' | 'flanken' | 'staffel' | 'linie';
+export const FORMATIONS: Record<Formation, { name: string; text: string }> = {
+  keil: { name: 'Keil', text: 'Fußvolk und Reiter drängen sich in der Mitte' },
+  flanken: { name: 'Starke Flanken', text: 'Fußvolk und Reiter an beiden Rändern, Schützen in der Mitte' },
+  staffel: { name: 'Tief gestaffelt', text: 'schmale Front, mehrere Reihen hintereinander' },
+  linie: { name: 'Breite Linie', text: 'alles Fußvolk vorn über die ganze Breite' },
+};
+export const FORMATION_IDS = Object.keys(FORMATIONS) as Formation[];
 
 /** Gegner-Gold: in Welle 1 so viel wie der Spieler, danach wächst sein Einkommen jede Welle um 4 %. */
 export function enemyBudget(wave: number): number {
@@ -121,6 +133,8 @@ export interface WaveOpts {
   salt?: number;
   /** Fest vorgegebenes Heer (Kampagne): ersetzt den Einkauf. */
   picks?: Loadout[];
+  /** Schlachtordnung der Aufstellung (Kampagne). */
+  formation?: Formation;
 }
 
 export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[], onlyArchetypes = false, opts: WaveOpts = {}): Wave {
@@ -173,12 +187,40 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   return {
     name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
     budget,
-    squads: placeEnemy(rng, chosen, terrain, sc, wave).map((s, i) => {
+    ...(opts.formation ? { formation: opts.formation } : {}),
+    squads: placeEnemy(rng, chosen, terrain, sc, wave, opts.formation).map((s, i) => {
       const orders = enemyOrders(rng, s, wave, terrain);
       return { ...s, id: i + 1, ...(vet > 0 ? { vet } : {}), ...(orders ? { orders } : {}) };
     }),
     terrain,
   };
+}
+
+/** Zuschlag je Schlachtordnung auf die Bewertung eines Feldes. center: 1..11, klein = Mitte. */
+function formationScore(f: Formation | undefined, slot: Slot, _cx: number, cy: number, center: number): number {
+  if (!f) return 0;
+  if (f === 'keil') {
+    if (slot === 'front') return -center * 6 + (cy === MID ? 20 : 0);
+    if (slot === 'reiter') return -center * 10;
+    if (slot === 'schuetzen') return -center * 3;
+    return 0;
+  }
+  if (f === 'flanken') {
+    if (slot === 'front') return center * 6;
+    if (slot === 'reiter') return center * 4;
+    if (slot === 'schuetzen') return -center * 4;
+    return 0;
+  }
+  if (f === 'staffel') {
+    if (slot === 'front') return -center * 8 + (cy === MID ? 35 : cy === BACK ? 25 : 0);
+    if (slot === 'schuetzen') return -center * 6 + (cy === BACK ? 25 : 0);
+    if (slot === 'reiter') return -center * 3 + (cy === BACK ? 30 : 0);
+    return 0;
+  }
+  // linie: alles Fußvolk vorn über die ganze Breite
+  if (slot === 'front') return (cy === FRONT ? 80 : 0) + Math.floor(center / 2);
+  if (slot === 'schuetzen') return (cy === MID ? 30 : 0) + center * 2;
+  return 0;
 }
 
 // Reihen von vorne (zum Spieler) nach hinten.
@@ -218,7 +260,7 @@ function laneCost(terrain: TerrainId[], cx: number, base: Loadout['base']): numb
  * - Nahkämpfer meiden Bahnen durch Sumpf; gegen viele Reiter stehen Speere an den Flanken.
  * Jede Zelle wird bewertet, der Trupp nimmt die beste freie. Etwas Zufall sorgt für Abwechslung.
  */
-function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout | null, wave: number): SquadPlacement[] {
+function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout | null, wave: number, formation?: Formation): SquadPlacement[] {
   const taken = new Map<string, Loadout>();
   const at = (cx: number, cy: number) => taken.get(`${cx},${cy}`);
   const mid2 = GRID - 1; // doppelte Mitte (2·5,5)
@@ -227,7 +269,7 @@ function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout 
   const left = [0, 1, 2, 3];
   const right = [GRID - 1, GRID - 2, GRID - 3, GRID - 4];
   const cavSide = flankCost(left) + rng.int(30) < flankCost(right) + rng.int(30) ? -1 : 1;
-  const splitCav = (sc?.schuetzen ?? 0) >= 40 || rng.int(100) < 25;
+  const splitCav = formation === 'flanken' || (formation !== 'keil' && ((sc?.schuetzen ?? 0) >= 40 || rng.int(100) < 25));
   const manyRiders = (sc?.reiter ?? 0) >= 30;
   const jitter = wave <= 2 ? 25 : 10; // frühe Wellen bleiben unberechenbarer
 
@@ -268,7 +310,7 @@ function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout 
       if (t === T_HILL) v += 30;
       if (t === T_FOREST || t === T_RUINS) v -= 40;
     }
-    return v;
+    return v + formationScore(formation, slot, cx, cy, center);
   };
 
   // Reihenfolge: zähe Front, übrige Front, Gerät, Schützen (brauchen die Front), Reiter

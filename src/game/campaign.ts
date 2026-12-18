@@ -10,7 +10,7 @@ import {
   loadProfile, placements, saveProfile, squadValue, strengthPermille,
   type CampaignState, type HeroDef, type MapNode, type RivalDef, type NodeType, type RunState, type Squad,
 } from './run';
-import { generateWave, type Wave } from './waves';
+import { FORMATION_IDS, generateWave, type Wave } from './waves';
 
 // ---------- Zahlen ----------
 /** Alle Stellschrauben der Kampagne an einer Stelle (Balancing). */
@@ -107,6 +107,15 @@ export const DOCTRINES: Doctrine[] = [
   { id: 'belagerung', name: 'Belagerung', text: 'Steinschleudern hinter starker Front', share: { nahkampf: 45, fernkampf: 25, kavallerie: 10, schwer: 20 } },
   { id: 'gemischt', name: 'Gemischte Ordnung', text: 'von allem etwas', share: { nahkampf: 40, fernkampf: 30, kavallerie: 20, schwer: 10 } },
 ];
+/** Auftrag eines Feindheers: verschiebt die Kriegsordnung für diese eine Schlacht. Steht vorher auf der Karte. */
+export interface Task { id: string; name: string; icon: string; text: string; shift: Partial<Record<Role, number>>; machines?: number }
+export const TASKS: Task[] = [
+  { id: 'hauptheer', name: 'Hauptheer', icon: '⚔', text: 'genau nach seiner Kriegsordnung', shift: {} },
+  { id: 'vorhut', name: 'Vorhut', icon: '🐎', text: 'viele Reiter', shift: { kavallerie: 60 } },
+  { id: 'posten', name: 'Schützenposten', icon: '🏹', text: 'viele Schützen, die ihre Stellung halten', shift: { fernkampf: 60 } },
+  { id: 'tross', name: 'Tross', icon: '⚙', text: 'Steinschleudern mit Bedeckung', shift: { schwer: 50 }, machines: 3 },
+];
+export const taskOf = (nd: MapNode): Task | undefined => (nd.t === 'schlacht' || nd.t === 'schwer' ? TASKS.find((t) => t.id === nd.task) ?? TASKS[0] : undefined);
 export const doctrineOf = (r: RivalDef): Doctrine => DOCTRINES.find((d) => d.id === r.doctrine) ?? DOCTRINES[DOCTRINES.length - 1];
 /** Höchstens so viele Trupps einer Truppart in einem Heer. */
 export const MAX_SAME_ARCH = 3;
@@ -115,13 +124,14 @@ export const MAX_SAME_ARCH = 3;
  * Heer des Rivalen: folgt seiner Kriegsordnung (Anteile je Rolle), seine Truppart macht etwa ein Viertel aus,
  * keine Truppart mehr als `MAX_SAME_ARCH`-mal. Kein Kontern gegen das Heer des Spielers.
  */
-export function rivalArmy(rng: Rng, budget: number, maxSquads: number, rival: RivalDef, price: (l: Loadout) => number, battleNo: number, prior: Loadout[] = []): Loadout[] {
-  const share = doctrineOf(rival).share;
+export function rivalArmy(rng: Rng, budget: number, maxSquads: number, rival: RivalDef, price: (l: Loadout) => number, battleNo: number, prior: Loadout[] = [], task?: Task): Loadout[] {
+  const share = { ...doctrineOf(rival).share };
+  for (const [r, v] of Object.entries(task?.shift ?? {}) as [Role, number][]) share[r] += v;
   const all = [...prior];
   const out: Loadout[] = [];
   let left = budget;
   const targetCost = Math.min(280, Math.max(70 + (2 + battleNo) * 9, Math.floor(budget / Math.max(1, maxSquads))));
-  const maxMachines = battleNo < 1 ? 0 : 1 + Math.floor((2 + battleNo) / 5);
+  const maxMachines = battleNo < 1 ? 0 : Math.max(task?.machines ?? 0, 1 + Math.floor((2 + battleNo) / 5));
   const count = (id: string) => all.filter((l) => archetypeOf(l)?.id === id).length;
   const roleCount = (r: Role) => all.filter((l) => unitDef(l).role === r).length;
   const ok = (a: ArchetypeDef) => price(a.unit) <= left && count(a.id) < MAX_SAME_ARCH
@@ -292,6 +302,13 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
       if (nd.t === 'schwer' || (nd.t === 'schlacht' && rng.int(100) < COND_PCT[region])) nd.cond = conds[rng.int(conds.length)];
     }
   }
+  // Aufträge der Feindheere (eigener Zufall, damit die Karte gleich bleibt). Die allererste Schlacht hat keinen Tross.
+  const trng = new Rng(hashInts(seed, region, 0x7a5c));
+  stages.forEach((nodes, s) => nodes.forEach((nd) => {
+    if (nd.t !== 'schlacht' && nd.t !== 'schwer') return;
+    const pool = region === 0 && s === 0 ? TASKS.filter((t) => t.id !== 'tross') : TASKS;
+    nd.task = pool[trng.int(pool.length)].id;
+  }));
   const boss: MapNode = { t: 'boss', links: [], str: BAL.bossStr[region] };
   return [...stages, [boss]];
 }
@@ -449,8 +466,15 @@ export function campaignWave(run: RunState): Wave {
   // Heer nach der Kriegsordnung des Rivalen; kein Kontern gegen das Heer des Spielers.
   const army = new Rng(hashInts(run.seed, salt, 0xa2));
   const maxMain = boss ? BAL.bossMax[c.region] - (reinf ? 3 : 0) : BAL.enemyMax;
-  const main = rivalArmy(army, budget - reinf, maxMain, rival, disc, c.battleNo);
-  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, { ...opts, budget: budget - reinf, maxSquads: maxMain, salt, picks: main });
+  const task = taskOf(nd);
+  const main = rivalArmy(army, budget - reinf, maxMain, rival, disc, c.battleNo, [], task);
+  // Schlachtordnung: jede Schlacht zufällig; die Festung ist ihre eigene Stellung.
+  const formation = boss ? undefined : FORMATION_IDS[army.int(FORMATION_IDS.length)];
+  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, { ...opts, budget: budget - reinf, maxSquads: maxMain, salt, picks: main, formation });
+  if (task?.id === 'posten') {
+    // Schützenposten: die Schützen halten ihre Stellung.
+    for (const q of w.squads) if (q.unit.ranged && q.unit.base === 'fuss') q.orders = { move: 'halten', wait: 10 };
+  }
   if (reinf) {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
     const extra = rivalArmy(army, reinf, 4, rival, disc, c.battleNo, main);
