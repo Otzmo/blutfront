@@ -5,22 +5,21 @@ import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
 import { ensureDrip, ensureMenuBackdrop, MENU_FIRES, MENU_HORIZON } from '../gfx/menuArt';
 import { ensureWarBanner } from '../gfx/battleFx';
+import { drawCrown, drawFlag } from '../gfx/campaignMarks';
 import { menuCrows } from '../gfx/atmosphere';
 import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, soundButton } from '../gfx/ui';
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
-import { FACTION_NAMES, type Faction, type Loadout } from '../sim/units';
+import { otherFaction, type Faction, type Loadout } from '../sim/units';
 import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../game/run';
 import { regionsOf } from '../game/campaign';
 
-const FACTION_TEXT: Record<Faction, string> = {
-  menschen: 'Die letzten Fürstentümer, gehüllt in Stahl und Gebet.\nSchmiede deine Trupps zu einer eisernen Linie.',
-  orks: 'Die Horden aus den Aschebergen.\nWölfe, rostige Klingen und rohe Kriegsmaschinen.',
-};
-
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
 const PLAYABLE: Faction[] = ['menschen'];
+
+/** Bild auf der Kampagnenkarte: Ritter gegen Ritter. */
+const HERO_SHOW: Loadout = { base: 'reiter', weapon: 'lanze', armor: 'schwer', shield: true };
 
 const SHOWCASE: Loadout[] = [
   { base: 'fuss', weapon: 'speer', armor: 'schwer', shield: true },
@@ -101,11 +100,12 @@ export class MenuScene extends Phaser.Scene {
       }
     };
     const army = (front: Loadout, mid: Loadout, back: Loadout, horse: Loadout, mach: Loadout): [Loadout, number, number][] => {
-      const out: [Loadout, number, number][] = [[mach, 70, 600]];
-      for (let i = 0; i < 6; i++) out.push([back, 130 + i * 34, 612 - i * 4]);
-      for (let i = 0; i < 6; i++) out.push([mid, 110 + i * 34, 650 - i * 4]);
-      for (let i = 0; i < 6; i++) out.push([front, 90 + i * 34, 688 - i * 4]);
-      out.push([horse, 352, 630], [horse, 372, 668]);
+      // Schmal und weit außen, damit nichts unter den Karten in der Mitte steht.
+      const out: [Loadout, number, number][] = [[mach, 40, 606]];
+      for (let i = 0; i < 5; i++) out.push([back, 84 + i * 28, 624 - i * 3]);
+      for (let i = 0; i < 5; i++) out.push([mid, 68 + i * 28, 658 - i * 3]);
+      for (let i = 0; i < 5; i++) out.push([front, 52 + i * 28, 692 - i * 3]);
+      out.push([horse, 226, 642], [horse, 240, 680]);
       return out;
     };
     lineup('menschen', 0, army(
@@ -120,7 +120,7 @@ export class MenuScene extends Phaser.Scene {
     ));
     this.add.rectangle(0, 0, W, H, 0x000000, 0.12).setOrigin(0).setDepth(DEPTH_UI - 1);
     // Kriegsbanner hinter beiden Heeren
-    for (const [f, x, flip] of [['menschen', 262, false], ['orks', W - 262, true], ['menschen', 46, false], ['orks', W - 46, true]] as const) {
+    for (const [f, x, flip] of [['menschen', 236, false], ['orks', W - 236, true], ['menschen', 30, false], ['orks', W - 30, true]] as const) {
       const g = this.add.graphics().setDepth(DEPTH_UI - 1 + 0.5);
       g.lineStyle(4, 0x050303, 1).lineBetween(x, 520, x, 640);
       g.lineStyle(2.5, f === 'menschen' ? 0x6a4a2a : 0x3a2a1c, 1).lineBetween(x, 520, x, 640);
@@ -129,104 +129,95 @@ export class MenuScene extends Phaser.Scene {
     }
 
     this.drawTitle();
-    text(this, W / 2, 128, 'Feldzüge in Asche und Eisen', 22, '#c8a890', { fontStyle: 'italic' }).setOrigin(0.5).setShadow(0, 2, '#000', 6, true, true);
+    text(this, W / 2, 130, 'Feldzüge in Asche und Eisen', 26, '#c8a890', { fontStyle: 'italic' }).setOrigin(0.5).setShadow(0, 2, '#000', 6, true, true);
 
+    this.faction = PLAYABLE[0];
     const profile = loadProfile();
-
-    let onFaction = () => { /* wird unten gesetzt */ };
-    // ---- Fraktionen ----
-    const cards = {} as Record<Faction, Phaser.GameObjects.Graphics>;
-    const cardX = (idx: number) => (PLAYABLE.length === 1 ? W / 2 - 200 : idx === 0 ? 220 : 660);
-    PLAYABLE.forEach((f, idx) => {
-      const x = cardX(idx);
-      const y = 170;
-      const w = 400;
-      const h = 250;
-      panel(this, x, y, w, h);
-      const sel = this.add.graphics().setDepth(DEPTH_UI + 1);
-      cards[f] = sel;
-      title(this, x + w / 2, y + 26, FACTION_NAMES[f], 28, idx === 0 ? '#c8ccd2' : '#8fb05a').setOrigin(0.5);
-      SHOWCASE.forEach((l, i) => {
-        const ix = x + 48 + i * 76;
-        const img = this.add.image(ix, y + 132, ensureUnitTexture(this, f, l)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
-        img.setScale(Math.min(1.1, 74 / img.height, 70 / img.width));
-      });
-      text(this, x + w / 2, y + 150, FACTION_TEXT[f], 15, COLOR.text, { align: 'center' }).setOrigin(0.5, 0);
-      const best = profile.best[f] ?? 0;
-      text(this, x + w / 2, y + 212, best > 0 ? `Beste Welle: ${best}` : 'Noch kein Feldzug', 16, best > 0 ? COLOR.gold : COLOR.dim, { fontFamily: 'Cinzel, serif' }).setOrigin(0.5, 0);
-      const zone = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).setDepth(DEPTH_UI + 3);
-      zone.on('pointerup', () => { this.faction = f; drawSel(); onFaction(); sfx.play('click'); });
-    });
-    const drawSel = () => {
-      PLAYABLE.forEach((f, idx) => {
-        const g = cards[f];
-        g.clear();
-        if (f === this.faction) {
-          const x = cardX(idx);
-          g.lineStyle(3, COLOR.goldHex, 1);
-          g.strokeRoundedRect(x - 3, 167, 406, 256, 8);
-        }
-      });
-    };
-    drawSel();
-
-    // ---- Zwei Modi nebeneinander ----
-    const LX = 420;
-    const RX = 860;
-    title(this, LX, 450, 'Wellen-Modus', 24, COLOR.gold).setOrigin(0.5);
-    title(this, RX, 450, 'Kampagne', 24, COLOR.gold).setOrigin(0.5);
-
     const M = MOBILE;
-    text(this, LX, 490, 'Endlose Wellen, wie weit kommst du?', M ? 17 : 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5);
+    const f = this.faction;
 
-    // ---- Wellen-Modus: Start ----
-    const saved = peekRun('wellen');
-    let confirm = false;
-    const startBtn = button(this, LX, 540, 300, 50, 'Neuer Feldzug', () => {
-      if (saved && !confirm) {
-        confirm = true;
-        startBtn.setLabel('Alten Feldzug verwerfen?');
-        return;
-      }
-      setMode('wellen');
-      clearRun();
-      const run = newRun(this.faction);
-      saveRun(run);
-      fadeTo(this, 'Deploy');
-    }, { primary: true, size: 20 });
-
-    if (saved) {
-      button(this, LX, 598, 300, 44, 'Feldzug fortsetzen', () => { setMode('wellen'); fadeTo(this, 'Deploy'); });
-      text(this, LX, 624, `${FACTION_NAMES[saved.faction]} · Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
-    }
-
-    // ---- Kampagne ----
-    const camp = peekRun('kampagne');
-    text(this, RX, 490, 'Eigener Held gegen unbekannten Rivalen, Verluste bleiben', M ? 17 : 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5);
-    let confirmCamp = false;
-    const campNew = button(this, RX - 80, 540, 220, 50, 'Neue Kampagne', () => {
-      if (camp && !confirmCamp) { confirmCamp = true; campNew.setLabel('Verwerfen?'); return; }
-      fadeTo(this, 'CampaignSetup', { faction: this.faction });
-    }, { primary: true, size: 20 });
-    button(this, RX + 120, 540, 160, 50, 'Ruhmeshalle', () => fadeTo(this, 'Fame', { faction: this.faction }), { size: 17 });
-    if (camp?.campaign) {
-      const c = camp.campaign;
-      button(this, RX, 598, 300, 44, 'Kampagne fortsetzen', () => { setMode('kampagne'); fadeTo(this, c.target ? 'Deploy' : 'Map'); });
-      text(this, RX, 624, `${FACTION_NAMES[camp.faction]} · ${regionsOf(camp)[c.region].name} · ${camp.gold} Gold · ${camp.squads.length} Trupps`, 14, COLOR.dim).setOrigin(0.5, 0);
-    }
-    const fameText = text(this, RX, 650, '', 14, COLOR.gold).setOrigin(0.5, 0);
-    const syncCamp = () => {
-      const fame = profile.fame?.[this.faction] ?? 0;
-      const wins = profile.wins?.[this.faction] ?? 0;
-      fameText.setText(`Ruhm der ${FACTION_NAMES[this.faction]}: ${fame}${wins ? ` · ${wins} Kampagne${wins > 1 ? 'n' : ''} gewonnen` : ''}`);
+    // ---- Zwei gleich große Karten: Wellen-Modus und Kampagne ----
+    const CW = 340;
+    const CH = 278;
+    const CY = 372;
+    const LX = W / 2 - CW - 15;
+    const RX = W / 2 + 15;
+    const card = (x: number, name: string, desc: string, stats: string) => {
+      panel(this, x, CY, CW, CH, 0.94);
+      title(this, x + CW / 2, CY + 28, name, 26, COLOR.gold).setOrigin(0.5);
+      text(this, x + CW / 2, CY + 116, desc, M ? 18 : 16, COLOR.text, { fontStyle: 'italic', align: 'center', wordWrap: { width: CW - 30 } }).setOrigin(0.5);
+      text(this, x + CW / 2, CY + (M ? 156 : 150), stats, M ? 19 : 16, COLOR.gold, { fontFamily: FONT_TITLE }).setOrigin(0.5);
     };
-    syncCamp();
-    onFaction = syncCamp;
 
-    text(this, W / 2, H - 24, `Feldzüge: ${profile.campaigns}`, 14, COLOR.dim).setOrigin(0.5);
+    // Wellen-Modus: kleine Schlachtreihe als Bild
+    const best = profile.best[f] ?? 0;
+    card(LX, 'Wellen-Modus', 'Endlose Wellen. Wie weit kommst du?', best > 0 ? `Beste Welle: ${best}` : 'Noch kein Feldzug');
+    SHOWCASE.forEach((l, i) => {
+      const img = this.add.image(LX + CW / 2 + (i - 2) * 50, CY + 96, ensureUnitTexture(this, f, l)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 2);
+      img.setScale(Math.min(0.85, 52 / img.height, 52 / img.width));
+    });
+    // Kampagne: Banner und Krone des Rivalen
+    const fame = profile.fame?.[f] ?? 0;
+    const wins = profile.wins?.[f] ?? 0;
+    card(RX, 'Kampagne', 'Eigener Held gegen einen unbekannten Rivalen. Verluste bleiben.', `Ruhm ${fame}${wins ? ` · ${wins} Kampagne${wins > 1 ? 'n' : ''} gewonnen` : ''}`);
+    // Dein Held gegen den Rivalen (mit Krone), dazwischen ein Banner
+    const duel: [Faction, number, boolean][] = [[f, -52, false], [otherFaction(f), 52, true]];
+    for (const [ff, dx, flip] of duel) {
+      const img = this.add.image(RX + CW / 2 + dx, CY + 98, ensureUnitTexture(this, ff, HERO_SHOW)).setOrigin(0.5, 1).setFlipX(flip).setDepth(DEPTH_UI + 2);
+      img.setScale(Math.min(1, 50 / img.height, 66 / img.width));
+    }
+    const fg = this.add.graphics().setDepth(DEPTH_UI + 2);
+    drawFlag(fg, RX + CW / 2 - 4, CY + 96, COLOR.goldHex, 26);
+    drawCrown(fg, RX + CW / 2 + 52, CY + 47, 0xd0483a);
+
+    // Knöpfe: gibt es einen Spielstand, ist „Fortsetzen“ der Hauptknopf und „Neu“ der kleine.
+    const PY = CY + 196;
+    const SY = CY + 252;
+    const modeButtons = (x: number, hasSave: boolean, status: string, cont: () => void, fresh: () => void, newLabel: string, extra?: [string, () => void]) => {
+      const cx = x + CW / 2;
+      if (hasSave) {
+        button(this, cx, PY, CW - 40, 48, 'Fortsetzen', cont, { primary: true, size: 21 });
+        text(this, cx, CY + 228, status, M ? 16 : 14, '#b8a890').setOrigin(0.5);
+      } else {
+        // ohne Spielstand und ohne Nebenknopf rutscht der Hauptknopf etwas tiefer
+        button(this, cx, extra ? PY : PY + 22, CW - 40, 48, newLabel, fresh, { primary: true, size: 21 });
+      }
+      const sec: [string, () => void][] = [];
+      if (hasSave) {
+        let confirm = false;
+        sec.push([newLabel, () => {
+          if (!confirm) { confirm = true; b0?.setLabel('Alten verwerfen?'); return; }
+          fresh();
+        }]);
+      }
+      if (extra) sec.push(extra);
+      let b0: ReturnType<typeof button> | undefined;
+      const bw = sec.length > 1 ? (CW - 50) / 2 : CW - 120;
+      sec.forEach(([label, on], k) => {
+        const bx = sec.length > 1 ? x + 20 + bw / 2 + k * (bw + 10) : cx;
+        const b = button(this, bx, SY, bw, 34, label, on, { size: M ? 17 : 15 });
+        if (k === 0 && hasSave) b0 = b;
+      });
+    };
+
+    const saved = peekRun('wellen');
+    modeButtons(LX, !!saved, saved ? `Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps` : '',
+      () => { setMode('wellen'); fadeTo(this, 'Deploy'); },
+      () => { setMode('wellen'); clearRun(); saveRun(newRun(f)); fadeTo(this, 'Deploy'); },
+      'Neuer Feldzug');
+
+    const camp = peekRun('kampagne');
+    const c = camp?.campaign;
+    modeButtons(RX, !!c, camp && c ? `${regionsOf(camp)[c.region].name} · ${camp.gold} Gold · ${camp.squads.length} Trupps` : '',
+      () => { setMode('kampagne'); fadeTo(this, c?.target ? 'Deploy' : 'Map'); },
+      () => fadeTo(this, 'CampaignSetup', { faction: f }),
+      'Neue Kampagne', ['Ruhmeshalle', () => fadeTo(this, 'Fame', { faction: f })]);
+
+    // Fußzeile
+    text(this, W / 2, H - 16, `Feldzüge: ${profile.campaigns} · Version ${__APP_VERSION__}`, M ? 15 : 13, COLOR.dim).setOrigin(0.5);
     if (MOBILE && !STANDALONE) {
-      this.add.rectangle(W / 2, H - 56, 880, 34, 0x050404, 0.85).setDepth(DEPTH_UI + 1);
-      text(this, W / 2, H - 56, 'Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.', 17, COLOR.gold, { fontStyle: 'italic' }).setOrigin(0.5);
+      this.add.rectangle(W / 2, CY - 22, 880, 30, 0x050404, 0.85).setDepth(DEPTH_UI + 1);
+      text(this, W / 2, CY - 22, 'Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.', 17, COLOR.gold, { fontStyle: 'italic' }).setOrigin(0.5);
     }
   }
 }
