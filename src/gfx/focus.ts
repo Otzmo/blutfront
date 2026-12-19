@@ -32,6 +32,10 @@ interface SceneFocus {
   ring: Phaser.GameObjects.Graphics | null;
   glyph: Phaser.GameObjects.Text | null;
   handlers: SceneActions[];
+  /** Fokus ruht (die Szene steuert gerade selbst, z. B. einen Feldzeiger). */
+  paused: boolean;
+  /** Richtung ohne weiteres Ziel: die Szene darf übernehmen. */
+  edges: ((dir: Dir) => boolean)[];
 }
 const states = new WeakMap<Phaser.Scene, SceneFocus>();
 const RING_DEPTH = 1_000_000;
@@ -39,7 +43,7 @@ const RING_DEPTH = 1_000_000;
 function state(scene: Phaser.Scene): SceneFocus {
   let s = states.get(scene);
   if (!s) {
-    const fresh: SceneFocus = { items: new Set(), current: null, ring: null, glyph: null, handlers: [] };
+    const fresh: SceneFocus = { items: new Set(), current: null, ring: null, glyph: null, handlers: [], paused: false, edges: [] };
     states.set(scene, fresh);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => states.delete(scene));
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, () => refresh(scene, fresh));
@@ -61,6 +65,19 @@ export function registerFocus(scene: Phaser.Scene, f: Focusable) {
 /** Szene beantwortet Aktionen selbst (z. B. Rückgängig). Wird beim Beenden der Szene entfernt. */
 export function sceneActions(scene: Phaser.Scene, h: SceneActions) {
   state(scene).handlers.push(h);
+}
+
+/** Richtung, in der kein Fokusziel mehr liegt (oder noch keins gewählt ist): Szene darf übernehmen; true = erledigt. */
+export function sceneEdge(scene: Phaser.Scene, h: (dir: Dir) => boolean) {
+  state(scene).edges.push(h);
+}
+
+/** Fokus anhalten (Rahmen weg, keine Auswahl) bzw. fortsetzen. */
+export function pauseFocus(scene: Phaser.Scene, on: boolean) {
+  const s = state(scene);
+  s.paused = on;
+  if (on) setCurrent(scene, s, null);
+  drawRing(scene, s);
 }
 
 function visible(o: Phaser.GameObjects.GameObject): boolean {
@@ -130,7 +147,7 @@ function first(list: Focusable[]): Focusable | null {
 }
 
 function drawRing(scene: Phaser.Scene, s: SceneFocus) {
-  const show = s.current && lastDevice() !== 'mouse' && !cursorActive();
+  const show = s.current && !s.paused && lastDevice() !== 'mouse' && !cursorActive();
   if (!show) {
     s.ring?.setVisible(false);
     s.glyph?.setVisible(false);
@@ -163,6 +180,7 @@ function refresh(scene: Phaser.Scene, s: SceneFocus) {
     s.glyph?.setVisible(false);
     return;
   }
+  if (s.paused) return;
   const cur = s.current;
   // Zeiger aktiv (Stick): der Fokus tritt zurück, sonst blieben zwei Dinge hervorgehoben
   if (cur && (cursorActive() || !(cur.enabled() && visible(cur.view) && reachable(scene, cur)))) setCurrent(scene, s, null);
@@ -189,6 +207,7 @@ function handle(game: Phaser.Game, a: Action) {
     const others = list.filter((f) => f !== s.current);
     const i = pickNext(rectOf(s.current), others.map(rectOf), a as Dir);
     if (i >= 0) setCurrent(scene, s, others[i]);
+    else for (const h of s.edges) if (h(a as Dir)) return;
     return;
   }
   if (a === 'confirm') {

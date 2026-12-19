@@ -31,3 +31,12 @@ außerdem freies Zeigen und Ziehen auf dem Spielfeld.
 - Andere anklickbare Objekte (keine Knöpfe) müssen sich mit `registerFocus` anmelden.
 - Tests: `tests/unit/input.test.ts`, `tests/e2e/input.spec.ts`; `tests/unit/architecture.test.ts` verbietet direkte
   Tastenabfragen außerhalb von `src/input/`.
+
+## Nachtrag: Feldzeiger im Feldlager
+
+Der Stick-Zeiger allein war zum Aufstellen zu fummelig. Deshalb gibt es im Feldlager doch einen Raster-Zeiger
+(`src/scenes/deploy/padField.ts`): „Hoch“ aus der unteren Leiste (wenn darüber kein Knopf liegt) betritt das Feld,
+Richtungen springen Feld für Feld (passend zur schrägen Ansicht), „Bestätigen“ nimmt einen eigenen Trupp auf und stellt
+ihn (bzw. die Mehrfachauswahl) wieder hin, zeigt Gegner oder Gelände; „Zurück“ bricht das Tragen ab bzw. führt zu den Knöpfen.
+Dafür hat `focus.ts` zwei kleine Erweiterungen: `sceneEdge` (Richtung ohne Ziel) und `pauseFocus` (Fokusrahmen ruht).
+Wege zeichnen und Mehrfachauswahl gehen weiterhin nur mit Maus bzw. Stick-Zeiger. Test `tests/e2e/padfield.spec.ts`.

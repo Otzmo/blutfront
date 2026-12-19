@@ -180,3 +180,25 @@ export function finishPath(scene: DeployScene) {
   renderSquads(scene);
   renderSelection(scene);
 }
+
+/** Trupp (bzw. die Mehrfachauswahl, zu der er gehört) auf ein Feld setzen; ein Trupp dort tauscht den Platz. */
+export function dropSquad(scene: DeployScene, squad: Squad, cell: { cx: number; cy: number } | null) {
+  if (scene.multi.length >= 2 && scene.multi.includes(squad)) {
+    if (cell && moveGroup(scene, scene.multi, cell.cx - squad.cx!, cell.cy - squad.cy!)) sfx.play('pick');
+    scene.changed();
+    return;
+  }
+  if (cell && isPlayerCell(cell.cx, cell.cy)) {
+    const other = squadAt(scene, cell.cx, cell.cy);
+    if (other && other !== squad) {
+      other.cx = squad.cx;
+      other.cy = squad.cy;
+    }
+    squad.cx = cell.cx;
+    squad.cy = cell.cy;
+    sfx.play('pick');
+  }
+  scene.confirmDismiss = false;
+  scene.sel = { side: 0, squad };
+  scene.changed();
+}

@@ -28,7 +28,8 @@ import { bossRuleText } from '../gfx/campaignText';
 import { baseLabel, Sel, PW, M, IW, fitW } from './deploy/shared';
 import { renderSelection, unitName } from './deploy/selection';
 import { buildCamp, refreshCamp } from './deploy/camp';
-import { moveGroup, renderPlans, renderSquads, squadAt, addPathPoint, finishPath } from './deploy/placement';
+import { dropSquad, renderPlans, renderSquads, squadAt, addPathPoint, finishPath } from './deploy/placement';
+import { setupPadField } from './deploy/padField';
 
 export class DeployScene extends Phaser.Scene {
   run!: RunState;
@@ -75,6 +76,11 @@ export class DeployScene extends Phaser.Scene {
   pathDraw: { members: Squad[]; pts: { x: number; y: number }[] | null } | null = null;
   ordersNote = '';
   noteFor: Squad | null = null;
+  /** Feldzeiger für Steuerkreuz/Pfeiltasten (`deploy/padField.ts`): Feld, getragener Trupp, Grafik. */
+  padCur: { cx: number; cy: number } | null = null;
+  padCarry: Squad | null = null;
+  padG: Phaser.GameObjects.Graphics | null = null;
+  padHint: Phaser.GameObjects.Text | null = null;
 
   constructor() {
     super('Deploy');
@@ -173,6 +179,7 @@ export class DeployScene extends Phaser.Scene {
     buildCamp(this);
     renderSquads(this);
     this.setupInput();
+    setupPadField(this);
     renderPlans(this);
   }
 
@@ -638,25 +645,7 @@ export class DeployScene extends Phaser.Scene {
         ghost.destroy();
         this.drag = null;
         this.hoverG.clear();
-        const cell = screenToCell(w.x, w.y);
-        if (this.multi.length >= 2 && this.multi.includes(squad)) {
-          if (cell && moveGroup(this, this.multi, cell.cx - squad.cx!, cell.cy - squad.cy!)) sfx.play('pick');
-          this.changed();
-          return;
-        }
-        if (cell && isPlayerCell(cell.cx, cell.cy)) {
-          const other = squadAt(this, cell.cx, cell.cy);
-          if (other && other !== squad) {
-            other.cx = squad.cx;
-            other.cy = squad.cy;
-          }
-          squad.cx = cell.cx;
-          squad.cy = cell.cy;
-          sfx.play('pick');
-        }
-        this.confirmDismiss = false;
-        this.sel = { side: 0, squad };
-        this.changed();
+        dropSquad(this, squad, screenToCell(w.x, w.y));
         return;
       }
       if (over.length > 0) return;

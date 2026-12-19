@@ -929,7 +929,15 @@
     "keepsRange": "bleibt auf Reichweite",
     "holdsHere": "hält hier",
     "pathShort": "Der Weg war zu kurz. Ziehe ihn vom Trupp aus über das Feld.",
-    "pathDone": "Weg gezeichnet. Der Trupp folgt ihm, bis ein Feind nah ist."
+    "pathDone": "Weg gezeichnet. Der Trupp folgt ihm, bis ein Feind nah ist.",
+    "pad": {
+      "pick": "{a} Aufnehmen",
+      "place": "{a} Hinstellen",
+      "look": "{a} Ansehen",
+      "terrain": "{a} Gelände",
+      "cancel": "{b} Ablegen abbrechen",
+      "leave": "{b} Zu den Knöpfen"
+    }
   },
   "profile": {
     "base": "Grundwerte",

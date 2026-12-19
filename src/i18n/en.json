@@ -929,7 +929,15 @@
     "keepsRange": "keeps range",
     "holdsHere": "holds here",
     "pathShort": "The path was too short. Drag it from the squad across the field.",
-    "pathDone": "Path drawn. The squad follows it until an enemy is near."
+    "pathDone": "Path drawn. The squad follows it until an enemy is near.",
+    "pad": {
+      "pick": "{a} Pick up",
+      "place": "{a} Place",
+      "look": "{a} Inspect",
+      "terrain": "{a} Terrain",
+      "cancel": "{b} Cancel move",
+      "leave": "{b} Back to buttons"
+    }
   },
   "profile": {
     "base": "Base values",
