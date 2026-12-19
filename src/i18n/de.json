@@ -513,8 +513,6 @@
     "homeTip": "Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.",
     "footer": "Feldzüge: {n} · Version {version}",
     "subtitle": "Feldzüge in Asche und Eisen",
-    "fullscreen": "Vollbild",
-    "window": "Fenster",
     "quit": "Beenden"
   },
   "lang": {
@@ -971,7 +969,6 @@
     "bonuses": "Boni"
   },
   "controls": {
-    "button": "Steuerung",
     "title": "Steuerung",
     "hint": "Klicke auf eine Taste, um sie neu zu belegen. Der linke Stick steuert einen Zeiger wie eine Maus.",
     "pressHint": "Neue Taste drücken (Esc bricht ab).",
@@ -999,5 +996,22 @@
     "enter": "Enter",
     "escape": "Esc",
     "backspace": "Rücktaste"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "button": "Einstellungen",
+    "master": "Gesamtlautstärke",
+    "music": "Musik",
+    "sfx": "Effekte und Umgebung",
+    "sound": "Ton",
+    "language": "Sprache",
+    "fullscreen": "Vollbild",
+    "shake": "Kamerawackeln in der Schlacht",
+    "controls": "Steuerung",
+    "customize": "Anpassen ▸",
+    "on": "An",
+    "off": "Aus",
+    "langOnClose": "Die Sprache wechselt beim Schließen.",
+    "langLater": "Die neue Sprache gilt ab dem nächsten Bildschirm."
   }
 }

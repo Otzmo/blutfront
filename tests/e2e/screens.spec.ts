@@ -38,15 +38,3 @@ for (const [w, h] of SIZES) {
     expect(errors).toEqual([]);
   });
 }
-
-test('Vollbild-Knopf schaltet um und merkt sich die Wahl', async ({ page }) => {
-  const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
-  await clickText(page, 'Vollbild');
-  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('blutfront.settings') ?? '{}').fullscreen);
-  expect(saved).toBe(true);
-  await clickText(page, 'Fenster');
-  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
-  expect(errors).toEqual([]);
-});

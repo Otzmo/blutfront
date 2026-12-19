@@ -37,7 +37,7 @@ import { DEFAULT_ORDERS } from '../core/types';
 import { ordersShort } from '../gfx/orderText';
 import { sfx, type SoundName } from '../audio/sfx';
 import { battleSeed, GOLD_PER_WIN, type RunState } from '../core/run';
-import { clearRun, loadProfile, loadRun, saveProfile, saveRun } from '../platform/save';
+import { clearRun, getSettings, loadProfile, loadRun, saveProfile, saveRun } from '../platform/save';
 import { currentWave } from '../core/waves';
 import { applyCampaignResult, bankFame, battlePlacements, battleWave, type CampaignOutcome } from '../core/campaign';
 import { archetypeOf } from '../core/archetypes';
@@ -595,6 +595,11 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Zeitlupe für kurze Zeit (nur Darstellung). */
+  /** Kamerawackeln, außer der Spieler hat es in den Einstellungen abgeschaltet. */
+  private shake(ms: number, k: number) {
+    if (getSettings().shake !== false) this.cameras.main.shake(ms, k);
+  }
+
   private slowMo(ms: number, k: number) {
     if (this.skipping || this.speed >= 4) return;
     const active = this.slowUntil > this.time.now;
@@ -810,7 +815,7 @@ export class BattleScene extends Phaser.Scene {
       if (!this.skipping) {
         this.splinter.explode(16, c.x, c.y - 10);
         this.emit.smoke.explode(3, c.x, c.y - 8);
-        this.cameras.main.shake(140, 0.004);
+        this.shake(140, 0.004);
       }
       this.sfxAt('thud', c.x, 1);
       return;
@@ -831,7 +836,7 @@ export class BattleScene extends Phaser.Scene {
           // Erster Zusammenprall: kurz Zeitlupe, Staubring, Beben
           this.firstClash = true;
           this.slowMo(650, 0.35);
-          this.cameras.main.shake(220, 0.005);
+          this.shake(220, 0.005);
           const ring = this.add
             .image(tp.x, tp.y, 'ring')
             .setDepth(DEPTH_FX - 2)
@@ -853,7 +858,7 @@ export class BattleScene extends Phaser.Scene {
             .setAlpha(0.8)
             .setTint(0xb8a080);
           this.tweens.add({ targets: ring, scale: 1.8, alpha: 0, duration: 420, onComplete: () => ring.destroy() });
-          this.cameras.main.shake(110, 0.003);
+          this.shake(110, 0.003);
           this.sfxAt('thud', tp.x, 0.8);
         }
       }
@@ -869,7 +874,7 @@ export class BattleScene extends Phaser.Scene {
           .setAlpha(0.9);
         this.tweens.add({ targets: ring, scale: 1.4, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
         this.emit.dust.explode(6, tp.x, tp.y);
-        this.cameras.main.shake(90, 0.002);
+        this.shake(90, 0.002);
       }
       return;
     }
@@ -1205,7 +1210,7 @@ export class BattleScene extends Phaser.Scene {
         });
       }
     }
-    this.cameras.main.shake(180, 0.006);
+    this.shake(180, 0.006);
     this.sfxAt('boom', x, 0.8);
   }
 
@@ -1245,7 +1250,7 @@ export class BattleScene extends Phaser.Scene {
         this.emit.fire.explode(10, x, y - 10);
         this.emit.smoke.explode(6, x, y - 10);
         this.splinter.explode(14, x, y - 12);
-        this.cameras.main.shake(140, 0.003);
+        this.shake(140, 0.003);
         this.sfxAt('boom', x, 0.5);
         // Rauchsäule über dem Wrack
         this.time.addEvent({ delay: 260, repeat: 14, callback: () => this.emit.smoke.explode(1, x + Phaser.Math.Between(-4, 4), y - 14) });
@@ -1293,7 +1298,7 @@ export class BattleScene extends Phaser.Scene {
         .setDepth(DEPTH_UI - 1)
         .setScrollFactor(0);
       this.tweens.add({ targets: fl, alpha: 0, duration: 450, onComplete: () => fl.destroy() });
-      this.cameras.main.shake(260, 0.006);
+      this.shake(260, 0.006);
       this.sfxAt('thud', x, 1);
     }
     const torch = this.torches[i];
@@ -1343,7 +1348,7 @@ export class BattleScene extends Phaser.Scene {
       .setAlpha(0)
       .setDepth(DEPTH_FX - 1);
     this.tweens.add({ targets: ray, alpha: 0.9, duration: 250, yoyo: true, hold: 600, onComplete: () => ray.destroy() });
-    this.cameras.main.shake(200, 0.004);
+    this.shake(200, 0.004);
     this.announce(name, side === 0 ? '#e0705f' : '#e0c27a');
   }
 

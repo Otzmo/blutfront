@@ -1,6 +1,7 @@
 // Feldlager: Trupps anwerben, ausrüsten, aufstellen. Danach in die Schlacht.
 import Phaser from 'phaser';
 import { addWeather } from '../gfx/atmosphere';
+import { openSettings } from '../gfx/settings';
 import { openHelp } from '../gfx/help';
 import { sfx } from '../audio/sfx';
 import { groundStyleFor } from '../gfx/groundArt';
@@ -548,7 +549,7 @@ export class DeployScene extends Phaser.Scene {
     const M = MOBILE;
     const bw = M ? 230 : 190;
     const bh = M ? 52 : 36;
-    const n = 4;
+    const n = 5;
     const PH = n * (bh + 8) + 8;
     const px = Math.min(W - 8 - bw - 16, mx - (bw + 16) / 2);
     const py = T - PH - 6;
@@ -609,8 +610,21 @@ export class DeployScene extends Phaser.Scene {
     );
     const off = sfx.onMuteChange(() => snd.setLabel(soundLabel()));
     this.events.once('shutdown', off);
-    const menu = button(this, cx, at(3), bw, bh, t('map.mainMenu'), () => fadeTo(this, 'Menu'), { size: fs });
-    this.moreObjs = [bg, this.dismissAllBtn.container, help.container, snd.container, menu.container];
+    const settings = button(
+      this,
+      cx,
+      at(3),
+      bw,
+      bh,
+      t('settings.button'),
+      () => {
+        close();
+        openSettings(this);
+      },
+      { size: fs },
+    );
+    const menu = button(this, cx, at(4), bw, bh, t('map.mainMenu'), () => fadeTo(this, 'Menu'), { size: fs });
+    this.moreObjs = [bg, this.dismissAllBtn.container, help.container, snd.container, settings.container, menu.container];
     for (const o of this.moreObjs) o.setDepth(DEPTH_UI + 30);
     close();
   }

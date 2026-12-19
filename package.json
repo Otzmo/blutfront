@@ -19,7 +19,8 @@
     "electron:build": "npm run build && npm run electron:compile && electron-builder --linux --win",
     "electron:start": "electron .",
     "electron:build:linux": "npm run build && npm run electron:compile && electron-builder --linux",
-    "electron:build:win": "npm run build && npm run electron:compile && electron-builder --win"
+    "electron:build:win": "npm run build && npm run electron:compile && electron-builder --win",
+    "ai-strength": "vite-node scripts/aiStrength.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

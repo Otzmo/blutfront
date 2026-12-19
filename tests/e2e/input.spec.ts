@@ -67,7 +67,8 @@ test('Controller: Knopf startet, Zurück schließt die Hilfe, Stick zeigt den Ze
 test('Tastenbelegung lässt sich ändern und bleibt gespeichert', async ({ page }) => {
   const errors = await freshStart(page);
   await page.waitForTimeout(1500);
-  await clickText(page, 'Steuerung');
+  await clickText(page, 'Einstellungen');
+  await clickText(page, 'Anpassen ▸');
   await page.waitForTimeout(400);
   await clickText(page, 'F1  /  H'); // Hilfe
   await page.keyboard.press('KeyJ');

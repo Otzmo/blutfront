@@ -5,6 +5,9 @@ import { logError } from '../platform/logging';
 export type SoundName =
   'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'horn' | 'victory' | 'defeat' | 'click' | 'pick' | 'step';
 
+export type Volume = { master: number; music: number; sfx: number };
+const FULL_VOLUME: Volume = { master: 10, music: 10, sfx: 10 };
+
 class Sfx {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
@@ -16,10 +19,32 @@ class Sfx {
   private musicTimer: number | null = null;
   private wantMusic: 'menu' | 'battle' | null = null;
   muted = false;
+  /** Lautstärken 0–10 aus den Einstellungen. */
+  private vol: Volume = { ...FULL_VOLUME };
   private listeners = new Set<(muted: boolean) => void>();
 
   constructor() {
     this.muted = getSettings().muted;
+    this.vol = { ...FULL_VOLUME, ...getSettings().volume };
+  }
+
+  private masterGain(): number {
+    return this.muted ? 0 : 0.8 * (this.vol.master / 10);
+  }
+
+  getVolume(): Volume {
+    return { ...this.vol };
+  }
+
+  /** Ändert eine Lautstärke (0–10), sofort hörbar und in den Einstellungen gespeichert. */
+  setVolume(part: keyof Volume, v: number) {
+    this.vol = { ...this.vol, [part]: Math.max(0, Math.min(10, Math.round(v))) };
+    updateSettings({ volume: this.vol });
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    this.master.gain.setTargetAtTime(this.masterGain(), now, 0.05);
+    this.sfxBus.gain.setTargetAtTime(0.7 * (this.vol.sfx / 10), now, 0.05);
+    this.musicBus.gain.setTargetAtTime(0.35 * (this.vol.music / 10), now, 0.05);
   }
 
   /** Muss aus einer Nutzeraktion heraus aufgerufen werden (Browser-Regel). */
@@ -34,13 +59,13 @@ class Sfx {
         return;
       }
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.8;
+      this.master.gain.value = this.masterGain();
       this.master.connect(this.ctx.destination);
       this.sfxBus = this.ctx.createGain();
-      this.sfxBus.gain.value = 0.7;
+      this.sfxBus.gain.value = 0.7 * (this.vol.sfx / 10);
       this.sfxBus.connect(this.master);
       this.musicBus = this.ctx.createGain();
-      this.musicBus.gain.value = 0.35;
+      this.musicBus.gain.value = 0.35 * (this.vol.music / 10);
       this.musicBus.connect(this.master);
       const len = this.ctx.sampleRate;
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -67,7 +92,7 @@ class Sfx {
     this.muted = m;
     for (const fn of this.listeners) fn(m);
     if (getSettings().muted !== m) updateSettings({ muted: m });
-    if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
+    if (this.ctx) this.master.gain.setTargetAtTime(this.masterGain(), this.ctx.currentTime, 0.05);
   }
 
   // ---------------- Bausteine ----------------

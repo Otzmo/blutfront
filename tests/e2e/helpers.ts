@@ -14,32 +14,42 @@ export async function waitForScene(page: Page, key: string): Promise<void> {
   await expect.poll(() => activeScenes(page), { timeout: 20_000 }).toContain(key);
 }
 
-/** Klickt den sichtbaren Text `label` (Knopf) im Spiel an, wie ein Spieler mit der Maus. */
-export async function clickText(page: Page, label: string): Promise<void> {
-  const pos = await page.evaluate((label) => {
-    type T = { type: string; text?: string; visible: boolean; getBounds(): { centerX: number; centerY: number } };
-    const g = (window as unknown as { __game: G & { canvas: HTMLCanvasElement; scale: { width: number; height: number } } }).__game;
-    for (const s of g.scene.getScenes(true).reverse()) {
-      const walk = (list: unknown[]): T | null => {
-        for (const o of list as (T & { list?: unknown[] })[]) {
-          if (o.type === 'Text' && o.visible && o.text === label) return o;
-          if (o.list) {
-            const f = walk(o.list);
-            if (f) return f;
+/**
+ * Klickt den sichtbaren Text `label` (Knopf) im Spiel an, wie ein Spieler mit der Maus. Mit `row` wird unter
+ * mehreren gleichen Knöpfen der in der Zeile des Textes `row` gewählt (z. B. „An“ neben „Vollbild“).
+ */
+export async function clickText(page: Page, label: string, row?: string): Promise<void> {
+  const pos = await page.evaluate(
+    ([label, row]) => {
+      type T = { type: string; text?: string; visible: boolean; getBounds(): { centerX: number; centerY: number } };
+      const g = (window as unknown as { __game: G & { canvas: HTMLCanvasElement; scale: { width: number; height: number } } }).__game;
+      for (const s of g.scene.getScenes(true).reverse()) {
+        const found: T[] = [];
+        const walk = (list: unknown[]) => {
+          for (const o of list as (T & { list?: unknown[] })[]) {
+            if (o.type === 'Text' && o.visible) found.push(o);
+            if (o.list) walk(o.list);
           }
+        };
+        walk(s.children.list);
+        const hits = found.filter((o) => o.text === label);
+        if (!hits.length) continue;
+        let t = hits[0];
+        if (row) {
+          const r = found.find((o) => o.text === row);
+          if (!r) continue;
+          const ry = r.getBounds().centerY;
+          t = hits.reduce((a, b) => (Math.abs(b.getBounds().centerY - ry) < Math.abs(a.getBounds().centerY - ry) ? b : a));
         }
-        return null;
-      };
-      const t = walk(s.children.list);
-      if (t) {
         const b = t.getBounds();
         const r = g.canvas.getBoundingClientRect();
         return { x: r.left + (b.centerX * r.width) / g.scale.width, y: r.top + (b.centerY * r.height) / g.scale.height };
       }
-    }
-    return null;
-  }, label);
-  if (!pos) throw new Error(`Knopf „${label}“ nicht gefunden`);
+      return null;
+    },
+    [label, row ?? ''] as const,
+  );
+  if (!pos) throw new Error(`Knopf „${label}“${row ? ` in Zeile „${row}“` : ''} nicht gefunden`);
   await page.mouse.click(pos.x, pos.y);
 }
 

@@ -5,6 +5,7 @@ import { sfx } from '../audio/sfx';
 import { drawCrown, drawFlag, squadMarks } from '../gfx/campaignMarks';
 import { DEPTH_UI } from '../gfx/field';
 import { helpButton } from '../gfx/help';
+import { openSettings } from '../gfx/settings';
 import { H, W } from '../gfx/iso';
 import { drawRegionIcon, ensureNodeTextures, paintLand } from '../gfx/mapArt';
 import { MOBILE } from '../gfx/mobile';
@@ -918,7 +919,7 @@ export class MapScene extends Phaser.Scene {
     const owned = c.banners ?? [];
     const bb = button(
       this,
-      W - 2 * (M ? 130 : 120) - 190,
+      W - 2 * (M ? 130 : 120) - (M ? 250 : 236),
       T + bh / 2,
       M ? 120 : 104,
       M ? 60 : 48,
@@ -931,6 +932,10 @@ export class MapScene extends Phaser.Scene {
     const yc = T + bh / 2;
     const bw = M ? 130 : 120;
     const bhh = M ? 60 : 48;
+    button(this, W - 2 * bw - 136, yc, M ? 42 : 34, M ? 42 : 34, '⚙', () => openSettings(this), {
+      size: M ? 22 : 18,
+      font: 'body',
+    });
     soundButton(this, W - 2 * bw - 90, yc, M ? 42 : 34);
     helpButton(this, W - 2 * bw - 44, yc, M ? 42 : 34);
     button(this, W - 1.5 * bw - 20, yc, bw, bhh, t('map.mainMenu'), () => fadeTo(this, 'Menu'), { size: M ? 17 : 15 });

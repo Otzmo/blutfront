@@ -19,10 +19,9 @@ import { clearRun, loadProfile, peekRun, saveRun, setMode } from '../platform/sa
 import { archetypeById } from '../core/campaign';
 import { regionName } from '../gfx/campaignText';
 import { getLanguage, LANGS, setLanguage, t } from '../i18n';
-import { openControls } from '../gfx/controls';
+import { openSettings } from '../gfx/settings';
 import { updateSettings } from '../platform/save';
 import { takeNotices } from '../platform/storage';
-import { isFullscreen, onFullscreenChange, setFullscreen } from '../platform/display';
 import { desktop } from '../platform/desktop';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
@@ -405,30 +404,14 @@ export class MenuScene extends Phaser.Scene {
       },
       { size: 13 },
     );
-    button(this, 285, H - 20, 180, 28, t('controls.button'), () => openControls(this), { size: 13 });
-    const fsLabel = () => t(isFullscreen() ? 'menu.window' : 'menu.fullscreen');
-    const fsBtn = button(
-      this,
-      470,
-      H - 20,
-      170,
-      28,
-      fsLabel(),
-      () => {
-        const on = !isFullscreen();
-        setFullscreen(on);
-        updateSettings({ fullscreen: on });
-        fsBtn.setLabel(t(on ? 'menu.window' : 'menu.fullscreen'));
-      },
-      { size: 13 },
-    );
-    const offFs = onFullscreenChange(() => fsBtn.setLabel(fsLabel()));
+    button(this, 285, H - 20, 180, 28, t('settings.button'), () => openSettings(this, { onLanguage: () => this.scene.restart() }), {
+      size: 13,
+    });
     // Desktop-App: Beenden (im Browser schließt man den Tab).
     if (desktop) {
       const d = desktop;
       button(this, W - 290, H - 20, 170, 28, t('menu.quit'), () => d.quit(), { size: 13 });
     }
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offFs);
     if (MOBILE && !STANDALONE) {
       this.add.rectangle(W / 2, CY - 22, 880, 30, 0x050404, 0.85).setDepth(DEPTH_UI + 1);
       text(this, W / 2, CY - 22, t('menu.homeTip'), 17, COLOR.gold, { fontStyle: 'italic' }).setOrigin(0.5);

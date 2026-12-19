@@ -150,6 +150,10 @@ export const SettingsSchema = z.object({
   keys: z.record(z.string(), z.array(z.string()).max(2)).optional(),
   /** Vollbild beim Start der Desktop-App (im Browser nur per Knopf möglich). */
   fullscreen: z.boolean().optional(),
+  /** Lautstärken 0–10 (fehlt sie, gilt 10). */
+  volume: z.object({ master: z.int().min(0).max(10), music: z.int().min(0).max(10), sfx: z.int().min(0).max(10) }).optional(),
+  /** Kamerawackeln in der Schlacht (fehlt es, ist es an). */
+  shake: z.boolean().optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, muted: false, mode: 'wellen' };

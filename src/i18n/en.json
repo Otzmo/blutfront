@@ -513,8 +513,6 @@
     "homeTip": "Tip: In the browser, “Share” → “Add to Home Screen” – then Blutfront starts without browser bars.",
     "footer": "Runs: {n} · Version {version}",
     "subtitle": "Campaigns of ash and iron",
-    "fullscreen": "Fullscreen",
-    "window": "Window",
     "quit": "Quit"
   },
   "lang": {
@@ -971,7 +969,6 @@
     "bonuses": "Bonuses"
   },
   "controls": {
-    "button": "Controls",
     "title": "Controls",
     "hint": "Click a key to change it. The left stick moves a pointer like a mouse.",
     "pressHint": "Press the new key (Esc cancels).",
@@ -999,5 +996,22 @@
     "enter": "Enter",
     "escape": "Esc",
     "backspace": "Backspace"
+  },
+  "settings": {
+    "title": "Settings",
+    "button": "Settings",
+    "master": "Master volume",
+    "music": "Music",
+    "sfx": "Effects and ambience",
+    "sound": "Sound",
+    "language": "Language",
+    "fullscreen": "Fullscreen",
+    "shake": "Camera shake in battle",
+    "controls": "Controls",
+    "customize": "Customize ▸",
+    "on": "On",
+    "off": "Off",
+    "langOnClose": "The language changes when you close this window.",
+    "langLater": "The new language applies from the next screen."
   }
 }
