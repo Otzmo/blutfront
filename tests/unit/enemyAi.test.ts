@@ -7,7 +7,7 @@ describe('Befehle der Gegner-KI', () => {
     let ranged = 0;
     let reserve = 0;
     for (let seed = 1; seed <= 40; seed++) {
-      const w = generateWave(seed, 8, 'orks', undefined, true);
+      const w = generateWave(seed, 8, 'orks');
       for (const q of w.squads) {
         if (q.unit.base !== 'geraet' && q.unit.ranged) {
           ranged++;
@@ -23,7 +23,7 @@ describe('Befehle der Gegner-KI', () => {
   });
 
   it('in der ersten Welle gibt es noch keine Befehle', () => {
-    const w = generateWave(5, 1, 'orks', undefined, true);
+    const w = generateWave(5, 1, 'orks');
     expect(w.squads.every((q) => !q.orders)).toBe(true);
   });
 });

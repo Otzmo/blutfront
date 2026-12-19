@@ -3,7 +3,7 @@ import type { BannerId, ConditionId } from '../content/effects';
 import { hashInts } from './rng';
 import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
-import { BASES, defaultLoadout, loadoutCost, otherFaction, unitDef, type BaseType, type Faction, type Loadout } from './units';
+import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
 
 export const START_GOLD = 500;
 export const GOLD_PER_WIN = 250;
@@ -278,12 +278,6 @@ export function battleSeed(run: RunState): number {
 export function isPlayerCell(cx: number, cy: number): boolean {
   return cx >= 0 && cx < GRID && PLAYER_ROWS.includes(cy);
 }
-
-export function baseCost(base: BaseType): number {
-  return loadoutCost(defaultLoadout(base));
-}
-
-export { BASES };
 
 // ---------- Spielstand-Typen (Lesen und Schreiben: src/platform/save.ts, Format: save.ts) ----------
 export type GameMode = 'wellen' | 'kampagne';

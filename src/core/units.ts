@@ -1,10 +1,10 @@
 import { ARCH_STATS, type ArchAttack, type ArchStats } from '../content/archetypes';
-// Einheiten = Grundtyp + Waffe + Rüstung. Alle Werte sind Ganzzahlen.
+// Einheiten: Grundtyp + Waffe + Rüstung beschreiben Aussehen; die Werte kommen aus den Archetypen. Alle Werte sind Ganzzahlen.
 // Distanzen in Milli-Feldern (1000 = 1 Feld), Zeiten in Ticks (20 Ticks = 1 Sekunde),
 // Tempo in Milli-Feldern pro Tick.
 
 export type { ArmorId, BaseType, Faction, Loadout, Role, WeaponId } from '../content/ids';
-import type { ArmorId, BaseType, Faction, Loadout, Role, WeaponId } from '../content/ids';
+import type { BaseType, Faction, Loadout, Role, WeaponId } from '../content/ids';
 export type Projectile = 'none' | 'arrow' | 'bolt' | 'spear' | 'stone' | 'boulder' | 'ballbolt';
 
 export function otherFaction(f: Faction): Faction {
@@ -15,63 +15,29 @@ export function otherFaction(f: Faction): Faction {
 export interface BaseDef {
   id: BaseType;
   squadSize: number;
-  hp: number;
-  speed: number;
   radius: number;
-  cost: number;
+  /** Standard-Nahkampfwaffe (alte Spielstände: Schützen bekamen sie neben der Fernkampfwaffe). */
   defaultWeapon: WeaponId;
 }
 
 export const BASES: Record<BaseType, BaseDef> = {
-  fuss: {
-    id: 'fuss',
-    squadSize: 9,
-    hp: 90,
-    speed: 60,
-    radius: 300,
-    cost: 60,
-    defaultWeapon: 'schwert',
-  },
-  reiter: {
-    id: 'reiter',
-    squadSize: 3,
-    hp: 270,
-    speed: 130,
-    radius: 420,
-    cost: 75,
-    defaultWeapon: 'saebel',
-  },
-  geraet: {
-    id: 'geraet',
-    squadSize: 1,
-    hp: 0,
-    speed: 0,
-    radius: 550,
-    cost: 0,
-    defaultWeapon: 'steinschleuder',
-  },
+  fuss: { id: 'fuss', squadSize: 9, radius: 300, defaultWeapon: 'schwert' },
+  reiter: { id: 'reiter', squadSize: 3, radius: 420, defaultWeapon: 'saebel' },
+  geraet: { id: 'geraet', squadSize: 1, radius: 550, defaultWeapon: 'steinschleuder' },
 };
 
 export const BASE_ORDER: BaseType[] = ['fuss', 'reiter', 'geraet'];
 
 // ---------------- Waffen ----------------
+// Die Waffen bestimmen nur noch Aussehen, Geschoss und Sonderregeln. Alle Kampfwerte und Preise kommen aus den
+// Archetypen (`src/content/archetypes.ts`, Tabelle des Projektinhabers).
 export interface WeaponDef {
   id: WeaponId;
   base: BaseType;
-  cost: number;
-  damage: number;
-  cooldown: number;
-  range: number;
-  minRange: number;
-  speedPct: number;
+  role: Role;
   projectile: Projectile;
   projSpeed: number;
-  splash: number;
-  /** Ansturm: Prozent-Schaden beim ersten Treffer nach Anlauf (0 = keiner). */
-  charge: number;
-  /** Bonus in Prozent gegen Grundtypen. */
-  bonusVs: Partial<Record<BaseType, number>>;
-  /** Zweihändig: kein Schild, keine Zweitwaffe (Bogen und Armbrüste schließen den Schild aus). */
+  /** Zweihändig (Bogen, Armbrust): Bild ohne Schild. */
   twoHanded?: boolean;
   /** Durchschlag: Bolzen trifft alles auf einer Linie dieser Länge ab dem Ziel. */
   pierce?: number;
@@ -81,65 +47,34 @@ export interface WeaponDef {
   move?: boolean;
   /** Berittene Schützen: weichen Nahkämpfern aus. */
   kite?: boolean;
-  /** Nur Kriegsgerät: eigene Lebenspunkte, Tempo, Grundrüstung, Radius. */
-  hp?: number;
-  speed?: number;
-  armor?: number;
+  /** Nur Kriegsgerät: eigener Radius. */
   radius?: number;
-  role: Role;
 }
 
-type WeaponInput = Partial<WeaponDef> & Pick<WeaponDef, 'id' | 'base' | 'cost' | 'damage' | 'cooldown' | 'range' | 'role'>;
-const W = (d: WeaponInput): WeaponDef => ({
-  minRange: 0,
-  speedPct: 100,
-  projectile: 'none',
-  projSpeed: 0,
-  splash: 0,
-  charge: 0,
-  bonusVs: {},
-  ...d,
-});
+type WeaponInput = Partial<WeaponDef> & Pick<WeaponDef, 'id' | 'base' | 'role'>;
+const W = (d: WeaponInput): WeaponDef => ({ projectile: 'none', projSpeed: 0, ...d });
 
 export const WEAPONS: Record<WeaponId, WeaponDef> = {
   // ---- Fußtruppen, Nahkampf ----
   axt: W({
     id: 'axt',
     base: 'fuss',
-    cost: 25,
-    damage: 17,
-    cooldown: 20,
-    range: 200,
-    bonusVs: { fuss: 125 },
     role: 'nahkampf',
   }),
   schwert: W({
     id: 'schwert',
     base: 'fuss',
-    cost: 0,
-    damage: 13,
-    cooldown: 20,
-    range: 200,
     role: 'nahkampf',
   }),
   speer: W({
     id: 'speer',
     base: 'fuss',
-    cost: 10,
-    damage: 13,
-    cooldown: 20,
-    range: 320,
-    bonusVs: { reiter: 125 },
     role: 'nahkampf',
   }),
   // ---- Fußtruppen, Fernkampf ----
   schleuder: W({
     id: 'schleuder',
     base: 'fuss',
-    cost: 10,
-    damage: 9,
-    cooldown: 28,
-    range: 5200,
     projectile: 'stone',
     projSpeed: 380,
     role: 'fernkampf',
@@ -147,26 +82,16 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   langbogen: W({
     id: 'langbogen',
     base: 'fuss',
-    cost: 45,
-    damage: 14,
-    cooldown: 30,
-    range: 8500,
     projectile: 'arrow',
     projSpeed: 440,
-    bonusVs: { fuss: 125 },
     twoHanded: true,
     role: 'fernkampf',
   }),
   armbrust: W({
     id: 'armbrust',
     base: 'fuss',
-    cost: 40,
-    damage: 26,
-    cooldown: 46,
-    range: 7000,
     projectile: 'bolt',
     projSpeed: 480,
-    bonusVs: { reiter: 125 },
     twoHanded: true,
     role: 'fernkampf',
   }),
@@ -174,30 +99,16 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   saebel: W({
     id: 'saebel',
     base: 'reiter',
-    cost: 0,
-    damage: 21,
-    cooldown: 20,
-    range: 200,
-    charge: 160,
-    speedPct: 108,
     role: 'kavallerie',
   }),
   lanze: W({
     id: 'lanze',
     base: 'reiter',
-    cost: 25,
-    damage: 29,
-    cooldown: 20,
-    range: 300,
     role: 'kavallerie',
   }),
   reiterbogen: W({
     id: 'reiterbogen',
     base: 'reiter',
-    cost: 45,
-    damage: 36,
-    cooldown: 30,
-    range: 6000,
     projectile: 'arrow',
     projSpeed: 420,
     kite: true,
@@ -208,10 +119,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   reiterarmbrust: W({
     id: 'reiterarmbrust',
     base: 'reiter',
-    cost: 40,
-    damage: 92,
-    cooldown: 46,
-    range: 6500,
     projectile: 'bolt',
     projSpeed: 480,
     twoHanded: true,
@@ -222,167 +129,41 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   steinschleuder: W({
     id: 'steinschleuder',
     base: 'geraet',
-    cost: 130,
-    damage: 75,
-    cooldown: 110,
-    range: 13000,
-    minRange: 3500,
     projectile: 'boulder',
     projSpeed: 260,
-    splash: 1300,
-    hp: 260,
-    speed: 25,
-    armor: 1,
     radius: 520,
     role: 'schwer',
   }),
   speerschleuder: W({
     id: 'speerschleuder',
     base: 'geraet',
-    cost: 120,
-    damage: 55,
-    cooldown: 70,
-    range: 10000,
-    minRange: 1500,
     projectile: 'ballbolt',
     projSpeed: 560,
     pierce: 4500,
-    hp: 230,
-    speed: 30,
-    armor: 1,
     radius: 480,
     role: 'schwer',
   }),
   kriegswagen: W({
     id: 'kriegswagen',
     base: 'geraet',
-    cost: 140,
-    damage: 45,
-    cooldown: 20,
-    range: 5500,
     projectile: 'bolt',
     projSpeed: 460,
-    splash: 600,
-    hp: 900,
-    speed: 30,
-    armor: 3,
     radius: 650,
     role: 'nahkampf',
   }),
   streitwagen: W({
     id: 'streitwagen',
     base: 'geraet',
-    cost: 130,
-    damage: 35,
-    cooldown: 22,
-    range: 300,
-    splash: 600,
-    charge: 250,
     breakthrough: 900,
-    hp: 650,
-    speed: 140,
-    armor: 2,
     radius: 600,
     role: 'kavallerie',
   }),
 };
 
-/** Nahkampfwaffen je Grundtyp (beim Kriegsgerät: die Maschinen). */
-export const WEAPON_ORDER: Record<BaseType, WeaponId[]> = {
-  fuss: ['schwert', 'axt', 'speer'],
-  reiter: ['saebel', 'lanze'],
-  geraet: ['steinschleuder', 'speerschleuder', 'kriegswagen', 'streitwagen'],
-};
-
-/** Zusätzliche Fernkampfwaffen je Grundtyp. */
-export const RANGED_ORDER: Record<BaseType, WeaponId[]> = {
-  fuss: ['schleuder', 'langbogen', 'armbrust'],
-  reiter: ['reiterbogen', 'reiterarmbrust'],
-  geraet: [],
-};
-
-export function isRangedWeapon(w: WeaponId): boolean {
-  return WEAPONS[w].projectile !== 'none';
-}
-
-/** Die Bedienmannschaft eines Kriegsgeräts wehrt sich mit Messern und Beilen. */
-const CREW: WeaponDef = W({
-  id: 'schwert',
-  base: 'geraet',
-  cost: 0,
-  damage: 12,
-  cooldown: 20,
-  range: 250,
-  role: 'nahkampf',
-});
-
 /** Abstand (Rand zu Rand), ab dem Fernkämpfer auf die Nahkampfwaffe wechseln: 1 Feld. */
 export const MELEE_SWITCH = 1000;
-
-// ---------------- Rüstung ----------------
-export interface ArmorDef {
-  id: ArmorId;
-  armor: number;
-  speedPct: number;
-  /** Kosten je Grundtyp. */
-  cost: Record<BaseType, number>;
-}
-
-export const ARMORS: Record<ArmorId, ArmorDef> = {
-  leicht: { id: 'leicht', armor: 0, speedPct: 105, cost: { fuss: 0, reiter: 0, geraet: 0 } },
-  mittel: { id: 'mittel', armor: 2, speedPct: 95, cost: { fuss: 10, reiter: 15, geraet: 0 } },
-  schwer: { id: 'schwer', armor: 4, speedPct: 85, cost: { fuss: 45, reiter: 65, geraet: 40 } },
-};
-
-export function armorsFor(base: BaseType): ArmorId[] {
-  return base === 'geraet' ? ['leicht', 'schwer'] : ['leicht', 'mittel', 'schwer'];
-}
-
-// ---------------- Schild und Zweitwaffe ----------------
-/** Schildpreis je Grundtyp (Kriegsgerät: keiner). */
-export const SHIELD_COST: Record<BaseType, number> = { fuss: 15, reiter: 20, geraet: 0 };
-/** Aufpreis der Zweitwaffe zusätzlich zu ihrem Waffenpreis. */
-export const OFFHAND_EXTRA = 30;
-/** Anteil des Zweitwaffen-Schadens, der zu jedem Nahkampftreffer kommt (Prozent). */
-export const OFFHAND_PCT = 50;
 /** Prozent des Fernkampfschadens, der beim Schildträger ankommt. */
 export const SHIELD_RANGED_PCT = 75;
-/** Nahkampfschaden von Fußschützen in Prozent. */
-export const ARCHER_MELEE_PCT = 50;
-
-/** Einhändige Nahkampfwaffe (Schild oder Zweitwaffe möglich). */
-export function isOneHanded(w: WeaponId): boolean {
-  const d = WEAPONS[w];
-  return d.base !== 'geraet' && d.projectile === 'none' && !d.twoHanded;
-}
-
-/** Darf dieser Trupp einen Schild tragen? (`ranged` = geplante Fernkampfwaffe) */
-export function canShield(base: BaseType, weapon: WeaponId, ranged?: WeaponId): boolean {
-  return base !== 'geraet' && isOneHanded(weapon) && !(ranged && WEAPONS[ranged].twoHanded);
-}
-
-/** Mögliche Zweitwaffen bei dieser Hauptwaffe. */
-export function offhandsFor(base: BaseType, weapon: WeaponId): WeaponId[] {
-  if (base === 'geraet' || !isOneHanded(weapon)) return [];
-  return WEAPON_ORDER[base].filter(isOneHanded);
-}
-
-/** Entfernt Schild bzw. Zweitwaffe, wenn sie zur Ausrüstung nicht mehr passen. */
-export function fitExtras(l: Loadout): Loadout {
-  const out: Loadout = { ...l };
-  if (out.shield && !canShield(out.base, out.weapon, out.ranged)) delete out.shield;
-  if (!out.shield) delete out.shield;
-  if (out.offhand && (out.shield || !offhandsFor(out.base, out.weapon).includes(out.offhand))) delete out.offhand;
-  return out;
-}
-
-export function shieldCost(l: Loadout): number {
-  return l.shield ? SHIELD_COST[l.base] : 0;
-}
-
-export function offhandCost(w: WeaponId | undefined): number {
-  return w ? WEAPONS[w].cost + OFFHAND_EXTRA : 0;
-}
 
 /** Angriffswerte einer Waffe. */
 export interface Attack {
@@ -396,31 +177,6 @@ export interface Attack {
   splash: number;
   charge: number;
   bonusVs: Partial<Record<BaseType, number>>;
-}
-
-/** Boni von Haupt- und Zweitwaffe addieren sich (zwei Äxte: +25 % und +25 % = +50 % gegen Fußtruppen). */
-function addBonus(a: Partial<Record<BaseType, number>>, b: Partial<Record<BaseType, number>>): Partial<Record<BaseType, number>> {
-  const out: Partial<Record<BaseType, number>> = {};
-  for (const k of BASE_ORDER) {
-    const v = (a[k] ?? 100) + (b[k] ?? 100) - 100;
-    if (v !== 100) out[k] = v;
-  }
-  return out;
-}
-
-function attackOf(w: WeaponDef, off?: WeaponDef): Attack {
-  return {
-    weapon: w,
-    damage: w.damage + (off ? Math.trunc((off.damage * OFFHAND_PCT) / 100) : 0),
-    cooldown: w.cooldown,
-    range: w.range,
-    minRange: w.minRange,
-    projectile: w.projectile,
-    projSpeed: w.projSpeed,
-    splash: w.splash,
-    charge: w.charge,
-    bonusVs: off ? addBonus(w.bonusVs, off.bonusVs) : w.bonusVs,
-  };
 }
 
 // ---------------- Berechnete Werte ----------------
@@ -450,88 +206,40 @@ export interface UnitDef {
   rangedTakenPct: number;
 }
 
-export function loadoutCost(l: Loadout): number {
-  const a = archStatsOf(l);
-  if (a) return a.price;
-  return (
-    BASES[l.base].cost +
-    WEAPONS[l.weapon].cost +
-    (l.ranged ? WEAPONS[l.ranged].cost : 0) +
-    ARMORS[l.armor].cost[l.base] +
-    shieldCost(l) +
-    offhandCost(l.offhand)
-  );
-}
-
 export function loadoutKey(l: Loadout): string {
   const extra = l.shield ? '+schild' : l.offhand ? `+${l.offhand}` : '';
-  return `${l.weapon}${extra}${l.ranged ? `+${l.ranged}` : ''}_${l.armor}`;
+  return `${l.base}:${l.weapon}${extra}${l.ranged ? `+${l.ranged}` : ''}_${l.armor}`;
+}
+
+const ARCH_BY_KEY = new Map(ARCH_STATS.map((a) => [loadoutKey(a.unit), a]));
+
+/** Feste Werte eines Archetyps, falls die Ausrüstung einer ist. */
+export function archStatsOf(l: Loadout): ArchStats | undefined {
+  return ARCH_BY_KEY.get(loadoutKey(l));
+}
+
+function archOrThrow(l: Loadout): ArchStats {
+  const a = archStatsOf(l);
+  if (!a) throw new Error(`Keine Truppart: ${loadoutKey(l)}`);
+  return a;
+}
+
+/** Preis eines Trupps (nur Archetypen). */
+export function loadoutCost(l: Loadout): number {
+  return archOrThrow(l).price;
 }
 
 const cache = new Map<string, UnitDef>();
 
+/** Werte eines Trupps: Kampfwerte aus dem Archetyp, Aussehen, Geschoss und Größe aus Waffe und Grundtyp. */
 export function unitDef(l: Loadout): UnitDef {
   const key = loadoutKey(l);
   const hit = cache.get(key);
   if (hit) return hit;
+  const a = archOrThrow(l);
   const b = BASES[l.base];
   const m = WEAPONS[l.weapon];
-  const r = l.ranged ? WEAPONS[l.ranged] : null;
-  const w = r ?? m;
-  const a = ARMORS[l.armor];
-  const baseSpeed = m.speed ?? b.speed;
-  // Kriegsgerät: „schwer“ heißt beschlagen (+3 Rüstung, langsamer).
-  const armor = (m.armor ?? 0) + (l.shield ? 1 : 0) + (l.base === 'geraet' ? (l.armor === 'schwer' ? 3 : 0) : a.armor);
-  const speedPct = r ? Math.min(m.speedPct, r.speedPct) : m.speedPct;
-  // Nahkampf-Ausweichwaffe: bei Schützen die Nahkampfwaffe, bei Fernkampf-Maschinen die Mannschaft.
-  const off = l.offhand ? WEAPONS[l.offhand] : undefined;
-  const mAtk = attackOf(m, off);
-  // Fußschützen kämpfen im Nahkampf nur mit halbem Schaden (berittene Schützen voll).
-  const melee = r
-    ? l.base === 'fuss'
-      ? { ...mAtk, damage: Math.trunc((mAtk.damage * ARCHER_MELEE_PCT) / 100) }
-      : mAtk
-    : l.base === 'geraet' && m.projectile !== 'none'
-      ? attackOf(CREW)
-      : null;
-  const def: UnitDef = {
-    base: l.base,
-    weapon: w,
-    melee,
-    role: w.role,
-    squadSize: b.squadSize,
-    cost: loadoutCost(l),
-    hp: w.hp ?? b.hp,
-    armor,
-    damage: r ? r.damage : mAtk.damage,
-    cooldown: w.cooldown,
-    range: w.range,
-    minRange: w.minRange,
-    speed: Math.trunc((Math.trunc((baseSpeed * speedPct) / 100) * a.speedPct) / 100),
-    radius: m.radius ?? b.radius,
-    projectile: w.projectile,
-    projSpeed: w.projSpeed,
-    splash: w.splash,
-    charge: w.charge,
-    bonusVs: r ? r.bonusVs : mAtk.bonusVs,
-    rangedTakenPct: l.shield ? SHIELD_RANGED_PCT : 100,
-  };
-  const arch = ARCH_BY_KEY.get(archKey(l));
-  if (arch) applyArch(def, arch);
-  cache.set(key, def);
-  return def;
-}
-
-/** Archetypen haben feste Werte aus der Tabelle des Nutzers (`archStats.ts`), unabhängig von den Waffenwerten. */
-const archKey = (l: Loadout) => `${l.base}:${loadoutKey(l)}`;
-const ARCH_BY_KEY = new Map(ARCH_STATS.map((a) => [archKey(a.unit), a]));
-
-function applyArch(def: UnitDef, a: ArchStats) {
-  def.hp = a.hp;
-  def.armor = a.armor;
-  def.speed = a.speed;
-  def.cost = a.price;
-  def.charge = 0;
+  const w = l.ranged ? WEAPONS[l.ranged] : m;
   const atk = (x: ArchAttack) => ({
     damage: x.damage,
     cooldown: x.cooldown,
@@ -541,25 +249,33 @@ function applyArch(def: UnitDef, a: ArchStats) {
     bonusVs: x.bonusVs ?? {},
   });
   const main = atk(a.ranged ?? a.melee);
-  Object.assign(def, main);
-  if (a.ranged && def.melee) def.melee = { ...def.melee, ...atk(a.melee), charge: 0 };
+  // Schützen und Fernkampf-Maschinen wechseln im Nahkampf auf ihre Nahkampfwaffe (Maschinen: die Mannschaft).
+  const meleeWeapon = l.base === 'geraet' ? WEAPONS.schwert : m;
+  const melee: Attack | null = a.ranged ? { weapon: meleeWeapon, ...atk(a.melee), projectile: 'none', projSpeed: 0, charge: 0 } : null;
+  const def: UnitDef = {
+    base: l.base,
+    weapon: w,
+    melee,
+    role: w.role,
+    squadSize: b.squadSize,
+    cost: a.price,
+    hp: a.hp,
+    armor: a.armor,
+    ...main,
+    speed: a.speed,
+    radius: m.radius ?? b.radius,
+    projectile: w.projectile,
+    projSpeed: w.projSpeed,
+    charge: 0,
+    rangedTakenPct: l.shield ? SHIELD_RANGED_PCT : 100,
+  };
+  cache.set(key, def);
+  return def;
 }
 
-/** Feste Werte eines Archetyps, falls die Ausrüstung einer ist. */
-export function archStatsOf(l: Loadout): ArchStats | undefined {
-  return ARCH_BY_KEY.get(archKey(l));
-}
-
+/** Gültig ist nur, was eine der Trupparten ist. */
 export function isValidLoadout(l: Loadout | undefined | null): l is Loadout {
-  return (
-    !!l &&
-    l.base in BASES &&
-    WEAPON_ORDER[l.base].includes(l.weapon) &&
-    armorsFor(l.base).includes(l.armor) &&
-    (l.ranged === undefined || RANGED_ORDER[l.base].includes(l.ranged)) &&
-    (!l.shield || canShield(l.base, l.weapon, l.ranged)) &&
-    (l.offhand === undefined || (!l.shield && offhandsFor(l.base, l.weapon).includes(l.offhand)))
-  );
+  return !!l && l.base in BASES && !!archStatsOf(l);
 }
 
 /** Gestrichene Waffen: Ersatz und Rückerstattung des Preisunterschieds in Gold. */
@@ -587,32 +303,8 @@ export function migrateLoadout(l: Loadout): Loadout {
   if (!l) return l;
   const swap = (w: WeaponId) => REMOVED[w]?.[0] ?? w;
   l = { ...l, weapon: swap(l.weapon), ...(l.ranged ? { ranged: swap(l.ranged) } : {}), ...(l.offhand ? { offhand: swap(l.offhand) } : {}) };
-  if (l.base !== 'geraet' && l.weapon in WEAPONS && isRangedWeapon(l.weapon)) {
+  if (l.base !== 'geraet' && l.weapon in WEAPONS && WEAPONS[l.weapon].projectile !== 'none') {
     return { base: l.base, weapon: BASES[l.base].defaultWeapon, ranged: l.weapon, armor: l.armor };
   }
   return l;
-}
-
-export function defaultLoadout(base: BaseType): Loadout {
-  return { base, weapon: BASES[base].defaultWeapon, armor: 'leicht' };
-}
-
-/**
- * Gültige Kombinationen. Ohne `full` tragen Schützen nur die Standard-Nahkampfwaffe
- * (so wählt die Gegner-KI, damit Schützen nicht überwiegen).
- */
-export function allLoadouts(full = false): Loadout[] {
-  const out: Loadout[] = [];
-  for (const base of BASE_ORDER) {
-    for (const armor of armorsFor(base)) {
-      for (const weapon of WEAPON_ORDER[base]) {
-        out.push({ base, weapon, armor });
-        if (canShield(base, weapon)) out.push({ base, weapon, armor, shield: true });
-        for (const offhand of offhandsFor(base, weapon)) if (full || offhand === weapon) out.push({ base, weapon, offhand, armor });
-        if (!full && weapon !== BASES[base].defaultWeapon) continue;
-        for (const ranged of RANGED_ORDER[base]) out.push({ base, weapon, ranged, armor });
-      }
-    }
-  }
-  return out;
 }

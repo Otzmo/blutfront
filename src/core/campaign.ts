@@ -433,7 +433,7 @@ export function campaignWave(run: RunState): Wave {
   const main = rivalArmy(army, budget - reinf, maxMain, rival, disc, c.battleNo, [], task);
   // Schlachtordnung: jede Schlacht zufällig; die Festung ist ihre eigene Stellung.
   const formation = boss ? undefined : FORMATION_IDS[army.int(FORMATION_IDS.length)];
-  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, {
+  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, {
     ...opts,
     budget: budget - reinf,
     maxSquads: maxMain,
@@ -448,7 +448,7 @@ export function campaignWave(run: RunState): Wave {
   if (reinf) {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
     const extra = rivalArmy(army, reinf, 4, rival, disc, c.battleNo, main);
-    const r = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, {
+    const r = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, {
       ...opts,
       budget: reinf,
       maxSquads: 4,

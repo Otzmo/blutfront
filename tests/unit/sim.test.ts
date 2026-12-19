@@ -48,7 +48,8 @@ describe('Simulation', () => {
 });
 
 describe('Befehle', () => {
-  const foot = { base: 'fuss', weapon: 'schwert', armor: 'leicht' } as const;
+  // Schlächter: Fußtrupp ohne Schild
+  const foot = { base: 'fuss', weapon: 'axt', armor: 'leicht', offhand: 'axt' } as const;
   const one = (orders?: import('../../src/core/types').Orders): BattleSetup => ({
     seed: 5,
     sides: [[{ unit: foot, cx: 5, cy: 10, orders }], [{ unit: foot, cx: 5, cy: 1 }]],
@@ -110,10 +111,10 @@ describe('Befehle', () => {
   });
 });
 
-describe('Zweitwaffe', () => {
+describe('Schützen', () => {
   it('Schützen schießen und wechseln im Nahkampf auf die Nahkampfwaffe', () => {
-    const archers = { base: 'fuss', weapon: 'axt', ranged: 'langbogen', armor: 'leicht' } as const;
-    const foot = { base: 'fuss', weapon: 'axt', armor: 'schwer' } as const;
+    const archers = { base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' } as const;
+    const foot = { base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true } as const;
     const r = simulate({
       seed: 3,
       sides: [[{ unit: archers, cx: 5, cy: 10, orders: { move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]],
@@ -138,25 +139,15 @@ describe('Zweitwaffe', () => {
   });
 });
 
-describe('Schild und Zweitwaffe', () => {
-  it('Schild gibt +1 Rüstung und −25 % Fernkampfschaden, Zweitwaffe +50 % ihres Schadens', async () => {
+describe('Trupparten', () => {
+  it('nur die 9 Trupparten sind gültig; Schild nimmt 25 % des Fernkampfschadens', async () => {
     const u = await import('../../src/core/units');
-    const plain = u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'mittel' });
-    const sh = u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true });
-    expect(sh.armor).toBe(plain.armor + 1);
-    expect(sh.rangedTakenPct).toBe(75);
-    const dual = u.unitDef({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' });
-    expect(dual.damage).toBe(17 + 6);
-    expect(u.unitDef({ base: 'fuss', weapon: 'axt', offhand: 'axt', armor: 'leicht' }).bonusVs).toEqual({ fuss: 150 });
-    expect(dual.bonusVs).toEqual({ fuss: 125 });
-    expect(u.unitDef({ base: 'fuss', weapon: 'schwert', offhand: 'schwert', armor: 'leicht' }).bonusVs).toEqual({});
-    expect(u.unitDef({ base: 'fuss', weapon: 'speer', offhand: 'speer', armor: 'leicht' }).bonusVs).toEqual({ reiter: 150 });
-    expect(u.loadoutCost({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' })).toBe(
-      u.loadoutCost({ base: 'fuss', weapon: 'axt', armor: 'leicht' }) + 30,
-    );
-    expect(u.isValidLoadout({ base: 'reiter', weapon: 'saebel', ranged: 'reiterbogen', armor: 'leicht', shield: true })).toBe(false);
-    expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht', shield: true })).toBe(false);
-    expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', ranged: 'schleuder', armor: 'leicht', shield: true })).toBe(true);
-    expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', offhand: 'axt', armor: 'leicht', shield: true })).toBe(false);
+    const { ARCHETYPES } = await import('../../src/core/archetypes');
+    for (const a of ARCHETYPES) expect(u.isValidLoadout(a.unit), a.id).toBe(true);
+    expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', armor: 'leicht' })).toBe(false);
+    expect(() => u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'leicht' })).toThrow('Keine Truppart');
+    const wall = ARCHETYPES.find((a) => a.id === 'schildwall')!;
+    expect(u.unitDef(wall.unit).rangedTakenPct).toBe(75);
+    expect(u.unitDef(ARCHETYPES.find((a) => a.id === 'bogen')!.unit).rangedTakenPct).toBe(100);
   });
 });

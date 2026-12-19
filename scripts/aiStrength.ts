@@ -41,7 +41,7 @@ function fight(seed: number, player: string[], ai: string[]): number {
   run.squads = player.map((id, i) => ({ id: i + 1, unit: { ...ARCHETYPES.find((x) => x.id === id)!.unit }, cx: null, cy: null }));
   autoPlace(run, true);
   const picks: Loadout[] = ai.map((id) => ({ ...ARCHETYPES.find((x) => x.id === id)!.unit }));
-  const w = generateWave(seed, WAVE, 'orks', undefined, true, { picks, budget: 0, maxSquads: 12, salt: seed, noVet: true });
+  const w = generateWave(seed, WAVE, 'orks', undefined, { picks, budget: 0, maxSquads: 12, salt: seed, noVet: true });
   const r = simulate({ seed, sides: [placements(run), w.squads], terrain: w.terrain });
   return r.winner === 1 ? 1 : r.winner === 0 ? 0 : 0.5;
 }
