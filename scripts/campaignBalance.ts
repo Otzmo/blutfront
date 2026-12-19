@@ -43,6 +43,8 @@ if (args[3])
 
 const clone = (r: RunState): RunState => JSON.parse(JSON.stringify(r));
 
+const RIVAL_NAMES = ['Rivale A', 'Rivale B', 'Rivale C'];
+
 function shop(run: RunState, rng: Rng) {
   for (;;) {
     const avail = ARCHETYPES.filter((a) => recruitPrice(run, a) <= run.gold);
@@ -69,7 +71,12 @@ const battles: number[] = [];
 const firstLoss: number[] = [];
 for (let r = 0; r < RUNS; r++) {
   const rng = new Rng(hashInts(9001, r));
-  let run = newCampaign('menschen', { name: 'Bot', arch: HERO_ARCHS[r % HERO_ARCHS.length], bonuses: ['ruestung', 'schaden'] }, 5000 + r);
+  let run = newCampaign(
+    'menschen',
+    { name: 'Bot', arch: HERO_ARCHS[r % HERO_ARCHS.length], bonuses: ['ruestung', 'schaden'] },
+    5000 + r,
+    RIVAL_NAMES,
+  );
   const c0 = run.campaign!;
   let alive = true;
   while (alive && !run.campaign!.won) {

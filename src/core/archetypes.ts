@@ -1,23 +1,14 @@
 // Archetypen: die festen Trupps des Spiels. Freies Ausrüsten gibt es nicht mehr.
-import type { Orders } from './types';
-import { ARCH_STATS, ARCHETYPE_TEXTS } from '../content/archetypes';
-import { loadoutCost, type Faction, type Loadout } from './units';
+import { ARCH_STATS } from '../content/archetypes';
+import { loadoutCost, type Loadout } from './units';
 
+/** Ein Archetyp; Namen und Texte stehen in den Sprachdateien (`arch.<id>`). */
 export interface ArchetypeDef {
   id: string;
-  name: Record<Faction, string>;
   unit: Loadout;
-  orders?: Orders;
-  desc: string;
-  strong: string;
-  weak: string;
 }
 
-export const ARCHETYPES: ArchetypeDef[] = ARCHETYPE_TEXTS.map((t) => {
-  const s = ARCH_STATS.find((a) => a.id === t.id);
-  if (!s) throw new Error(`Archetyp ohne Werte: ${t.id}`);
-  return { ...t, unit: s.unit };
-});
+export const ARCHETYPES: ArchetypeDef[] = ARCH_STATS.map((s) => ({ id: s.id, unit: s.unit }));
 
 export const ARCHETYPE_LOADOUTS: Loadout[] = ARCHETYPES.map((a) => a.unit);
 

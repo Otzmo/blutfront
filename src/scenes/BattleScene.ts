@@ -29,18 +29,20 @@ import {
   type Side,
   type SquadStats,
 } from '../core/types';
-import { FACTION_NAMES, loadoutLongName, unitDef, WEAPONS, type Faction, type Loadout } from '../core/units';
+import { unitDef, type Faction, type Loadout } from '../core/units';
+import { archName, bannerName, bannerText, condName, condText, factionName, loadoutLongName, rankName, weaponName } from '../gfx/names';
+import { battleLabel, campaignShort } from '../gfx/campaignText';
+import { t } from '../i18n';
 import { DEFAULT_ORDERS } from '../core/types';
 import { ordersShort } from '../gfx/orderText';
 import { sfx, type SoundName } from '../audio/sfx';
 import { battleSeed, GOLD_PER_WIN, type RunState } from '../core/run';
 import { clearRun, loadProfile, loadRun, saveProfile, saveRun } from '../platform/save';
 import { currentWave } from '../core/waves';
-import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, type CampaignOutcome } from '../core/campaign';
+import { applyCampaignResult, bankFame, battlePlacements, battleWave, type CampaignOutcome } from '../core/campaign';
 import { archetypeOf } from '../core/archetypes';
 import { droppedWeapon, ensureWarBanner } from '../gfx/battleFx';
 import { addWeather, breathPuff } from '../gfx/atmosphere';
-import { battleLabel } from '../core/campaign';
 
 type ProjName = (typeof PROJ_CODES)[number];
 /** Grundtempo der Wiedergabe: 1× zeigt die Schlacht doppelt so schnell wie in Echtzeit. */
@@ -206,10 +208,10 @@ export class BattleScene extends Phaser.Scene {
       this,
       18,
       vet ? yc - 10 : yc,
-      run.campaign ? campaignShort(run) : `Welle ${run.wave}`,
+      run.campaign ? campaignShort(run) : t('wave.label', { n: run.wave }),
       M ? (run.campaign ? 19 : 24) : run.campaign ? 16 : 20,
     ).setOrigin(0, 0.5);
-    if (vet) text(this, 18, yc + 14, `Gegner +${vet} %`, M ? 15 : 12, COLOR.bad).setOrigin(0, 0.5);
+    if (vet) text(this, 18, yc + 14, t('battle.enemyVet', { pct: vet }), M ? 15 : 12, COLOR.bad).setOrigin(0, 0.5);
     soundButton(this, M ? 172 : 168, yc, M ? 38 : 30);
     helpButton(this, M ? 218 : 204, yc, M ? 38 : 30);
 
@@ -225,8 +227,10 @@ export class BattleScene extends Phaser.Scene {
     const rivalHere = wave.squads.some((q) => q.id === 999) && run.campaign;
     this.introInfo = {
       place: battleLabel(run),
-      foe: rivalHere ? `${run.campaign!.rival.name} führt den Feind selbst` : `Gegner: Heer der ${FACTION_NAMES[run.enemyFaction]}`,
-      weather: wave.condition ? `${CONDITIONS[wave.condition].icon} ${CONDITIONS[wave.condition].name}` : 'Klarer Himmel',
+      foe: rivalHere
+        ? t('battle.rivalLeads', { name: run.campaign!.rival.name })
+        : t('battle.foeArmy', { faction: factionName(run.enemyFaction) }),
+      weather: wave.condition ? `${CONDITIONS[wave.condition].icon} ${condName(wave.condition)}` : t('battle.clearSky'),
     };
     this.trailG = this.add.graphics().setDepth(DEPTH_FX - 4);
     this.input.on('pointerup', (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -245,7 +249,7 @@ export class BattleScene extends Phaser.Scene {
       else info.hide();
     });
     this.setupCamera();
-    this.loading = title(this, W / 2, H / 2, 'Die Heere formieren sich …', 30, COLOR.text).setOrigin(0.5);
+    this.loading = title(this, W / 2, H / 2, t('battle.loading'), 30, COLOR.text).setOrigin(0.5);
     this.createEmitters();
     this.buildHud();
 
@@ -409,7 +413,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.refreshSpeed();
     const sx = s0 + 2 * (sw + 6) + sw / 2 + 10;
-    button(this, (sx + W - 12) / 2, yc, W - 12 - sx, h, 'Überspringen', () => this.skip(), { size: M ? 20 : 16 });
+    button(this, (sx + W - 12) / 2, yc, W - 12 - sx, h, t('battle.skip'), () => this.skip(), { size: M ? 20 : 16 });
   }
 
   private refreshSpeed() {
@@ -580,7 +584,7 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: top, y: -top.height, duration: 420 });
     this.tweens.add({ targets: bot, y: PANEL_TOP, duration: 420 });
     if (this.skipping) return;
-    const banner = title(this, W / 2, H / 2 - 40, 'Zum Angriff!', 52, '#c9a45c')
+    const banner = title(this, W / 2, H / 2 - 40, t('battle.charge'), 52, '#c9a45c')
       .setOrigin(0.5)
       .setAlpha(0)
       .setScale(1.4)
@@ -659,7 +663,7 @@ export class BattleScene extends Phaser.Scene {
         this.torches[i]?.forEach((o) => o.setVisible(true));
         if (r.units[i].side === 1 && !this.reinfShown) {
           this.reinfShown = true;
-          this.announce('Verstärkung trifft ein!');
+          this.announce(t('battle.reinforcements'));
         }
       }
       const s = this.sprites[i];
@@ -973,15 +977,23 @@ export class BattleScene extends Phaser.Scene {
         this,
         x + 64,
         y + 10,
-        archetypeOf(sq.unit)?.name[this.factionOf(sq.side)] || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''),
+        (() => {
+          const a = archetypeOf(sq.unit);
+          return a ? archName(a.id, this.factionOf(sq.side)) : '';
+        })() || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''),
         16,
         enemy ? '#d0483a' : COLOR.gold,
       ).setDepth(D + 1),
     );
     add(
-      text(this, x + 64, y + 34, `${enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`}`, 13, COLOR.dim).setDepth(
-        D + 1,
-      ),
+      text(
+        this,
+        x + 64,
+        y + 34,
+        enemy ? t('battle.enemy') : t('battle.order', { order: ordersShort(sq.orders ?? DEFAULT_ORDERS) }),
+        13,
+        COLOR.dim,
+      ).setDepth(D + 1),
     );
     this.selText = add(text(this, x + 16, y + 64, '', 14, COLOR.text, { lineSpacing: 2 }).setDepth(D + 1));
     add(button(this, x + 360 - 20, y + 20, 24, 24, '×', () => this.selectSquad(-1), { size: 14 }).container).setDepth(D + 2);
@@ -1020,12 +1032,12 @@ export class BattleScene extends Phaser.Scene {
     const d = unitDef(sq.unit);
     const weapon = sq.unit.ranged
       ? melee > 0
-        ? `Nahkampf: ${WEAPONS[sq.unit.weapon].name}`
-        : `Fernkampf: ${WEAPONS[sq.unit.ranged].name}`
+        ? t('battle.meleeWith', { weapon: weaponName(sq.unit.weapon) })
+        : t('battle.rangedWith', { weapon: weaponName(sq.unit.ranged) })
       : d.melee && melee > 0
-        ? 'Nahkampf: Mannschaft'
-        : WEAPONS[sq.unit.weapon].name;
-    this.selText.setText([`Figuren ${alive} / ${sq.size} · Leben ${hp} / ${maxHp}`, `Waffe: ${weapon}`].join('\n'));
+        ? t('battle.meleeCrew')
+        : weaponName(sq.unit.weapon);
+    this.selText.setText([t('battle.figures', { alive, size: sq.size, hp, maxHp }), t('battle.weapon', { weapon })].join('\n'));
   }
 
   /** Kleiner Lebensbalken über jedem verwundeten Trupp. */
@@ -1320,7 +1332,7 @@ export class BattleScene extends Phaser.Scene {
   /** Der Anführer einer Seite ist gefallen: Lichtsäule, Zeitlupe, Meldung. */
   private leaderFell(side: Side, x: number, y: number) {
     const c = this.run.campaign;
-    const name = side === 0 ? 'Dein Anführer ist gefallen!' : `${c ? c.rival.name : 'Der feindliche Anführer'} ist gefallen!`;
+    const name = side === 0 ? t('battle.ownLeaderFell') : c ? t('battle.rivalFell', { name: c.rival.name }) : t('battle.enemyLeaderFell');
     this.slowMo(1000, 0.3);
     const ray = this.add
       .image(x, y + 4, 'fx_ray')
@@ -1349,8 +1361,8 @@ export class BattleScene extends Phaser.Scene {
     g.fillStyle(0xb89a5a, 1).fillRect(x0, y, bw * f0, 10);
     g.fillStyle(0xa3231a, 1).fillRect(x1 + bw * (1 - f1), y, bw * f1, 10);
     g.lineStyle(1, COLOR.panelEdge, 1).strokeRect(x0, y, bw, 10).strokeRect(x1, y, bw, 10);
-    this.counts?.[0].setText(`${FACTION_NAMES[this.run.faction]}  ${alive[0]} / ${this.totals[0]}`);
-    this.counts?.[1].setText(`${alive[1]} / ${this.totals[1]}  ${FACTION_NAMES[this.run.enemyFaction]}`);
+    this.counts?.[0].setText(`${factionName(this.run.faction)}  ${alive[0]} / ${this.totals[0]}`);
+    this.counts?.[1].setText(`${alive[1]} / ${this.totals[1]}  ${factionName(this.run.enemyFaction)}`);
   }
 
   private reinfShown = false;
@@ -1369,7 +1381,7 @@ export class BattleScene extends Phaser.Scene {
   private showCondition(id: ConditionId) {
     const c = CONDITIONS[id];
     addWeather(this, id);
-    const lbl = text(this, W / 2, 10, `${c.icon} ${c.name}: ${c.text}`, MOBILE ? 18 : 15, '#a8d8f0', {
+    const lbl = text(this, W / 2, 10, `${c.icon} ${condName(id)}: ${condText(id)}`, MOBILE ? 18 : 15, '#a8d8f0', {
       backgroundColor: '#0a0c10cc',
       padding: { x: 10, y: 4 },
     })
@@ -1489,41 +1501,50 @@ export class BattleScene extends Phaser.Scene {
     this.endBackdrop(win, top);
     const fresh = markObjects(this);
     panel(this, W / 2 - PW / 2, top, PW, PH, 0.96).setDepth(DEPTH_UI + 11);
-    const t = title(this, W / 2, top + 50, win ? 'SIEG' : 'NIEDERLAGE', 54, win ? '#c9a45c' : '#b3241b')
+    const head = title(this, W / 2, top + 50, t(win ? 'battle.victory' : 'battle.defeat'), 54, win ? '#c9a45c' : '#b3241b')
       .setOrigin(0.5)
       .setDepth(D);
-    t.setScale(1.4).setAlpha(0);
-    this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 400, ease: 'Back.easeOut' });
+    head.setScale(1.4).setAlpha(0);
+    this.tweens.add({ targets: head, scale: 1, alpha: 1, duration: 400, ease: 'Back.easeOut' });
     let sub: string;
     const oc = this.outcome;
     if (this.run.campaign && oc) {
       const lines: string[] = [];
       if (win) {
-        if (oc.campaignWon) lines.push(`${this.run.campaign.rival.name} ist gefallen. Der Feldzug ist gewonnen!`);
-        else if (oc.regionDone)
+        if (oc.campaignWon) lines.push(t('battle.result.campaignWon', { name: this.run.campaign.rival.name }));
+        else if (oc.regionDone) lines.push(t(oc.rivalFled ? 'battle.result.rivalFled' : 'battle.result.fortressFell'));
+        else lines.push(t('battle.result.survivors', { n: r.survivors[0] }));
+        lines.push(
+          t('battle.result.loot', { gold: oc.gold, fame: oc.fame }) +
+            (oc.lostSquads ? t(oc.lostSquads > 1 ? 'battle.result.lostMany' : 'battle.result.lostOne', { n: oc.lostSquads }) : ''),
+        );
+        if (oc.banner) lines.push(t('battle.result.banner', { name: bannerName(oc.banner), text: bannerText(oc.banner) }));
+        if (oc.bannerChoice) lines.push(t('battle.result.bannerChoice'));
+        if (oc.promoted.length)
           lines.push(
-            `${oc.rivalFled ? 'Der Rivale flieht in die nächste Region.' : 'Die Festung ist gefallen.'} Rast: dein Heer ist aufgefüllt.`,
+            t('battle.result.promoted', {
+              list:
+                oc.promoted
+                  .slice(0, 3)
+                  .map((p) => `${archName(p.arch, this.run.faction)}: ${rankName(p.rank)}`)
+                  .join(', ') + (oc.promoted.length > 3 ? ' …' : ''),
+            }),
           );
-        else lines.push(`${r.survivors[0]} deiner Krieger stehen noch.`);
-        lines.push(
-          `Beute: +${oc.gold} Gold · Ruhm +${oc.fame}${oc.lostSquads ? ` · ${oc.lostSquads} Trupp${oc.lostSquads > 1 ? 's' : ''} vernichtet` : ''}`,
-        );
-        if (oc.banner) lines.push(`Erbeutet: ${BANNERS[oc.banner].name} – ${BANNERS[oc.banner].text}`);
-        if (oc.bannerChoice) lines.push('Auf der Karte wählst du eines von zwei Bannern.');
-        if (oc.promoted.length) lines.push(`Aufgestiegen: ${oc.promoted.slice(0, 3).join(', ')}${oc.promoted.length > 3 ? ' …' : ''}`);
       } else {
-        lines.push(
-          oc.leaderFell ? 'Dein Anführer ist gefallen. Der Feldzug ist verloren.' : 'Dein Heer wurde geschlagen. Der Feldzug ist verloren.',
-        );
-        lines.push(`Ruhm dieses Feldzugs: ${this.run.campaign.fame}`);
+        lines.push(t(oc.leaderFell ? 'battle.result.leaderLost' : 'battle.result.armyLost'));
+        lines.push(t('battle.result.fame', { n: this.run.campaign.fame }));
       }
       sub = lines.join('\n');
     } else if (win) {
-      sub = `${r.survivors[0]} deiner Krieger stehen noch.${r.timeout ? ' Der Feind zieht sich zurück.' : ''}\nBeute: +${this.winGold} Gold. Dein ganzes Heer sammelt sich wieder.`;
+      sub =
+        t('battle.result.survivors', { n: r.survivors[0] }) +
+        (r.timeout ? ' ' + t('battle.result.retreat') : '') +
+        '\n' +
+        t('battle.result.waveLoot', { gold: this.winGold });
     } else if (r.winner === -1) {
-      sub = 'Beide Heere sind gefallen. Dein Feldzug endet in Asche.';
+      sub = t('battle.result.draw');
     } else {
-      sub = `Dein Heer wurde in Welle ${this.run.wave} vernichtet. Der Feldzug ist verloren.`;
+      sub = t('battle.result.waveLost', { n: this.run.wave });
     }
     text(this, W / 2, top + 92, sub, 18, COLOR.text, { align: 'center' })
       .setOrigin(0.5, 0)
@@ -1550,8 +1571,8 @@ export class BattleScene extends Phaser.Scene {
     const foes = agg(1);
     const y0 = top + 152 + (this.run.campaign ? 24 : 0);
     const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
-    const head = ['Truppe', 'Verluste', 'Schaden', 'Erlitten', 'Getötet'];
-    head.forEach((h, i) =>
+    const cols0 = ['squad', 'lost', 'dealt', 'taken', 'kills'].map((k) => t(`battle.table.${k}`));
+    cols0.forEach((h, i) =>
       text(this, cols[i], y0, h, 13, COLOR.gold, { fontFamily: 'Cinzel, serif', fontStyle: '700' })
         .setOrigin(i === 0 ? 0 : 0.5, 0)
         .setDepth(D),
@@ -1587,11 +1608,11 @@ export class BattleScene extends Phaser.Scene {
     const notes: string[] = [];
     if (mine.length) {
       const best = [...mine].sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
-      notes.push(`Held der Schlacht: ${loadoutLongName(best.unit)} (${best.kills} Feinde erschlagen)`);
+      notes.push(t('battle.hero', { name: loadoutLongName(best.unit), n: best.kills }));
     }
     if (foes.length) {
       const worst = foes[0];
-      notes.push(`Gefährlichster Feind: ${loadoutLongName(worst.unit)} (${worst.dealt} Schaden, ${worst.kills} Opfer)`);
+      notes.push(t('battle.worst', { name: loadoutLongName(worst.unit), dealt: worst.dealt, n: worst.kills }));
     }
     text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 })
       .setOrigin(0.5, 0)
@@ -1604,7 +1625,7 @@ export class BattleScene extends Phaser.Scene {
       top + PH - 40,
       240,
       46,
-      camp ? (win && !this.outcome?.campaignWon ? 'Zur Karte' : 'Weiter') : win ? 'Ins Feldlager' : 'Weiter',
+      t(camp ? (win && !this.outcome?.campaignWon ? 'battle.toMap' : 'battle.next') : win ? 'battle.toCamp' : 'battle.next'),
       () => {
         if (camp) {
           if (win && !this.outcome?.campaignWon) fadeTo(this, 'Map');

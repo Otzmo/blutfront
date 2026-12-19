@@ -16,7 +16,10 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../core/units';
 import { newRun } from '../core/run';
 import { clearRun, loadProfile, peekRun, saveRun, setMode } from '../platform/save';
-import { archetypeById, regionsOf } from '../core/campaign';
+import { archetypeById } from '../core/campaign';
+import { regionName } from '../gfx/campaignText';
+import { getLanguage, LANGS, setLanguage, t } from '../i18n';
+import { updateSettings } from '../platform/save';
 import { takeNotices } from '../platform/storage';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
@@ -101,8 +104,8 @@ export class MenuScene extends Phaser.Scene {
 
   /** Titel aus Eisen mit glühendem Rand und Blut, das herabläuft. */
   private drawTitle() {
-    const t = this.add
-      .text(W / 2, 72, 'BLUTFRONT', {
+    const tt = this.add
+      .text(W / 2, 72, t('game.title'), {
         fontFamily: FONT_TITLE,
         fontSize: '84px',
         fontStyle: '900',
@@ -113,23 +116,23 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(DEPTH_UI + 2);
-    t.setPadding(10, 10, 10, 10);
-    const grad = t.context.createLinearGradient(0, 18, 0, t.height - 18);
+    tt.setPadding(10, 10, 10, 10);
+    const grad = tt.context.createLinearGradient(0, 18, 0, tt.height - 18);
     grad.addColorStop(0, '#f0e6dc');
     grad.addColorStop(0.42, '#9a9088');
     grad.addColorStop(0.5, '#4a3a36');
     grad.addColorStop(0.58, '#a3231a');
     grad.addColorStop(1, '#5a0a06');
-    t.setFill(grad);
+    tt.setFill(grad);
     // pulsierendes Glühen (WebGL)
-    const fx = t.preFX?.addGlow(0xff3010, 2, 0, false, 0.1, 12);
+    const fx = tt.preFX?.addGlow(0xff3010, 2, 0, false, 0.1, 12);
     if (fx) this.tweens.add({ targets: fx, outerStrength: 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // Blutstropfen unter den Buchstaben
     const drip = ensureDrip(this);
-    const x0 = W / 2 - t.width / 2 + 30;
+    const x0 = W / 2 - tt.width / 2 + 30;
     [0.08, 0.21, 0.37, 0.52, 0.66, 0.83, 0.94].forEach((f, i) => {
       const d = this.add
-        .image(x0 + f * (t.width - 60), 102, drip)
+        .image(x0 + f * (tt.width - 60), 102, drip)
         .setOrigin(0.5, 0)
         .setScale(0.8, 0)
         .setDepth(DEPTH_UI + 1.5);
@@ -213,7 +216,7 @@ export class MenuScene extends Phaser.Scene {
     }
 
     this.drawTitle();
-    text(this, W / 2, 130, 'Feldzüge in Asche und Eisen', 26, '#c8a890', { fontStyle: 'italic' })
+    text(this, W / 2, 130, t('menu.subtitle'), 26, '#c8a890', { fontStyle: 'italic' })
       .setOrigin(0.5)
       .setShadow(0, 2, '#000', 6, true, true);
 
@@ -241,7 +244,7 @@ export class MenuScene extends Phaser.Scene {
 
     // Wellen-Modus: kleine Schlachtreihe als Bild
     const best = profile.best[f] ?? 0;
-    card(LX, 'Wellen-Modus', 'Endlose Wellen. Wie weit kommst du?', best > 0 ? `Beste Welle: ${best}` : 'Noch kein Feldzug');
+    card(LX, t('menu.waves.title'), t('menu.waves.desc'), best > 0 ? t('menu.waves.best', { n: best }) : t('menu.waves.none'));
     SHOWCASE_IDS.forEach((id, i) => {
       const img = this.add
         .image(LX + CW / 2 + (i - 2) * 50, CY + 96, ensureUnitTexture(this, f, archetypeById(id)!.unit))
@@ -254,9 +257,9 @@ export class MenuScene extends Phaser.Scene {
     const wins = profile.wins?.[f] ?? 0;
     card(
       RX,
-      'Kampagne',
-      'Eigener Held gegen einen unbekannten Rivalen. Verluste bleiben.',
-      `Ruhm ${fame}${wins ? ` · ${wins} Kampagne${wins > 1 ? 'n' : ''} gewonnen` : ''}`,
+      t('menu.campaign.title'),
+      t('menu.campaign.desc'),
+      t('menu.campaign.fame', { n: fame }) + (wins ? ` · ${t(wins > 1 ? 'menu.campaign.winsN' : 'menu.campaign.wins1', { n: wins })}` : ''),
     );
     // Dein Held gegen den Rivalen (mit Krone), dazwischen ein Banner
     const duel: [Faction, number, boolean][] = [
@@ -289,7 +292,7 @@ export class MenuScene extends Phaser.Scene {
     ) => {
       const cx = x + CW / 2;
       if (hasSave) {
-        button(this, cx, PY, CW - 40, 48, 'Fortsetzen', cont, { primary: true, size: 21 });
+        button(this, cx, PY, CW - 40, 48, t('menu.continue'), cont, { primary: true, size: 21 });
         text(this, cx, CY + 228, status, M ? 16 : 14, '#b8a890').setOrigin(0.5);
       } else {
         // ohne Spielstand und ohne Nebenknopf rutscht der Hauptknopf etwas tiefer
@@ -303,7 +306,7 @@ export class MenuScene extends Phaser.Scene {
           () => {
             if (!confirm) {
               confirm = true;
-              b0?.setLabel('Alten verwerfen?');
+              b0?.setLabel(t('menu.discardOld'));
               return;
             }
             fresh();
@@ -324,7 +327,7 @@ export class MenuScene extends Phaser.Scene {
     modeButtons(
       LX,
       !!saved,
-      saved ? `Welle ${saved.wave} · ${saved.gold} Gold · ${saved.squads.length} Trupps` : '',
+      saved ? t('menu.waves.status', { wave: saved.wave, gold: saved.gold, n: saved.squads.length }) : '',
       () => {
         setMode('wellen');
         fadeTo(this, 'Deploy');
@@ -335,7 +338,7 @@ export class MenuScene extends Phaser.Scene {
         saveRun(newRun(f, randomSeed()));
         fadeTo(this, 'Deploy');
       },
-      'Neuer Feldzug',
+      t('menu.waves.new'),
     );
 
     const camp = peekRun('kampagne');
@@ -343,14 +346,14 @@ export class MenuScene extends Phaser.Scene {
     modeButtons(
       RX,
       !!c,
-      camp && c ? `${regionsOf(camp)[c.region].name} · ${camp.gold} Gold · ${camp.squads.length} Trupps` : '',
+      camp && c ? t('menu.campaign.status', { region: regionName(camp, c.region), gold: camp.gold, n: camp.squads.length }) : '',
       () => {
         setMode('kampagne');
         fadeTo(this, c?.target ? 'Deploy' : 'Map');
       },
       () => fadeTo(this, 'CampaignSetup', { faction: f }),
-      'Neue Kampagne',
-      ['Ruhmeshalle', () => fadeTo(this, 'Fame', { faction: f })],
+      t('menu.campaign.new'),
+      [t('menu.hall'), () => fadeTo(this, 'Fame', { faction: f })],
     );
 
     const notice = takeNotices().join(' ');
@@ -365,36 +368,43 @@ export class MenuScene extends Phaser.Scene {
         .setDepth(DEPTH_UI + 2);
     }
     // Fußzeile
-    text(this, W / 2, H - 16, `Feldzüge: ${profile.campaigns} · Version ${__APP_VERSION__}`, M ? 15 : 13, COLOR.dim).setOrigin(0.5);
+    text(this, W / 2, H - 16, t('menu.footer', { n: profile.campaigns, version: __APP_VERSION__ }), M ? 15 : 13, COLOR.dim).setOrigin(0.5);
     const logBtn = button(
       this,
       W - 100,
       H - 20,
       170,
       28,
-      'Fehlerprotokoll',
+      t('menu.log.button'),
       () => {
         openOrCopyLog().then(
-          (r) => logBtn.setLabel(r === 'copied' ? 'Kopiert' : 'Geöffnet'),
+          (r) => logBtn.setLabel(t(r === 'copied' ? 'menu.log.copied' : 'menu.log.opened')),
           (e) => {
             logError('Fehlerprotokoll nicht kopierbar', e);
-            logBtn.setLabel('Nicht möglich');
+            logBtn.setLabel(t('menu.log.failed'));
           },
         );
       },
       { size: 13 },
     );
+    const next = LANGS[(LANGS.indexOf(getLanguage()) + 1) % LANGS.length];
+    button(
+      this,
+      100,
+      H - 20,
+      170,
+      28,
+      t(`lang.${next}`),
+      () => {
+        setLanguage(next);
+        updateSettings({ language: next });
+        this.scene.restart();
+      },
+      { size: 13 },
+    );
     if (MOBILE && !STANDALONE) {
       this.add.rectangle(W / 2, CY - 22, 880, 30, 0x050404, 0.85).setDepth(DEPTH_UI + 1);
-      text(
-        this,
-        W / 2,
-        CY - 22,
-        'Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.',
-        17,
-        COLOR.gold,
-        { fontStyle: 'italic' },
-      ).setOrigin(0.5);
+      text(this, W / 2, CY - 22, t('menu.homeTip'), 17, COLOR.gold, { fontStyle: 'italic' }).setOrigin(0.5);
     }
   }
 }

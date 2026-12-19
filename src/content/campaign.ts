@@ -1,7 +1,7 @@
 // Zahlen und Daten der Kampagne (Balancing, Heldenboni, Namen, Kriegsordnungen, Aufträge). Beim Laden mit Zod geprüft.
 // Die Regeln dazu stehen in `src/core/campaign.ts`.
 import { z } from 'zod';
-import { FactionSchema, RoleSchema, type Role } from './ids';
+import { RoleSchema, type Role } from './ids';
 
 const int = z.number().int();
 
@@ -47,13 +47,11 @@ export const STAGES = 6;
 export const FAME = { schlacht: 1, schwer: 2, boss: 5, sieg: 10 };
 /** Veteranenränge: Bonus auf Leben und Schaden. */
 export const RANK_PCT = [0, 10, 20];
-export const RANK_NAMES = ['Rekrut', 'Veteran', 'Elite'];
 export const RANK_XP = [0, 2, 5];
 
 /** Ein Heldenbonus: gilt für alle eigenen Trupps. Freigeschaltet mit Ruhm (0 = von Anfang an frei). */
 const BonusSchema = z.object({
   id: z.string().min(1),
-  text: z.string().min(1),
   fame: int.nonnegative(),
   armorAdd: int.optional(),
   dmgPct: int.optional(),
@@ -67,55 +65,25 @@ export type Bonus = z.infer<typeof BonusSchema>;
 
 /** Vorrat der Heldenboni (eigener Held und Rivale ziehen daraus). */
 export const HERO_BONUSES: Bonus[] = z.array(BonusSchema).parse([
-  { id: 'ruestung', text: 'Alle Trupps +1 Rüstung', fame: 0, armorAdd: 1 },
-  { id: 'leben', text: 'Alle Trupps +15 % Leben', fame: 0, hpPct: 15 },
-  { id: 'schaden', text: 'Alle Trupps +15 % Schaden', fame: 0, dmgPct: 15 },
-  { id: 'tempo', text: 'Alle Trupps +15 % Tempo', fame: 6, speedPct: 15 },
-  { id: 'eifer', text: 'Alle Trupps greifen 15 % schneller an', fame: 8, cdPct: 15 },
-  { id: 'sold', text: 'Alle Trupps kosten 15 % weniger', fame: 8, pricePct: 15 },
-  { id: 'zaeh', text: 'Alle Trupps +25 % Leben', fame: 10, hpPct: 25 },
-  { id: 'wut', text: 'Alle Trupps +20 % Schaden', fame: 10, dmgPct: 20 },
-  { id: 'panzer', text: 'Alle Trupps +2 Rüstung', fame: 12, armorAdd: 2 },
+  { id: 'ruestung', fame: 0, armorAdd: 1 },
+  { id: 'leben', fame: 0, hpPct: 15 },
+  { id: 'schaden', fame: 0, dmgPct: 15 },
+  { id: 'tempo', fame: 6, speedPct: 15 },
+  { id: 'eifer', fame: 8, cdPct: 15 },
+  { id: 'sold', fame: 8, pricePct: 15 },
+  { id: 'zaeh', fame: 10, hpPct: 25 },
+  { id: 'wut', fame: 10, dmgPct: 20 },
+  { id: 'panzer', fame: 12, armorAdd: 2 },
 ]);
 
 /** Höchstzahl der Boni eines Helden. */
 export const HERO_BONUS_SLOTS = 2;
-export const HERO_NAMES = z.record(FactionSchema, z.array(z.string().min(1)).min(2)).parse({
-  menschen: [
-    'Bruder Anselm',
-    'Markgraf Ulrich',
-    'Hauptfrau Mechthild',
-    'Ritter Konrad',
-    'Gräfin Adelheid',
-    'Hauptmann Gerold',
-    'Vogt Eberhard',
-    'Schwester Irmgard',
-    'Bannerherr Wolfram',
-    'Freiherr Dietmar',
-    'Hauptfrau Kunigunde',
-    'Ritter Rupprecht',
-  ],
-  orks: [
-    'Murgash Schädelsammler',
-    'Vrakka Wolfsmutter',
-    'Dhurok Steinrufer',
-    'Gorzak Eisenzahn',
-    'Skarra Blutauge',
-    'Uthrak der Graue',
-    'Brogha Knochenbrecher',
-    'Nazgra Aschfaust',
-    'Krull Spaltschädel',
-    'Yrga Rabenkralle',
-    'Thokk der Lange',
-    'Grishna Feuermaul',
-  ],
-});
+/** Anzahl Heldennamen je Fraktion (Namen: Sprachdateien `heroNames.<fraktion>`). */
+export const HERO_NAME_COUNT = 12;
 
 /** Kriegsordnung des Rivalen: Anteile der Rollen (in Prozent der Trupps) für alle seine Heere. */
 const DoctrineSchema = z.object({
   id: z.string().min(1),
-  name: z.string().min(1),
-  text: z.string(),
   share: z.record(RoleSchema, int.nonnegative()),
 });
 export type Doctrine = z.infer<typeof DoctrineSchema>;
@@ -125,41 +93,29 @@ export const DOCTRINES: Doctrine[] = z
   .parse([
     {
       id: 'schildmauer',
-      name: 'Schildmauer',
-      text: 'viel Fußvolk, wenig Schützen',
       share: { nahkampf: 60, fernkampf: 25, kavallerie: 10, schwer: 5 },
     },
     {
       id: 'schuetzenwall',
-      name: 'Schützenwall',
-      text: 'viele Schützen hinter dünner Front',
       share: { nahkampf: 30, fernkampf: 50, kavallerie: 10, schwer: 10 },
     },
     {
       id: 'reiterei',
-      name: 'Reiterei',
-      text: 'viele Reiter, wenig Fußvolk',
       share: { nahkampf: 30, fernkampf: 20, kavallerie: 45, schwer: 5 },
     },
     {
       id: 'belagerung',
-      name: 'Belagerung',
-      text: 'Steinschleudern hinter starker Front',
       share: { nahkampf: 45, fernkampf: 25, kavallerie: 10, schwer: 20 },
     },
     {
       id: 'gemischt',
-      name: 'Gemischte Ordnung',
-      text: 'von allem etwas',
       share: { nahkampf: 40, fernkampf: 30, kavallerie: 20, schwer: 10 },
     },
   ]);
 /** Auftrag eines Feindheers: verschiebt die Kriegsordnung für diese eine Schlacht. Steht vorher auf der Karte. */
 const TaskSchema = z.object({
   id: z.string().min(1),
-  name: z.string().min(1),
   icon: z.string().min(1),
-  text: z.string(),
   shift: z.partialRecord(RoleSchema, int),
   machines: int.positive().optional(),
 });
@@ -168,10 +124,10 @@ export const TASKS: Task[] = z
   .array(TaskSchema)
   .min(1)
   .parse([
-    { id: 'hauptheer', name: 'Hauptheer', icon: '⚔', text: 'genau nach seiner Kriegsordnung', shift: {} },
-    { id: 'vorhut', name: 'Vorhut', icon: '🐎', text: 'viele Reiter', shift: { kavallerie: 60 } },
-    { id: 'posten', name: 'Schützenposten', icon: '🏹', text: 'viele Schützen, die ihre Stellung halten', shift: { fernkampf: 60 } },
-    { id: 'tross', name: 'Tross', icon: '⚙', text: 'Steinschleudern mit Bedeckung', shift: { schwer: 50 }, machines: 3 },
+    { id: 'hauptheer', icon: '⚔', shift: {} },
+    { id: 'vorhut', icon: '🐎', shift: { kavallerie: 60 } },
+    { id: 'posten', icon: '🏹', shift: { fernkampf: 60 } },
+    { id: 'tross', icon: '⚙', shift: { schwer: 50 }, machines: 3 },
   ]);
 
 /** Höchstens so viele Trupps einer Truppart in einem Heer. */

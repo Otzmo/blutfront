@@ -13,26 +13,23 @@ import { CampaignSetupScene } from './scenes/CampaignSetupScene';
 import { MapScene } from './scenes/MapScene';
 import { FameScene } from './scenes/FameScene';
 import { sfx } from './audio/sfx';
-import { logStart, logWarn } from './platform/logging';
+import { logError, logStart, logWarn } from './platform/logging';
+import { getSettings } from './platform/save';
+import { setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
 import { setNoticeText } from './platform/storage';
 import { installErrorHandlers } from './ui/errorScreen';
 
 logStart();
+setLanguage(getSettings().language ?? systemLanguage(navigator.language));
+setMissingHandler((key) => logError('Text fehlt', key));
 installErrorHandlers(() => ({
-  title: 'Ein Fehler ist aufgetreten',
-  body: 'Das Spiel muss neu geladen werden. Dein Spielstand wurde nicht überschrieben. Das Protokoll hilft uns bei der Fehlersuche.',
-  reload: 'Neu laden',
-  copy: 'Protokoll kopieren',
-  copied: 'Kopiert',
+  title: t('error.title'),
+  body: t('error.body'),
+  reload: t('error.reload'),
+  copy: t('error.copy'),
+  copied: t('error.copied'),
 }));
-setNoticeText(
-  (n) =>
-    ({
-      backup: 'Ein Spielstand war beschädigt. Die letzte Sicherung wurde geladen.',
-      lost: 'Ein Spielstand war beschädigt und konnte nicht geladen werden. Er bleibt für die Fehlersuche erhalten.',
-      writeFailed: 'Speichern fehlgeschlagen. Ist der Speicher voll?',
-    })[n],
-);
+setNoticeText((n) => t(`notice.${n}`));
 
 async function start() {
   try {

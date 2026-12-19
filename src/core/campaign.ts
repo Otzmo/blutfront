@@ -1,7 +1,7 @@
 // Kampagne: Weltkarte mit drei Regionen, Anführer und Rivale, bleibende Verluste, Veteranen.
 // Konzept: docs/kampagne-konzept.md
 import { hashInts, Rng } from './rng';
-import { BANNER_IDS, BANNERS, CONDITION_IDS, CONDITIONS, type BannerId, type ConditionId } from '../content/effects';
+import { BANNER_IDS, BANNERS, CONDITION_IDS, type BannerId, type ConditionId } from '../content/effects';
 import { addPalisade, addRiver, T_FOREST, T_HILL, T_RUINS, T_SWAMP, type TerrainId } from './terrain';
 import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from './types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
@@ -24,7 +24,6 @@ import {
   BAL,
   BANNER_VALUE,
   MAX_SAME_ARCH,
-  RANK_NAMES,
   RANK_PCT,
   REINF_PCT,
   REINF_TICK,
@@ -33,7 +32,6 @@ import {
   FAME,
   HERO_BONUS_SLOTS,
   HERO_BONUSES,
-  HERO_NAMES,
   MAX_CARRIED,
   RANK_XP,
   STAGES,
@@ -58,9 +56,9 @@ export const BONUS_BY_ID = new Map(HERO_BONUSES.map((b) => [b.id, b]));
 /** Trupparten, die ein Held führen kann: alle Archetypen. */
 export const HERO_ARCHS = ARCHETYPES.map((a) => a.id);
 
-/** Zufälliger Heldenname (für Held und Rivale). */
-export function heroName(f: Faction, seed: number, avoid?: string): string {
-  const list = HERO_NAMES[f].filter((n) => n !== avoid);
+/** Zufälliger Heldenname (für Held und Rivale) aus der Namensliste der Sprache. */
+export function heroName(names: string[], seed: number, avoid?: string): string {
+  const list = names.filter((n) => n !== avoid);
   return list[new Rng(seed).int(list.length)];
 }
 
@@ -120,13 +118,13 @@ export function rivalArmy(
 }
 
 /** Zufälliger Rivale: Truppart, zwei Boni, Banner und Wetter seiner Festungen. */
-export function randomRival(f: Faction, seed: number): RivalDef {
+export function randomRival(names: string[], seed: number): RivalDef {
   const rng = new Rng(hashInts(seed, 0x51a1));
   const pool = HERO_BONUSES.map((b) => b.id);
   const bonuses: string[] = [];
   while (bonuses.length < HERO_BONUS_SLOTS) bonuses.push(pool.splice(rng.int(pool.length), 1)[0]);
   return {
-    name: HERO_NAMES[f][rng.int(HERO_NAMES[f].length)],
+    name: names[rng.int(names.length)],
     arch: HERO_ARCHS[rng.int(HERO_ARCHS.length)],
     bonuses,
     banner: BANNER_IDS[rng.int(BANNER_IDS.length)],
@@ -141,20 +139,6 @@ export function rivalKnown(c: CampaignState): number {
   if (c.region > 0 || c.stage >= BOSS_STAGE - 1) return RIVAL_FACTS;
   return Math.min(RIVAL_FACTS, c.rivalKnown ?? 0);
 }
-/** Bekannte Angaben über den Rivalen als Zeilen; Unbekanntes als „?“. */
-export function rivalLines(c: CampaignState): string[] {
-  const r = c.rival;
-  const k = rivalKnown(c);
-  const d = doctrineOf(r);
-  const out = [
-    k > 0 ? `Kriegsordnung: ${d.name} (${d.text})` : 'Kriegsordnung: ?',
-    k > 1 ? `Wetter seiner Festung: ${CONDITIONS[r.weather].name}` : 'Wetter seiner Festung: ?',
-    k > 2 ? `Banner: ${BANNERS[r.banner].name} (${BANNERS[r.banner].text})` : 'Banner: ?',
-  ];
-  r.bonuses.forEach((id, i) => out.push(k > 3 + i ? `Bonus: ${BONUS_BY_ID.get(id)!.text}` : 'Bonus: ?'));
-  return out;
-}
-
 /** Heldenboni als Liste. */
 export function heroBonuses(ids: string[]): Bonus[] {
   return ids.map((id) => BONUS_BY_ID.get(id)).filter((b): b is Bonus => !!b);
@@ -162,70 +146,41 @@ export function heroBonuses(ids: string[]): Bonus[] {
 
 // ---------- Regionen ----------
 export type BossRule = 'verstaerkung' | 'fluss' | 'palisade';
+/** Eine Gegend; Name, Land und Festung stehen in den Sprachdateien (`region.<id>`, `boss.<fraktion>`). */
 export interface RegionDef {
-  name: string;
-  land: string;
-  boss: string;
+  id: 'grenzmark' | 'schwarzmoor' | 'aschberge';
   terrain: TerrainId[];
   /** Mögliche Bedingungen dieser Gegend. */
   conds: ConditionId[];
 }
 
-const GRENZMARK: Omit<RegionDef, 'boss'> = {
-  name: 'Die Grenzmark',
-  land: 'Dörfer und Wälder',
+const GRENZMARK: RegionDef = {
+  id: 'grenzmark',
   terrain: [T_FOREST, T_FOREST, T_HILL, T_SWAMP],
   conds: ['regen', 'nebel', 'nacht', 'frost', 'glatteis'],
 };
-const SCHWARZMOOR: Omit<RegionDef, 'boss'> = {
-  name: 'Das Schwarzmoor',
-  land: 'Flussauen und Sümpfe',
+const SCHWARZMOOR: RegionDef = {
+  id: 'schwarzmoor',
   terrain: [T_SWAMP, T_SWAMP, T_FOREST, T_RUINS],
   conds: ['regen', 'nebel', 'schlamm', 'nacht'],
 };
-const ASCHBERGE: Omit<RegionDef, 'boss'> = {
-  name: 'Die Aschberge',
-  land: 'Orkland',
+const ASCHBERGE: RegionDef = {
+  id: 'aschberge',
   terrain: [T_HILL, T_HILL, T_RUINS, T_RUINS],
   conds: ['glutsommer', 'nacht', 'nebel', 'frost', 'glatteis'],
 };
 
 /** Kapitel je Fraktion: die Menschen ziehen ins Orkland, die Orks in die Grenzmark. */
 export const REGIONS_BY: Record<Faction, RegionDef[]> = {
-  menschen: [
-    { ...GRENZMARK, boss: 'Der Überfall auf Wolfsbrück' },
-    { ...SCHWARZMOOR, boss: 'Die Krähenfurt' },
-    { ...ASCHBERGE, boss: 'Die Feste des Rivalen' },
-  ],
-  orks: [
-    { ...ASCHBERGE, land: 'Heimat der Clans', boss: 'Der Überfall am Aschpass' },
-    { ...SCHWARZMOOR, boss: 'Die Krähenfurt' },
-    { ...GRENZMARK, land: 'Menschenland', boss: 'Die Burg des Rivalen' },
-  ],
+  menschen: [GRENZMARK, SCHWARZMOOR, ASCHBERGE],
+  orks: [ASCHBERGE, SCHWARZMOOR, GRENZMARK],
 };
-/** Für ältere Aufrufe: Kapitel der Menschen. */
-export const REGIONS = REGIONS_BY.menschen;
 export function regionsOf(run: RunState): RegionDef[] {
   return REGIONS_BY[run.faction];
 }
 export const BOSS_RULES: BossRule[] = ['verstaerkung', 'fluss', 'palisade'];
-export const BOSS_RULE_TEXT: Record<BossRule, string> = {
-  verstaerkung: 'Nach 20 Sekunden trifft Verstärkung am Rand ein.',
-  fluss: 'Ein Fluss teilt das Feld, nur zwei Furten führen hinüber.',
-  palisade: 'Eine Palisade mit zwei Lücken schützt den Feind; Steinschleudern zerschlagen sie.',
-};
-export const NODE_INFO: Record<NodeType, { name: string; icon: string; desc: string }> = {
-  schlacht: { name: 'Schlacht', icon: '⚔', desc: `Kampf gegen einen Kriegstrupp. Beute: ${GOLD_BATTLE} Gold.` },
-  schwer: {
-    name: 'Schwere Schlacht',
-    icon: '☠',
-    desc: `Starker Feind mit Banner. Beute: ${GOLD_HARD_BANNER} Gold und ein Banner (ohne freie Banner ${GOLD_HARD} Gold).`,
-  },
-  dorf: { name: 'Dorf', icon: '⌂', desc: 'Die Dörfler helfen: alle Archetypen beim nächsten Anwerben 25 % billiger.' },
-  lager: { name: 'Feldlager', icon: '▲', desc: 'Rast: alle Verluste werden kostenlos aufgefüllt und geheilt.' },
-  schmiede: { name: 'Schmiede', icon: '⚒', desc: 'Ein Trupp deiner Wahl steigt um einen Veteranenrang auf.' },
-  boss: { name: 'Festung', icon: '♜', desc: `Der Rivale selbst stellt sich. Beute: ${GOLD_BOSS} Gold und ein Banner aus zweien zur Wahl.` },
-};
+/** Bildzeichen der Ortsarten (Namen und Beschreibungen: Sprachdateien `node.<art>`). */
+export const NODE_ICON: Record<NodeType, string> = { schlacht: '⚔', schwer: '☠', dorf: '⌂', lager: '▲', schmiede: '⚒', boss: '♜' };
 
 export const isBattle = (t: NodeType) => t === 'schlacht' || t === 'schwer' || t === 'boss';
 
@@ -299,9 +254,10 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
   return [...stages, [boss]];
 }
 
-export function newCampaign(faction: Faction, hero: HeroDef, seed: number): RunState {
+/** Neue Kampagne. `rivalNames`: mögliche Namen des Rivalen (aus der Sprachdatei seiner Fraktion). */
+export function newCampaign(faction: Faction, hero: HeroDef, seed: number, rivalNames: string[]): RunState {
   const leader: HeroDef = { name: hero.name, arch: hero.arch, bonuses: hero.bonuses.slice(0, HERO_BONUS_SLOTS) };
-  const rival = randomRival(otherFaction(faction), seed);
+  const rival = randomRival(rivalNames, seed);
   const map = [0, 1, 2].map((r) => generateRegion(seed, r, faction));
   for (const reg of map) reg[BOSS_STAGE][0].cond = rival.weather;
   const c: CampaignState = {
@@ -333,7 +289,7 @@ export function newCampaign(faction: Faction, hero: HeroDef, seed: number): RunS
   };
   const a = archetypeById(leader.arch)!;
   // Der Anführer hält zu Beginn hinter seinem Heer (Befehl lässt sich im Feldlager ändern).
-  const orders = { ...(a.orders ?? DEFAULT_ORDERS), move: 'halten' as const };
+  const orders = { ...DEFAULT_ORDERS, move: 'halten' as const };
   run.squads.push({ id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null, leader: true, xp: RANK_XP[2], orders });
   return run;
 }
@@ -559,29 +515,12 @@ function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
     orders: { move: 'halten', wait: 10 },
   });
   w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, orders: { move: 'halten', wait: 10 } });
-  w.name = rival.name;
+  w.leaderName = rival.name;
 }
 
 /** Gegner der anstehenden Schlacht, je Modus. */
 export function battleWave(run: RunState, fallback: (run: RunState) => Wave): Wave {
   return run.campaign ? campaignWave(run) : fallback(run);
-}
-
-/** Kurzer Titel für die Leiste unten. */
-export function campaignShort(run: RunState): string {
-  const c = run.campaign!;
-  const [stage, node] = c.target ?? [0, 0];
-  const t = nodeAt(c, stage, node).t;
-  return t === 'boss' ? 'Festung' : t === 'schwer' ? 'Schwere Schl.' : 'Schlacht';
-}
-
-export function battleLabel(run: RunState): string {
-  const c = run.campaign;
-  if (!c) return `Welle ${run.wave}`;
-  const [stage, node] = c.target ?? [0, 0];
-  const nd = nodeAt(c, stage, node);
-  const reg = regionsOf(run)[c.region];
-  return nd.t === 'boss' ? reg.boss : `${NODE_INFO[nd.t].name} · ${reg.name}`;
 }
 
 // ---------- Ergebnis ----------
@@ -590,7 +529,8 @@ export interface CampaignOutcome {
   gold: number;
   fame: number;
   /** Trupps, die aufgestiegen sind. */
-  promoted: string[];
+  /** Aufgestiegene Trupps: Archetyp und neuer Rang. */
+  promoted: { arch: string; rank: number }[];
   /** Vernichtete Trupps. */
   lostSquads: number;
   /** Rivale ist geflohen. */
@@ -643,7 +583,7 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
     if (out.win && !sq.leader) {
       const before = rankOf(sq);
       sq.xp = (sq.xp ?? 0) + 1;
-      if (rankOf(sq) > before) out.promoted.push(`${archetypeOf(sq.unit)?.name[run.faction] ?? 'Trupp'}: ${RANK_NAMES[rankOf(sq)]}`);
+      if (rankOf(sq) > before) out.promoted.push({ arch: archetypeOf(sq.unit)?.id ?? '', rank: rankOf(sq) });
     }
     survivors.push(sq);
   }
@@ -720,26 +660,26 @@ export function bankFame(run: RunState) {
 }
 
 // ---------- Ruhe-Orte ----------
-/** Betritt einen Ort. Schlachten werden nur vorgemerkt (Feldlager und Schlacht folgen). Gibt den Text für die Anzeige zurück. */
-export function enterNode(run: RunState, stage: number, node: number): string {
+/** Betritt einen Ort. Schlachten werden nur vorgemerkt (Feldlager und Schlacht folgen). Gibt zurück, was geschah (Text: Sprachdatei `node.<art>.enter`). */
+export function enterNode(run: RunState, stage: number, node: number): 'dorf' | 'lager' | null {
   const c = run.campaign!;
   const nd = nodeAt(c, stage, node);
   if (isBattle(nd.t)) {
     c.target = [stage, node];
-    return '';
+    return null;
   }
   c.stage = stage;
   c.node = node;
   c.path.push([c.region, stage, node]);
   if (nd.t === 'dorf') {
     c.discount = true;
-    return 'Die Dörfler bieten Unterkunft und Waffen: Beim nächsten Anwerben sind alle Archetypen 25 % billiger.';
+    return 'dorf';
   }
   if (nd.t === 'lager') {
     healAll(run);
-    return 'Rast im Feldlager: Alle Trupps sind aufgefüllt und geheilt.';
+    return 'lager';
   }
-  return '';
+  return null;
 }
 
 /** Schmiede: ein Trupp steigt um einen Rang auf. */

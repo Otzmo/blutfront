@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ARCH_STATS, ARCHETYPE_TEXTS } from '../../src/content/archetypes';
+import { ARCH_STATS } from '../../src/content/archetypes';
+import de from '../../src/i18n/de.json';
 import { BANNERS, CONDITIONS } from '../../src/content/effects';
 import { DOCTRINES, HERO_BONUSES, TASKS } from '../../src/content/campaign';
 
@@ -8,7 +9,7 @@ describe('Spieldaten', () => {
   it('jeder Archetyp hat Werte und Texte, Kennungen eindeutig', () => {
     const ids = ARCH_STATS.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ARCHETYPE_TEXTS.map((t) => t.id).sort()).toEqual([...ids].sort());
+    expect(Object.keys(de.arch).sort()).toEqual([...ids].sort());
   });
   it('Banner und Wetter tragen ihre eigene Kennung', () => {
     for (const [k, b] of Object.entries(BANNERS)) expect(b.id).toBe(k);

@@ -7,15 +7,9 @@ import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout,
 import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 
-type Archetype = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
-
-const ARCHETYPE_NAMES: Record<Archetype, string> = {
-  horde: 'Sturmhaufen',
-  schuetzen: 'Schützenlinie',
-  sturm: 'Reiterangriff',
-  gemischt: 'Kriegsschar',
-  geschuetz: 'Belagerungstross',
-};
+/** Art des Gegnerheers im Wellen-Modus (Name: Sprachdatei `waveKind.<art>`). */
+export type WaveKind = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
+type Archetype = WaveKind;
 
 const ARCHETYPE_WEIGHTS: Record<Archetype, Record<Role, number>> = {
   horde: { nahkampf: 7, fernkampf: 2, kavallerie: 1, schwer: 1 },
@@ -26,7 +20,11 @@ const ARCHETYPE_WEIGHTS: Record<Archetype, Record<Role, number>> = {
 };
 
 export interface Wave {
-  name: string;
+  kind: WaveKind;
+  /** Veteranen-Zuschlag in Prozent (übriges Gold), 0 = keiner. */
+  vet: number;
+  /** Festung: Name des Rivalen, der das Heer führt. */
+  leaderName?: string;
   budget: number;
   squads: SquadPlacement[];
   terrain: TerrainId[];
@@ -38,13 +36,8 @@ export interface Wave {
 
 /** Schlachtordnungen der Gegner-Aufstellung (Kampagne). */
 export type Formation = 'keil' | 'flanken' | 'staffel' | 'linie';
-export const FORMATIONS: Record<Formation, { name: string; text: string }> = {
-  keil: { name: 'Keil', text: 'Fußvolk und Reiter drängen sich in der Mitte' },
-  flanken: { name: 'Starke Flanken', text: 'Fußvolk und Reiter an beiden Rändern, Schützen in der Mitte' },
-  staffel: { name: 'Tief gestaffelt', text: 'schmale Front, mehrere Reihen hintereinander' },
-  linie: { name: 'Breite Linie', text: 'alles Fußvolk vorn über die ganze Breite' },
-};
-export const FORMATION_IDS = Object.keys(FORMATIONS) as Formation[];
+/** Namen und Beschreibungen: Sprachdatei `formation.<id>`. */
+export const FORMATION_IDS: Formation[] = ['keil', 'flanken', 'staffel', 'linie'];
 
 /** Gegner-Gold: in Welle 1 so viel wie der Spieler, danach wächst sein Einkommen jede Welle um 4 %. */
 export function enemyBudget(wave: number): number {
@@ -201,7 +194,8 @@ export function generateWave(
   const spent = budget - left;
   const vet = !opts.noVet && chosen.length >= maxSquads && spent > 0 ? Math.min(400, Math.floor((left * 100) / spent)) : 0;
   return {
-    name: vet > 0 ? `${ARCHETYPE_NAMES[arch]} (Veteranen +${vet}%)` : ARCHETYPE_NAMES[arch],
+    kind: arch,
+    vet,
     budget,
     ...(opts.formation ? { formation: opts.formation } : {}),
     squads: placeEnemy(rng, chosen, terrain, sc, wave, opts.formation).map((s, i) => {

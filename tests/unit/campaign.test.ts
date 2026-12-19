@@ -30,6 +30,8 @@ function entersWall(r: ReturnType<typeof simulate>, terrain: number[]): boolean 
 
 const sw = { base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true } as const;
 
+const NAMES = ['Rivale A', 'Rivale B', 'Rivale C'];
+
 describe('Kampagne', () => {
   it('Karte: Stufe 1 Schlacht, Stufe 6 Rast, Boss am Ende, jeder Ort erreichbar', () => {
     for (const seed of [1, 7, 99, 12345])
@@ -72,7 +74,7 @@ describe('Kampagne', () => {
   });
 
   it('Ein Lauf: Schlacht schlagen, Verluste bleiben, Gold und Ruhm kommen', () => {
-    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] }, 7);
+    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] }, 7, NAMES);
     expect(run.squads.length).toBe(1);
     expect(run.squads[0].leader).toBe(true);
     const [s, i] = reachable(run.campaign!)[0];
@@ -177,7 +179,7 @@ describe('Kampagne', () => {
   });
 
   it('Ork-Kampagne: Ork-Held, zufälliger Menschen-Rivale, Bossschlacht mit Rivalenbanner', () => {
-    const run = newCampaign('orks', { name: 'Test', arch: 'pikeniere', bonuses: ['tempo', 'leben'] }, 42);
+    const run = newCampaign('orks', { name: 'Test', arch: 'pikeniere', bonuses: ['tempo', 'leben'] }, 42, NAMES);
     expect(run.faction).toBe('orks');
     expect(run.enemyFaction).toBe('menschen');
     const c = run.campaign!;

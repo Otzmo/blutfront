@@ -158,7 +158,6 @@ export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null };
   if (cost !== loadoutCost(a.unit)) sq.paid = cost;
-  if (a.orders) sq.orders = { ...a.orders };
   run.squads.push(sq);
   return sq;
 }

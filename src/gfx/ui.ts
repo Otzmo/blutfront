@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH_UI } from './field';
 import { sfx } from '../audio/sfx';
+import { t } from '../i18n';
 
 export const FONT_TITLE = 'Cinzel, Georgia, serif';
 export const FONT_BODY = '"EB Garamond", Georgia, serif';
@@ -574,7 +575,7 @@ export function soundButton(scene: Phaser.Scene, x: number, y: number, size = 30
   c.add(tip);
   const zone = scene.add.zone(0, 0, size, size).setInteractive({ useHandCursor: true });
   c.add(zone);
-  const refreshTip = () => tip.setText(sfx.muted ? 'Ton an (M)' : 'Ton aus (M)');
+  const refreshTip = () => tip.setText(t(sfx.muted ? 'common.soundOn' : 'common.soundOff'));
   zone.on('pointerover', () => {
     hover = true;
     refreshTip();

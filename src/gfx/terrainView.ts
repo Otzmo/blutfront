@@ -2,10 +2,11 @@
 import { MOBILE, MOBILE_PANEL_SCALE } from './mobile';
 import Phaser from 'phaser';
 import { CELL, GRID } from '../core/types';
-import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../core/terrain';
+import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, type TerrainId } from '../core/terrain';
 import { cellCorners, toScreen } from './iso';
 import { DEPTH_GROUND } from './field';
 import { treeKeys, type GroundStyle } from './groundArt';
+import { terrainLines, terrainName } from './campaignText';
 
 const KEY: Record<number, string> = {
   [T_FOREST]: 'ter_forest',
@@ -161,9 +162,8 @@ export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefine
     outline: g,
     show(cx: number, cy: number, px: number, py: number) {
       const t = terrain ? terrain[cy * GRID + cx] : T_PLAIN;
-      const def = TERRAIN[t];
-      title.setText(def.name);
-      body.setText(def.lines.join('\n'));
+      title.setText(terrainName(t));
+      body.setText(terrainLines(t).join('\n'));
       const w = Math.max(title.width, body.width) + 20;
       const h = 38 + body.height;
       bg.clear();

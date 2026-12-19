@@ -9,7 +9,9 @@ import { button, COLOR, fadeTo, panel, soundButton, text, title } from '../gfx/u
 import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
 import { loadProfile } from '../platform/save';
 import { BANNER_IDS, BANNERS } from '../content/effects';
-import { FACTION_NAMES, type Faction } from '../core/units';
+import { type Faction } from '../core/units';
+import { bannerName, bannerText, bonusText, factionName } from '../gfx/names';
+import { t } from '../i18n';
 
 export class FameScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
@@ -78,15 +80,13 @@ export class FameScene extends Phaser.Scene {
     const p = loadProfile();
     const fame = p.fame?.[f] ?? 0;
     const have = new Set(p.banners?.[f] ?? []);
-    add(title(this, W / 2, 34, `Ruhmeshalle der ${FACTION_NAMES[f]}`, 32, COLOR.gold).setOrigin(0.5));
+    add(title(this, W / 2, 34, t('fame.title', { faction: factionName(f) }), 32, COLOR.gold).setOrigin(0.5));
     add(
       text(
         this,
         W / 2,
         68,
-        this.tab === 'banner'
-          ? `Ruhm: ${fame} · Freigeschaltete Banner kann man in der Kampagne erbeuten (schwere Schlachten und Bosse).`
-          : `Ruhm: ${fame} · Freigeschaltete Boni kann dein Held zu Beginn der Kampagne wählen (zwei je Held).`,
+        this.tab === 'banner' ? t('fame.bannerInfo', { n: fame }) : t('fame.bonusInfo', { n: fame }),
         MOBILE ? 18 : 16,
         COLOR.text,
       ).setOrigin(0.5),
@@ -98,7 +98,7 @@ export class FameScene extends Phaser.Scene {
         106,
         214,
         MOBILE ? 40 : 34,
-        tb === 'banner' ? 'Banner' : 'Heldenboni',
+        t(tb === 'banner' ? 'fame.tabBanner' : 'fame.tabBonus'),
         () => {
           if (this.tab === tb) return;
           this.tab = tb;
@@ -122,10 +122,10 @@ export class FameScene extends Phaser.Scene {
         const y = y0 + Math.floor(k / cols) * (CH + 6);
         const own = b.fame === 0 || haveB.has(b.id);
         add(panel(this, x, y, CW, CH, own ? 0.8 : 0.66));
-        add(title(this, x + 20, y + CH / 2, b.text, 18, own ? COLOR.gold : COLOR.text).setOrigin(0, 0.5));
+        add(title(this, x + 20, y + CH / 2, bonusText(b.id), 18, own ? COLOR.gold : COLOR.text).setOrigin(0, 0.5));
         if (own)
           add(
-            text(this, x + CW - 20, y + CH / 2, b.fame === 0 ? 'von Anfang an frei' : 'freigeschaltet', 16, '#9fd27a', {
+            text(this, x + CW - 20, y + CH / 2, t(b.fame === 0 ? 'fame.freeFromStart' : 'fame.unlocked'), 16, '#9fd27a', {
               fontStyle: 'italic',
             }).setOrigin(1, 0.5),
           );
@@ -136,7 +136,7 @@ export class FameScene extends Phaser.Scene {
             y + CH / 2,
             150,
             MOBILE ? 52 : 40,
-            `${b.fame} Ruhm`,
+            t('fame.cost', { n: b.fame }),
             () => {
               if (unlockHeroBonus(f, b.id)) {
                 sfx.play('pick');
@@ -164,9 +164,9 @@ export class FameScene extends Phaser.Scene {
             .setDepth(DEPTH_UI + 2),
         );
         if (own) this.tweens.add({ targets: ban, angle: 1.5, duration: 1800 + k * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        add(title(this, x + 70, y + 6, b.name, 17, own ? COLOR.gold : COLOR.text));
-        add(text(this, x + 70, y + 29, b.text, 14, COLOR.dim, { wordWrap: { width: CW - 250 }, lineSpacing: -3 }));
-        if (own) add(text(this, x + CW - 20, y + CH / 2, 'freigeschaltet', 16, '#9fd27a', { fontStyle: 'italic' }).setOrigin(1, 0.5));
+        add(title(this, x + 70, y + 6, bannerName(b.id), 17, own ? COLOR.gold : COLOR.text));
+        add(text(this, x + 70, y + 29, bannerText(b.id), 14, COLOR.dim, { wordWrap: { width: CW - 250 }, lineSpacing: -3 }));
+        if (own) add(text(this, x + CW - 20, y + CH / 2, t('fame.unlocked'), 16, '#9fd27a', { fontStyle: 'italic' }).setOrigin(1, 0.5));
         else {
           const btn = button(
             this,
@@ -174,7 +174,7 @@ export class FameScene extends Phaser.Scene {
             y + CH / 2,
             150,
             MOBILE ? 52 : 40,
-            `${b.fame} Ruhm`,
+            t('fame.cost', { n: b.fame }),
             () => {
               if (unlockBanner(f, id)) {
                 sfx.play('pick');
@@ -187,7 +187,7 @@ export class FameScene extends Phaser.Scene {
           add(btn.container);
         }
       });
-    const back = button(this, W / 2, H - 40, 240, 50, 'Zurück', () => fadeTo(this, 'Menu'), { size: 18 });
+    const back = button(this, W / 2, H - 40, 240, 50, t('common.back'), () => fadeTo(this, 'Menu'), { size: 18 });
     add(back.container);
   }
 }

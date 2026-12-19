@@ -7,8 +7,6 @@ export type { ArmorId, BaseType, Faction, Loadout, Role, WeaponId } from '../con
 import type { ArmorId, BaseType, Faction, Loadout, Role, WeaponId } from '../content/ids';
 export type Projectile = 'none' | 'arrow' | 'bolt' | 'spear' | 'stone' | 'boulder' | 'ballbolt';
 
-export const FACTION_NAMES: Record<Faction, string> = { menschen: 'Menschen', orks: 'Orks' };
-
 export function otherFaction(f: Faction): Faction {
   return f === 'menschen' ? 'orks' : 'menschen';
 }
@@ -16,8 +14,6 @@ export function otherFaction(f: Faction): Faction {
 // ---------------- Grundtypen ----------------
 export interface BaseDef {
   id: BaseType;
-  name: string;
-  desc: string;
   squadSize: number;
   hp: number;
   speed: number;
@@ -29,8 +25,6 @@ export interface BaseDef {
 export const BASES: Record<BaseType, BaseDef> = {
   fuss: {
     id: 'fuss',
-    name: 'Fußtrupp',
-    desc: '9 Krieger zu Fuß. Billig, vielseitig, das Rückgrat jedes Heeres.',
     squadSize: 9,
     hp: 90,
     speed: 60,
@@ -40,8 +34,6 @@ export const BASES: Record<BaseType, BaseDef> = {
   },
   reiter: {
     id: 'reiter',
-    name: 'Reiter',
-    desc: '3 Reiter: schnell und wuchtig, aber teuer.',
     squadSize: 3,
     hp: 270,
     speed: 130,
@@ -51,8 +43,6 @@ export const BASES: Record<BaseType, BaseDef> = {
   },
   geraet: {
     id: 'geraet',
-    name: 'Kriegsgerät',
-    desc: 'Eine Kriegsmaschine samt Bedienmannschaft.',
     squadSize: 1,
     hp: 0,
     speed: 0,
@@ -68,8 +58,6 @@ export const BASE_ORDER: BaseType[] = ['fuss', 'reiter', 'geraet'];
 export interface WeaponDef {
   id: WeaponId;
   base: BaseType;
-  name: string;
-  desc: string;
   cost: number;
   damage: number;
   cooldown: number;
@@ -89,8 +77,8 @@ export interface WeaponDef {
   pierce?: number;
   /** Streitwagen: Ansturm trifft alle Gegner in diesem Umkreis. */
   breakthrough?: number;
-  /** Berittene Schützen: wie sie sich im Kampf bewegen (Text fürs Profil). */
-  move?: string;
+  /** Berittene Schützen: haben eine eigene Bewegung (Text fürs Profil: i18n `weapon.<id>.move`). */
+  move?: boolean;
   /** Berittene Schützen: weichen Nahkämpfern aus. */
   kite?: boolean;
   /** Nur Kriegsgerät: eigene Lebenspunkte, Tempo, Grundrüstung, Radius. */
@@ -101,8 +89,7 @@ export interface WeaponDef {
   role: Role;
 }
 
-type WeaponInput = Partial<WeaponDef> &
-  Pick<WeaponDef, 'id' | 'base' | 'name' | 'desc' | 'cost' | 'damage' | 'cooldown' | 'range' | 'role'>;
+type WeaponInput = Partial<WeaponDef> & Pick<WeaponDef, 'id' | 'base' | 'cost' | 'damage' | 'cooldown' | 'range' | 'role'>;
 const W = (d: WeaponInput): WeaponDef => ({
   minRange: 0,
   speedPct: 100,
@@ -119,8 +106,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   axt: W({
     id: 'axt',
     base: 'fuss',
-    name: 'Axt',
-    desc: 'Wuchtige Hiebe. Bonus gegen Fußtruppen.',
     cost: 25,
     damage: 17,
     cooldown: 20,
@@ -131,8 +116,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   schwert: W({
     id: 'schwert',
     base: 'fuss',
-    name: 'Schwert',
-    desc: 'Standardwaffe ohne Bonus.',
     cost: 0,
     damage: 13,
     cooldown: 20,
@@ -142,8 +125,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   speer: W({
     id: 'speer',
     base: 'fuss',
-    name: 'Speer',
-    desc: 'Hält Reiter auf Abstand.',
     cost: 10,
     damage: 13,
     cooldown: 20,
@@ -155,8 +136,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   schleuder: W({
     id: 'schleuder',
     base: 'fuss',
-    name: 'Schleuder',
-    desc: 'Sehr billig. Steinhagel gegen leicht gerüstete Ziele.',
     cost: 10,
     damage: 9,
     cooldown: 28,
@@ -168,8 +147,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   langbogen: W({
     id: 'langbogen',
     base: 'fuss',
-    name: 'Bogen',
-    desc: 'Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk.',
     cost: 45,
     damage: 14,
     cooldown: 30,
@@ -183,8 +160,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   armbrust: W({
     id: 'armbrust',
     base: 'fuss',
-    name: 'Armbrust',
-    desc: 'Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer.',
     cost: 40,
     damage: 26,
     cooldown: 46,
@@ -199,8 +174,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   saebel: W({
     id: 'saebel',
     base: 'reiter',
-    name: 'Säbel',
-    desc: 'Leichter, schneller Ansturm.',
     cost: 0,
     damage: 21,
     cooldown: 20,
@@ -212,8 +185,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   lanze: W({
     id: 'lanze',
     base: 'reiter',
-    name: 'Lanze',
-    desc: 'Schwere Stöße mit viel mehr Schaden als der Säbel.',
     cost: 25,
     damage: 29,
     cooldown: 20,
@@ -223,8 +194,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   reiterbogen: W({
     id: 'reiterbogen',
     base: 'reiter',
-    name: 'Reiterbogen',
-    desc: 'Schießt aus der Bewegung und weicht Nahkämpfern aus.',
     cost: 45,
     damage: 36,
     cooldown: 30,
@@ -233,14 +202,12 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     projSpeed: 420,
     kite: true,
     twoHanded: true,
-    move: 'weicht Nahkämpfern aus und schießt im Zurückreiten weiter',
+    move: true,
     role: 'kavallerie',
   }),
   reiterarmbrust: W({
     id: 'reiterarmbrust',
     base: 'reiter',
-    name: 'Reiterarmbrust',
-    desc: 'Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.',
     cost: 40,
     damage: 92,
     cooldown: 46,
@@ -248,15 +215,13 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     projectile: 'bolt',
     projSpeed: 480,
     twoHanded: true,
-    move: 'reitet auf Schussweite heran und bleibt dann stehen',
+    move: true,
     role: 'kavallerie',
   }),
   // ---- Kriegsgerät ----
   steinschleuder: W({
     id: 'steinschleuder',
     base: 'geraet',
-    name: 'Steinschleuder',
-    desc: 'Größte Reichweite. Felsbrocken mit großem Flächenschaden, trifft aber keine nahen Ziele.',
     cost: 130,
     damage: 75,
     cooldown: 110,
@@ -274,8 +239,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   speerschleuder: W({
     id: 'speerschleuder',
     base: 'geraet',
-    name: 'Speerschleuder',
-    desc: 'Riesige Bolzen, die eine ganze Reihe durchschlagen.',
     cost: 120,
     damage: 55,
     cooldown: 70,
@@ -293,8 +256,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   kriegswagen: W({
     id: 'kriegswagen',
     base: 'geraet',
-    name: 'Kriegswagen',
-    desc: 'Rollende Festung mit viel Leben. Schützen feuern Salven von der Brüstung, die mehrere Gegner treffen.',
     cost: 140,
     damage: 45,
     cooldown: 20,
@@ -311,8 +272,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   streitwagen: W({
     id: 'streitwagen',
     base: 'geraet',
-    name: 'Streitwagen',
-    desc: 'Schneller Wagen mit Sicheln. Jeder Angriff trifft mehrere Gegner, der Ansturm alle im Umkreis.',
     cost: 130,
     damage: 35,
     cooldown: 22,
@@ -350,8 +309,6 @@ export function isRangedWeapon(w: WeaponId): boolean {
 const CREW: WeaponDef = W({
   id: 'schwert',
   base: 'geraet',
-  name: 'Mannschaft',
-  desc: 'Die Bedienmannschaft wehrt sich mit Messern und Beilen.',
   cost: 0,
   damage: 12,
   cooldown: 20,
@@ -365,7 +322,6 @@ export const MELEE_SWITCH = 1000;
 // ---------------- Rüstung ----------------
 export interface ArmorDef {
   id: ArmorId;
-  name: string;
   armor: number;
   speedPct: number;
   /** Kosten je Grundtyp. */
@@ -373,18 +329,13 @@ export interface ArmorDef {
 }
 
 export const ARMORS: Record<ArmorId, ArmorDef> = {
-  leicht: { id: 'leicht', name: 'Leicht', armor: 0, speedPct: 105, cost: { fuss: 0, reiter: 0, geraet: 0 } },
-  mittel: { id: 'mittel', name: 'Mittel', armor: 2, speedPct: 95, cost: { fuss: 10, reiter: 15, geraet: 0 } },
-  schwer: { id: 'schwer', name: 'Schwer', armor: 4, speedPct: 85, cost: { fuss: 45, reiter: 65, geraet: 40 } },
+  leicht: { id: 'leicht', armor: 0, speedPct: 105, cost: { fuss: 0, reiter: 0, geraet: 0 } },
+  mittel: { id: 'mittel', armor: 2, speedPct: 95, cost: { fuss: 10, reiter: 15, geraet: 0 } },
+  schwer: { id: 'schwer', armor: 4, speedPct: 85, cost: { fuss: 45, reiter: 65, geraet: 40 } },
 };
 
 export function armorsFor(base: BaseType): ArmorId[] {
   return base === 'geraet' ? ['leicht', 'schwer'] : ['leicht', 'mittel', 'schwer'];
-}
-
-export function armorLabel(base: BaseType, a: ArmorId): string {
-  if (base === 'geraet') return a === 'schwer' ? 'Beschlagen' : 'Holz';
-  return ARMORS[a].name;
 }
 
 // ---------------- Schild und Zweitwaffe ----------------
@@ -664,46 +615,4 @@ export function allLoadouts(full = false): Loadout[] {
     }
   }
   return out;
-}
-
-const PLURAL: Partial<Record<WeaponId, string>> = {
-  axt: 'Äxte',
-  schwert: 'Schwerter',
-  speer: 'Speere',
-  saebel: 'Säbel',
-  lanze: 'Lanzen',
-};
-
-/** Nahkampfteil, z. B. „Schwert & Schild“, „Axt & Schwert“ oder „Zwei Äxte“. */
-export function meleeName(l: Loadout): string {
-  const m = WEAPONS[l.weapon].name;
-  if (l.shield) return `${m} & Schild`;
-  if (l.offhand) return l.offhand === l.weapon ? `Zwei ${PLURAL[l.weapon] ?? m}` : `${m} & ${WEAPONS[l.offhand].name}`;
-  return m;
-}
-
-/** Waffenname, z. B. „Bogen + Axt“ oder „Schwert & Schild“. */
-export function weaponsName(l: Loadout): string {
-  return l.ranged ? `${WEAPONS[l.ranged].name} + ${meleeName(l)}` : meleeName(l);
-}
-
-/** Kurzer Name, z. B. „Speer · Mittel“. */
-export function loadoutName(l: Loadout): string {
-  return `${weaponsName(l)} · ${armorLabel(l.base, l.armor)}`;
-}
-
-/** Name mit Grundtyp, z. B. „Fußtrupp: Speer · Mittel“. */
-export function loadoutLongName(l: Loadout): string {
-  if (l.base === 'geraet') return `${WEAPONS[l.weapon].name}${l.armor === 'schwer' ? ' (beschlagen)' : ''}`;
-  return `${BASES[l.base].name}: ${loadoutName(l)}`;
-}
-
-export function fmtFields(v: number): string {
-  return (v / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 });
-}
-
-export function rangeText(d: UnitDef, rangePct = 100): string {
-  if (d.projectile === 'none') return 'Nahkampf';
-  const r = Math.trunc((d.range * rangePct) / 100);
-  return d.minRange > 0 ? `${fmtFields(d.minRange)}–${fmtFields(r)} Felder` : `${fmtFields(r)} Felder`;
 }

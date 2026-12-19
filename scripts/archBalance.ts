@@ -44,7 +44,7 @@ function fight(seed: number, a: string[], b: string[]): number {
   const run = newRun('menschen', seed);
   run.squads = a.map((id, i) => {
     const d = ARCHETYPES.find((x) => x.id === id)!;
-    return { id: i + 1, unit: { ...d.unit }, cx: null, cy: null, ...(d.orders ? { orders: { ...d.orders } } : {}) };
+    return { id: i + 1, unit: { ...d.unit }, cx: null, cy: null };
   });
   autoPlace(run, true);
   const picks: Loadout[] = b.map((id) => ({ ...ARCHETYPES.find((x) => x.id === id)!.unit }));

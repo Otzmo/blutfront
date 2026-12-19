@@ -19,7 +19,6 @@ export const isBlocked = (t: TerrainId) => t === T_RIVER || t === T_PALISADE;
 
 export interface TerrainDef {
   id: TerrainId;
-  name: string;
   /** Tempo in Prozent für Fußtruppen bzw. Reiter und Gerät. */
   speedFoot: number;
   speedMounted: number;
@@ -31,97 +30,80 @@ export interface TerrainDef {
   rangePct: number;
   /** Kein Ansturm aus diesem Gelände heraus. */
   noCharge: boolean;
-  lines: string[];
 }
 
 export const TERRAIN: Record<TerrainId, TerrainDef> = {
   0: {
     id: 0,
-    name: 'Ebene',
     speedFoot: 100,
     speedMounted: 100,
     rangedTaken: 100,
     meleeTaken: 100,
     rangePct: 100,
     noCharge: false,
-    lines: ['Keine Besonderheiten.'],
   },
   1: {
     id: 1,
-    name: 'Toter Wald',
     speedFoot: 85,
     speedMounted: 50,
     rangedTaken: 60,
     meleeTaken: 100,
     rangePct: 100,
     noCharge: true,
-    lines: ['Deckung: −40 % Fernkampfschaden', 'Fußtruppen −15 % Tempo', 'Reiter und Gerät −50 % Tempo'],
   },
   2: {
     id: 2,
-    name: 'Sumpf',
     speedFoot: 55,
     speedMounted: 40,
     rangedTaken: 100,
     meleeTaken: 100,
     rangePct: 100,
     noCharge: true,
-    lines: ['Fußtruppen −45 % Tempo', 'Reiter und Gerät −60 % Tempo'],
   },
   3: {
     id: 3,
-    name: 'Hügel',
     speedFoot: 80,
     speedMounted: 75,
     rangedTaken: 100,
     meleeTaken: 85,
     rangePct: 125,
     noCharge: false,
-    lines: ['Schützen: +25 % Reichweite', 'Höhenvorteil: −15 % Nahkampfschaden', 'Alle −20 % Tempo'],
   },
   4: {
     id: 4,
-    name: 'Ruinen',
     speedFoot: 75,
     speedMounted: 35,
     rangedTaken: 50,
     meleeTaken: 100,
     rangePct: 100,
     noCharge: false,
-    lines: ['Starke Deckung: −50 % Fernkampfschaden', 'Fußtruppen −25 % Tempo', 'Reiter und Gerät −65 % Tempo'],
   },
   5: {
     id: 5,
-    name: 'Fluss',
     speedFoot: 0,
     speedMounted: 0,
     rangedTaken: 100,
     meleeTaken: 100,
     rangePct: 100,
     noCharge: true,
-    lines: ['Unpassierbar, nur über die Furten', 'Schützen schießen darüber hinweg'],
   },
   6: {
     id: 6,
-    name: 'Furt',
     speedFoot: 50,
     speedMounted: 45,
     rangedTaken: 100,
     meleeTaken: 110,
     rangePct: 100,
     noCharge: true,
-    lines: ['Fußtruppen −50 % Tempo', 'Reiter und Gerät −55 % Tempo', 'Im Wasser: +10 % Nahkampfschaden erlitten'],
   },
   7: {
     id: 7,
-    name: 'Palisade',
     speedFoot: 0,
     speedMounted: 0,
     rangedTaken: 100,
     meleeTaken: 100,
     rangePct: 100,
     noCharge: true,
-    lines: ['Unpassierbar, nur durch die Lücken', 'Dahinter: −50 % Fernkampfschaden', 'Steinschleudern zerschlagen sie'],
   },
 };
 /** Lebenspunkte eines Palisadenstücks. */

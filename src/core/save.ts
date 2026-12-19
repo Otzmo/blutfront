@@ -144,6 +144,8 @@ export const SettingsSchema = z.object({
   mode: z.enum(['wellen', 'kampagne']),
   /** Zuletzt gezeigter Kapitelbeginn: `<seed>:<region>`. */
   chapterSeen: z.string().optional(),
+  /** Sprache; fehlt sie, gilt die Sprache des Systems. */
+  language: z.enum(['de', 'en']).optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, muted: false, mode: 'wellen' };

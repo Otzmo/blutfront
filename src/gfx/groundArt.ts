@@ -87,8 +87,8 @@ function ramp(stops: [number, number][], h: number): number[] {
 export function groundStyleFor(run: RunState | null | undefined): GroundStyle {
   const c = run?.campaign;
   if (!run || !c) return 3;
-  const n = regionsOf(run)[c.region]?.name;
-  return n === 'Die Grenzmark' ? 0 : n === 'Das Schwarzmoor' ? 1 : 2;
+  const id = regionsOf(run)[c.region]?.id;
+  return id === 'grenzmark' ? 0 : id === 'schwarzmoor' ? 1 : 2;
 }
 
 /** Bildpunkt im Bodenbild -> Welt (Felder). */

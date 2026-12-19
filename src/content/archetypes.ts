@@ -3,7 +3,7 @@
 // Einheiten: Schaden je Treffer, Abklingzeit in Ticks (20 je Sekunde), Reichweite und Fläche in Milli-Feldern,
 // Tempo in Milli-Feldern je Tick (Felder/s × 50).
 import { z } from 'zod';
-import { BaseTypeSchema, FactionSchema, LoadoutSchema } from './ids';
+import { BaseTypeSchema, LoadoutSchema } from './ids';
 
 const ArchAttackSchema = z.object({
   damage: z.number().int().positive(),
@@ -119,81 +119,5 @@ export const ARCH_STATS: ArchStats[] = z.array(ArchStatsSchema).parse([
     speed: tempo(0.5),
     melee: { damage: 10, cooldown: sec(1), range: fld(0.2) },
     ranged: { damage: 75, cooldown: sec(5.5), range: fld(15), minRange: fld(3), splash: fld(2) },
-  },
-]);
-
-// Namen und Texte der Archetypen.
-const ArchetypeTextSchema = z.object({
-  id: z.string().min(1),
-  name: z.record(FactionSchema, z.string().min(1)),
-  desc: z.string(),
-  strong: z.string(),
-  weak: z.string(),
-});
-export type ArchetypeText = z.infer<typeof ArchetypeTextSchema>;
-
-export const ARCHETYPE_TEXTS: ArchetypeText[] = z.array(ArchetypeTextSchema).parse([
-  {
-    id: 'schildwall',
-    name: { menschen: 'Schildwall', orks: 'Eisenhaut' },
-    desc: 'Rüstung und Schild: hält die Front und schluckt Pfeile.',
-    strong: 'Schützen, Reiter',
-    weak: 'Äxte, Kriegsgerät',
-  },
-  {
-    id: 'schlaechter',
-    name: { menschen: 'Schlächter', orks: 'Schädelspalter' },
-    desc: 'Zwei Äxte, zerhacken Fußvolk, aber ohne Rüstung.',
-    strong: 'Fußtruppen',
-    weak: 'Schützen, Reiter',
-  },
-  {
-    id: 'pikeniere',
-    name: { menschen: 'Speerträger', orks: 'Spießrotte' },
-    desc: 'Speer und Schild, stoppen Reiter.',
-    strong: 'Reiter',
-    weak: 'Schützen, Äxte',
-  },
-  {
-    id: 'bogen',
-    name: { menschen: 'Bogenschützen', orks: 'Pfeilrotte' },
-    desc: 'Größte Reichweite der Schützen, Pfeilhagel gegen Fußvolk.',
-    strong: 'Fußtruppen',
-    weak: 'Reiter',
-  },
-  {
-    id: 'armbrust',
-    name: { menschen: 'Armbrustschützen', orks: 'Bolzenwerfer' },
-    desc: 'Harte Bolzen, die auch durch Rüstung kommen.',
-    strong: 'Reiter, Schwere',
-    weak: 'Fußtruppen im Nahkampf',
-  },
-  {
-    id: 'jaeger',
-    name: { menschen: 'Jäger', orks: 'Wolfshetzer' },
-    desc: 'Schnelle, billige Säbelreiter.',
-    strong: 'Schützen, Kriegsgerät',
-    weak: 'Speere, Armbrust',
-  },
-  {
-    id: 'ritter',
-    name: { menschen: 'Ritter', orks: 'Panzerwölfe' },
-    desc: 'Schwer gepanzerte Lanzenreiter, kaum zu verwunden.',
-    strong: 'Fußtruppen',
-    weak: 'Speere, Armbrust',
-  },
-  {
-    id: 'reiterschuetzen',
-    name: { menschen: 'Reiterschützen', orks: 'Wolfsschützen' },
-    desc: 'Schießen aus dem Sattel und weichen Nahkämpfern aus.',
-    strong: 'Langsame Fußtruppen',
-    weak: 'Armbrust, Jäger',
-  },
-  {
-    id: 'belagerung',
-    name: { menschen: 'Steinschleuder', orks: 'Felsschleuder' },
-    desc: 'Felsbrocken mit großem Flächenschaden, aus 15 Feldern Entfernung.',
-    strong: 'Fußtruppen in Masse',
-    weak: 'Reiter an der Flanke',
   },
 ]);

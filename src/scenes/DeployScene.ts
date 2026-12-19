@@ -13,18 +13,15 @@ import { squadImages } from '../gfx/units';
 import { drawFlag, squadMarks } from '../gfx/campaignMarks';
 import {
   battleWave,
-  campaignShort,
   healAll,
   healCost,
   heal,
   missingPermille,
   rankOf,
-  RANK_NAMES,
   RIVAL_ID,
   carryBanner,
   MAX_CARRIED,
   BOSS_RULES,
-  BOSS_RULE_TEXT,
   nodeAt,
   commanderBonus,
   BAL,
@@ -47,20 +44,14 @@ import {
 import { TERRAIN, type TerrainId } from '../core/terrain';
 import {
   BASE_ORDER,
-  BASES,
   WEAPONS,
-  armorLabel,
-  fmtFields,
   loadoutCost,
-  loadoutLongName,
-  loadoutName,
-  meleeName,
   unitDef,
   type BaseType,
   type Faction,
   type Loadout,
   type UnitDef,
-  type WeaponDef,
+  type WeaponId,
 } from '../core/units';
 import { archetypeOf, ARCHETYPES } from '../core/archetypes';
 import { autoPlace } from '../core/autoplace';
@@ -83,11 +74,30 @@ import {
 } from '../core/run';
 import { loadRun, saveRun } from '../platform/save';
 import { currentWave, type Wave } from '../core/waves';
-import { MOVE_CHOICES, MOVE_LABEL, ordersShort, ordersText, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../gfx/orderText';
+import { MOVE_CHOICES, moveName, moveText, ordersShort, ordersText, pathAttackText, pathHoldText, pathText } from '../gfx/orderText';
+import { num, t } from '../i18n';
+import {
+  archDesc,
+  archName,
+  archStrong,
+  archWeak,
+  armorLabel,
+  bannerName,
+  bannerText,
+  baseName,
+  condName,
+  condText,
+  fmtFields,
+  loadoutLongName,
+  loadoutName,
+  meleeName,
+  rankName,
+  weaponMove,
+  weaponName,
+} from '../gfx/names';
+import { bossRuleText, campaignShort, terrainLines, terrainName } from '../gfx/campaignText';
 
-const BASE_LABEL: Record<BaseType, string> = { fuss: 'Fußtruppen', reiter: 'Reiter', geraet: 'Kriegsgerät' };
-
-const num = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+const baseLabel = (b: BaseType) => t(`deploy.basePlural.${b}`);
 
 /** Eine Zeile des ausführlichen Profils. */
 export interface DetailLine {
@@ -96,7 +106,7 @@ export interface DetailLine {
   color?: string;
 }
 type StatMods = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'chargePct' | 'splashPct' | 'cdPct' | 'rangeAdd'>;
-const secs = (ticks: number) => `${num(ticks / 20)} s`;
+const secs = (ticks: number) => t('deploy.seconds', { n: num(ticks / 20) });
 
 /** Ausführliches Profil: alle Werte je Waffe, Rüstungswirkung und alle Boni. Leben und Schaden mit Veteranenbonus. */
 export function profileDetail(l: Loadout, vet: number, mods: StatMods, extra: DetailLine[]): DetailLine[] {
@@ -105,18 +115,18 @@ export function profileDetail(l: Loadout, vet: number, mods: StatMods, extra: De
   const out: DetailLine[] = [];
   const hp = Math.trunc((d.hp * k) / 100);
   const armor = d.armor + (mods.armorAdd ?? 0);
-  out.push({ t: 'Grundwerte', head: true });
-  out.push({ t: `${d.squadSize} Figuren · Leben je Figur ${hp} (zusammen ${hp * d.squadSize})` });
+  out.push({ t: t('profile.base'), head: true });
+  out.push({ t: t('profile.figures', { n: d.squadSize, hp, total: hp * d.squadSize }) });
   out.push({
-    t: armor
-      ? `Rüstung ${armor}: Fußhiebe −${armor * 2}, Reiterhiebe −${armor * 3} Schaden je Treffer (mindestens ein Fünftel kommt durch)`
-      : 'Rüstung 0: keine Schadensminderung',
+    t: armor ? t('profile.armor', { n: armor, foot: armor * 2, ride: armor * 3 }) : t('profile.noArmor'),
   });
-  out.push({ t: `Tempo ${num((d.speed * 20) / 1000)} Felder/s` });
-  if (d.rangedTakenPct < 100) out.push({ t: `Schild: −${100 - d.rangedTakenPct} % Schaden durch Fernkampf` });
-  out.push({ t: `Wert ${loadoutCost(l)} Gold`, color: COLOR.dim });
-  const bonusText = (bv: Partial<Record<BaseType, number>>) =>
-    BASE_ORDER.filter((b) => (bv[b] ?? 100) !== 100).map((b) => `${bv[b]! > 100 ? '+' : ''}${bv[b]! - 100} % gegen ${BASE_LABEL[b]}`);
+  out.push({ t: t('profile.speed', { n: num((d.speed * 20) / 1000) }) });
+  if (d.rangedTakenPct < 100) out.push({ t: t('profile.shield', { pct: 100 - d.rangedTakenPct }) });
+  out.push({ t: t('profile.value', { n: loadoutCost(l) }), color: COLOR.dim });
+  const vsText = (bv: Partial<Record<BaseType, number>>) =>
+    BASE_ORDER.filter((b) => (bv[b] ?? 100) !== 100).map((b) =>
+      t('profile.vs', { pct: `${bv[b]! > 100 ? '+' : ''}${bv[b]! - 100}`, base: baseLabel(b) }),
+    );
   const weapon = (
     label: string,
     name: string,
@@ -129,43 +139,49 @@ export function profileDetail(l: Loadout, vet: number, mods: StatMods, extra: De
       charge: number;
       bonusVs: Partial<Record<BaseType, number>>;
     },
-    w?: WeaponDef,
+    wid?: WeaponId,
   ) => {
+    const w = wid ? WEAPONS[wid] : undefined;
     const dmg = (a.damage * k) / 100;
     out.push({ t: `${label}: ${name}`, head: true });
-    out.push({ t: `Schaden ${num(dmg)} je Treffer, alle ${secs(a.cooldown)} · ${num((dmg * 20) / a.cooldown)} je s und Figur` });
+    out.push({ t: t('profile.damage', { dmg: num(dmg), cd: secs(a.cooldown), dps: num((dmg * 20) / a.cooldown) }) });
     out.push({
-      t: `Reichweite ${a.minRange > 0 ? `${fmtFields(a.minRange)}–` : ''}${fmtFields(a.range)} Felder${a.minRange > 0 ? ' (trifft nichts Näheres)' : ''}`,
+      t:
+        a.minRange > 0
+          ? t('profile.rangeMin', { min: fmtFields(a.minRange), max: fmtFields(a.range) })
+          : t('profile.range', { n: fmtFields(a.range) }),
     });
-    if (a.charge) out.push({ t: `Ansturm: erster Treffer nach Anlauf ×${num(a.charge / 100)} Schaden` });
-    if (w?.breakthrough) out.push({ t: `Durchbruch: Ansturm trifft alle im Umkreis von ${fmtFields(w.breakthrough)} Feldern` });
-    if (a.splash) out.push({ t: `Flächenschaden: Umkreis ${fmtFields(a.splash)} Felder` });
-    if (w?.pierce) out.push({ t: `Durchschlag: trifft alles auf ${fmtFields(w.pierce)} Feldern Linie` });
-    const b = bonusText(a.bonusVs);
-    out.push(b.length ? { t: `Bonus: ${b.join(', ')}`, color: '#9fd27a' } : { t: 'Kein Bonus gegen Grundtypen', color: COLOR.dim });
-    if (w?.move) out.push({ t: `Bewegung: ${w.move}` });
+    if (a.charge) out.push({ t: t('profile.charge', { n: num(a.charge / 100) }) });
+    if (w?.breakthrough) out.push({ t: t('profile.breakthrough', { n: fmtFields(w.breakthrough) }) });
+    if (a.splash) out.push({ t: t('profile.splash', { n: fmtFields(a.splash) }) });
+    if (w?.pierce) out.push({ t: t('profile.pierce', { n: fmtFields(w.pierce) }) });
+    const b = vsText(a.bonusVs);
+    out.push(
+      b.length ? { t: t('profile.bonus', { list: b.join(', ') }), color: '#9fd27a' } : { t: t('profile.noBonus'), color: COLOR.dim },
+    );
+    if (w?.move && wid) out.push({ t: t('profile.move', { text: weaponMove(wid) }) });
   };
   if (l.base === 'geraet') {
-    weapon('Maschine', WEAPONS[l.weapon].name, d, WEAPONS[l.weapon]);
-    if (d.melee) weapon('Nahkampf', 'Mannschaft', d.melee);
+    weapon(t('profile.machine'), weaponName(l.weapon), d, l.weapon);
+    if (d.melee) weapon(t('profile.melee'), t('profile.crew'), d.melee);
   } else {
     const m = l.ranged && d.melee ? d.melee : d;
-    weapon('Nahkampf', meleeName(l), m, WEAPONS[l.weapon]);
-    if (l.ranged) weapon('Fernkampf', WEAPONS[l.ranged].name, d, WEAPONS[l.ranged]);
-    if (l.ranged) out.push({ t: 'Kommt ein Feind näher als 1 Feld, wechselt der Trupp zur Nahkampfwaffe.', color: COLOR.dim });
+    weapon(t('profile.melee'), meleeName(l), m, l.weapon);
+    if (l.ranged) weapon(t('profile.ranged'), weaponName(l.ranged), d, l.ranged);
+    if (l.ranged) out.push({ t: t('profile.switch'), color: COLOR.dim });
   }
   const bon: string[] = [];
-  if (vet) bon.push(`Veteranen: +${vet} % Leben und Schaden (oben eingerechnet)`);
-  if (mods.armorAdd) bon.push(`+${mods.armorAdd} Rüstung (oben eingerechnet)`);
-  if (mods.dmgPct) bon.push(`+${mods.dmgPct} % Schaden`);
-  if (mods.hpPct) bon.push(`+${mods.hpPct} % Leben`);
-  if (mods.speedPct) bon.push(`+${mods.speedPct} % Tempo`);
-  if (mods.chargePct) bon.push(`+${mods.chargePct} % Ansturmschaden`);
-  if (mods.splashPct) bon.push(`+${mods.splashPct} % Flächenradius`);
-  if (mods.cdPct) bon.push(`greift ${mods.cdPct} % schneller an`);
-  if (mods.rangeAdd) bon.push(`+${fmtFields(mods.rangeAdd)} Felder Reichweite`);
+  if (vet) bon.push(t('profile.mod.vet', { n: vet }));
+  if (mods.armorAdd) bon.push(t('profile.mod.armor', { n: mods.armorAdd }));
+  if (mods.dmgPct) bon.push(t('profile.mod.dmg', { n: mods.dmgPct }));
+  if (mods.hpPct) bon.push(t('profile.mod.hp', { n: mods.hpPct }));
+  if (mods.speedPct) bon.push(t('profile.mod.speed', { n: mods.speedPct }));
+  if (mods.chargePct) bon.push(t('profile.mod.charge', { n: mods.chargePct }));
+  if (mods.splashPct) bon.push(t('profile.mod.splash', { n: mods.splashPct }));
+  if (mods.cdPct) bon.push(t('profile.mod.cd', { n: mods.cdPct }));
+  if (mods.rangeAdd) bon.push(t('profile.mod.range', { n: fmtFields(mods.rangeAdd) }));
   if (bon.length || extra.length) {
-    out.push({ t: 'Boni', head: true });
+    out.push({ t: t('profile.bonuses'), head: true });
     for (const b of bon) out.push({ t: b, color: '#9fd27a' });
     out.push(...extra);
   }
@@ -328,10 +344,10 @@ export class DeployScene extends Phaser.Scene {
     const notes: string[] = [];
     if (this.wave.condition) {
       const cd = CONDITIONS[this.wave.condition];
-      notes.push(`${cd.icon} ${cd.name}: ${cd.text}`);
+      notes.push(`${cd.icon} ${condName(cd.id)}: ${condText(cd.id)}`);
     }
     const cc = run.campaign;
-    if (cc?.target && nodeAt(cc, cc.target[0], cc.target[1]).t === 'boss') notes.push(BOSS_RULE_TEXT[BOSS_RULES[cc.region]]);
+    if (cc?.target && nodeAt(cc, cc.target[0], cc.target[1]).t === 'boss') notes.push(bossRuleText(BOSS_RULES[cc.region]));
     if (notes.length)
       text(this, W / 2, 8, notes.join('   ·   '), MOBILE ? 17 : 14, '#a8d8f0', { backgroundColor: '#0a0c10cc', padding: { x: 10, y: 4 } })
         .setOrigin(0.5, 0)
@@ -368,7 +384,7 @@ export class DeployScene extends Phaser.Scene {
     // Welle, Gold, Heer
     const infoW = M ? 128 : 132;
     if (run.campaign) title(this, x, T + 4, campaignShort(run), M ? 17 : 15);
-    else title(this, x, T + 4, `Welle ${run.wave}`, M ? 19 : 17);
+    else title(this, x, T + 4, t('wave.label', { n: run.wave }), M ? 19 : 17);
     uiIcon(this, 'gold', x + 8, T + (M ? 38 : 33), M ? 20 : 17);
     this.goldText = title(this, x + (M ? 21 : 19), T + (M ? 27 : 24), '', M ? 18 : 15, '#e0c27a');
     this.armyText = text(this, x, T + (M ? 50 : 43), '', M ? 13 : 11, COLOR.dim);
@@ -377,7 +393,7 @@ export class DeployScene extends Phaser.Scene {
     const bw = 3 * (M ? 96 : 86) + 16;
     this.archBtn = button(this, next(bw), yc, bw, h, '', () => this.showArchetypePicker(), { size: 14 });
     const a1 = this.add
-      .text(0, -h / 4 + 1, 'Anwerben ▸', {
+      .text(0, -h / 4 + 1, t('deploy.recruitBtn'), {
         fontFamily: '"Cinzel", serif',
         fontSize: M ? '19px' : '16px',
         fontStyle: '700',
@@ -387,7 +403,7 @@ export class DeployScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const a2 = this.add
-      .text(0, h / 4, `${ARCHETYPES.length} Trupparten`, {
+      .text(0, h / 4, t('deploy.unitTypes', { n: ARCHETYPES.length }), {
         fontFamily: '"EB Garamond", serif',
         fontSize: M ? '15px' : '12px',
         fontStyle: '600',
@@ -403,7 +419,7 @@ export class DeployScene extends Phaser.Scene {
       yc,
       aw,
       h,
-      'Aufstellen',
+      t('deploy.autoplace'),
       () => {
         autoPlace(this.run, true);
         this.changed();
@@ -411,7 +427,7 @@ export class DeployScene extends Phaser.Scene {
       { size: fs },
     );
     const uw = M ? 96 : 86;
-    this.undoBtn = button(this, next(uw), yc, uw, h, 'Zurück', () => this.undo(), { size: fs });
+    this.undoBtn = button(this, next(uw), yc, uw, h, t('deploy.undo'), () => this.undo(), { size: fs });
     const pw = M ? 132 : 116;
     this.plansBtn = button(
       this,
@@ -419,7 +435,7 @@ export class DeployScene extends Phaser.Scene {
       yc,
       pw,
       h,
-      'Feindpläne',
+      t('deploy.enemyPlans'),
       () => {
         this.showPlans = !this.showPlans;
         this.renderPlans();
@@ -431,15 +447,11 @@ export class DeployScene extends Phaser.Scene {
         },
       },
     );
-    this.planHint = text(
-      this,
-      W / 2,
-      FIELD_BOTTOM - (M ? 70 : 50),
-      'Zeigt besondere Gegnerpläne: Pfeil = Abwarten oder Abstand, Balken = hält die Stellung.\nBefehlsabzeichen über den Trupps: Bewegung.',
-      M ? 18 : 14,
-      COLOR.text,
-      { align: 'center', backgroundColor: '#0d0a0acc', padding: { x: 10, y: 6 } },
-    )
+    this.planHint = text(this, W / 2, FIELD_BOTTOM - (M ? 70 : 50), t('deploy.enemyPlansHint'), M ? 18 : 14, COLOR.text, {
+      align: 'center',
+      backgroundColor: '#0d0a0acc',
+      padding: { x: 10, y: 6 },
+    })
       .setOrigin(0.5, 1)
       .setDepth(DEPTH_UI + 20)
       .setVisible(false);
@@ -449,7 +461,7 @@ export class DeployScene extends Phaser.Scene {
     const vet = w.squads[0]?.vet ?? 0;
     const eb = button(this, next(ew), yc, ew, h, '', () => this.showEnemyList(), { size: 14 });
     const t1 = this.add
-      .text(0, -h / 4 + 1, 'Gegner ▸', {
+      .text(0, -h / 4 + 1, t('deploy.enemyBtn'), {
         fontFamily: '"Cinzel", serif',
         fontSize: M ? '17px' : '14px',
         fontStyle: '700',
@@ -459,7 +471,7 @@ export class DeployScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     const t2 = this.add
-      .text(0, h / 4, `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · +${vet} %` : ''}`, {
+      .text(0, h / 4, t('deploy.enemySummary', { gold: w.budget, n: w.squads.length }) + (vet ? ` · +${vet} %` : ''), {
         fontFamily: '"EB Garamond", serif',
         fontSize: M ? '14px' : '12px',
         fontStyle: '600',
@@ -476,7 +488,7 @@ export class DeployScene extends Phaser.Scene {
         yc,
         hw,
         h,
-        'Alle heilen',
+        t('deploy.healAll'),
         () => {
           const cost = this.healAllCost();
           if (cost <= 0 || this.run.gold < cost) return;
@@ -499,7 +511,7 @@ export class DeployScene extends Phaser.Scene {
       yc,
       W - 12 - x,
       h,
-      'Zum Kampf!',
+      t('deploy.toBattle'),
       () => {
         if (!this.run.squads.length) return;
         saveRun(this.run);
@@ -541,7 +553,7 @@ export class DeployScene extends Phaser.Scene {
       at(0),
       bw,
       bh,
-      'Alle entlassen',
+      t('deploy.dismissAll'),
       () => {
         if (!this.run.squads.length) return;
         if (!this.confirmAll) {
@@ -564,14 +576,14 @@ export class DeployScene extends Phaser.Scene {
       at(1),
       bw,
       bh,
-      'Hilfe',
+      t('deploy.help'),
       () => {
         close();
         openHelp(this);
       },
       { size: fs },
     );
-    const soundLabel = () => (sfx.muted ? 'Ton an' : 'Ton aus');
+    const soundLabel = () => t(sfx.muted ? 'deploy.soundOn' : 'deploy.soundOff');
     const snd = button(
       this,
       cx,
@@ -587,7 +599,7 @@ export class DeployScene extends Phaser.Scene {
     );
     const off = sfx.onMuteChange(() => snd.setLabel(soundLabel()));
     this.events.once('shutdown', off);
-    const menu = button(this, cx, at(3), bw, bh, 'Hauptmenü', () => fadeTo(this, 'Menu'), { size: fs });
+    const menu = button(this, cx, at(3), bw, bh, t('map.mainMenu'), () => fadeTo(this, 'Menu'), { size: fs });
     this.moreObjs = [bg, this.dismissAllBtn.container, help.container, snd.container, menu.container];
     for (const o of this.moreObjs) o.setDepth(DEPTH_UI + 30);
     close();
@@ -640,18 +652,18 @@ export class DeployScene extends Phaser.Scene {
 
   private refreshCamp() {
     const run = this.run;
-    this.goldText.setText(`${run.gold} Gold`);
+    this.goldText.setText(t('map.gold', { n: run.gold }));
     const value = run.squads.reduce((s, q) => s + squadValue(q), 0);
-    this.armyText.setText(`${run.squads.length}/${maxSquads(this.run)} Trupps · Wert ${value}`);
+    this.armyText.setText(t('deploy.army', { n: run.squads.length, max: maxSquads(this.run), value }));
     this.archBtn?.setEnabled(run.squads.length < maxSquads(this.run) && ARCHETYPES.some((a) => recruitPrice(run, a) <= run.gold));
     this.fight.setEnabled(run.squads.length > 0);
     this.undoBtn.setEnabled(this.undoStack.length > 0);
     const back = run.squads.reduce((sum, q) => sum + dismissValue(q, run), 0);
-    this.dismissAllBtn.setLabel(this.confirmAll ? `Wirklich? +${back}g` : 'Alle entlassen');
+    this.dismissAllBtn.setLabel(this.confirmAll ? t('deploy.reallyGold', { gold: back }) : t('deploy.dismissAll'));
     this.dismissAllBtn.setEnabled(run.squads.some((q) => !q.leader));
     if (this.healAllBtn) {
       const hc = this.healAllCost();
-      this.healAllBtn.setLabel(hc > 0 ? `Alle heilen ${hc}g` : 'Alle gesund');
+      this.healAllBtn.setLabel(hc > 0 ? t('deploy.healAllCost', { gold: hc }) : t('deploy.allHealthy'));
       this.healAllBtn.setEnabled(hc > 0 && run.gold >= hc);
     }
   }
@@ -677,7 +689,7 @@ export class DeployScene extends Phaser.Scene {
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
     const w = this.wave;
-    add(title(this, px + M, py + 10, 'Gegner', 18, '#e0a090').setDepth(D + 1));
+    add(title(this, px + M, py + 10, t('deploy.enemies'), 18, '#e0a090').setDepth(D + 1));
     add(button(this, px + PW - 18, py + 20, 24, 24, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
     const vet = w.squads[0]?.vet ?? 0;
     const head = add(
@@ -685,7 +697,10 @@ export class DeployScene extends Phaser.Scene {
         this,
         px + M,
         py + 36,
-        `${w.budget} Gold · ${w.squads.length} Trupps${vet ? ` · Veteranen +${vet} %` : ''}\nFeind antippen: Werte und Plan`,
+        t('deploy.enemySummary', { gold: w.budget, n: w.squads.length }) +
+          (vet ? t('deploy.veterans', { pct: vet }) : '') +
+          '\n' +
+          t('deploy.tapEnemy'),
         13,
         vet ? COLOR.bad : COLOR.dim,
         { wordWrap: { width: IW }, lineSpacing: -3 },
@@ -722,7 +737,7 @@ export class DeployScene extends Phaser.Scene {
     }
     if (all.length > shown) {
       add(
-        text(this, px + PW - M, y, `+${all.length - shown} weitere`, 13, COLOR.dim)
+        text(this, px + PW - M, y, t('deploy.more', { n: all.length - shown }), 13, COLOR.dim)
           .setOrigin(1, 0)
           .setDepth(D + 1),
       );
@@ -746,7 +761,8 @@ export class DeployScene extends Phaser.Scene {
 
   /** Name eines Trupps: im Archetypen-Modus der Name des Archetyps. */
   private unitName(l: Loadout, f: Faction): string {
-    return archetypeOf(l)?.name[f] ?? loadoutLongName(l);
+    const a = archetypeOf(l);
+    return a ? archName(a.id, f) : loadoutLongName(l);
   }
 
   /** Archetypen-Modus: Liste der festen Trupps zum Anwerben. */
@@ -761,20 +777,20 @@ export class DeployScene extends Phaser.Scene {
     const py = PANEL_Y;
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
-    add(title(this, px + M, py + 10, 'Anwerben', 18, COLOR.gold).setDepth(D + 1));
+    add(title(this, px + M, py + 10, t('deploy.recruit'), 18, COLOR.gold).setDepth(D + 1));
     add(button(this, px + PW - 18, py + 20, 24, 24, '×', () => this.renderSelection(), { size: 16 }).container).setDepth(D + 3);
     add(
       text(
         this,
         px + M,
         py + 36,
-        `${this.run.gold} Gold · ${this.run.squads.length}/${maxSquads(this.run)} Trupps`,
+        t('deploy.goldSquads', { gold: this.run.gold, n: this.run.squads.length, max: maxSquads(this.run) }),
         13,
         COLOR.dim,
       ).setDepth(D + 1),
     );
     let y = py + 58;
-    const NOTE = 'Antippen wirbt einen Trupp an. Darüberfahren (lange drücken) zeigt, was er kann.';
+    const NOTE = t('deploy.recruitNote');
     let note: Phaser.GameObjects.Text | null = null;
     ARCHETYPES.forEach((a) => {
       const cost = recruitPrice(this.run, a);
@@ -793,14 +809,17 @@ export class DeployScene extends Phaser.Scene {
           this.changed();
           this.showArchetypePicker();
         },
-        { size: 13, onHover: (on) => note?.setText(on ? `${a.name[f]}: ${a.desc}` : NOTE).setColor(on ? COLOR.text : COLOR.dim) },
+        {
+          size: 13,
+          onHover: (on) => note?.setText(on ? `${archName(a.id, f)}: ${archDesc(a.id)}` : NOTE).setColor(on ? COLOR.text : COLOR.dim),
+        },
       );
       b.setEnabled(ok);
       const L = -IW / 2;
       const img = this.add.image(L + 20, ROW / 2 - 6, ensureUnitTexture(this, f, a.unit)).setOrigin(0.5, 1);
       img.setScale(Math.min(0.6, 32 / img.height, 32 / img.width));
       const t3 = this.add
-        .text(IW / 2 - 8, -ROW / 2 + 6, `${cost} Gold`, {
+        .text(IW / 2 - 8, -ROW / 2 + 6, t('map.gold', { n: cost }), {
           fontFamily: '"Cinzel", serif',
           fontSize: '13px',
           fontStyle: '700',
@@ -808,7 +827,7 @@ export class DeployScene extends Phaser.Scene {
         })
         .setOrigin(1, 0);
       const t1 = fitW(
-        this.add.text(L + 42, -ROW / 2 + 5, a.name[f], {
+        this.add.text(L + 42, -ROW / 2 + 5, archName(a.id, f), {
           fontFamily: '"Cinzel", serif',
           fontSize: '14px',
           fontStyle: '700',
@@ -817,7 +836,11 @@ export class DeployScene extends Phaser.Scene {
         IW / 2 - 8 - t3.width - 6 - (L + 42),
       );
       const t2 = fitW(
-        this.add.text(L + 42, 2, `▲ ${a.strong}  ▼ ${a.weak}`, { fontFamily: '"EB Garamond", serif', fontSize: '12px', color: COLOR.text }),
+        this.add.text(L + 42, 2, `▲ ${archStrong(a.id)}  ▼ ${archWeak(a.id)}`, {
+          fontFamily: '"EB Garamond", serif',
+          fontSize: '12px',
+          color: COLOR.text,
+        }),
         IW - 50,
       );
       b.container.addAt([img, t1, t2, t3], 2);
@@ -897,7 +920,8 @@ export class DeployScene extends Phaser.Scene {
         .setFlipX(enemy),
     );
     icon.setScale(Math.min(0.9, 44 / icon.height, 36 / icon.width));
-    const name = archetypeOf(l)?.name[faction] || (l.base === 'geraet' ? WEAPONS[l.weapon].name : BASES[l.base].name);
+    const arch0 = archetypeOf(l);
+    const name = arch0 ? archName(arch0.id, faction) : l.base === 'geraet' ? weaponName(l.weapon) : baseName(l.base);
     add(fitW(title(this, px + 48, py + 8, name, 17, enemy ? '#d0483a' : COLOR.gold), PW - 48 - 36).setDepth(D + 1));
     add(
       button(
@@ -914,7 +938,7 @@ export class DeployScene extends Phaser.Scene {
         { size: 16 },
       ).container,
     ).setDepth(D + 3);
-    const sub = l.base === 'geraet' ? `Kriegsgerät · ${armorLabel(l.base, l.armor)}` : loadoutName(l);
+    const sub = l.base === 'geraet' ? `${baseName('geraet')} · ${armorLabel(l.base, l.armor)}` : loadoutName(l);
     const csq = !enemy && this.run.campaign ? sel.squad! : null;
     let subText: string;
     let subColor: string;
@@ -922,15 +946,24 @@ export class DeployScene extends Phaser.Scene {
       const size = d.squadSize;
       const alive = csq.hp ? csq.hp.length : size;
       const pct = Math.round((1000 - missingPermille(csq)) / 10);
-      subText = `${csq.leader ? 'Anführer · ' : ''}${RANK_NAMES[rankOf(csq)]}${vet ? ` (+${vet} %)` : ''}\n${alive}/${size} Figuren · Kraft ${pct} %`;
+      subText =
+        (csq.leader ? t('deploy.leaderPrefix') : '') +
+        rankName(rankOf(csq)) +
+        (vet ? ` (+${vet} %)` : '') +
+        '\n' +
+        t('deploy.strength', { alive, size, pct });
       subColor = pct < 100 ? '#e0a060' : COLOR.dim;
     } else if (sel.enemy?.id === RIVAL_ID) {
-      subText = `Rivale · Elite · ${sel.enemy.leader === 'flee' ? 'flieht bei halbem Leben' : 'kämpft bis zum Tod'}${sel.enemy.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}`;
+      subText =
+        t(sel.enemy.leader === 'flee' ? 'deploy.rivalFlees' : 'deploy.rivalToDeath') +
+        (sel.enemy.banner ? ` · ⚑ ${bannerName(sel.enemy.banner)}` : '');
       subColor = '#e0a090';
     } else {
       subText = enemy
-        ? `Feind · ${sub}${sel.enemy?.banner ? ` · ⚑ ${BANNERS[sel.enemy.banner].name}` : ''}${sel.enemy?.arrive ? ' · Verstärkung' : ''}`
-        : `${sub} · Wert ${loadoutCost(l)} Gold`;
+        ? t('deploy.enemyPrefix', { sub }) +
+          (sel.enemy?.banner ? ` · ⚑ ${bannerName(sel.enemy.banner)}` : '') +
+          (sel.enemy?.arrive ? t('deploy.reinforcement') : '')
+        : t('deploy.ownSub', { sub, gold: loadoutCost(l) });
       subColor = sel.enemy?.banner ? '#e0a090' : COLOR.dim;
     }
     const subT = add(
@@ -938,7 +971,7 @@ export class DeployScene extends Phaser.Scene {
     );
     let y = Math.max(py + 58, subT.y + subT.height + 4);
     if (tId !== 0) {
-      add(text(this, px + M, y, `Steht in: ${TERRAIN[tId].name}`, 13, '#9fbf7a').setDepth(D + 1));
+      add(text(this, px + M, y, t('deploy.standsIn', { name: terrainName(tId) }), 13, '#9fbf7a').setDepth(D + 1));
       y += 18;
     }
     const hw = (IW - 6) / 2;
@@ -960,7 +993,7 @@ export class DeployScene extends Phaser.Scene {
           y + 12,
           hw,
           24,
-          cur ? `⚑ ${BANNERS[cur].name}` : '⚑ kein Banner',
+          cur ? `⚑ ${bannerName(cur)}` : t('deploy.noBanner'),
           () => {
             const list: (BannerId | null)[] = [null, ...owned];
             let k = list.indexOf(cur);
@@ -976,8 +1009,8 @@ export class DeployScene extends Phaser.Scene {
             font: 'body',
             onHover: hover(
               cur
-                ? `${BANNERS[cur].name}: ${BANNERS[cur].text} Klick: nächstes Banner (höchstens ${MAX_CARRIED} getragen).`
-                : `Klick: diesem Trupp ein Banner geben (höchstens ${MAX_CARRIED} getragen). Es wirkt im Umkreis von 2 Feldern.`,
+                ? t('deploy.bannerNext', { name: bannerName(cur), text: bannerText(cur), max: MAX_CARRIED })
+                : t('deploy.bannerGive', { max: MAX_CARRIED }),
             ),
           },
         );
@@ -990,7 +1023,7 @@ export class DeployScene extends Phaser.Scene {
           y + 12,
           hw,
           24,
-          `Heilen ${cost}g`,
+          t('deploy.heal', { gold: cost }),
           () => {
             if (this.run.gold < cost) return;
             this.run.gold -= cost;
@@ -1011,39 +1044,43 @@ export class DeployScene extends Phaser.Scene {
     const detail = (yy: number): number => {
       const mods: StatMods = enemy ? sel.enemy! : this.run.campaign ? commanderBonus(this.run.campaign.leader) : {};
       const extra: DetailLine[] = [];
-      if (csq?.leader)
-        extra.push({ t: `Anführer: +${BAL.leaderHp} % Leben (Garde). Fällt er, ist die Schlacht verloren.`, color: '#9fd27a' });
+      if (csq?.leader) extra.push({ t: t('deploy.leaderNote', { pct: BAL.leaderHp }), color: '#9fd27a' });
       if (sel.enemy?.leader)
         extra.push({
-          t: sel.enemy.leader === 'flee' ? 'Rivale: flieht bei halbem Leben' : 'Rivale: fällt er, ist die Schlacht gewonnen',
+          t: t(sel.enemy.leader === 'flee' ? 'deploy.rivalNoteFlee' : 'deploy.rivalNoteDeath'),
           color: '#e0a090',
         });
       const banner = enemy ? sel.enemy!.banner : csq?.banner;
-      if (banner) extra.push({ t: `Banner ${BANNERS[banner].name}: ${BANNERS[banner].text}`, color: '#e0c27a' });
-      if (tId !== 0) extra.push({ t: `Gelände ${TERRAIN[tId].name}: ${TERRAIN[tId].lines.join(', ')}`, color: '#9fbf7a' });
+      if (banner) extra.push({ t: t('deploy.bannerNote', { name: bannerName(banner), text: bannerText(banner) }), color: '#e0c27a' });
+      if (tId !== 0)
+        extra.push({ t: t('deploy.terrainNote', { name: terrainName(tId), lines: terrainLines(tId).join(', ') }), color: '#9fbf7a' });
       const arch = archetypeOf(l);
-      if (arch) extra.push({ t: `${arch.desc} Stark gegen ${arch.strong}, schwach gegen ${arch.weak}.`, color: COLOR.dim });
+      if (arch)
+        extra.push({
+          t: t('deploy.archNote', { desc: archDesc(arch.id), strong: archStrong(arch.id), weak: archWeak(arch.id) }),
+          color: COLOR.dim,
+        });
       for (const ln of profileDetail(l, vet, mods, extra)) {
-        const t = add(
+        const tx = add(
           text(this, px + M, yy, ln.t, ln.head ? 14 : 12, ln.head ? COLOR.gold : (ln.color ?? COLOR.text), {
             wordWrap: { width: IW },
             lineSpacing: -3,
             ...(ln.head ? { fontFamily: 'Cinzel, serif' } : {}),
           }).setDepth(D + 1),
         );
-        yy = t.y + t.height + (ln.head ? 1 : 2);
-        if (ln.head) t.setY(t.y + 3);
+        yy = tx.y + tx.height + (ln.head ? 1 : 2);
+        if (ln.head) tx.setY(tx.y + 3);
       }
       return yy;
     };
     if (enemy) {
       const e = sel.enemy!;
-      const t = add(
-        text(this, px + M, y, `Befehl: ${ordersShort(e.orders ?? DEFAULT_ORDERS)}`, 14, '#e0a090', { wordWrap: { width: IW } }).setDepth(
-          D + 1,
-        ),
+      const tx = add(
+        text(this, px + M, y, t('battle.order', { order: ordersShort(e.orders ?? DEFAULT_ORDERS) }), 14, '#e0a090', {
+          wordWrap: { width: IW },
+        }).setDepth(D + 1),
       );
-      frame(detail(t.y + t.height + 4));
+      frame(detail(tx.y + tx.height + 4));
       this.drawIntent(e, 1);
       return;
     }
@@ -1064,7 +1101,7 @@ export class DeployScene extends Phaser.Scene {
         y + 12,
         tw,
         24,
-        tb === 'orders' ? 'Befehle' : 'Profil',
+        t(tb === 'orders' ? 'deploy.tabOrders' : 'deploy.tabProfile'),
         () => {
           if (this.tab === tb) return;
           this.tab = tb;
@@ -1087,27 +1124,27 @@ export class DeployScene extends Phaser.Scene {
       y + 12,
       hw,
       24,
-      `Nochmal ${price}g`,
+      t('deploy.again', { gold: price }),
       () => {
         if (this.run.squads.length >= maxSquads(this.run) || !duplicate(this.run, sq)) return;
         autoPlace(this.run);
         sfx.play('pick');
         this.changed();
       },
-      { size: 13, font: 'body', onHover: hover('Wirbt einen weiteren Trupp derselben Art mit gleichen Befehlen an.') },
+      { size: 13, font: 'body', onHover: hover(t('deploy.againHint')) },
     );
     if (this.run.gold < price || this.run.squads.length >= maxSquads(this.run)) again.setEnabled(false);
     add(again.container).setDepth(D + 2);
     const disHint = this.run.campaign
-      ? `Entlassen bringt die Hälfte der lebenden Kraft: +${dismissValue(sq, this.run)} Gold.`
-      : `Entlassen erstattet den vollen Wert: +${dismissValue(sq)} Gold.`;
+      ? t('deploy.dismissHalf', { gold: dismissValue(sq, this.run) })
+      : t('deploy.dismissFull', { gold: dismissValue(sq) });
     const dis = button(
       this,
       half(1),
       y + 12,
       hw,
       24,
-      this.confirmDismiss ? 'Sicher?' : 'Entlassen',
+      t(this.confirmDismiss ? 'deploy.sure' : 'deploy.dismiss'),
       () => {
         if (!this.confirmDismiss) {
           this.confirmDismiss = true;
@@ -1147,7 +1184,7 @@ export class DeployScene extends Phaser.Scene {
     const D = DEPTH_UI + 6;
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => this.padd(o);
     const value = group.reduce((sum, q) => sum + squadValue(q), 0);
-    add(fitW(title(this, px + M, py + 8, `${group.length} Trupps gewählt`, 17, COLOR.gold), IW - 30).setDepth(D + 1));
+    add(fitW(title(this, px + M, py + 8, t('deploy.groupSelected', { n: group.length }), 17, COLOR.gold), IW - 30).setDepth(D + 1));
     add(
       button(
         this,
@@ -1164,7 +1201,7 @@ export class DeployScene extends Phaser.Scene {
       ).container,
     ).setDepth(D + 3);
     const sub = add(
-      text(this, px + M, py + 32, `Wert ${value} Gold · Ziehen verschiebt alle gemeinsam`, 13, COLOR.dim, {
+      text(this, px + M, py + 32, t('deploy.groupValue', { gold: value }), 13, COLOR.dim, {
         wordWrap: { width: IW },
         lineSpacing: -3,
       }).setDepth(D + 1),
@@ -1180,7 +1217,7 @@ export class DeployScene extends Phaser.Scene {
       y + 12,
       IW,
       24,
-      this.confirmDismiss ? 'Wirklich alle entlassen?' : `Auswahl entlassen (+${back} Gold)`,
+      this.confirmDismiss ? t('deploy.reallyAll') : t('deploy.dismissGroup', { gold: back }),
       () => {
         if (!this.confirmDismiss) {
           this.confirmDismiss = true;
@@ -1258,7 +1295,7 @@ export class DeployScene extends Phaser.Scene {
     let y = y0;
 
     // Bewegung (Ziel ist immer der nächste Feind)
-    heading('Bewegung', y);
+    heading(t('deploy.movement'), y);
     y += 22;
     const ranged = members.some((q) => unitDef(q.unit).projectile !== 'none');
     const choices = MOVE_CHOICES.filter((m) => m !== 'abstand' || ranged || o.move === 'abstand');
@@ -1270,14 +1307,14 @@ export class DeployScene extends Phaser.Scene {
         c.y,
         cw,
         BH,
-        MOVE_LABEL[m][0],
+        moveName(m),
         () => {
           if (o.move !== m) apply({ ...o, move: m });
         },
         {
           size: 13,
           font: 'body',
-          onHover: (on) => explain(on ? MOVE_LABEL[m][1] : undefined),
+          onHover: (on) => explain(on ? moveText(m) : undefined),
         },
       );
       b.setActive(o.move === m);
@@ -1305,31 +1342,26 @@ export class DeployScene extends Phaser.Scene {
           .setDepth(D + 1),
       );
     if (o.move === 'warten') {
-      rowLabel('Dauer:');
+      rowLabel(t('deploy.duration'));
       const w3 = (ow - 12) / 3;
       ([5, 10, 15] as const).forEach((sec, i) => {
-        opt(
-          `${sec} s`,
-          ox + i * (w3 + 6),
-          w3,
-          o.wait === sec,
-          `Abwarten, dann vorrücken: bleibt ${sec} Sekunden stehen und rückt danach vor.`,
-          () => apply({ ...o, wait: sec }),
+        opt(t('deploy.seconds', { n: sec }), ox + i * (w3 + 6), w3, o.wait === sec, moveText('warten', sec), () =>
+          apply({ ...o, wait: sec }),
         );
       });
       y += ROWH + 4;
     } else if (o.move === 'flanke') {
       const drawing = this.pathDraw !== null && this.pathDraw.members[0] === members[0];
       const has = !!o.path?.length;
-      rowLabel('Weg:');
+      rowLabel(t('deploy.path'));
       if (drawing) {
-        add(fitW(text(this, ox, y + BH / 2, 'Auf dem Feld ziehen', 12, '#9fbf7a').setOrigin(0, 0.5), w2).setDepth(D + 1));
-        opt('Abbrechen', ox + w2 + 6, w2, false, PATH_TEXT, () => {
+        add(fitW(text(this, ox, y + BH / 2, t('deploy.dragOnField'), 12, '#9fbf7a').setOrigin(0, 0.5), w2).setDepth(D + 1));
+        opt(t('deploy.cancel'), ox + w2 + 6, w2, false, pathText(), () => {
           this.pathDraw = null;
           this.renderSelection();
         });
       } else {
-        opt('Automatisch', ox, w2, !has, MOVE_LABEL.flanke[1], () => {
+        opt(t('deploy.auto'), ox, w2, !has, moveText('flanke'), () => {
           if (has) {
             const { path: _p, pathHold: _h, ...rest } = o;
             void _p;
@@ -1337,7 +1369,7 @@ export class DeployScene extends Phaser.Scene {
             apply(rest);
           }
         });
-        opt(has ? 'Neu zeichnen' : 'Selbst zeichnen', ox + w2 + 6, w2, has, PATH_TEXT, () => {
+        opt(t(has ? 'deploy.redraw' : 'deploy.draw'), ox + w2 + 6, w2, has, pathText(), () => {
           this.pathDraw = { members, pts: null };
           sfx.play('click');
           this.renderSelection();
@@ -1345,15 +1377,15 @@ export class DeployScene extends Phaser.Scene {
       }
       y += ROWH + 4;
       if (has && !drawing) {
-        rowLabel('Am Ende:');
-        opt('Angreifen', ox, w2, !o.pathHold, PATH_ATTACK_TEXT, () => {
+        rowLabel(t('deploy.atEnd'));
+        opt(t('deploy.attack'), ox, w2, !o.pathHold, pathAttackText(), () => {
           if (o.pathHold) {
             const { pathHold: _h, ...rest } = o;
             void _h;
             apply(rest);
           }
         });
-        opt('Halten', ox + w2 + 6, w2, !!o.pathHold, PATH_HOLD_TEXT, () => {
+        opt(t('deploy.hold'), ox + w2 + 6, w2, !!o.pathHold, pathHoldText(), () => {
           if (!o.pathHold) apply({ ...o, pathHold: true });
         });
         y += ROWH + 4;
@@ -1374,7 +1406,7 @@ export class DeployScene extends Phaser.Scene {
         `${label} (${count})`,
         () => {
           const nr = setOrders(this.run, sq, o, scope);
-          this.ordersNote = `Befehle an ${nr} Trupps übernommen.`;
+          this.ordersNote = t('deploy.ordersShared', { n: nr });
           done();
         },
         { size: 12, font: 'body', onHover: (on) => explain(on ? hint : undefined) },
@@ -1383,17 +1415,12 @@ export class DeployScene extends Phaser.Scene {
       add(b.container).setDepth(D + 2);
       y += 26;
     };
-    share(
-      'loadout',
-      'Befehle an gleiche Truppart',
-      sameGear,
-      `Gibt allen Trupps der Art ${this.unitName(sq.unit, this.run.faction)} dieselben Bewegungsbefehle.`,
-    );
+    share('loadout', t('deploy.shareType'), sameGear, t('deploy.shareTypeHint', { name: this.unitName(sq.unit, this.run.faction) }));
     share(
       'base',
-      `Befehle an alle ${BASE_LABEL[sq.unit.base]}`,
+      t('deploy.shareBase', { base: baseLabel(sq.unit.base) }),
       sameBase,
-      `Gibt allen ${BASE_LABEL[sq.unit.base]} dieselben Bewegungsbefehle, egal wie sie ausgerüstet sind.`,
+      t('deploy.shareBaseHint', { base: baseLabel(sq.unit.base) }),
     );
     return y + 4;
   }
@@ -1413,13 +1440,11 @@ export class DeployScene extends Phaser.Scene {
     const count = new Map<string, number>();
     const inc = (k: string) => count.set(k, (count.get(k) ?? 0) + 1);
     for (const e of this.wave.squads) {
-      inc(MOVE_LABEL[e.orders?.move ?? 'vorruecken'][0]);
+      inc(moveName(e.orders?.move ?? 'vorruecken'));
     }
     const parts = [...count].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}× ${k}`);
-    const plain = count.size === 1 && count.has(MOVE_LABEL.vorruecken[0]);
-    const msg = plain
-      ? 'Feindpläne: alle rücken auf den nächsten Feind vor (Befehle gibt es ab Welle 2)'
-      : `Feindpläne: ${parts.join(' · ')}`;
+    const plain = count.size === 1 && count.has(moveName('vorruecken'));
+    const msg = plain ? t('deploy.plansPlain') : t('deploy.plans', { list: parts.join(' · ') });
     const by = FIELD_BOTTOM + 3;
     this.planObjs.push(
       text(this, W / 2, by, msg, MOBILE ? 19 : 14, '#e0a090', { fontStyle: 'italic', stroke: '#140e0c', strokeThickness: 4 })
@@ -1487,7 +1512,7 @@ export class DeployScene extends Phaser.Scene {
         break;
       case 'warten':
         arrow([P(wx, start), P(wx, front)], true);
-        label(`nach ${o.wait} s`, wx, start + dir * 1.2);
+        label(t('deploy.after', { n: o.wait }), wx, start + dir * 1.2);
         break;
       case 'abstand': {
         const d = unitDef(q.unit);
@@ -1498,7 +1523,7 @@ export class DeployScene extends Phaser.Scene {
         const stop = front - dir * (d.range / 1000 + 1);
         if ((stop - start) * dir > 0.5) arrow([P(wx, start), P(wx, stop)]);
         bar(wx, (stop - start) * dir > 0.5 ? stop + dir * 0.6 : start);
-        label('bleibt auf Reichweite', wx + 1.2, (stop - start) * dir > 0.5 ? stop : start);
+        label(t('deploy.keepsRange'), wx + 1.2, (stop - start) * dir > 0.5 ? stop : start);
         break;
       }
       case 'flanke': {
@@ -1511,7 +1536,7 @@ export class DeployScene extends Phaser.Scene {
             const ex = wx + o.path[o.path.length - 2] / 1000;
             const ey = wy + o.path[o.path.length - 1] / 1000;
             bar(ex, ey);
-            label('hält hier', ex + 1.3, ey);
+            label(t('deploy.holdsHere'), ex + 1.3, ey);
           }
           break;
         }
@@ -1633,7 +1658,7 @@ export class DeployScene extends Phaser.Scene {
     for (let k = 1; k < pts.length; k++) seg.push(seg[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y));
     const len = seg[seg.length - 1];
     if (len < 1.5) {
-      this.ordersNote = 'Der Weg war zu kurz. Ziehe ihn vom Trupp aus über das Feld.';
+      this.ordersNote = t('deploy.pathShort');
       this.renderSelection();
       return;
     }
@@ -1651,7 +1676,7 @@ export class DeployScene extends Phaser.Scene {
     const path: number[] = [];
     for (const q of out) path.push(Math.round((q.x - o0.x) * 1000), Math.round((q.y - o0.y) * 1000));
     for (const q of pd.members) setOrders(this.run, q, { ...squadOrders(q), move: 'flanke', path }, 'one');
-    this.ordersNote = 'Weg gezeichnet. Der Trupp folgt ihm, bis ein Feind nah ist.';
+    this.ordersNote = t('deploy.pathDone');
     sfx.play('pick');
     this.record();
     this.refreshCamp();

@@ -1,0 +1,968 @@
+{
+  "faction": {
+    "menschen": "Menschen",
+    "orks": "Orks"
+  },
+  "arch": {
+    "schildwall": {
+      "name": {
+        "menschen": "Schildwall",
+        "orks": "Eisenhaut"
+      },
+      "desc": "Rüstung und Schild: hält die Front und schluckt Pfeile.",
+      "strong": "Schützen, Reiter",
+      "weak": "Äxte, Kriegsgerät"
+    },
+    "schlaechter": {
+      "name": {
+        "menschen": "Schlächter",
+        "orks": "Schädelspalter"
+      },
+      "desc": "Zwei Äxte, zerhacken Fußvolk, aber ohne Rüstung.",
+      "strong": "Fußtruppen",
+      "weak": "Schützen, Reiter"
+    },
+    "pikeniere": {
+      "name": {
+        "menschen": "Speerträger",
+        "orks": "Spießrotte"
+      },
+      "desc": "Speer und Schild, stoppen Reiter.",
+      "strong": "Reiter",
+      "weak": "Schützen, Äxte"
+    },
+    "bogen": {
+      "name": {
+        "menschen": "Bogenschützen",
+        "orks": "Pfeilrotte"
+      },
+      "desc": "Größte Reichweite der Schützen, Pfeilhagel gegen Fußvolk.",
+      "strong": "Fußtruppen",
+      "weak": "Reiter"
+    },
+    "armbrust": {
+      "name": {
+        "menschen": "Armbrustschützen",
+        "orks": "Bolzenwerfer"
+      },
+      "desc": "Harte Bolzen, die auch durch Rüstung kommen.",
+      "strong": "Reiter, Schwere",
+      "weak": "Fußtruppen im Nahkampf"
+    },
+    "jaeger": {
+      "name": {
+        "menschen": "Jäger",
+        "orks": "Wolfshetzer"
+      },
+      "desc": "Schnelle, billige Säbelreiter.",
+      "strong": "Schützen, Kriegsgerät",
+      "weak": "Speere, Armbrust"
+    },
+    "ritter": {
+      "name": {
+        "menschen": "Ritter",
+        "orks": "Panzerwölfe"
+      },
+      "desc": "Schwer gepanzerte Lanzenreiter, kaum zu verwunden.",
+      "strong": "Fußtruppen",
+      "weak": "Speere, Armbrust"
+    },
+    "reiterschuetzen": {
+      "name": {
+        "menschen": "Reiterschützen",
+        "orks": "Wolfsschützen"
+      },
+      "desc": "Schießen aus dem Sattel und weichen Nahkämpfern aus.",
+      "strong": "Langsame Fußtruppen",
+      "weak": "Armbrust, Jäger"
+    },
+    "belagerung": {
+      "name": {
+        "menschen": "Steinschleuder",
+        "orks": "Felsschleuder"
+      },
+      "desc": "Felsbrocken mit großem Flächenschaden, aus 15 Feldern Entfernung.",
+      "strong": "Fußtruppen in Masse",
+      "weak": "Reiter an der Flanke"
+    }
+  },
+  "banner": {
+    "wolkenschild": {
+      "name": "Wolkenschild",
+      "text": "Eigene Trupps im Umkreis −35 % Fernkampfschaden."
+    },
+    "eiserne_linie": {
+      "name": "Eiserne Linie",
+      "text": "Eigene Trupps im Umkreis +2 Rüstung."
+    },
+    "pfahlwall": {
+      "name": "Pfahlwall",
+      "text": "Eigene Trupps im Umkreis +75 % Schaden gegen Reiter."
+    },
+    "falkenauge": {
+      "name": "Falkenauge",
+      "text": "Eigene Trupps im Umkreis +10 % Schaden, Schützen dazu +1,5 Felder Reichweite."
+    },
+    "sturmbanner": {
+      "name": "Sturmbanner",
+      "text": "Eigene Trupps im Umkreis +20 % Tempo und +10 % Nahkampfschaden."
+    },
+    "blutbanner": {
+      "name": "Blutbanner",
+      "text": "Eigene Trupps im Umkreis +20 % Schaden."
+    },
+    "rabenbanner": {
+      "name": "Rabenbanner",
+      "text": "Feinde im Umkreis −30 % Schaden."
+    },
+    "wetterfahne": {
+      "name": "Wetterfahne",
+      "text": "Bedingungen wirken nicht auf eigene Trupps im Umkreis."
+    },
+    "kriegstrommel": {
+      "name": "Kriegstrommel",
+      "text": "Eigene Trupps im Umkreis greifen 20 % schneller an."
+    },
+    "schreckensbanner": {
+      "name": "Schreckensbanner",
+      "text": "Feinde im Umkreis −30 % Tempo und greifen 15 % langsamer an."
+    },
+    "ahnenbanner": {
+      "name": "Ahnenbanner",
+      "text": "Eigene Trupps im Umkreis kämpfen wie ein Rang höher (+10 % Schaden, −10 % Schaden erlitten); Elite +15 % Schaden."
+    },
+    "ansturmstandarte": {
+      "name": "Ansturmstandarte",
+      "text": "Eigene Trupps im Umkreis +15 % Schaden und +10 % Tempo."
+    },
+    "rache": {
+      "name": "Banner der Rache",
+      "text": "Fällt ein eigener Trupp im Umkreis, machen alle im Umkreis bis zum Ende +35 % Schaden."
+    },
+    "feldscher": {
+      "name": "Feldscherbanner",
+      "text": "Eigene Trupps im Umkreis heilen 5 % ihres Lebens je Sekunde."
+    }
+  },
+  "cond": {
+    "regen": {
+      "name": "Regen",
+      "text": "Nasse Sehnen: Fernkampf −25 % Schaden."
+    },
+    "nebel": {
+      "name": "Nebel",
+      "text": "Schützen sehen nur 4 Felder weit."
+    },
+    "nacht": {
+      "name": "Nacht",
+      "text": "Schützen −2 Felder Reichweite."
+    },
+    "glutsommer": {
+      "name": "Glutsommer",
+      "text": "Fußtruppen −15 % Tempo, in schwerer Rüstung −25 %."
+    },
+    "frost": {
+      "name": "Frost",
+      "text": "Fußtruppen −15 % Tempo und −10 % Schaden."
+    },
+    "schlamm": {
+      "name": "Schlamm",
+      "text": "Reiter −30 % Tempo."
+    },
+    "glatteis": {
+      "name": "Glatteis",
+      "text": "Reiter −15 % Nahkampfschaden."
+    }
+  },
+  "doctrine": {
+    "schildmauer": {
+      "name": "Schildmauer",
+      "text": "viel Fußvolk, wenig Schützen"
+    },
+    "schuetzenwall": {
+      "name": "Schützenwall",
+      "text": "viele Schützen hinter dünner Front"
+    },
+    "reiterei": {
+      "name": "Reiterei",
+      "text": "viele Reiter, wenig Fußvolk"
+    },
+    "belagerung": {
+      "name": "Belagerung",
+      "text": "Steinschleudern hinter starker Front"
+    },
+    "gemischt": {
+      "name": "Gemischte Ordnung",
+      "text": "von allem etwas"
+    }
+  },
+  "task": {
+    "hauptheer": {
+      "name": "Hauptheer",
+      "text": "genau nach seiner Kriegsordnung"
+    },
+    "vorhut": {
+      "name": "Vorhut",
+      "text": "viele Reiter"
+    },
+    "posten": {
+      "name": "Schützenposten",
+      "text": "viele Schützen, die ihre Stellung halten"
+    },
+    "tross": {
+      "name": "Tross",
+      "text": "Steinschleudern mit Bedeckung"
+    }
+  },
+  "bonus": {
+    "ruestung": "Alle Trupps +1 Rüstung",
+    "leben": "Alle Trupps +15 % Leben",
+    "schaden": "Alle Trupps +15 % Schaden",
+    "tempo": "Alle Trupps +15 % Tempo",
+    "eifer": "Alle Trupps greifen 15 % schneller an",
+    "sold": "Alle Trupps kosten 15 % weniger",
+    "zaeh": "Alle Trupps +25 % Leben",
+    "wut": "Alle Trupps +20 % Schaden",
+    "panzer": "Alle Trupps +2 Rüstung"
+  },
+  "heroNames": {
+    "menschen": [
+      "Bruder Anselm",
+      "Markgraf Ulrich",
+      "Hauptfrau Mechthild",
+      "Ritter Konrad",
+      "Gräfin Adelheid",
+      "Hauptmann Gerold",
+      "Vogt Eberhard",
+      "Schwester Irmgard",
+      "Bannerherr Wolfram",
+      "Freiherr Dietmar",
+      "Hauptfrau Kunigunde",
+      "Ritter Rupprecht"
+    ],
+    "orks": [
+      "Murgash Schädelsammler",
+      "Vrakka Wolfsmutter",
+      "Dhurok Steinrufer",
+      "Gorzak Eisenzahn",
+      "Skarra Blutauge",
+      "Uthrak der Graue",
+      "Brogha Knochenbrecher",
+      "Nazgra Aschfaust",
+      "Krull Spaltschädel",
+      "Yrga Rabenkralle",
+      "Thokk der Lange",
+      "Grishna Feuermaul"
+    ]
+  },
+  "rank": {
+    "0": "Rekrut",
+    "1": "Veteran",
+    "2": "Elite"
+  },
+  "base": {
+    "fuss": {
+      "name": "Fußtrupp",
+      "desc": "9 Krieger zu Fuß. Billig, vielseitig, das Rückgrat jedes Heeres."
+    },
+    "reiter": {
+      "name": "Reiter",
+      "desc": "3 Reiter: schnell und wuchtig, aber teuer."
+    },
+    "geraet": {
+      "name": "Kriegsgerät",
+      "desc": "Eine Kriegsmaschine samt Bedienmannschaft."
+    }
+  },
+  "weapon": {
+    "axt": {
+      "name": "Axt",
+      "desc": "Wuchtige Hiebe. Bonus gegen Fußtruppen.",
+      "plural": "Äxte"
+    },
+    "schwert": {
+      "name": "Schwert",
+      "desc": "Standardwaffe ohne Bonus.",
+      "plural": "Schwerter"
+    },
+    "speer": {
+      "name": "Speer",
+      "desc": "Hält Reiter auf Abstand.",
+      "plural": "Speere"
+    },
+    "schleuder": {
+      "name": "Schleuder",
+      "desc": "Sehr billig. Steinhagel gegen leicht gerüstete Ziele."
+    },
+    "langbogen": {
+      "name": "Bogen",
+      "desc": "Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk."
+    },
+    "armbrust": {
+      "name": "Armbrust",
+      "desc": "Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer."
+    },
+    "saebel": {
+      "name": "Säbel",
+      "desc": "Leichter, schneller Ansturm.",
+      "plural": "Säbel"
+    },
+    "lanze": {
+      "name": "Lanze",
+      "desc": "Schwere Stöße mit viel mehr Schaden als der Säbel.",
+      "plural": "Lanzen"
+    },
+    "reiterbogen": {
+      "name": "Reiterbogen",
+      "desc": "Schießt aus der Bewegung und weicht Nahkämpfern aus.",
+      "move": "weicht Nahkämpfern aus und schießt im Zurückreiten weiter"
+    },
+    "reiterarmbrust": {
+      "name": "Reiterarmbrust",
+      "desc": "Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.",
+      "move": "reitet auf Schussweite heran und bleibt dann stehen"
+    },
+    "steinschleuder": {
+      "name": "Steinschleuder",
+      "desc": "Größte Reichweite. Felsbrocken mit großem Flächenschaden, trifft aber keine nahen Ziele."
+    },
+    "speerschleuder": {
+      "name": "Speerschleuder",
+      "desc": "Riesige Bolzen, die eine ganze Reihe durchschlagen."
+    },
+    "kriegswagen": {
+      "name": "Kriegswagen",
+      "desc": "Rollende Festung mit viel Leben. Schützen feuern Salven von der Brüstung, die mehrere Gegner treffen."
+    },
+    "streitwagen": {
+      "name": "Streitwagen",
+      "desc": "Schneller Wagen mit Sicheln. Jeder Angriff trifft mehrere Gegner, der Ansturm alle im Umkreis."
+    }
+  },
+  "armor": {
+    "leicht": "Leicht",
+    "mittel": "Mittel",
+    "schwer": "Schwer"
+  },
+  "region": {
+    "grenzmark": {
+      "name": "Die Grenzmark",
+      "land": "Dörfer und Wälder",
+      "landOrks": "Menschenland"
+    },
+    "schwarzmoor": {
+      "name": "Das Schwarzmoor",
+      "land": "Flussauen und Sümpfe"
+    },
+    "aschberge": {
+      "name": "Die Aschberge",
+      "land": "Orkland",
+      "landOrks": "Heimat der Clans"
+    }
+  },
+  "boss": {
+    "menschen": ["Der Überfall auf Wolfsbrück", "Die Krähenfurt", "Die Feste des Rivalen"],
+    "orks": ["Der Überfall am Aschpass", "Die Krähenfurt", "Die Burg des Rivalen"]
+  },
+  "bossRule": {
+    "verstaerkung": "Nach 20 Sekunden trifft Verstärkung am Rand ein.",
+    "fluss": "Ein Fluss teilt das Feld, nur zwei Furten führen hinüber.",
+    "palisade": "Eine Palisade mit zwei Lücken schützt den Feind; Steinschleudern zerschlagen sie."
+  },
+  "node": {
+    "schlacht": {
+      "name": "Schlacht",
+      "desc": "Kampf gegen einen Kriegstrupp. Beute: {gold} Gold."
+    },
+    "schwer": {
+      "name": "Schwere Schlacht",
+      "desc": "Starker Feind mit Banner. Beute: {gold} Gold und ein Banner (ohne freie Banner {goldNoBanner} Gold).",
+      "short": "Schwere Schl."
+    },
+    "dorf": {
+      "name": "Dorf",
+      "desc": "Die Dörfler helfen: alle Archetypen beim nächsten Anwerben {pct} % billiger.",
+      "enter": "Die Dörfler bieten Unterkunft und Waffen: Beim nächsten Anwerben sind alle Archetypen {pct} % billiger."
+    },
+    "lager": {
+      "name": "Feldlager",
+      "desc": "Rast: alle Verluste werden kostenlos aufgefüllt und geheilt.",
+      "enter": "Rast im Feldlager: Alle Trupps sind aufgefüllt und geheilt."
+    },
+    "schmiede": {
+      "name": "Schmiede",
+      "desc": "Ein Trupp deiner Wahl steigt um einen Veteranenrang auf."
+    },
+    "boss": {
+      "name": "Festung",
+      "desc": "Der Rivale selbst stellt sich. Beute: {gold} Gold und ein Banner aus zweien zur Wahl."
+    }
+  },
+  "unit": {
+    "machineArmor": {
+      "leicht": "Holz",
+      "schwer": "Beschlagen"
+    },
+    "withShield": "{weapon} & Schild",
+    "twoOf": "Zwei {weapons}",
+    "withOffhand": "{weapon} & {offhand}",
+    "machineShod": "{name} (beschlagen)",
+    "melee": "Nahkampf",
+    "fieldsRange": "{min}–{max} Felder",
+    "fields": "{n} Felder"
+  },
+  "terrain": {
+    "0": {
+      "name": "Ebene",
+      "lines": ["Keine Besonderheiten."]
+    },
+    "1": {
+      "name": "Toter Wald",
+      "lines": ["Deckung: −40 % Fernkampfschaden", "Fußtruppen −15 % Tempo", "Reiter und Gerät −50 % Tempo"]
+    },
+    "2": {
+      "name": "Sumpf",
+      "lines": ["Fußtruppen −45 % Tempo", "Reiter und Gerät −60 % Tempo"]
+    },
+    "3": {
+      "name": "Hügel",
+      "lines": ["Schützen: +25 % Reichweite", "Höhenvorteil: −15 % Nahkampfschaden", "Alle −20 % Tempo"]
+    },
+    "4": {
+      "name": "Ruinen",
+      "lines": ["Starke Deckung: −50 % Fernkampfschaden", "Fußtruppen −25 % Tempo", "Reiter und Gerät −65 % Tempo"]
+    },
+    "5": {
+      "name": "Fluss",
+      "lines": ["Unpassierbar, nur über die Furten", "Schützen schießen darüber hinweg"]
+    },
+    "6": {
+      "name": "Furt",
+      "lines": ["Fußtruppen −50 % Tempo", "Reiter und Gerät −55 % Tempo", "Im Wasser: +10 % Nahkampfschaden erlitten"]
+    },
+    "7": {
+      "name": "Palisade",
+      "lines": ["Unpassierbar, nur durch die Lücken", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
+    }
+  },
+  "formation": {
+    "keil": {
+      "name": "Keil",
+      "text": "Fußvolk und Reiter drängen sich in der Mitte"
+    },
+    "flanken": {
+      "name": "Starke Flanken",
+      "text": "Fußvolk und Reiter an beiden Rändern, Schützen in der Mitte"
+    },
+    "staffel": {
+      "name": "Tief gestaffelt",
+      "text": "schmale Front, mehrere Reihen hintereinander"
+    },
+    "linie": {
+      "name": "Breite Linie",
+      "text": "alles Fußvolk vorn über die ganze Breite"
+    }
+  },
+  "waveKind": {
+    "horde": "Sturmhaufen",
+    "schuetzen": "Schützenlinie",
+    "sturm": "Reiterangriff",
+    "gemischt": "Kriegsschar",
+    "geschuetz": "Belagerungstross"
+  },
+  "wave": {
+    "veterans": "{name} (Veteranen +{pct} %)",
+    "label": "Welle {n}"
+  },
+  "rival": {
+    "doctrine": "Kriegsordnung: {v}",
+    "weather": "Wetter seiner Festung: {v}",
+    "banner": "Banner: {v}",
+    "bonus": "Bonus: {v}"
+  },
+  "game": {
+    "title": "BLUTFRONT"
+  },
+  "menu": {
+    "waves": {
+      "title": "Wellen-Modus",
+      "desc": "Endlose Wellen. Wie weit kommst du?",
+      "best": "Beste Welle: {n}",
+      "none": "Noch kein Feldzug",
+      "status": "Welle {wave} · {gold} Gold · {n} Trupps",
+      "new": "Neuer Feldzug"
+    },
+    "campaign": {
+      "title": "Kampagne",
+      "desc": "Eigener Held gegen einen unbekannten Rivalen. Verluste bleiben.",
+      "fame": "Ruhm {n}",
+      "wins1": "{n} Kampagne gewonnen",
+      "winsN": "{n} Kampagnen gewonnen",
+      "status": "{region} · {gold} Gold · {n} Trupps",
+      "new": "Neue Kampagne"
+    },
+    "continue": "Fortsetzen",
+    "discardOld": "Alten verwerfen?",
+    "hall": "Ruhmeshalle",
+    "log": {
+      "button": "Fehlerprotokoll",
+      "copied": "Kopiert",
+      "opened": "Geöffnet",
+      "failed": "Nicht möglich"
+    },
+    "homeTip": "Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.",
+    "footer": "Feldzüge: {n} · Version {version}",
+    "subtitle": "Feldzüge in Asche und Eisen"
+  },
+  "lang": {
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "error": {
+    "title": "Ein Fehler ist aufgetreten",
+    "body": "Das Spiel muss neu geladen werden. Dein Spielstand wurde nicht überschrieben. Das Protokoll hilft uns bei der Fehlersuche.",
+    "reload": "Neu laden",
+    "copy": "Protokoll kopieren",
+    "copied": "Kopiert"
+  },
+  "notice": {
+    "backup": "Ein Spielstand war beschädigt. Die letzte Sicherung wurde geladen.",
+    "lost": "Ein Spielstand war beschädigt und konnte nicht geladen werden. Er bleibt für die Fehlersuche erhalten.",
+    "writeFailed": "Speichern fehlgeschlagen. Ist der Speicher voll?"
+  },
+  "end": {
+    "won": "SIEG",
+    "gaveUp": "AUFGEGEBEN",
+    "fallen": "GEFALLEN",
+    "campaign": {
+      "won": "Der Rivale ist tot, die Aschberge brennen. Die Grenzmark ist frei.",
+      "gaveUp": "Du hast den Feldzug in {region} beendet.",
+      "fallen": "Dein Feldzug endete in {region}.",
+      "stats": "{n} Schlachten gewonnen · Ruhm +{fame}",
+      "fameTotal": "Ruhm der {faction} insgesamt: {n}. Mit Ruhm schaltest du in der Ruhmeshalle Banner frei."
+    },
+    "waves": {
+      "fell": "Dein Heer der {faction} fiel in Welle {n}.",
+      "record": "Neuer Rekord!",
+      "best": "Deine beste Welle mit den {faction}: {n}",
+      "survived": "{n} Wellen hast du überstanden.",
+      "crows": "Die Krähen werden satt. Ein neuer Feldzug wartet."
+    }
+  },
+  "fame": {
+    "title": "Ruhmeshalle der {faction}",
+    "bannerInfo": "Ruhm: {n} · Freigeschaltete Banner kann man in der Kampagne erbeuten (schwere Schlachten und Bosse).",
+    "bonusInfo": "Ruhm: {n} · Freigeschaltete Boni kann dein Held zu Beginn der Kampagne wählen (zwei je Held).",
+    "tabBanner": "Banner",
+    "tabBonus": "Heldenboni",
+    "freeFromStart": "von Anfang an frei",
+    "unlocked": "freigeschaltet",
+    "cost": "{n} Ruhm"
+  },
+  "common": {
+    "toMenu": "Zum Hauptmenü",
+    "back": "Zurück",
+    "soundOn": "Ton an (M)",
+    "soundOff": "Ton aus (M)"
+  },
+  "bonusShort": {
+    "ruestung": "+1 Rüstung",
+    "leben": "+15 % Leben",
+    "schaden": "+15 % Schaden",
+    "tempo": "+15 % Tempo",
+    "eifer": "greifen 15 % schneller an",
+    "sold": "kosten 15 % weniger",
+    "zaeh": "+25 % Leben",
+    "wut": "+20 % Schaden",
+    "panzer": "+2 Rüstung"
+  },
+  "setup": {
+    "title": {
+      "menschen": "Kampagne der Menschen",
+      "orks": "Kampagne der Orks"
+    },
+    "intro": {
+      "menschen": "Die Orks brechen über die Grenzmark herein. Wirf sie zurück und trage den Krieg in die Aschberge.",
+      "orks": "Die Clans sammeln sich in den Aschbergen. Brich durch das Schwarzmoor und brenne die Grenzmark nieder."
+    },
+    "heroInfo": "Dein Held kämpft in jeder Schlacht mit und darf nicht fallen.",
+    "otherName": "Anderer Name",
+    "startGold": "Startgold: {n}",
+    "archLabel": "Truppart (Preis geht vom Startgold ab)",
+    "archButton": "{name} · {n} Gold",
+    "bonusLabel": "Boni ({n} wählen, gelten für alle Trupps)",
+    "lockedInfo": "Gesperrte Boni schaltest du in der Ruhmeshalle frei (Hauptmenü). Ruhm der {faction}: {n}",
+    "rivalTitle": "Dein Rivale",
+    "rivalSub": "Ein unbekannter Heerführer der {faction}.",
+    "rivalText": "Er wartet am Ende jeder Region in seiner Festung.\n\nSein Trupp, seine Kriegsordnung, seine zwei Boni, sein Banner und das Wetter seiner Festungen werden zufällig bestimmt.\n\nJede gewonnene Schlacht verrät dir eine Angabe über ihn. Vor seiner Festung weißt du alles.\n\nSeine Boni gelten nur in seinen Festungen.",
+    "start": "Feldzug beginnen",
+    "goldHero": "− Heldentrupp: {n}",
+    "goldLeft": "= {n} zum Anwerben"
+  },
+  "order": {
+    "vorruecken": {
+      "name": "Vorrücken",
+      "text": "Vorrücken: läuft direkt auf den nächsten Feind zu und greift an, sobald er in Reichweite ist."
+    },
+    "halten": {
+      "name": "Halten",
+      "text": "Halten: bleibt den ganzen Kampf stehen und greift nur an, was in Reichweite kommt."
+    },
+    "warten": {
+      "name": "Abwarten",
+      "text": "Abwarten, dann vorrücken: bleibt {wait} stehen (greift aber an, was in Reichweite ist) und rückt danach vor."
+    },
+    "abstand": {
+      "name": "Auf Reichweite",
+      "text": "Auf Reichweite bleiben: rückt nur bis zur eigenen Reichweite vor und weicht Nahkämpfern aus. Nur für Trupps mit Fernkampf."
+    },
+    "flanke": {
+      "name": "Flanke",
+      "text": "Flanke: weicht erst seitlich zum näheren Kartenrand aus, rückt am Rand vor und greift dann von der Seite an. Kommt vorher ein Feind nah, wird sofort gekämpft. Den Weg kannst du auch selbst zeichnen und festlegen, dass der Trupp am Ende hält."
+    },
+    "waitChosen": "die gewählten Sekunden",
+    "waitSeconds": "{n} Sekunden",
+    "waitShort": "Abwarten {n} s",
+    "path": {
+      "draw": "Eigener Weg: klicke „Selbst zeichnen“ und ziehe dann auf dem Feld den Weg, den der Trupp nehmen soll (Startpunkt ist der Trupp). Wird der Trupp verschoben, wandert der Weg mit.",
+      "attack": "Am Ende angreifen: der Trupp folgt dem Weg, bis ein Feind näher als knapp 2 Felder ist, er in Reichweite kommt oder 30 Sekunden vorbei sind, und greift dann an.",
+      "hold": "Am Ende halten: der Trupp läuft den ganzen Weg ab (kämpft unterwegs, was in Reichweite ist) und bleibt dann am Endpunkt stehen. Dort greift er nur an, was in Reichweite kommt.",
+      "ownText": "Flanke auf eigenem Weg: folgt dem gezeichneten Weg, bis ein Feind nah ist, dann Angriff.",
+      "ownHoldText": "Flanke auf eigenem Weg, hält am Ende: läuft den gezeichneten Weg ab und bleibt dort stehen.",
+      "own": "Flanke (eigener Weg)",
+      "ownHold": "Eigener Weg, hält"
+    }
+  },
+  "help": {
+    "flow": {
+      "name": "Ablauf",
+      "lines": [
+        "Wellen-Modus: ein endloser Feldzug. Jede Welle läuft gleich ab (die Kampagne hat eine eigene Seite):",
+        "",
+        "1. Feldlager: Du siehst die nächste feindliche Welle schon vorher. Wirb mit Gold Trupps an („Anwerben ▸“), gib ihnen Befehle und stelle sie in deinen drei Reihen auf.",
+        "2. Schlacht: Die Einheiten kämpfen selbstständig. Du kannst nur zuschauen, die Geschwindigkeit ändern und Trupps anklicken.",
+        "3. Sieg: +250 Gold, und dein ganzes Heer steht in der nächsten Welle wieder bereit. Gefallene sind nicht verloren.",
+        "4. Niederlage: Der Feldzug endet. Gespeichert wird die höchste Welle je Fraktion.",
+        "",
+        "Gold: Entlassen erstattet im Feldlager immer den vollen Preis. Probiere also ruhig herum.",
+        "Der Gegner bekommt jede Welle mehr Gold. Hat er mehr, als er für 36 Trupps ausgeben kann, werden seine Trupps zu Veteranen mit mehr Leben und Schaden."
+      ]
+    },
+    "campaign": {
+      "name": "Kampagne",
+      "lines": [
+        "Die Kampagne ist ein Feldzug durch drei Regionen (Menschen: Grenzmark, Schwarzmoor, Aschberge; Orks umgekehrt). Jeder Lauf erzeugt neue Wege. Wer verliert, fängt von vorn an.",
+        "",
+        "Start: Du stellst deinen Helden zusammen: Name, Truppart (eine der 9 Trupparten; ihr Preis geht vom Startgold ab) und zwei Boni, die für alle eigenen Trupps gelten. Weitere Boni schaltest du in der Ruhmeshalle mit Ruhm frei. Der Rivale wird zufällig erzeugt: Truppart, Kriegsordnung, zwei Boni, Banner und Wetter seiner Festungen. Jede gewonnene Schlacht verrät eine Angabe über ihn, vor seiner Festung weißt du alles (Karte: „Held und Rivale ▸“). Seine Boni gelten nur in seinen Festungen. Alle seine Heere folgen seiner Kriegsordnung (Anteile von Fußvolk, Schützen, Reitern und Gerät); seine Truppart macht etwa ein Viertel aus, keine Truppart kommt öfter als 3-mal vor. Er stellt sich nicht auf dein Heer ein. Jede Schlacht auf der Karte zeigt den Auftrag des Feindheers (⚔ Hauptheer, 🐎 Vorhut mit vielen Reitern, 🏹 Schützenposten, ⚙ Tross mit Steinschleudern), so kannst du deinen Weg danach wählen. Dazu stellt er sich jedes Mal in einer anderen Schlachtordnung auf (Keil, starke Flanken, tief gestaffelt, breite Linie).",
+        "Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.",
+        "Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren.",
+        "Heer: Nur Archetypen, höchstens 12 Trupps. Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.",
+        "Veteranen: Nach 2 überlebten Schlachten wird ein Trupp Veteran (+10 % Leben und Schaden), nach 5 Elite (+20 %). Winkel über dem Trupp zeigen den Rang.",
+        "Bedingungen: Viele Schlachten haben Wetter oder Boden (Symbol am Ort), schwere Schlachten und Festungen immer. Sie gelten für beide Seiten: Regen (Fernkampf −25 %), Nebel (Schützen 4 Felder), Nacht (Schützen −2 Felder), Glutsommer, Frost, Schlamm, Glatteis.",
+        "Festungen: Region 1 bringt nach 20 s Verstärkung am Rand, Region 2 einen Fluss mit zwei Furten, Region 3 eine Palisade mit zwei Lücken (Schützen dahinter −50 % Fernkampfschaden, Steinschleudern zerschlagen sie).",
+        "Banner: Schwere Schlachten bringen ein Banner, Festungen eines aus zweien zur Wahl. Ein Trupp trägt es (Trupp anklicken, „⚑“); es wirkt im Umkreis von 2 Feldern. Höchstens drei werden getragen, der Rest lässt sich auf der Karte für die Hälfte verkaufen. Fällt der Träger, ist das Banner nur für diese Schlacht weg. Auch der Feind trägt Banner.",
+        "Ruhm: Siege bringen Ruhm, auch wenn der Lauf später verloren geht. In der Ruhmeshalle (Hauptmenü) schaltest du damit Banner und Heldenboni frei, je Fraktion. Ohne freigeschaltete Banner bringen schwere Schlachten mehr Gold."
+      ]
+    },
+    "combat": {
+      "name": "Kampf",
+      "lines": [
+        "Schaden: Jeder Treffer macht den Schaden des Trupps (±10 % Zufall), verändert durch Boni gegen Fußtruppen, Reiter oder Kriegsgerät.",
+        "Rüstung: Jeder Rüstungspunkt zieht 2 Schaden ab, bei Reiterhieben 3. Mindestens ein Fünftel des Schadens kommt immer durch.",
+        "Schild: 25 % weniger Fernkampfschaden (Schildwall, Speerträger, Ritter).",
+        "",
+        "Schützen: Ein Schützentrupp schießt, bis ein Teil von ihm im Nahkampf angegriffen wird. Dann zieht der ganze Trupp die Nahkampfwaffe und kämpft, bis kein Feind mehr näher als 1 Feld steht.",
+        "Reiterschützen weichen Nahkämpfern aus und schießen im Zurückreiten weiter.",
+        "Steinschleuder: trifft mit Flächenschaden, aber nichts, was näher als 3 Felder ist. Im Nahkampf wehrt sich ihre Mannschaft.",
+        "",
+        "Im Feldlager zeigt der Reiter „Profil“ eines Trupps alle Werte: Leben, Rüstung, Tempo, Schaden, Abklingzeit, Reichweite und Boni."
+      ]
+    },
+    "units": {
+      "name": "Einheiten",
+      "lines": [
+        "Beide Seiten haben dieselben 9 Trupparten, nur mit anderen Namen (Menschen / Orks). Fußtrupps haben 9 Krieger, Reiter 3, Kriegsgerät 1 Maschine.",
+        ""
+      ],
+      "entry": "{human} / {orc} ({cost} Gold): {desc} Stark gegen {strong}, schwach gegen {weak}."
+    },
+    "terrain": {
+      "name": "Gelände",
+      "lines": [
+        "Jede Welle liegen je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen an zufälliger Stelle. Klick auf ein Feld zeigt seine Wirkung.",
+        ""
+      ]
+    },
+    "orders": {
+      "name": "Befehle",
+      "lines": [
+        "Jeder Trupp greift immer den nächsten Feind an. Du gibst ihm einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen die Bewegung, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht: als Abzeichen, beim Antippen eines Feindes, in der Gegnerliste und mit dem Knopf „Feindpläne“ für alle auf einmal. So kannst du gezielt kontern.",
+        "",
+        "BEWEGUNG"
+      ]
+    },
+    "controls": {
+      "name": "Bedienung",
+      "lines": [
+        "Feldlager:",
+        "• Klick auf einen Trupp: Profil mit allen Werten, Reichweite und Befehle",
+        "• Trupp ziehen: auf ein freies Feld stellen oder mit einem anderen Trupp tauschen",
+        "• Umschalt + Klick oder Rahmen aufziehen: mehrere Trupps wählen und gemeinsam verschieben",
+        "• „Zurück“ (oder Strg+Z) nimmt den letzten Schritt zurück",
+        "• Klick auf ein Geländefeld zeigt seine Wirkung, Klick auf einen Feind seine Werte",
+        "• ☰ unten: Alle entlassen, Hilfe, Ton und Hauptmenü",
+        "",
+        "Schlacht:",
+        "• 1×, 2×, 4× Geschwindigkeit oder „Überspringen“",
+        "• Klick auf eine Einheit zeigt ihren Trupp: Figuren, Leben, Befehl und aktuelle Waffe",
+        "",
+        "Taste M schaltet den Ton stumm. Auf Touch-Geräten löst kurzes Antippen sofort aus, langes Drücken zeigt nur die Erklärung. Tipp fürs Handy: Im Browser „Teilen“ → „Zum Home-Bildschirm“, dann startet Blutfront wie eine App ohne Browserleisten."
+      ]
+    },
+    "title": "Kriegshandbuch"
+  },
+  "battle": {
+    "enemyVet": "Gegner +{pct} %",
+    "rivalLeads": "{name} führt den Feind selbst",
+    "foeArmy": "Gegner: Heer der {faction}",
+    "clearSky": "Klarer Himmel",
+    "loading": "Die Heere formieren sich …",
+    "skip": "Überspringen",
+    "charge": "Zum Angriff!",
+    "reinforcements": "Verstärkung trifft ein!",
+    "enemy": "Feind",
+    "order": "Befehl: {order}",
+    "meleeWith": "Nahkampf: {weapon}",
+    "rangedWith": "Fernkampf: {weapon}",
+    "meleeCrew": "Nahkampf: Mannschaft",
+    "figures": "Figuren {alive} / {size} · Leben {hp} / {maxHp}",
+    "weapon": "Waffe: {weapon}",
+    "ownLeaderFell": "Dein Anführer ist gefallen!",
+    "rivalFell": "{name} ist gefallen!",
+    "enemyLeaderFell": "Der feindliche Anführer ist gefallen!",
+    "victory": "SIEG",
+    "defeat": "NIEDERLAGE",
+    "result": {
+      "campaignWon": "{name} ist gefallen. Der Feldzug ist gewonnen!",
+      "rivalFled": "Der Rivale flieht in die nächste Region. Rast: dein Heer ist aufgefüllt.",
+      "fortressFell": "Die Festung ist gefallen. Rast: dein Heer ist aufgefüllt.",
+      "survivors": "{n} deiner Krieger stehen noch.",
+      "loot": "Beute: +{gold} Gold · Ruhm +{fame}",
+      "lostOne": " · {n} Trupp vernichtet",
+      "lostMany": " · {n} Trupps vernichtet",
+      "banner": "Erbeutet: {name} – {text}",
+      "bannerChoice": "Auf der Karte wählst du eines von zwei Bannern.",
+      "promoted": "Aufgestiegen: {list}",
+      "leaderLost": "Dein Anführer ist gefallen. Der Feldzug ist verloren.",
+      "armyLost": "Dein Heer wurde geschlagen. Der Feldzug ist verloren.",
+      "fame": "Ruhm dieses Feldzugs: {n}",
+      "retreat": "Der Feind zieht sich zurück.",
+      "waveLoot": "Beute: +{gold} Gold. Dein ganzes Heer sammelt sich wieder.",
+      "draw": "Beide Heere sind gefallen. Dein Feldzug endet in Asche.",
+      "waveLost": "Dein Heer wurde in Welle {n} vernichtet. Der Feldzug ist verloren."
+    },
+    "table": {
+      "squad": "Truppe",
+      "lost": "Verluste",
+      "dealt": "Schaden",
+      "taken": "Erlitten",
+      "kills": "Getötet"
+    },
+    "hero": "Held der Schlacht: {name} ({n} Feinde erschlagen)",
+    "worst": "Gefährlichster Feind: {name} ({dealt} Schaden, {n} Opfer)",
+    "toMap": "Zur Karte",
+    "next": "Weiter",
+    "toCamp": "Ins Feldlager"
+  },
+  "map": {
+    "story": {
+      "menschen": {
+        "0": "Die Orks brennen die Dörfer der Grenzmark nieder. {leader} sammelt jeden, der ein Schwert halten kann, und zieht ihnen entgegen.",
+        "1": "Hinter der Grenze liegt das Schwarzmoor: Nebel, Sumpf und tote Wälder. Nur über die Krähenfurt geht es weiter.",
+        "2": "Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten, und irgendwo dort oben wartet {rival}."
+      },
+      "orks": {
+        "0": "In den Aschbergen ruft {leader} die Clans zusammen. Wer nicht folgt, wird gefressen. Wer folgt, bekommt Beute.",
+        "1": "Das Schwarzmoor trennt die Clans vom Menschenland. Die Krähenfurt muss fallen.",
+        "2": "Das Menschenland: fette Dörfer, hohe Mauern. Und hinter den Mauern {rival}."
+      }
+    },
+    "start": "Aufbruch",
+    "entry": "Eingang",
+    "regionInfo": "{land} · Gelände: {terrain} · Wetter: {weather}",
+    "fogRegion": "Diese Region liegt noch im Nebel.",
+    "chooseNext": "Wähle den nächsten Ort: leuchtend umrandet.",
+    "passed": "Hier bist du schon durchgezogen.",
+    "chapter": "Kapitel {n}",
+    "areaWeather": "Wetter der Gegend:  {list}",
+    "bossAwaits": "Am Ende wartet: {name}",
+    "tapContinue": "Antippen zum Fortfahren",
+    "clickContinue": "Klicken zum Fortfahren",
+    "gold": "{n} Gold",
+    "status": "Ruhm {fame} · Schlachten {battles} · {n}/12 Trupps",
+    "discount": " · Dorf-Rabatt",
+    "heroRival": "Held und Rivale ▸",
+    "banners": "Banner {n}",
+    "mainMenu": "Hauptmenü",
+    "giveUp": "Aufgeben",
+    "really": "Wirklich?",
+    "aSquad": "einen Trupp",
+    "heroLeads": "Führt {arch} · Boni für alle Trupps:",
+    "rival": "Rivale: {name}",
+    "rivalLeads": "Führt {arch}",
+    "rivalHint": "Jede gewonnene Schlacht verrät eine Angabe über ihn. Vor seiner Festung weißt du alles. Seine Boni gelten nur in seinen Festungen.",
+    "nodeFog": "Noch im Nebel: erst nach der Festung der aktuellen Region erreichbar.",
+    "nodeVisited": "Hier bist du schon gewesen.",
+    "condBoth": "{icon} {name}: {text} (gilt für beide Seiten)",
+    "strength": "Stärke {skulls} · Gegnergold etwa {gold} · {n} Trupps",
+    "formation": "Schlachtordnung: {name} ({text})",
+    "enemyBanner": "Der Feind trägt das {name}: {text}",
+    "bossFlees": "{name} führt selbst, mit einem Elite-Trupp vor sich. Bei halbem Leben flieht er – dann ist die Schlacht gewonnen. Seine Boni gelten hier: {bonuses}. Er trägt das {banner}.",
+    "bossToDeath": "{name} führt selbst, mit einem Elite-Trupp vor sich. Er kämpft bis zum Tod. Seine Boni gelten hier: {bonuses}. Er trägt das {banner}.",
+    "march": "Aufbrechen ⚔",
+    "moveHere": "Hierhin ziehen",
+    "unreachable": "Von hier aus nicht erreichbar.",
+    "next": "Weiter",
+    "fortressLoot": "Beute der Festung",
+    "chooseBanner": "Wähle ein Banner. Ein Trupp trägt es in der Schlacht (im Feldlager zuweisen); es wirkt im Umkreis von 2 Feldern.",
+    "yourBanners": "Deine Banner",
+    "bannerRules": "Höchstens {max} werden getragen (im Feldlager einem Trupp geben). Verkauf bringt die Hälfte: {gold} Gold.",
+    "carriedBy": " · getragen von {arch}",
+    "notCarried": " · nicht getragen",
+    "sell": "Verkaufen +{gold}",
+    "close": "Schließen",
+    "forgeNone": "Keiner deiner Trupps kann noch aufsteigen. Der Schmied schärft trotzdem eure Klingen.",
+    "forgeTitle": "Schmiede: wer steigt auf?",
+    "scout": {
+      "foot": "viele Fußtruppen",
+      "shoot": "viele Schützen",
+      "ride": "Reiter",
+      "mach": "Kriegsgerät",
+      "mixed": "ein gemischter Haufen",
+      "report": "Kundschafter melden: {list}."
+    }
+  },
+  "deploy": {
+    "basePlural": {
+      "fuss": "Fußtruppen",
+      "reiter": "Reiter",
+      "geraet": "Kriegsgerät"
+    },
+    "seconds": "{n} s",
+    "more": "+{n} weitere",
+    "recruitBtn": "Anwerben ▸",
+    "recruit": "Anwerben",
+    "unitTypes": "{n} Trupparten",
+    "autoplace": "Aufstellen",
+    "undo": "Zurück",
+    "enemyPlans": "Feindpläne",
+    "enemyPlansHint": "Zeigt besondere Gegnerpläne: Pfeil = Abwarten oder Abstand, Balken = hält die Stellung.\nBefehlsabzeichen über den Trupps: Bewegung.",
+    "enemyBtn": "Gegner ▸",
+    "enemySummary": "{gold} Gold · {n} Trupps",
+    "veterans": " · Veteranen +{pct} %",
+    "tapEnemy": "Feind antippen: Werte und Plan",
+    "healAll": "Alle heilen",
+    "healAllCost": "Alle heilen {gold}g",
+    "allHealthy": "Alle gesund",
+    "toBattle": "Zum Kampf!",
+    "dismissAll": "Alle entlassen",
+    "reallyGold": "Wirklich? +{gold}g",
+    "help": "Hilfe",
+    "soundOn": "Ton an",
+    "soundOff": "Ton aus",
+    "army": "{n}/{max} Trupps · Wert {value}",
+    "enemies": "Gegner",
+    "goldSquads": "{gold} Gold · {n}/{max} Trupps",
+    "recruitNote": "Antippen wirbt einen Trupp an. Darüberfahren (lange drücken) zeigt, was er kann.",
+    "leaderPrefix": "Anführer · ",
+    "strength": "{alive}/{size} Figuren · Kraft {pct} %",
+    "rivalFlees": "Rivale · Elite · flieht bei halbem Leben",
+    "rivalToDeath": "Rivale · Elite · kämpft bis zum Tod",
+    "enemyPrefix": "Feind · {sub}",
+    "reinforcement": " · Verstärkung",
+    "ownSub": "{sub} · Wert {gold} Gold",
+    "standsIn": "Steht in: {name}",
+    "noBanner": "⚑ kein Banner",
+    "bannerNext": "{name}: {text} Klick: nächstes Banner (höchstens {max} getragen).",
+    "bannerGive": "Klick: diesem Trupp ein Banner geben (höchstens {max} getragen). Es wirkt im Umkreis von 2 Feldern.",
+    "heal": "Heilen {gold}g",
+    "leaderNote": "Anführer: +{pct} % Leben (Garde). Fällt er, ist die Schlacht verloren.",
+    "rivalNoteFlee": "Rivale: flieht bei halbem Leben",
+    "rivalNoteDeath": "Rivale: fällt er, ist die Schlacht gewonnen",
+    "bannerNote": "Banner {name}: {text}",
+    "terrainNote": "Gelände {name}: {lines}",
+    "archNote": "{desc} Stark gegen {strong}, schwach gegen {weak}.",
+    "tabOrders": "Befehle",
+    "tabProfile": "Profil",
+    "again": "Nochmal {gold}g",
+    "againHint": "Wirbt einen weiteren Trupp derselben Art mit gleichen Befehlen an.",
+    "dismissHalf": "Entlassen bringt die Hälfte der lebenden Kraft: +{gold} Gold.",
+    "dismissFull": "Entlassen erstattet den vollen Wert: +{gold} Gold.",
+    "sure": "Sicher?",
+    "dismiss": "Entlassen",
+    "groupSelected": "{n} Trupps gewählt",
+    "groupValue": "Wert {gold} Gold · Ziehen verschiebt alle gemeinsam",
+    "reallyAll": "Wirklich alle entlassen?",
+    "dismissGroup": "Auswahl entlassen (+{gold} Gold)",
+    "movement": "Bewegung",
+    "duration": "Dauer:",
+    "path": "Weg:",
+    "dragOnField": "Auf dem Feld ziehen",
+    "cancel": "Abbrechen",
+    "auto": "Automatisch",
+    "redraw": "Neu zeichnen",
+    "draw": "Selbst zeichnen",
+    "atEnd": "Am Ende:",
+    "attack": "Angreifen",
+    "hold": "Halten",
+    "ordersShared": "Befehle an {n} Trupps übernommen.",
+    "shareType": "Befehle an gleiche Truppart",
+    "shareTypeHint": "Gibt allen Trupps der Art {name} dieselben Bewegungsbefehle.",
+    "shareBase": "Befehle an alle {base}",
+    "shareBaseHint": "Gibt allen {base} dieselben Bewegungsbefehle, egal wie sie ausgerüstet sind.",
+    "plansPlain": "Feindpläne: alle rücken auf den nächsten Feind vor (Befehle gibt es ab Welle 2)",
+    "plans": "Feindpläne: {list}",
+    "after": "nach {n} s",
+    "keepsRange": "bleibt auf Reichweite",
+    "holdsHere": "hält hier",
+    "pathShort": "Der Weg war zu kurz. Ziehe ihn vom Trupp aus über das Feld.",
+    "pathDone": "Weg gezeichnet. Der Trupp folgt ihm, bis ein Feind nah ist."
+  },
+  "profile": {
+    "base": "Grundwerte",
+    "figures": "{n} Figuren · Leben je Figur {hp} (zusammen {total})",
+    "armor": "Rüstung {n}: Fußhiebe −{foot}, Reiterhiebe −{ride} Schaden je Treffer (mindestens ein Fünftel kommt durch)",
+    "noArmor": "Rüstung 0: keine Schadensminderung",
+    "speed": "Tempo {n} Felder/s",
+    "shield": "Schild: −{pct} % Schaden durch Fernkampf",
+    "value": "Wert {n} Gold",
+    "vs": "{pct} % gegen {base}",
+    "damage": "Schaden {dmg} je Treffer, alle {cd} · {dps} je s und Figur",
+    "range": "Reichweite {n} Felder",
+    "rangeMin": "Reichweite {min}–{max} Felder (trifft nichts Näheres)",
+    "charge": "Ansturm: erster Treffer nach Anlauf ×{n} Schaden",
+    "breakthrough": "Durchbruch: Ansturm trifft alle im Umkreis von {n} Feldern",
+    "splash": "Flächenschaden: Umkreis {n} Felder",
+    "pierce": "Durchschlag: trifft alles auf {n} Feldern Linie",
+    "bonus": "Bonus: {list}",
+    "noBonus": "Kein Bonus gegen Grundtypen",
+    "move": "Bewegung: {text}",
+    "machine": "Maschine",
+    "melee": "Nahkampf",
+    "ranged": "Fernkampf",
+    "crew": "Mannschaft",
+    "switch": "Kommt ein Feind näher als 1 Feld, wechselt der Trupp zur Nahkampfwaffe.",
+    "mod": {
+      "vet": "Veteranen: +{n} % Leben und Schaden (oben eingerechnet)",
+      "armor": "+{n} Rüstung (oben eingerechnet)",
+      "dmg": "+{n} % Schaden",
+      "hp": "+{n} % Leben",
+      "speed": "+{n} % Tempo",
+      "charge": "+{n} % Ansturmschaden",
+      "splash": "+{n} % Flächenradius",
+      "cd": "greift {n} % schneller an",
+      "range": "+{n} Felder Reichweite"
+    },
+    "bonuses": "Boni"
+  }
+}

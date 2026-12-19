@@ -5,10 +5,13 @@ import { H, W } from '../gfx/iso';
 import { ensureMenuBackdrop, MENU_HORIZON } from '../gfx/menuArt';
 import { ensureScroll } from '../gfx/sceneArt';
 import { button, COLOR, FONT_TITLE, fadeTo, text, title, soundButton } from '../gfx/ui';
-import { FACTION_NAMES, type Faction, type Loadout } from '../core/units';
+import { type Faction, type Loadout } from '../core/units';
+import { factionName } from '../gfx/names';
+import { regionNameOf } from '../gfx/campaignText';
+import { t } from '../i18n';
 import { unitImage } from '../gfx/units';
 import { loadProfile } from '../platform/save';
-import { archetypeById, REGIONS_BY } from '../core/campaign';
+import { archetypeById } from '../core/campaign';
 
 const INK = '#2a1a0e';
 
@@ -45,45 +48,39 @@ export class EndScene extends Phaser.Scene {
     if (data.campaign) {
       const c = data.campaign;
       const p = loadProfile();
-      const big = title(this, W / 2, 120, c.won ? 'SIEG' : c.gaveUp ? 'AUFGEGEBEN' : 'GEFALLEN', 88, c.won ? COLOR.gold : '#b3241b')
+      const big = title(this, W / 2, 120, t(c.won ? 'end.won' : c.gaveUp ? 'end.gaveUp' : 'end.fallen'), 88, c.won ? COLOR.gold : '#b3241b')
         .setOrigin(0.5)
         .setDepth(12);
       this.punch(big);
       line(
         262,
         c.won
-          ? 'Der Rivale ist tot, die Aschberge brennen. Die Grenzmark ist frei.'
-          : c.gaveUp
-            ? `Du hast den Feldzug in ${REGIONS_BY[data.faction][c.region].name} beendet.`
-            : `Dein Feldzug endete in ${REGIONS_BY[data.faction][c.region].name}.`,
+          ? t('end.campaign.won')
+          : t(c.gaveUp ? 'end.campaign.gaveUp' : 'end.campaign.fallen', { region: regionNameOf(data.faction, c.region) }),
         22,
         INK,
         { fontStyle: 'italic' },
       );
-      line(318, `${c.battles} Schlachten gewonnen · Ruhm +${c.fame}`, 22, '#6a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' });
-      line(
-        368,
-        `Ruhm der ${FACTION_NAMES[data.faction]} insgesamt: ${p.fame?.[data.faction] ?? 0}. Mit Ruhm schaltest du in der Ruhmeshalle Banner frei.`,
-        16,
-        '#5a4028',
-        { fontStyle: 'italic' },
-      );
+      line(318, t('end.campaign.stats', { n: c.battles, fame: c.fame }), 22, '#6a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' });
+      line(368, t('end.campaign.fameTotal', { faction: factionName(data.faction), n: p.fame?.[data.faction] ?? 0 }), 16, '#5a4028', {
+        fontStyle: 'italic',
+      });
     } else {
       const profile = loadProfile();
       const best = profile.best[data.faction] ?? 0;
       const record = data.wave >= best;
-      const big = title(this, W / 2, 120, 'GEFALLEN', 88, '#b3241b')
+      const big = title(this, W / 2, 120, t('end.fallen'), 88, '#b3241b')
         .setOrigin(0.5)
         .setDepth(12);
       this.punch(big);
-      line(258, `Dein Heer der ${FACTION_NAMES[data.faction]} fiel in Welle ${data.wave}.`, 22, INK);
-      line(296, `${data.wave - 1} Wellen hast du überstanden.`, 18, '#5a4028', { fontStyle: 'italic' });
-      if (record) line(338, 'Neuer Rekord!', 28, '#7a4a0a', { fontFamily: FONT_TITLE, fontStyle: '700' });
-      else line(338, `Deine beste Welle mit den ${FACTION_NAMES[data.faction]}: ${best}`, 18, INK);
-      line(384, 'Die Krähen werden satt. Ein neuer Feldzug wartet.', 17, '#5a4028', { fontStyle: 'italic' });
+      line(258, t('end.waves.fell', { faction: factionName(data.faction), n: data.wave }), 22, INK);
+      line(296, t('end.waves.survived', { n: data.wave - 1 }), 18, '#5a4028', { fontStyle: 'italic' });
+      if (record) line(338, t('end.waves.record'), 28, '#7a4a0a', { fontFamily: FONT_TITLE, fontStyle: '700' });
+      else line(338, t('end.waves.best', { faction: factionName(data.faction), n: best }), 18, INK);
+      line(384, t('end.waves.crows'), 17, '#5a4028', { fontStyle: 'italic' });
     }
     lines.forEach((t, i) => this.tweens.add({ targets: t, alpha: 1, duration: 400, delay: 800 + i * 220 }));
-    const b = button(this, W / 2, 520, 260, 52, 'Zum Hauptmenü', () => fadeTo(this, 'Menu'), { primary: true, size: 19 });
+    const b = button(this, W / 2, 520, 260, 52, t('common.toMenu'), () => fadeTo(this, 'Menu'), { primary: true, size: 19 });
     b.container.setAlpha(0);
     this.tweens.add({ targets: b.container, alpha: 1, duration: 400, delay: 1500 });
   }

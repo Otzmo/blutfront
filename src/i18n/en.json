@@ -1,0 +1,968 @@
+{
+  "faction": {
+    "menschen": "Humans",
+    "orks": "Orcs"
+  },
+  "arch": {
+    "schildwall": {
+      "name": {
+        "menschen": "Shieldwall",
+        "orks": "Ironhides"
+      },
+      "desc": "Armour and shield: holds the line and soaks up arrows.",
+      "strong": "Archers, cavalry",
+      "weak": "Axes, war machines"
+    },
+    "schlaechter": {
+      "name": {
+        "menschen": "Butchers",
+        "orks": "Skullsplitters"
+      },
+      "desc": "Two axes, cleave through infantry, but wear no armour.",
+      "strong": "Infantry",
+      "weak": "Archers, cavalry"
+    },
+    "pikeniere": {
+      "name": {
+        "menschen": "Spearmen",
+        "orks": "Pike Mob"
+      },
+      "desc": "Spear and shield, stop cavalry.",
+      "strong": "Cavalry",
+      "weak": "Archers, axes"
+    },
+    "bogen": {
+      "name": {
+        "menschen": "Archers",
+        "orks": "Arrow Mob"
+      },
+      "desc": "Longest range of all shooters, arrow storms against infantry.",
+      "strong": "Infantry",
+      "weak": "Cavalry"
+    },
+    "armbrust": {
+      "name": {
+        "menschen": "Crossbowmen",
+        "orks": "Bolt Throwers"
+      },
+      "desc": "Heavy bolts that punch through armour.",
+      "strong": "Cavalry, heavy troops",
+      "weak": "Infantry in melee"
+    },
+    "jaeger": {
+      "name": {
+        "menschen": "Hunters",
+        "orks": "Wolf Chasers"
+      },
+      "desc": "Fast, cheap sabre riders.",
+      "strong": "Archers, war machines",
+      "weak": "Spears, crossbows"
+    },
+    "ritter": {
+      "name": {
+        "menschen": "Knights",
+        "orks": "Armoured Wolves"
+      },
+      "desc": "Heavily armoured lance riders, hard to wound.",
+      "strong": "Infantry",
+      "weak": "Spears, crossbows"
+    },
+    "reiterschuetzen": {
+      "name": {
+        "menschen": "Horse Archers",
+        "orks": "Wolf Archers"
+      },
+      "desc": "Shoot from the saddle and evade melee fighters.",
+      "strong": "Slow infantry",
+      "weak": "Crossbows, hunters"
+    },
+    "belagerung": {
+      "name": {
+        "menschen": "Catapult",
+        "orks": "Rock Hurler"
+      },
+      "desc": "Boulders with large area damage, from 15 fields away.",
+      "strong": "Massed infantry",
+      "weak": "Cavalry on the flank"
+    }
+  },
+  "banner": {
+    "wolkenschild": {
+      "name": "Cloud Shield",
+      "text": "Own squads in range take −35 % ranged damage."
+    },
+    "eiserne_linie": {
+      "name": "Iron Line",
+      "text": "Own squads in range +2 armour."
+    },
+    "pfahlwall": {
+      "name": "Stake Wall",
+      "text": "Own squads in range +75 % damage against cavalry."
+    },
+    "falkenauge": {
+      "name": "Falcon Eye",
+      "text": "Own squads in range +10 % damage, shooters also +1.5 fields range."
+    },
+    "sturmbanner": {
+      "name": "Storm Banner",
+      "text": "Own squads in range +20 % speed and +10 % melee damage."
+    },
+    "blutbanner": {
+      "name": "Blood Banner",
+      "text": "Own squads in range +20 % damage."
+    },
+    "rabenbanner": {
+      "name": "Raven Banner",
+      "text": "Enemies in range −30 % damage."
+    },
+    "wetterfahne": {
+      "name": "Weathervane",
+      "text": "Conditions do not affect own squads in range."
+    },
+    "kriegstrommel": {
+      "name": "War Drum",
+      "text": "Own squads in range attack 20 % faster."
+    },
+    "schreckensbanner": {
+      "name": "Banner of Dread",
+      "text": "Enemies in range −30 % speed and attack 15 % slower."
+    },
+    "ahnenbanner": {
+      "name": "Ancestor Banner",
+      "text": "Own squads in range fight one rank higher (+10 % damage, −10 % damage taken); elite +15 % damage."
+    },
+    "ansturmstandarte": {
+      "name": "Charge Standard",
+      "text": "Own squads in range +15 % damage and +10 % speed."
+    },
+    "rache": {
+      "name": "Banner of Vengeance",
+      "text": "If an own squad in range falls, all in range deal +35 % damage until the end."
+    },
+    "feldscher": {
+      "name": "Field Surgeon's Banner",
+      "text": "Own squads in range heal 5 % of their health per second."
+    }
+  },
+  "cond": {
+    "regen": {
+      "name": "Rain",
+      "text": "Wet bowstrings: ranged attacks −25 % damage."
+    },
+    "nebel": {
+      "name": "Fog",
+      "text": "Shooters see only 4 fields far."
+    },
+    "nacht": {
+      "name": "Night",
+      "text": "Shooters −2 fields range."
+    },
+    "glutsommer": {
+      "name": "Scorching Summer",
+      "text": "Infantry −15 % speed, in heavy armour −25 %."
+    },
+    "frost": {
+      "name": "Frost",
+      "text": "Infantry −15 % speed and −10 % damage."
+    },
+    "schlamm": {
+      "name": "Mud",
+      "text": "Cavalry −30 % speed."
+    },
+    "glatteis": {
+      "name": "Black Ice",
+      "text": "Cavalry −15 % melee damage."
+    }
+  },
+  "doctrine": {
+    "schildmauer": {
+      "name": "Shield Wall",
+      "text": "lots of infantry, few shooters"
+    },
+    "schuetzenwall": {
+      "name": "Archer Wall",
+      "text": "many shooters behind a thin front"
+    },
+    "reiterei": {
+      "name": "Cavalry",
+      "text": "many riders, little infantry"
+    },
+    "belagerung": {
+      "name": "Siege",
+      "text": "catapults behind a strong front"
+    },
+    "gemischt": {
+      "name": "Mixed Order",
+      "text": "a bit of everything"
+    }
+  },
+  "task": {
+    "hauptheer": {
+      "name": "Main Host",
+      "text": "exactly by his doctrine"
+    },
+    "vorhut": {
+      "name": "Vanguard",
+      "text": "many riders"
+    },
+    "posten": {
+      "name": "Archer Post",
+      "text": "many shooters holding their ground"
+    },
+    "tross": {
+      "name": "Baggage Train",
+      "text": "catapults with an escort"
+    }
+  },
+  "bonus": {
+    "ruestung": "All squads +1 armour",
+    "leben": "All squads +15 % health",
+    "schaden": "All squads +15 % damage",
+    "tempo": "All squads +15 % speed",
+    "eifer": "All squads attack 15 % faster",
+    "sold": "All squads cost 15 % less",
+    "zaeh": "All squads +25 % health",
+    "wut": "All squads +20 % damage",
+    "panzer": "All squads +2 armour"
+  },
+  "heroNames": {
+    "menschen": [
+      "Brother Anselm",
+      "Margrave Ulrich",
+      "Captain Mechthild",
+      "Sir Konrad",
+      "Countess Adelheid",
+      "Captain Gerold",
+      "Reeve Eberhard",
+      "Sister Irmgard",
+      "Banneret Wolfram",
+      "Baron Dietmar",
+      "Captain Kunigunde",
+      "Sir Rupprecht"
+    ],
+    "orks": [
+      "Murgash Skullcollector",
+      "Vrakka Wolfmother",
+      "Dhurok Stonecaller",
+      "Gorzak Irontooth",
+      "Skarra Bloodeye",
+      "Uthrak the Grey",
+      "Brogha Bonebreaker",
+      "Nazgra Ashfist",
+      "Krull Splitskull",
+      "Yrga Ravenclaw",
+      "Thokk the Tall",
+      "Grishna Firemaw"
+    ]
+  },
+  "rank": {
+    "0": "Recruit",
+    "1": "Veteran",
+    "2": "Elite"
+  },
+  "base": {
+    "fuss": {
+      "name": "Foot squad",
+      "desc": "9 warriors on foot. Cheap, versatile, the backbone of every army."
+    },
+    "reiter": {
+      "name": "Riders",
+      "desc": "3 riders: fast and hard-hitting, but expensive."
+    },
+    "geraet": {
+      "name": "War machine",
+      "desc": "A war machine with its crew."
+    }
+  },
+  "weapon": {
+    "axt": {
+      "name": "Axe",
+      "desc": "Heavy blows. Bonus against infantry.",
+      "plural": "Axes"
+    },
+    "schwert": {
+      "name": "Sword",
+      "desc": "Standard weapon without bonus.",
+      "plural": "Swords"
+    },
+    "speer": {
+      "name": "Spear",
+      "desc": "Keeps cavalry at bay.",
+      "plural": "Spears"
+    },
+    "schleuder": {
+      "name": "Sling",
+      "desc": "Very cheap. Hail of stones against lightly armoured targets."
+    },
+    "langbogen": {
+      "name": "Bow",
+      "desc": "Longest range of all shooters. Arrow storms against infantry."
+    },
+    "armbrust": {
+      "name": "Crossbow",
+      "desc": "Hard single shots: armour slows them less than many light hits."
+    },
+    "saebel": {
+      "name": "Sabre",
+      "desc": "Light, fast charge.",
+      "plural": "Sabres"
+    },
+    "lanze": {
+      "name": "Lance",
+      "desc": "Heavy thrusts with far more damage than the sabre.",
+      "plural": "Lances"
+    },
+    "reiterbogen": {
+      "name": "Horse bow",
+      "desc": "Shoots on the move and evades melee fighters.",
+      "move": "evades melee fighters and keeps shooting while riding back"
+    },
+    "reiterarmbrust": {
+      "name": "Horse crossbow",
+      "desc": "Hard shots from the saddle, keeps away from melee fighters.",
+      "move": "rides into range and then stands still"
+    },
+    "steinschleuder": {
+      "name": "Catapult",
+      "desc": "Longest range. Boulders with large area damage, but cannot hit nearby targets."
+    },
+    "speerschleuder": {
+      "name": "Bolt thrower",
+      "desc": "Huge bolts that pierce a whole row."
+    },
+    "kriegswagen": {
+      "name": "War wagon",
+      "desc": "Rolling fortress with lots of health. Shooters fire volleys from the parapet that hit several enemies."
+    },
+    "streitwagen": {
+      "name": "Chariot",
+      "desc": "Fast wagon with scythes. Every attack hits several enemies, the charge hits everyone around."
+    }
+  },
+  "armor": {
+    "leicht": "Light",
+    "mittel": "Medium",
+    "schwer": "Heavy"
+  },
+  "region": {
+    "grenzmark": {
+      "name": "The Borderlands",
+      "land": "Villages and forests",
+      "landOrks": "Land of men"
+    },
+    "schwarzmoor": {
+      "name": "The Blackmoor",
+      "land": "Floodplains and swamps"
+    },
+    "aschberge": {
+      "name": "The Ash Mountains",
+      "land": "Orc country",
+      "landOrks": "Home of the clans"
+    }
+  },
+  "boss": {
+    "menschen": ["The Raid on Wolfsbridge", "The Crow's Ford", "The Rival's Stronghold"],
+    "orks": ["The Raid at Ash Pass", "The Crow's Ford", "The Rival's Castle"]
+  },
+  "bossRule": {
+    "verstaerkung": "After 20 seconds, reinforcements arrive at the edge.",
+    "fluss": "A river splits the field, only two fords lead across.",
+    "palisade": "A palisade with two gaps protects the enemy; catapults smash it."
+  },
+  "node": {
+    "schlacht": {
+      "name": "Battle",
+      "desc": "Fight against a war band. Loot: {gold} gold."
+    },
+    "schwer": {
+      "name": "Hard battle",
+      "desc": "Strong enemy with a banner. Loot: {gold} gold and a banner ({goldNoBanner} gold if no banner is unlocked).",
+      "short": "Hard battle"
+    },
+    "dorf": {
+      "name": "Village",
+      "desc": "The villagers help: all archetypes {pct} % cheaper on your next recruitment.",
+      "enter": "The villagers offer shelter and weapons: all archetypes are {pct} % cheaper on your next recruitment."
+    },
+    "lager": {
+      "name": "Field camp",
+      "desc": "Rest: all losses are replenished and healed for free.",
+      "enter": "Rest in the field camp: all squads are replenished and healed."
+    },
+    "schmiede": {
+      "name": "Forge",
+      "desc": "A squad of your choice rises one veteran rank."
+    },
+    "boss": {
+      "name": "Fortress",
+      "desc": "The rival himself takes the field. Loot: {gold} gold and a choice of two banners."
+    }
+  },
+  "unit": {
+    "machineArmor": {
+      "leicht": "Wood",
+      "schwer": "Iron-shod"
+    },
+    "withShield": "{weapon} & shield",
+    "twoOf": "Two {weapons}",
+    "withOffhand": "{weapon} & {offhand}",
+    "machineShod": "{name} (iron-shod)",
+    "melee": "Melee",
+    "fieldsRange": "{min}–{max} fields",
+    "fields": "{n} fields"
+  },
+  "terrain": {
+    "0": {
+      "name": "Plain",
+      "lines": ["Nothing special."]
+    },
+    "1": {
+      "name": "Dead forest",
+      "lines": ["Cover: −40 % ranged damage", "Infantry −15 % speed", "Riders and machines −50 % speed"]
+    },
+    "2": {
+      "name": "Swamp",
+      "lines": ["Infantry −45 % speed", "Riders and machines −60 % speed"]
+    },
+    "3": {
+      "name": "Hill",
+      "lines": ["Shooters: +25 % range", "High ground: −15 % melee damage", "Everyone −20 % speed"]
+    },
+    "4": {
+      "name": "Ruins",
+      "lines": ["Strong cover: −50 % ranged damage", "Infantry −25 % speed", "Riders and machines −65 % speed"]
+    },
+    "5": {
+      "name": "River",
+      "lines": ["Impassable, only across the fords", "Shooters fire across it"]
+    },
+    "6": {
+      "name": "Ford",
+      "lines": ["Infantry −50 % speed", "Riders and machines −55 % speed", "In the water: +10 % melee damage taken"]
+    },
+    "7": {
+      "name": "Palisade",
+      "lines": ["Impassable, only through the gaps", "Behind it: −50 % ranged damage", "Catapults smash it"]
+    }
+  },
+  "formation": {
+    "keil": {
+      "name": "Wedge",
+      "text": "infantry and riders crowd in the centre"
+    },
+    "flanken": {
+      "name": "Strong flanks",
+      "text": "infantry and riders on both edges, shooters in the centre"
+    },
+    "staffel": {
+      "name": "Deep ranks",
+      "text": "narrow front, several rows behind each other"
+    },
+    "linie": {
+      "name": "Broad line",
+      "text": "all infantry in front across the whole width"
+    }
+  },
+  "waveKind": {
+    "horde": "Storm Horde",
+    "schuetzen": "Archer Line",
+    "sturm": "Cavalry Charge",
+    "gemischt": "War Band",
+    "geschuetz": "Siege Train"
+  },
+  "wave": {
+    "veterans": "{name} (veterans +{pct} %)",
+    "label": "Wave {n}"
+  },
+  "rival": {
+    "doctrine": "Doctrine: {v}",
+    "weather": "Weather at his fortress: {v}",
+    "banner": "Banner: {v}",
+    "bonus": "Bonus: {v}"
+  },
+  "game": {
+    "title": "BLUTFRONT"
+  },
+  "menu": {
+    "waves": {
+      "title": "Wave Mode",
+      "desc": "Endless waves. How far will you get?",
+      "best": "Best wave: {n}",
+      "none": "No campaign yet",
+      "status": "Wave {wave} · {gold} gold · {n} squads",
+      "new": "New Run"
+    },
+    "campaign": {
+      "title": "Campaign",
+      "desc": "Your own hero against an unknown rival. Losses are permanent.",
+      "fame": "Fame {n}",
+      "wins1": "{n} campaign won",
+      "winsN": "{n} campaigns won",
+      "status": "{region} · {gold} gold · {n} squads",
+      "new": "New Campaign"
+    },
+    "continue": "Continue",
+    "discardOld": "Discard old one?",
+    "hall": "Hall of Fame",
+    "log": {
+      "button": "Error log",
+      "copied": "Copied",
+      "opened": "Opened",
+      "failed": "Not possible"
+    },
+    "homeTip": "Tip: In the browser, “Share” → “Add to Home Screen” – then Blutfront starts without browser bars.",
+    "footer": "Runs: {n} · Version {version}",
+    "subtitle": "Campaigns of ash and iron"
+  },
+  "lang": {
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "error": {
+    "title": "An error occurred",
+    "body": "The game needs to be reloaded. Your save was not overwritten. The log helps us find the problem.",
+    "reload": "Reload",
+    "copy": "Copy log",
+    "copied": "Copied"
+  },
+  "notice": {
+    "backup": "A save was damaged. The last backup was loaded.",
+    "lost": "A save was damaged and could not be loaded. It is kept for troubleshooting.",
+    "writeFailed": "Saving failed. Is the storage full?"
+  },
+  "end": {
+    "won": "VICTORY",
+    "gaveUp": "ABANDONED",
+    "fallen": "FALLEN",
+    "campaign": {
+      "won": "The rival is dead, the Ash Mountains burn. The Borderlands are free.",
+      "gaveUp": "You ended the campaign in {region}.",
+      "fallen": "Your campaign ended in {region}.",
+      "stats": "{n} battles won · Fame +{fame}",
+      "fameTotal": "Total fame of the {faction}: {n}. Spend fame in the Hall of Fame to unlock banners."
+    },
+    "waves": {
+      "fell": "Your army of {faction} fell in wave {n}.",
+      "record": "New record!",
+      "best": "Your best wave with the {faction}: {n}",
+      "survived": "You survived {n} waves.",
+      "crows": "The crows feast. A new campaign awaits."
+    }
+  },
+  "fame": {
+    "title": "Hall of Fame of the {faction}",
+    "bannerInfo": "Fame: {n} · Unlocked banners can be captured in the campaign (hard battles and bosses).",
+    "bonusInfo": "Fame: {n} · Your hero can choose unlocked bonuses at the start of a campaign (two per hero).",
+    "tabBanner": "Banners",
+    "tabBonus": "Hero bonuses",
+    "freeFromStart": "free from the start",
+    "unlocked": "unlocked",
+    "cost": "{n} fame"
+  },
+  "common": {
+    "toMenu": "Main menu",
+    "back": "Back",
+    "soundOn": "Sound on (M)",
+    "soundOff": "Sound off (M)"
+  },
+  "bonusShort": {
+    "ruestung": "+1 armour",
+    "leben": "+15 % health",
+    "schaden": "+15 % damage",
+    "tempo": "+15 % speed",
+    "eifer": "attack 15 % faster",
+    "sold": "cost 15 % less",
+    "zaeh": "+25 % health",
+    "wut": "+20 % damage",
+    "panzer": "+2 armour"
+  },
+  "setup": {
+    "title": {
+      "menschen": "Campaign of the Humans",
+      "orks": "Campaign of the Orcs"
+    },
+    "intro": {
+      "menschen": "The orcs are pouring over the Borderlands. Drive them back and carry the war into the Ash Mountains.",
+      "orks": "The clans gather in the Ash Mountains. Break through the Blackmoor and burn the Borderlands."
+    },
+    "heroInfo": "Your hero fights in every battle and must not fall.",
+    "otherName": "Other name",
+    "startGold": "Starting gold: {n}",
+    "archLabel": "Troop type (price is taken from the starting gold)",
+    "archButton": "{name} · {n} gold",
+    "bonusLabel": "Bonuses (choose {n}, apply to all squads)",
+    "lockedInfo": "Unlock locked bonuses in the Hall of Fame (main menu). Fame of the {faction}: {n}",
+    "rivalTitle": "Your rival",
+    "rivalSub": "An unknown warlord of the {faction}.",
+    "rivalText": "He waits in his fortress at the end of every region.\n\nHis squad, his doctrine, his two bonuses, his banner and the weather of his fortresses are chosen at random.\n\nEvery battle you win reveals one fact about him. Before his fortress you know everything.\n\nHis bonuses only apply in his fortresses.",
+    "start": "Begin campaign",
+    "goldHero": "− Hero squad: {n}",
+    "goldLeft": "= {n} for recruiting"
+  },
+  "order": {
+    "vorruecken": {
+      "name": "Advance",
+      "text": "Advance: marches straight at the nearest enemy and attacks once it is in range."
+    },
+    "halten": {
+      "name": "Hold",
+      "text": "Hold: stays in place the whole battle and only attacks what comes into range."
+    },
+    "warten": {
+      "name": "Wait",
+      "text": "Wait, then advance: stays put for {wait} (but attacks whatever comes into range), then advances."
+    },
+    "abstand": {
+      "name": "Keep range",
+      "text": "Keep range: only advances until enemies are in range and backs away from melee fighters. Ranged squads only."
+    },
+    "flanke": {
+      "name": "Flank",
+      "text": "Flank: first swings out to the nearer map edge, advances along it and then attacks from the side. If an enemy comes close earlier, it fights at once. You can also draw the path yourself and make the squad hold at the end."
+    },
+    "waitChosen": "the chosen seconds",
+    "waitSeconds": "{n} seconds",
+    "waitShort": "Wait {n} s",
+    "path": {
+      "draw": "Own path: click “Draw path” and then drag the path the squad should take across the field (it starts at the squad). If the squad is moved, the path moves with it.",
+      "attack": "Attack at the end: the squad follows the path until an enemy is closer than about 2 fields, comes into range, or 30 seconds have passed, then attacks.",
+      "hold": "Hold at the end: the squad walks the whole path (fighting whatever is in range on the way) and then stays at the end point, only attacking what comes into range.",
+      "ownText": "Flank on own path: follows the drawn path until an enemy is near, then attacks.",
+      "ownHoldText": "Flank on own path, holds at the end: walks the drawn path and stays there.",
+      "own": "Flank (own path)",
+      "ownHold": "Own path, holds"
+    }
+  },
+  "help": {
+    "flow": {
+      "name": "Flow",
+      "lines": [
+        "Wave mode: an endless war march. Every wave runs the same way (the campaign has its own page):",
+        "",
+        "1. Camp: You see the next enemy wave in advance. Recruit squads with gold (“Recruit ▸”), give them orders and place them in your three rows.",
+        "2. Battle: The units fight on their own. You can only watch, change the speed and click squads.",
+        "3. Victory: +250 gold, and your whole army is ready again for the next wave. The fallen are not lost.",
+        "4. Defeat: The war march ends. The highest wave per faction is saved.",
+        "",
+        "Gold: Dismissing in camp always refunds the full price. So feel free to try things out.",
+        "The enemy gets more gold every wave. If he has more than he can spend on 36 squads, his squads become veterans with more health and damage."
+      ]
+    },
+    "campaign": {
+      "name": "Campaign",
+      "lines": [
+        "The campaign is a war march through three regions (Humans: Borderlands, Blackmoor, Ash Mountains; Orcs the other way round). Every run creates new paths. Whoever loses starts over.",
+        "",
+        "Start: You build your hero: name, unit type (one of the 9 unit types; its price is taken from the starting gold) and two bonuses that apply to all your squads. You unlock further bonuses in the Hall of Fame with fame. The rival is created at random: unit type, doctrine, two bonuses, banner and the weather of his fortresses. Every battle you win reveals one fact about him, before his fortress you know everything (map: “Hero and rival ▸”). His bonuses only apply in his fortresses. All his armies follow his doctrine (shares of infantry, archers, cavalry and siege); his own unit type makes up about a quarter, no unit type appears more than 3 times. He does not adapt to your army. Every battle on the map shows the enemy army’s task (⚔ main army, 🐎 vanguard with many riders, 🏹 archer post, ⚙ baggage train with catapults), so you can choose your path accordingly. He also lines up in a different battle order every time (wedge, strong flanks, deep ranks, wide line).",
+        "Map: Choose the next place on one of the paths: battle ⚔, hard battle ☠, village ⌂ (archetypes 25 % cheaper at the next recruitment), camp ▲ (everything healed for free), forge ⚒ (one squad gains a rank). At the end of every region the fortress ♜ awaits with the rival. In regions 1 and 2 he flees at half health, in region 3 he fights to the death. A rest follows the fortress.",
+        "Leader: He fights in every battle as his own squad (crown), is healed afterwards and must not fall, or the war march is lost.",
+        "Army: Only archetypes, at most 12 squads. Fallen figures are missing, wounded stay wounded. Healing costs gold (click a squad or ☰ → “Heal all”), in camp it is free. Dismissing brings half of the living strength.",
+        "Veterans: After surviving 2 battles a squad becomes a veteran (+10 % health and damage), after 5 elite (+20 %). Chevrons above the squad show the rank.",
+        "Conditions: Many battles have weather or ground (symbol at the place), hard battles and fortresses always. They apply to both sides: rain (ranged −25 %), fog (archers 4 fields), night (archers −2 fields), scorching summer, frost, mud, black ice.",
+        "Fortresses: Region 1 brings reinforcements at the edge after 20 s, region 2 a river with two fords, region 3 a palisade with two gaps (archers behind it take −50 % ranged damage, catapults smash it).",
+        "Banners: Hard battles bring a banner, fortresses one of two to choose from. A squad carries it (click the squad, “⚑”); it works within 2 fields. At most three are carried, the rest can be sold on the map for half. If the bearer falls, the banner is gone for this battle only. The enemy carries banners too.",
+        "Fame: Victories bring fame, even if the run is lost later. In the Hall of Fame (main menu) you unlock banners and hero bonuses with it, per faction. Without unlocked banners, hard battles bring more gold."
+      ]
+    },
+    "combat": {
+      "name": "Combat",
+      "lines": [
+        "Damage: Every hit deals the squad’s damage (±10 % chance), changed by bonuses against infantry, cavalry or siege.",
+        "Armor: Every armor point removes 2 damage, 3 against cavalry blows. At least a fifth of the damage always gets through.",
+        "Shield: 25 % less ranged damage (Shield Wall, Spearmen, Knights).",
+        "",
+        "Archers: An archer squad shoots until part of it is attacked in melee. Then the whole squad draws its melee weapon and fights until no enemy stands closer than 1 field.",
+        "Horse archers dodge melee fighters and keep shooting while riding back.",
+        "Catapult: hits with area damage, but nothing closer than 3 fields. Its crew defends itself in melee.",
+        "",
+        "In camp the “Profile” tab of a squad shows all values: health, armor, speed, damage, cooldown, range and bonuses."
+      ]
+    },
+    "units": {
+      "name": "Units",
+      "lines": [
+        "Both sides have the same 9 unit types, only with different names (Humans / Orcs). Infantry squads have 9 warriors, cavalry 3, siege 1 machine.",
+        ""
+      ],
+      "entry": "{human} / {orc} ({cost} gold): {desc} Strong against {strong}, weak against {weak}."
+    },
+    "terrain": {
+      "name": "Terrain",
+      "lines": [
+        "Every wave has one 3×3 patch each of forest, swamp, hill and ruins in a random place. Clicking a field shows its effect.",
+        ""
+      ]
+    },
+    "orders": {
+      "name": "Orders",
+      "lines": [
+        "Every squad always attacks the nearest enemy. You give it a movement order (camp → click squad → “Orders”). A badge above the squad shows the movement, an arrow on the field shows what the selected squad intends. The enemy gives his squads orders too – you see them before the battle: as badges, when tapping an enemy, in the enemy list and with the “Enemy plans” button for all at once. So you can counter on purpose.",
+        "",
+        "MOVEMENT"
+      ]
+    },
+    "controls": {
+      "name": "Controls",
+      "lines": [
+        "Camp:",
+        "• Click a squad: profile with all values, range and orders",
+        "• Drag a squad: place it on a free field or swap it with another squad",
+        "• Shift + click or drag a frame: select several squads and move them together",
+        "• “Undo” (or Ctrl+Z) takes back the last step",
+        "• Click a terrain field to see its effect, click an enemy to see its values",
+        "• ☰ at the bottom: dismiss all, help, sound and main menu",
+        "",
+        "Battle:",
+        "• 1×, 2×, 4× speed or “Skip”",
+        "• Click a unit to see its squad: figures, health, order and current weapon",
+        "",
+        "Key M mutes the sound. On touch devices a short tap triggers at once, a long press only shows the explanation. Tip for phones: in the browser “Share” → “Add to Home Screen”, then Blutfront starts like an app without browser bars."
+      ]
+    },
+    "title": "War Manual"
+  },
+  "battle": {
+    "enemyVet": "Enemy +{pct} %",
+    "rivalLeads": "{name} leads the enemy in person",
+    "foeArmy": "Enemy: army of the {faction}",
+    "clearSky": "Clear sky",
+    "loading": "The armies are forming up …",
+    "skip": "Skip",
+    "charge": "Charge!",
+    "reinforcements": "Reinforcements arrive!",
+    "enemy": "Enemy",
+    "order": "Order: {order}",
+    "meleeWith": "Melee: {weapon}",
+    "rangedWith": "Ranged: {weapon}",
+    "meleeCrew": "Melee: crew",
+    "figures": "Figures {alive} / {size} · Health {hp} / {maxHp}",
+    "weapon": "Weapon: {weapon}",
+    "ownLeaderFell": "Your leader has fallen!",
+    "rivalFell": "{name} has fallen!",
+    "enemyLeaderFell": "The enemy leader has fallen!",
+    "victory": "VICTORY",
+    "defeat": "DEFEAT",
+    "result": {
+      "campaignWon": "{name} has fallen. The war march is won!",
+      "rivalFled": "The rival flees to the next region. Rest: your army is replenished.",
+      "fortressFell": "The fortress has fallen. Rest: your army is replenished.",
+      "survivors": "{n} of your warriors are still standing.",
+      "loot": "Loot: +{gold} gold · Fame +{fame}",
+      "lostOne": " · {n} squad destroyed",
+      "lostMany": " · {n} squads destroyed",
+      "banner": "Captured: {name} – {text}",
+      "bannerChoice": "On the map you choose one of two banners.",
+      "promoted": "Promoted: {list}",
+      "leaderLost": "Your leader has fallen. The war march is lost.",
+      "armyLost": "Your army was beaten. The war march is lost.",
+      "fame": "Fame of this war march: {n}",
+      "retreat": "The enemy retreats.",
+      "waveLoot": "Loot: +{gold} gold. Your whole army gathers again.",
+      "draw": "Both armies have fallen. Your war march ends in ashes.",
+      "waveLost": "Your army was destroyed in wave {n}. The war march is lost."
+    },
+    "table": {
+      "squad": "Squad",
+      "lost": "Losses",
+      "dealt": "Damage",
+      "taken": "Taken",
+      "kills": "Kills"
+    },
+    "hero": "Hero of the battle: {name} ({n} enemies slain)",
+    "worst": "Deadliest enemy: {name} ({dealt} damage, {n} victims)",
+    "toMap": "To the map",
+    "next": "Continue",
+    "toCamp": "To the camp"
+  },
+  "map": {
+    "story": {
+      "menschen": {
+        "0": "The orcs are burning the villages of the Borderlands. {leader} gathers everyone who can hold a sword and marches against them.",
+        "1": "Beyond the border lies the Blackmoor: fog, swamp and dead forests. The only way on is across the Crow Ford.",
+        "2": "The Ash Mountains, home of the clans. Smoke rises from the cracks, and somewhere up there {rival} is waiting."
+      },
+      "orks": {
+        "0": "In the Ash Mountains {leader} calls the clans together. Whoever does not follow gets eaten. Whoever follows gets loot.",
+        "1": "The Blackmoor separates the clans from the land of men. The Crow Ford must fall.",
+        "2": "The land of men: fat villages, high walls. And behind the walls, {rival}."
+      }
+    },
+    "start": "Departure",
+    "entry": "Entrance",
+    "regionInfo": "{land} · Terrain: {terrain} · Weather: {weather}",
+    "fogRegion": "This region still lies in the fog.",
+    "chooseNext": "Choose the next place: the glowing outlines.",
+    "passed": "You have already marched through here.",
+    "chapter": "Chapter {n}",
+    "areaWeather": "Weather of the area:  {list}",
+    "bossAwaits": "Waiting at the end: {name}",
+    "tapContinue": "Tap to continue",
+    "clickContinue": "Click to continue",
+    "gold": "{n} gold",
+    "status": "Fame {fame} · Battles {battles} · {n}/12 squads",
+    "discount": " · Village discount",
+    "heroRival": "Hero and rival ▸",
+    "banners": "Banners {n}",
+    "mainMenu": "Main menu",
+    "giveUp": "Give up",
+    "really": "Really?",
+    "aSquad": "a squad",
+    "heroLeads": "Leads {arch} · bonuses for all squads:",
+    "rival": "Rival: {name}",
+    "rivalLeads": "Leads {arch}",
+    "rivalHint": "Every battle won reveals one fact about him. Before his fortress you know everything. His bonuses only apply in his fortresses.",
+    "nodeFog": "Still in the fog: reachable only after the fortress of the current region.",
+    "nodeVisited": "You have already been here.",
+    "condBoth": "{icon} {name}: {text} (applies to both sides)",
+    "strength": "Strength {skulls} · enemy gold about {gold} · {n} squads",
+    "formation": "Battle order: {name} ({text})",
+    "enemyBanner": "The enemy carries the {name}: {text}",
+    "bossFlees": "{name} leads in person, with an elite squad in front of him. At half health he flees – then the battle is won. His bonuses apply here: {bonuses}. He carries the {banner}.",
+    "bossToDeath": "{name} leads in person, with an elite squad in front of him. He fights to the death. His bonuses apply here: {bonuses}. He carries the {banner}.",
+    "march": "March ⚔",
+    "moveHere": "Move here",
+    "unreachable": "Not reachable from here.",
+    "next": "Continue",
+    "fortressLoot": "Spoils of the fortress",
+    "chooseBanner": "Choose a banner. A squad carries it in battle (assign it in camp); it works within 2 fields.",
+    "yourBanners": "Your banners",
+    "bannerRules": "At most {max} are carried (give them to a squad in camp). Selling brings half: {gold} gold.",
+    "carriedBy": " · carried by {arch}",
+    "notCarried": " · not carried",
+    "sell": "Sell +{gold}",
+    "close": "Close",
+    "forgeNone": "None of your squads can rise any further. The smith sharpens your blades anyway.",
+    "forgeTitle": "Forge: who gains a rank?",
+    "scout": {
+      "foot": "lots of infantry",
+      "shoot": "lots of archers",
+      "ride": "riders",
+      "mach": "siege engines",
+      "mixed": "a mixed bunch",
+      "report": "Scouts report: {list}."
+    }
+  },
+  "deploy": {
+    "basePlural": {
+      "fuss": "infantry",
+      "reiter": "cavalry",
+      "geraet": "siege"
+    },
+    "seconds": "{n} s",
+    "more": "+{n} more",
+    "recruitBtn": "Recruit ▸",
+    "recruit": "Recruit",
+    "unitTypes": "{n} unit types",
+    "autoplace": "Deploy",
+    "undo": "Undo",
+    "enemyPlans": "Enemy plans",
+    "enemyPlansHint": "Shows special enemy plans: arrow = wait or keep range, bar = holds position.\nOrder badges above the squads: movement.",
+    "enemyBtn": "Enemies ▸",
+    "enemySummary": "{gold} gold · {n} squads",
+    "veterans": " · veterans +{pct} %",
+    "tapEnemy": "Tap an enemy: values and plan",
+    "healAll": "Heal all",
+    "healAllCost": "Heal all {gold}g",
+    "allHealthy": "All healthy",
+    "toBattle": "To battle!",
+    "dismissAll": "Dismiss all",
+    "reallyGold": "Really? +{gold}g",
+    "help": "Help",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "army": "{n}/{max} squads · value {value}",
+    "enemies": "Enemies",
+    "goldSquads": "{gold} gold · {n}/{max} squads",
+    "recruitNote": "Tap to recruit a squad. Hover (long press) to see what it can do.",
+    "leaderPrefix": "Leader · ",
+    "strength": "{alive}/{size} figures · strength {pct} %",
+    "rivalFlees": "Rival · elite · flees at half health",
+    "rivalToDeath": "Rival · elite · fights to the death",
+    "enemyPrefix": "Enemy · {sub}",
+    "reinforcement": " · reinforcement",
+    "ownSub": "{sub} · value {gold} gold",
+    "standsIn": "Standing in: {name}",
+    "noBanner": "⚑ no banner",
+    "bannerNext": "{name}: {text} Click: next banner (at most {max} carried).",
+    "bannerGive": "Click: give this squad a banner (at most {max} carried). It works within 2 fields.",
+    "heal": "Heal {gold}g",
+    "leaderNote": "Leader: +{pct} % health (guard). If he falls, the battle is lost.",
+    "rivalNoteFlee": "Rival: flees at half health",
+    "rivalNoteDeath": "Rival: if he falls, the battle is won",
+    "bannerNote": "Banner {name}: {text}",
+    "terrainNote": "Terrain {name}: {lines}",
+    "archNote": "{desc} Strong against {strong}, weak against {weak}.",
+    "tabOrders": "Orders",
+    "tabProfile": "Profile",
+    "again": "Again {gold}g",
+    "againHint": "Recruits another squad of the same type with the same orders.",
+    "dismissHalf": "Dismissing brings half of the living strength: +{gold} gold.",
+    "dismissFull": "Dismissing refunds the full value: +{gold} gold.",
+    "sure": "Sure?",
+    "dismiss": "Dismiss",
+    "groupSelected": "{n} squads selected",
+    "groupValue": "Value {gold} gold · drag to move them all together",
+    "reallyAll": "Really dismiss all?",
+    "dismissGroup": "Dismiss selection (+{gold} gold)",
+    "movement": "Movement",
+    "duration": "Time:",
+    "path": "Path:",
+    "dragOnField": "Drag on the field",
+    "cancel": "Cancel",
+    "auto": "Automatic",
+    "redraw": "Redraw",
+    "draw": "Draw path",
+    "atEnd": "At the end:",
+    "attack": "Attack",
+    "hold": "Hold",
+    "ordersShared": "Orders given to {n} squads.",
+    "shareType": "Orders to same unit type",
+    "shareTypeHint": "Gives all squads of type {name} the same movement orders.",
+    "shareBase": "Orders to all {base}",
+    "shareBaseHint": "Gives all {base} the same movement orders, however they are equipped.",
+    "plansPlain": "Enemy plans: all advance on the nearest enemy (orders start in wave 2)",
+    "plans": "Enemy plans: {list}",
+    "after": "after {n} s",
+    "keepsRange": "keeps range",
+    "holdsHere": "holds here",
+    "pathShort": "The path was too short. Drag it from the squad across the field.",
+    "pathDone": "Path drawn. The squad follows it until an enemy is near."
+  },
+  "profile": {
+    "base": "Base values",
+    "figures": "{n} figures · health per figure {hp} (total {total})",
+    "armor": "Armor {n}: infantry blows −{foot}, cavalry blows −{ride} damage per hit (at least a fifth gets through)",
+    "noArmor": "Armor 0: no damage reduction",
+    "speed": "Speed {n} fields/s",
+    "shield": "Shield: −{pct} % damage from ranged attacks",
+    "value": "Value {n} gold",
+    "vs": "{pct} % against {base}",
+    "damage": "Damage {dmg} per hit, every {cd} · {dps} per s and figure",
+    "range": "Range {n} fields",
+    "rangeMin": "Range {min}–{max} fields (hits nothing closer)",
+    "charge": "Charge: first hit after a run-up deals ×{n} damage",
+    "breakthrough": "Breakthrough: the charge hits everyone within {n} fields",
+    "splash": "Area damage: radius {n} fields",
+    "pierce": "Pierce: hits everything along a {n}-field line",
+    "bonus": "Bonus: {list}",
+    "noBonus": "No bonus against base types",
+    "move": "Movement: {text}",
+    "machine": "Machine",
+    "melee": "Melee",
+    "ranged": "Ranged",
+    "crew": "Crew",
+    "switch": "If an enemy comes closer than 1 field, the squad switches to its melee weapon.",
+    "mod": {
+      "vet": "Veterans: +{n} % health and damage (included above)",
+      "armor": "+{n} armor (included above)",
+      "dmg": "+{n} % damage",
+      "hp": "+{n} % health",
+      "speed": "+{n} % speed",
+      "charge": "+{n} % charge damage",
+      "splash": "+{n} % area radius",
+      "cd": "attacks {n} % faster",
+      "range": "+{n} fields range"
+    },
+    "bonuses": "Bonuses"
+  }
+}
