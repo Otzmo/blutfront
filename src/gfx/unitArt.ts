@@ -1762,7 +1762,9 @@ export function unitTextureKey(faction: Faction, l: Loadout, variant = 0): strin
 }
 
 const SIZE: Record<Loadout['base'], [number, number]> = { fuss: [48, 64], reiter: [76, 64], geraet: [84, 64] };
-export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.44, reiter: 0.5, geraet: 0.7 };
+/** Texturauflösung: Figuren liegen doppelt so groß vor, damit sie beim Zoomen und auf großen Bildschirmen scharf bleiben. */
+export const UNIT_RES = 2;
+export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.44 / UNIT_RES, reiter: 0.5 / UNIT_RES, geraet: 0.7 / UNIT_RES };
 export const UNIT_ORIGIN_Y: Record<Loadout['base'], number> = { fuss: 60 / 64, reiter: 60 / 64, geraet: 58 / 64 };
 
 function groundShadow(ctx: Ctx, base: Loadout['base']) {
@@ -1852,6 +1854,7 @@ function paintFrame(dst: Ctx, ox: number, faction: Faction, l: Loadout, p: Pose,
   // auf das Ziel: erst Bodenschatten, dann Figur
   dst.save();
   dst.translate(ox, 0);
+  dst.scale(UNIT_RES, UNIT_RES);
   groundShadow(dst, l.base);
   dst.imageSmoothingEnabled = true;
   dst.imageSmoothingQuality = 'high';
@@ -1867,7 +1870,8 @@ export function ensureUnitTexture(scene: Phaser.Scene, faction: Faction, l: Load
   const v = ((variant % UNIT_VARIANTS) + UNIT_VARIANTS) % UNIT_VARIANTS;
   const key = unitTextureKey(faction, l, v);
   if (scene.textures.exists(key)) return key;
-  const [W, H] = SIZE[l.base];
+  const W = SIZE[l.base][0] * UNIT_RES;
+  const H = SIZE[l.base][1] * UNIT_RES;
   const still = scene.textures.createCanvas(key, W, H)!;
   paintFrame(still.getContext(), 0, faction, l, POSES.idle, v);
   still.refresh();

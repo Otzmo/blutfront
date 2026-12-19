@@ -16,7 +16,7 @@ import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../core/simulate';
 import { EV_STRIDE, TICK_RATE, type BattleResult, type BattleSetup, type Side, type SquadStats } from '../core/types';
 import { type Faction } from '../core/units';
-import { archName, bannerName, bannerText, condName, factionName, loadoutLongName, rankName } from '../gfx/names';
+import { archName, bannerName, bannerText, condName, factionName, rankName, unitName } from '../gfx/names';
 import { battleLabel, campaignShort } from '../gfx/campaignText';
 import { t } from '../i18n';
 import { sfx, type SoundName } from '../audio/sfx';
@@ -49,6 +49,8 @@ export class BattleScene extends Phaser.Scene {
   lastHp!: Int32Array;
   dead!: Uint8Array;
   prevX!: Float32Array;
+  /** Waagrechter Versatz je Figur (versetzte Glieder, nur Darstellung, `rankShift`). */
+  shiftX!: Float32Array;
   flashUntil!: Float64Array;
   lunge!: Float64Array;
   lungeDX!: Float32Array;
@@ -369,6 +371,7 @@ export class BattleScene extends Phaser.Scene {
       const x = fr[b0] + (fr[b1] - fr[b0]) * a;
       const y = fr[b0 + 1] + (fr[b1 + 1] - fr[b0 + 1]) * a;
       const p = milliToScreen(x, y);
+      p.x += this.shiftX[i];
       const dx = p.x - this.prevX[i];
       if (Math.abs(dx) > 0.15) s.setFlipX(dx < 0);
       const moving = Math.abs(fr[b1] - fr[b0]) + Math.abs(fr[b1 + 1] - fr[b0 + 1]) > 5;
@@ -500,7 +503,7 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0)
       .setDepth(DEPTH_UI + 10);
     const PW = 680;
-    const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => loadoutLongName(q.unit))).size);
+    const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => unitName(q.unit, this.run.faction))).size);
     const PH = 316 + rowCount * 34 + (this.run.campaign ? 24 : 0);
     const top = H / 2 - PH / 2;
     endBackdrop(this, win, top);
@@ -560,7 +563,7 @@ export class BattleScene extends Phaser.Scene {
       const m = new Map<string, SquadStats & { squads: number }>();
       for (const q of r.squads) {
         if (q.side !== side) continue;
-        const k = loadoutLongName(q.unit);
+        const k = unitName(q.unit, this.factionOf(side));
         const a = m.get(k) ?? { ...q, size: 0, lost: 0, dealt: 0, taken: 0, kills: 0, squads: 0 };
         a.size += q.size;
         a.lost += q.lost;
@@ -593,7 +596,14 @@ export class BattleScene extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setDepth(D);
       icon.setScale(Math.min(0.6, 30 / icon.height, 34 / icon.width));
-      text(this, cols[0] + 36, y + 5, `${shortName(q.unit)}${q.squads > 1 ? ` ×${q.squads}` : ''}`, 15, COLOR.text).setDepth(D);
+      text(
+        this,
+        cols[0] + 36,
+        y + 5,
+        `${shortName(q.unit, this.run.faction)}${q.squads > 1 ? ` ×${q.squads}` : ''}`,
+        15,
+        COLOR.text,
+      ).setDepth(D);
       text(this, cols[1], y + 4, `${q.lost}/${q.size}`, 16, q.lost === q.size ? COLOR.bad : q.lost === 0 ? COLOR.good : COLOR.text)
         .setOrigin(0.5, 0)
         .setDepth(D);
@@ -613,11 +623,11 @@ export class BattleScene extends Phaser.Scene {
     const notes: string[] = [];
     if (mine.length) {
       const best = [...mine].sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
-      notes.push(t('battle.hero', { name: loadoutLongName(best.unit), n: best.kills }));
+      notes.push(t('battle.hero', { name: unitName(best.unit, this.run.faction), n: best.kills }));
     }
     if (foes.length) {
       const worst = foes[0];
-      notes.push(t('battle.worst', { name: loadoutLongName(worst.unit), dealt: worst.dealt, n: worst.kills }));
+      notes.push(t('battle.worst', { name: unitName(worst.unit, this.run.enemyFaction), dealt: worst.dealt, n: worst.kills }));
     }
     text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 })
       .setOrigin(0.5, 0)

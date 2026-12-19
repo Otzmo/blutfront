@@ -35,6 +35,45 @@ export function intro(scene: MapScene) {
   const objs: Phaser.GameObjects.GameObject[] = [];
   const bg = scene.add.rectangle(0, 0, W, H, 0x050303, 1).setOrigin(0).setDepth(D).setInteractive();
   objs.push(bg);
+  // gemalte Landschaft der Region schimmert dunkel durch und zieht langsam heran
+  const landKey = `mapland_${scene.run.seed}_${scene.run.faction}_${r}`;
+  if (scene.textures.exists(landKey)) {
+    const f = scene.textures.getFrame(landKey);
+    const k = Math.max(W / f.width, H / f.height) * 1.08;
+    const land = scene.add
+      .image(W / 2, H / 2, landKey)
+      .setScale(k)
+      .setDepth(D + 0.2)
+      .setTint(0x8a7a6a)
+      .setAlpha(0);
+    scene.tweens.add({ targets: land, alpha: 0.42, duration: 1400 });
+    scene.tweens.add({ targets: land, scale: k * 1.08, duration: 26000, ease: 'Sine.easeInOut' });
+    objs.push(land);
+    if (scene.textures.exists('vignette'))
+      objs.push(
+        scene.add
+          .image(0, 0, 'vignette')
+          .setOrigin(0)
+          .setDepth(D + 0.3),
+      );
+    // ruhige Fläche hinter dem Text
+    if (!scene.textures.exists('intro_calm')) {
+      const tex = scene.textures.createCanvas('intro_calm', 1000, 440)!;
+      const c = tex.getContext();
+      c.save();
+      c.translate(500, 220);
+      c.scale(1, 0.44);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 500);
+      g.addColorStop(0, 'rgba(5,3,3,0.8)');
+      g.addColorStop(0.6, 'rgba(5,3,3,0.6)');
+      g.addColorStop(1, 'rgba(5,3,3,0)');
+      c.fillStyle = g;
+      c.fillRect(-500, -500, 1000, 1000);
+      c.restore();
+      tex.refresh();
+    }
+    objs.push(scene.add.image(W / 2, 330, 'intro_calm').setDepth(D + 0.4));
+  }
   const lines: Phaser.GameObjects.Text[] = [
     title(scene, W / 2, 160, t('map.chapter', { n: ROMAN[r] }), 22, '#8a7050').setOrigin(0.5),
     title(scene, W / 2, 222, regionName(scene.run, r), 54, COLOR.gold).setOrigin(0.5),

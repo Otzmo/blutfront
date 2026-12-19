@@ -42,8 +42,9 @@ export function playIntro(scene: BattleScene) {
     .setOrigin(0.5)
     .setDepth(D + 1)
     .setAlpha(0);
-  const weather = text(scene, W / 2, H / 2 - 6, scene.introInfo.weather, MOBILE ? 19 : 16, '#a8d8f0')
+  const weather = text(scene, W / 2, H / 2 - 6, scene.introInfo.weather, MOBILE ? 20 : 18, '#cfeaff')
     .setOrigin(0.5)
+    .setShadow(0, 2, '#000', 6, true, true)
     .setDepth(D + 1)
     .setAlpha(0);
   const rule = scene.add
@@ -195,5 +196,7 @@ export function endBackdrop(scene: BattleScene, win: boolean, top: number) {
     .setScale(0.9)
     .setAlpha(0)
     .setTint(0x8a7a70);
+  // nicht über die Leiste unten hängen
+  torn.y = Math.min(torn.y, PANEL_TOP - 16 - torn.displayHeight);
   scene.tweens.add({ targets: torn, alpha: 0.85, duration: 900, delay: 300 });
 }

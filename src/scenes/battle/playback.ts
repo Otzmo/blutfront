@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { DEPTH_DECAL, DEPTH_FX } from '../../gfx/field';
 import { milliToScreen } from '../../gfx/iso';
-import { RING_DEPTH, teamRing, unitImage } from '../../gfx/units';
+import { rankShift, RING_DEPTH, teamRing, unitImage } from '../../gfx/units';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { EV_STRIDE, type BattleResult } from '../../core/types';
 import { unitDef, type Loadout } from '../../core/units';
@@ -57,10 +57,16 @@ export function startPlayback(scene: BattleScene, r: BattleResult) {
   scene.meleeMode = new Uint8Array(n);
   scene.totals = [0, 0];
   scene.hidden = new Uint8Array(n);
+  scene.shiftX = new Float32Array(n);
+  const member = new Map<number, number>();
   for (let i = 0; i < n; i++) {
     const u = r.units[i];
     if (r.squads[u.squad].arrive) scene.hidden[i] = 1;
+    const m = member.get(u.squad) ?? 0;
+    member.set(u.squad, m + 1);
+    scene.shiftX[i] = rankShift(r.squads[u.squad].size, m);
     const p = milliToScreen(r.frames[i * 3], r.frames[i * 3 + 1]);
+    p.x += scene.shiftX[i];
     const key = ensureUnitTexture(scene, scene.factionOf(u.side), u.unit, i);
     scene.rings.push(teamRing(scene, u.unit, p.x, p.y, u.side));
     scene.sprites.push(unitImage(scene, scene.factionOf(u.side), u.unit, p.x, p.y, u.side, 1, i).setTexture(`${key}_anim`, 'idle'));

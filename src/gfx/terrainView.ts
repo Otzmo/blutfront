@@ -42,6 +42,34 @@ function hash(a: number, b: number, c: number): number {
   return h;
 }
 
+/**
+ * Bäume und hohes Schilf werden durchsichtig, solange eine Figur (Bildschlüssel `u_…`) dahinter steht,
+ * damit sie eigene und feindliche Trupps nicht verdecken.
+ */
+function fadeOverUnits(scene: Phaser.Scene, props: Phaser.GameObjects.Image[], full: number) {
+  const boxes = props.map((p) => p.getBounds());
+  const hit = new Uint8Array(props.length);
+  const tick = () => {
+    hit.fill(0);
+    for (const o of scene.children.list) {
+      const u = o as Phaser.GameObjects.Image;
+      if (u.type !== 'Image' || !u.visible || !u.texture.key.startsWith('u_')) continue;
+      for (let i = 0; i < props.length; i++) {
+        const b = boxes[i];
+        if (!hit[i] && u.y < props[i].y + 4 && u.x > b.x + 4 && u.x < b.right - 4 && u.y > b.y + 6) hit[i] = 1;
+      }
+    }
+    for (let i = 0; i < props.length; i++) {
+      const p = props[i];
+      if (!p.active) continue;
+      const target = hit[i] ? 0.35 : full;
+      p.setAlpha(p.alpha + (target - p.alpha) * 0.25);
+    }
+  };
+  scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, tick));
+}
+
 /** Gelände auf das Feld setzen. Mit `style` ist der Boden bereits gemalt (groundArt): dann nur noch Requisiten. */
 export function drawTerrain(
   scene: Phaser.Scene,
@@ -52,6 +80,7 @@ export function drawTerrain(
   const painted = style !== undefined;
   const trees = treeKeys(style ?? 3);
   const objs: Phaser.GameObjects.GameObject[] = [];
+  const talls: Phaser.GameObjects.Image[] = [];
   wallImages.clear();
   if (!terrain) return objs;
   const rt =
@@ -120,7 +149,10 @@ export function drawTerrain(
             .setOrigin(0.5, 0.92)
             .setDepth(p.y - 1)
             .setAlpha(alpha);
-          if (tall) img.setScale(painted ? 0.72 : 0.75);
+          if (tall) {
+            img.setScale(painted ? 0.72 : 0.75);
+            talls.push(img);
+          }
           objs.push(img);
         }
       }
@@ -139,6 +171,7 @@ export function drawTerrain(
       x1 = Math.max(x1, cx);
       y1 = Math.max(y1, cy);
     }
+  if (talls.length) fadeOverUnits(scene, talls, 0.88);
   if (x1 >= 0 && !painted) {
     const c = toScreen(((x0 + x1 + 1) * CELL) / 2, ((y0 + y1 + 1) * CELL) / 2);
     const k = Math.max(x1 - x0 + 1, y1 - y0 + 1) / 3;

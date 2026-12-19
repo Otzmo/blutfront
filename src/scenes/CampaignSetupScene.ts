@@ -10,7 +10,7 @@ import { ensureMedallion, ensureMedallionBg, ensureParchment } from '../gfx/scen
 import { helpButton } from '../gfx/help';
 import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, FONT_TITLE, icon, soundButton, text, title, fitBox, type Button } from '../gfx/ui';
-import { ensureUnitTexture } from '../gfx/unitArt';
+import { ensureUnitTexture, UNIT_RES } from '../gfx/unitArt';
 import {
   archetypeById,
   CAMPAIGN_START_GOLD,
@@ -27,6 +27,8 @@ import { clearRun, loadProfile, saveProfile, saveRun, setMode } from '../platfor
 import { otherFaction, type Faction } from '../core/units';
 
 const INK = '#2a1a0e';
+/** Größe der Medaillons mit Bildnis (Held und Rivale). */
+const MED_K = 1.25;
 
 export class CampaignSetupScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
@@ -239,8 +241,8 @@ export class CampaignSetupScene extends Phaser.Scene {
       const a = archetypeById(this.hero.arch)!;
       portrait
         .setTexture(ensureUnitTexture(this, own, a.unit))
-        .setScale(a.unit.base === 'fuss' ? 1.9 : 1.25)
-        .setY(Y + 72 + (a.unit.base === 'fuss' ? 86 : a.unit.base === 'reiter' ? 52 : 34));
+        .setScale(((a.unit.base === 'fuss' ? 1.9 : 1.25) * MED_K) / UNIT_RES)
+        .setY(Y + 72 + (a.unit.base === 'fuss' ? 86 : a.unit.base === 'reiter' ? 52 : 34) * MED_K);
       archDesc.setText(archDescText(a.id));
       fitBox(goldCost.setText(t('setup.goldHero', { n: heroCost(this.hero.arch) })), 226 - 24, 26);
       fitBox(goldLeft.setText(t('setup.goldLeft', { n: CAMPAIGN_START_GOLD - heroCost(this.hero.arch) })), 226 - 24, 26);
@@ -253,16 +255,22 @@ export class CampaignSetupScene extends Phaser.Scene {
 
   /** Medaillon mit Bildnis; gibt das Bild zurück, damit es wechseln kann. */
   private medallion(mx: number, my: number, f: Faction, enemy: boolean): Phaser.GameObjects.Image {
-    this.add.image(mx, my, ensureMedallionBg(this, enemy)).setDepth(DEPTH_UI + 1.5);
+    this.add
+      .image(mx, my, ensureMedallionBg(this, enemy))
+      .setDepth(DEPTH_UI + 1.5)
+      .setScale(MED_K);
     const img = this.add
-      .image(mx, my + 86, ensureUnitTexture(this, f, archetypeById(HERO_ARCHS[0])!.unit))
+      .image(mx, my + 86 * MED_K, ensureUnitTexture(this, f, archetypeById(HERO_ARCHS[0])!.unit))
       .setOrigin(0.5, 1)
       .setDepth(DEPTH_UI + 2)
-      .setScale(1.9)
+      .setScale((1.9 * MED_K) / UNIT_RES)
       .setFlipX(enemy);
-    const mask = this.make.graphics({}, false).fillCircle(mx, my, 37);
+    const mask = this.make.graphics({}, false).fillCircle(mx, my, 37 * MED_K);
     img.setMask(mask.createGeometryMask());
-    this.add.image(mx, my, ensureMedallion(this, enemy)).setDepth(DEPTH_UI + 2.5);
+    this.add
+      .image(mx, my, ensureMedallion(this, enemy))
+      .setDepth(DEPTH_UI + 2.5)
+      .setScale(MED_K);
     return img;
   }
 }

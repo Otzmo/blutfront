@@ -8,11 +8,10 @@ import { drawCrown, drawFlag } from '../../gfx/campaignMarks';
 import { BANNER_RADIUS, BANNERS } from '../../content/effects';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../../gfx/mobile';
 import { unitDef } from '../../core/units';
-import { archName, factionName, loadoutLongName, weaponName } from '../../gfx/names';
+import { factionName, unitName, weaponName } from '../../gfx/names';
 import { t } from '../../i18n';
 import { DEFAULT_ORDERS } from '../../core/types';
 import { ordersShort } from '../../gfx/orderText';
-import { archetypeOf } from '../../core/archetypes';
 import { skip } from './playback';
 import type { BattleScene } from '../BattleScene';
 
@@ -66,7 +65,9 @@ export function unitScreen(scene: BattleScene, i: number) {
   const a = scene.simTick - f0;
   const b0 = (f0 * n + i) * 3;
   const b1 = (f1 * n + i) * 3;
-  return milliToScreen(r.frames[b0] + (r.frames[b1] - r.frames[b0]) * a, r.frames[b0 + 1] + (r.frames[b1 + 1] - r.frames[b0 + 1]) * a);
+  const p = milliToScreen(r.frames[b0] + (r.frames[b1] - r.frames[b0]) * a, r.frames[b0 + 1] + (r.frames[b1 + 1] - r.frames[b0 + 1]) * a);
+  p.x += scene.shiftX[i];
+  return p;
 }
 
 /** Lebende Einheit unter dem Mauszeiger (oder -1). */
@@ -116,19 +117,7 @@ export function selectSquad(scene: BattleScene, q: number) {
       .setFlipX(enemy),
   );
   icon.setScale(Math.min(0.8, 44 / icon.height, 50 / icon.width));
-  add(
-    title(
-      scene,
-      x + 64,
-      y + 10,
-      (() => {
-        const a = archetypeOf(sq.unit);
-        return a ? archName(a.id, scene.factionOf(sq.side)) : '';
-      })() || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''),
-      16,
-      enemy ? '#d0483a' : COLOR.gold,
-    ).setDepth(D + 1),
-  );
+  add(title(scene, x + 64, y + 10, unitName(sq.unit, scene.factionOf(sq.side)), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
   add(
     text(
       scene,

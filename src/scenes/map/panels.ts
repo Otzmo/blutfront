@@ -68,7 +68,7 @@ export function buildBar(scene: MapScene) {
       .image(x, T + bh - 15, ensureUnitTexture(scene, run.faction, q.unit))
       .setOrigin(0.5, 1)
       .setDepth(DEPTH_UI + 3);
-    img.setScale(Math.min(0.7, 60 / img.height, 52 / img.width));
+    img.setScale(Math.min(0.35, 60 / img.height, 52 / img.width));
     if (q.banner) drawFlag(bar, x + 14, T + bh - 22, BANNERS[q.banner].color, 30);
     const hp = Math.max(0, Math.min(1, (1000 - (q.hp ? missingPermille(q) : 0)) / 1000));
     bar.fillStyle(0x000000, 0.8).fillRect(x - 18, T + bh - 8, 36, 5);

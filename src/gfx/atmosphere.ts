@@ -230,7 +230,7 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
     const cl = scene.add
       .image(-300, 120 + i * 200, 'map_cloud')
       .setScale(3.2 + i * 0.5, 2.4)
-      .setAlpha(style === 2 ? 0.4 : 0.32)
+      .setAlpha(style === 2 ? 0.26 : 0.18)
       .setDepth(DEPTH_FX + 9);
     if (style === 2) cl.setTint(0x402020);
     const dur = 70000 + i * 15000;
@@ -244,7 +244,7 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
       .image(Phaser.Math.Between(0, W), Phaser.Math.Between(120, H), 'fog')
       .setDepth(DEPTH_FX + 10)
       .setScale(Phaser.Math.FloatBetween(1.5, 3))
-      .setAlpha(Phaser.Math.FloatBetween(0.4, 0.8));
+      .setAlpha(Phaser.Math.FloatBetween(style === 1 ? 0.3 : 0.18, style === 1 ? 0.55 : 0.4));
     if (style === 1) fog.setTint(0x9ab0a0);
     if (style === 2) fog.setTint(0x806060);
     scene.tweens.add({

@@ -195,9 +195,9 @@ export function createTextures(scene: Phaser.Scene) {
     ctx.restore();
   });
   make(scene, 'vignette', W, H, (ctx) => {
-    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.72);
+    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, W * 0.75);
     g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.88)');
+    g.addColorStop(1, 'rgba(0,0,0,0.6)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   });

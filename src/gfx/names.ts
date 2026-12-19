@@ -2,6 +2,7 @@
 import type { BannerId, ConditionId } from '../content/effects';
 import type { ArmorId, BaseType, Faction, Loadout, WeaponId } from '../content/ids';
 import type { UnitDef } from '../core/units';
+import { archetypeOf } from '../core/archetypes';
 import { num, t, tList } from '../i18n';
 
 export const factionName = (f: Faction) => t(`faction.${f}`);
@@ -67,4 +68,10 @@ export function rangeText(d: UnitDef, rangePct = 100): string {
   if (d.projectile === 'none') return t('unit.melee');
   const r = Math.trunc((d.range * rangePct) / 100);
   return d.minRange > 0 ? t('unit.fieldsRange', { min: fmtFields(d.minRange), max: fmtFields(r) }) : t('unit.fields', { n: fmtFields(r) });
+}
+
+/** Name eines Trupps: der Name seiner Truppart in der Sprache seiner Fraktion (sonst die Ausrüstung). */
+export function unitName(l: Loadout, f: Faction): string {
+  const a = archetypeOf(l);
+  return a ? archName(a.id, f) : loadoutLongName(l);
 }

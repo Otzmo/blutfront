@@ -1,8 +1,8 @@
 // Schlacht: gemeinsame Hilfsfunktionen und Konstanten.
 import Phaser from 'phaser';
 import { PROJ_CODES } from '../../core/types';
-import { type Loadout } from '../../core/units';
-import { loadoutLongName } from '../../gfx/names';
+import { type Faction, type Loadout } from '../../core/units';
+import { unitName } from '../../gfx/names';
 
 export type ProjName = (typeof PROJ_CODES)[number];
 /** Grundtempo der Wiedergabe: 1× zeigt die Schlacht doppelt so schnell wie in Echtzeit. */
@@ -34,7 +34,7 @@ export interface Proj {
   shadow: Phaser.GameObjects.Image | null;
 }
 
-export function shortName(l: Loadout): string {
-  const n = loadoutLongName(l);
+export function shortName(l: Loadout, f: Faction): string {
+  const n = unitName(l, f);
   return n.length > 34 ? `${n.slice(0, 33)}…` : n;
 }

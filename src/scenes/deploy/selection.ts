@@ -10,7 +10,7 @@ import { type BannerId } from '../../content/effects';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { DEFAULT_ORDERS, GRID } from '../../core/types';
 import { TERRAIN } from '../../core/terrain';
-import { loadoutCost, unitDef, type Faction, type Loadout } from '../../core/units';
+import { loadoutCost, unitDef } from '../../core/units';
 import { archetypeOf } from '../../core/archetypes';
 import { autoPlace } from '../../core/autoplace';
 import { dismiss, dismissValue, duplicate, maxSquads, duplicatePrice, squadValue } from '../../core/run';
@@ -25,7 +25,6 @@ import {
   bannerName,
   bannerText,
   baseName,
-  loadoutLongName,
   loadoutName,
   rankName,
   weaponName,
@@ -57,11 +56,7 @@ export function drawFrame(scene: DeployScene, px: number, py: number, _PH: numbe
   scene.panelRect = { px, py, PW, PH, right };
 }
 
-/** Name eines Trupps: im Archetypen-Modus der Name des Archetyps. */
-export function unitName(l: Loadout, f: Faction): string {
-  const a = archetypeOf(l);
-  return a ? archName(a.id, f) : loadoutLongName(l);
-}
+export { unitName } from '../../gfx/names';
 
 // ---------------- Auswahl ----------------
 export function clearPanel(scene: DeployScene) {

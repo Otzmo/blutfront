@@ -27,7 +27,7 @@ const PAL: Record<GroundStyle, { ground: [number, number][]; mud: number; grass:
       [0.85, 0x5e5a32],
     ],
     mud: 0x3a2c1c,
-    grass: ['#4a5a28', '#5e6a30', '#3a4820'],
+    grass: ['#5e7230', '#76843a', '#4a5c28'],
     litter: 0x22281a,
   },
   1: {
@@ -60,10 +60,16 @@ const PAL: Record<GroundStyle, { ground: [number, number][]; mud: number; grass:
       [0.85, 0x52462e],
     ],
     mud: 0x2e2216,
-    grass: ['#5a5430', '#6a5e34', '#4a4428'],
+    grass: ['#76703c', '#8a7c42', '#605a32'],
     litter: 0x241e16,
   },
 };
+
+/** Helligkeit und Farbkraft des Bodens (das Feld soll klar lesbar sein, nicht matschig dunkel). */
+const LIFT = 1.3;
+const SAT = 1.15;
+/** Waldboden: Moos und Laub, deutlich grüner als die Wiese ringsum. */
+const FOREST_FLOOR = [34, 50, 22];
 
 const hex = (n: number) => [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 const mix = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -169,8 +175,8 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   const img = sctx.createImageData(sw, sh);
   const mud = hex(P.mud);
   const litter = hex(P.litter);
-  const water = [16, 34, 38];
-  const deep = [10, 22, 30];
+  const water = [22, 44, 50];
+  const deep = [14, 30, 40];
   const ford = [34, 52, 52];
   const earth = [60, 44, 28];
   const ash = style === 2;
@@ -188,11 +194,11 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
       // Gelände weich einblenden
       if (terrain) {
         const wf = has(T_FOREST) ? weight(T_FOREST, wx, wy) : 0;
-        if (wf) c = mix(c, mix(litter, [40, 30, 18], dN(wx * 2, wy * 2, 2) * 0.6), wf * 0.85);
+        if (wf) c = mix(c, mix(mix(litter, FOREST_FLOOR, 0.6), [44, 34, 20], dN(wx * 2, wy * 2, 2) * 0.5), wf * 0.9);
         const ws = has(T_SWAMP) ? weight(T_SWAMP, wx, wy) : 0;
         if (ws) {
           const pool = sstep(0.48, 0.56, dN(wx * 1.3 + 20, wy * 1.3, 3));
-          c = mix(c, mix([34, 40, 26], water, pool), ws);
+          c = mix(c, mix([40, 50, 34], water, pool), ws);
         }
         const wr = has(T_RUINS) ? weight(T_RUINS, wx, wy) : 0;
         if (wr) {
@@ -200,8 +206,8 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
             sy = (wx * 2.4 + (Math.floor(wy * 3.1) % 2) * 0.5) % 1;
           const mortar = sx < 0.1 || sy < 0.12 ? 1 : 0;
           const missing = dN(wx * 1.7, wy * 1.7 + 50, 2) < 0.4 ? 1 : 0;
-          const stone = mix([78, 72, 64], [58, 54, 50], dN(Math.floor(wx * 2.4), Math.floor(wy * 3.1), 1));
-          c = mix(c, missing ? mix(c, [40, 36, 30], 0.6) : mortar ? [26, 22, 20] : stone, wr * 0.9);
+          const stone = mix([88, 84, 76], [66, 62, 58], dN(Math.floor(wx * 2.4), Math.floor(wy * 3.1), 1));
+          c = mix(c, missing ? mix(c, [44, 40, 34], 0.6) : mortar ? [28, 24, 22] : stone, wr * 0.92);
         }
         const wv = has(T_RIVER) || has(T_FORD) ? weight(T_RIVER, wx, wy, 0.12, 0.42, 0.58) : 0;
         const wd = has(T_FORD) ? weight(T_FORD, wx, wy, 0.12, 0.42, 0.58) : 0;
@@ -219,18 +225,21 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
       }
       if (hill) {
         const d = Math.hypot((wx - hill.cx) / hill.r, (wy - hill.cy) / hill.r);
-        c = mix(c, style === 2 ? [86, 74, 62] : [84, 82, 52], Math.max(0, 1 - d) * 0.35);
+        c = mix(c, style === 2 ? [100, 86, 70] : [100, 96, 56], Math.max(0, 1 - d) * 0.4);
       }
       if (ash) {
         const crack = sstep(0.495, 0.5, dN(wx * 0.9, wy * 0.9, 3)) * (1 - sstep(0.5, 0.506, dN(wx * 0.9, wy * 0.9, 3)));
         c = mix(c, [150, 50, 14], crack * 0.6 * (1 - band * 0.5));
       }
       const grain = (dN(wx * 6, wy * 6, 2) - 0.5) * 0.22;
-      const k = Math.max(0.55, Math.min(1.45, 1 + shade + grain));
+      const k = Math.max(0.55, Math.min(1.45, 1 + shade + grain)) * LIFT;
+      // etwas kräftigere Farben, damit Geländearten sich abheben
+      const avg = (c[0] + c[1] + c[2]) / 3;
+      c = [avg + (c[0] - avg) * SAT, avg + (c[1] - avg) * SAT, avg + (c[2] - avg) * SAT];
       const o = (py * sw + px) * 4;
-      img.data[o] = Math.min(255, c[0] * k);
-      img.data[o + 1] = Math.min(255, c[1] * k);
-      img.data[o + 2] = Math.min(255, c[2] * k);
+      img.data[o] = Math.max(0, Math.min(255, c[0] * k));
+      img.data[o + 1] = Math.max(0, Math.min(255, c[1] * k));
+      img.data[o + 2] = Math.max(0, Math.min(255, c[2] * k));
       img.data[o + 3] = 255;
     }
   }
