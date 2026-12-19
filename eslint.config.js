@@ -5,6 +5,8 @@ export default tseslint.config(
   { ignores: ['dist/**', 'dist-electron/**', 'release/**', 'node_modules/**', 'test-results/**', 'playwright-report/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // Node-Skripte in reinem JavaScript (z. B. scripts/electronDev.mjs).
+  { files: ['**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly' } } },
   {
     languageOptions: { ecmaVersion: 2022, sourceType: 'module' },
     rules: {

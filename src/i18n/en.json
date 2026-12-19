@@ -514,7 +514,8 @@
     "footer": "Runs: {n} · Version {version}",
     "subtitle": "Campaigns of ash and iron",
     "fullscreen": "Fullscreen",
-    "window": "Window"
+    "window": "Window",
+    "quit": "Quit"
   },
   "lang": {
     "de": "Deutsch",

@@ -33,7 +33,7 @@ Keine weitere Abhängigkeit ohne Rückfrage. Bei Rückfrage nennen: Zweck, Alter
 | Unit-Tests | `npm run test` |
 | End-to-End-Tests | `npm run test:e2e` |
 | Browser-Build | `npm run build` |
-| Desktop starten | `npm run electron:dev` |
+| Desktop starten | `npm run electron:dev` (mit Vite-Server) bzw. `npm run electron:start` (fertiger Build) |
 | Desktop-Build | `npm run electron:build` |
 | Alles prüfen | `npm run check` (typecheck + lint + test + build + test:e2e) |
 
@@ -102,13 +102,14 @@ Diese Regeln gelten ab jetzt als Ziel. Der bestehende Code (siehe „Blutfront: 
 Bis der Projektinhaber entscheidet, gelten bei diesen Punkten weiter seine früheren Anweisungen:
 
 - Spielstände: überleben Updates (`docs/decisions/004-spielstaende.md`). Format und Migrationen `src/core/save.ts`, Ablage mit Sicherung `src/platform/storage.ts`, Zugriff `src/platform/save.ts`, Protokoll `src/platform/logging.ts`, Fehlerbildschirm `src/ui/errorScreen.ts`.
-- Ordner: Spiellogik in `src/core/`, Spieldaten mit Zod in `src/content/` (Archetypen, Wetter, Banner, Zahlen der Kampagne). Noch keine Electron-App.
+- Ordner: Spiellogik in `src/core/`, Spieldaten mit Zod in `src/content/` (Archetypen, Wetter, Banner, Zahlen der Kampagne).
 - Texte: alle sichtbaren Texte in `src/i18n/de.json` und `en.json` (gleiche Schlüssel), Zugriff über `t(key, {param})`/`tList` aus `src/i18n`. Namen und Beschreibungen aus Spieldaten über `src/gfx/names.ts` und `src/gfx/campaignText.ts` (Schlüssel aus der Kennung, z. B. `arch.<id>.name.<fraktion>`). Sprache aus den Einstellungen (`language`), sonst Systemsprache; Umschalter unten links im Hauptmenü. Tests: `tests/unit/i18n.test.ts` (gleiche Schlüssel und Platzhalter, jeder Schlüssel im Code vorhanden, keine deutschen Texte im Darstellungscode außer Protokolleinträgen), `tests/e2e/language.spec.ts`. Playwright läuft mit `locale: 'de-DE'`.
 - Eingabe: Aktionssystem in `src/input/` (Belegung `actions.ts`, Gamepad/Tastatur `hub.ts`), Fokus und Fokusrahmen `src/gfx/focus.ts` (jeder `button()` meldet sich an, andere Ziele mit `registerFocus`; Szenen beantworten eigene Aktionen mit `sceneActions`), Controller-Stick bewegt einen Zeiger mit echten Mausereignissen, Fenster „Steuerung“ `src/gfx/controls.ts`, Symbole `src/gfx/glyphs.ts`. Entscheidung `docs/decisions/005-eingabe.md`.
 - Bildschirm: feste Fläche 1280×720, `Scale.FIT` mit schwarzen Rändern; Vollbild über `src/platform/display.ts` (Knopf im Hauptmenü, Einstellung `fullscreen`). Entscheidung `docs/decisions/006-bildschirm.md`, Bilder in 3 Größen aus `tests/e2e/screens.spec.ts`.
+- Desktop: Electron in `electron/` (`main.cts` Fenster, Protokoll `app://game/`, F11/Alt+Enter; `preload.cts` Brücke `DesktopBridge` aus `src/platform/desktop.ts`, synchron, nur `electron` importieren; `files.cts` Spielstände in `<userData>/saves` atomar, Protokoll `<userData>/logs` rotierend). Übersetzt nach `dist-electron/` (`tsconfig.electron.json`). Steam nur Platzhalter (`src/platform/steam.ts`, im Hauptprozess `steam.available = false`), steamworks.js noch nicht eingebunden. Noch kein Installationspaket (`electron:build` baut nur `dist/` + `dist-electron/`, Start mit `npm run electron:start`). Test `tests/e2e/desktop.spec.ts` (Headless unter Linux ohne Bildschirm), Testordner über `BLUTFRONT_USER_DATA`. Entscheidung `docs/decisions/007-desktop.md`.
 - Takt: bleibt 20 Ticks/s (Entscheidung `docs/decisions/002-simulationstakt.md`). Menüs bleiben in Phaser (`001-darstellung.md`).
 - Git: Umbauten auf `feat/<name>`, Artefakt zum Testen, nach OK nach `main` (`003-arbeitsablauf.md`).
-- Befehle: `electron:*` fehlen noch. Unit-Tests in `tests/unit/`, Playwright in `tests/e2e/` (Screenshots unter `test-results/`).
+- Befehle: Unit-Tests in `tests/unit/`, Playwright in `tests/e2e/` (Screenshots unter `test-results/`).
 
 ## Blutfront: bisheriger Stand
 

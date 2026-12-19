@@ -23,6 +23,7 @@ import { openControls } from '../gfx/controls';
 import { updateSettings } from '../platform/save';
 import { takeNotices } from '../platform/storage';
 import { isFullscreen, onFullscreenChange, setFullscreen } from '../platform/display';
+import { desktop } from '../platform/desktop';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
 const PLAYABLE: Faction[] = ['menschen'];
@@ -422,6 +423,11 @@ export class MenuScene extends Phaser.Scene {
       { size: 13 },
     );
     const offFs = onFullscreenChange(() => fsBtn.setLabel(fsLabel()));
+    // Desktop-App: Beenden (im Browser schließt man den Tab).
+    if (desktop) {
+      const d = desktop;
+      button(this, W - 290, H - 20, 170, 28, t('menu.quit'), () => d.quit(), { size: 13 });
+    }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offFs);
     if (MOBILE && !STANDALONE) {
       this.add.rectangle(W / 2, CY - 22, 880, 30, 0x050404, 0.85).setDepth(DEPTH_UI + 1);

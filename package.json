@@ -5,15 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
-    "balance": "vite-node scripts/balance.ts"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run electron:build && npm run test:e2e",
+    "balance": "vite-node scripts/balance.ts",
+    "electron:compile": "tsc -p tsconfig.electron.json",
+    "electron:dev": "npm run electron:compile && node scripts/electronDev.mjs",
+    "electron:build": "npm run build && npm run electron:compile",
+    "electron:start": "electron ."
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.1",
@@ -25,6 +29,7 @@
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.8",
+    "electron": "^45.8.2",
     "eslint": "^9.39.5",
     "prettier": "^3.10.3",
     "typescript": "~5.9",
@@ -32,5 +37,6 @@
     "vite": "^7.3.8",
     "vite-node": "^3.2.4",
     "vitest": "^3.2.7"
-  }
+  },
+  "main": "dist-electron/main.cjs"
 }

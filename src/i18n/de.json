@@ -514,7 +514,8 @@
     "footer": "Feldzüge: {n} · Version {version}",
     "subtitle": "Feldzüge in Asche und Eisen",
     "fullscreen": "Vollbild",
-    "window": "Fenster"
+    "window": "Fenster",
+    "quit": "Beenden"
   },
   "lang": {
     "de": "Deutsch",
