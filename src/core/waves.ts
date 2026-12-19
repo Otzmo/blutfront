@@ -96,8 +96,10 @@ function counterWeight(l: Loadout, sc: Scout): number {
 
 /**
  * Befehle der Gegner-KI, passend zu Einheit, Platz und Gelände (Ziel ist immer der nächste Feind, keine Flanke):
- * Schützen halten oft Abstand, Schleudern auf Hügeln halten, Reiter in der Mitte warten als Reserve,
- * Nahkämpfer im Wald warten ab.
+ * Schützen (auch berittene) halten immer Abstand, Reiter in der Mitte warten immer als Reserve, Schleudern auf
+ * Hügeln halten, Nahkämpfer im Wald warten oft ab.
+ * Gemessen mit `scripts/aiStrength.ts` (gleiche Heere, Spieler stellt automatisch auf): Abstand und Reserve
+ * immer statt in 60 % bzw. 55 % der Fälle hob die Siegquote der KI von 64 % auf 70 %.
  */
 function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wave: number, terrain: TerrainId[]): Orders | undefined {
   if (wave < 2) return undefined;
@@ -110,9 +112,9 @@ function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wav
   if (l.base === 'geraet') {
     if (d.projectile !== 'none' && (t === T_HILL || roll >= 70)) o.move = 'halten';
   } else if (l.ranged) {
-    if (roll < 60) o.move = 'abstand';
+    o.move = 'abstand';
   } else if (l.base === 'reiter') {
-    if (!flank && roll < 55) {
+    if (!flank) {
       o.move = 'warten';
       o.wait = roll < 25 ? 5 : 10;
     }
