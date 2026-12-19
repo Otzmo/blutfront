@@ -40,3 +40,7 @@ Richtungen springen Feld für Feld (passend zur schrägen Ansicht), „Bestätig
 ihn (bzw. die Mehrfachauswahl) wieder hin, zeigt Gegner oder Gelände; „Zurück“ bricht das Tragen ab bzw. führt zu den Knöpfen.
 Dafür hat `focus.ts` zwei kleine Erweiterungen: `sceneEdge` (Richtung ohne Ziel) und `pauseFocus` (Fokusrahmen ruht).
 Wege zeichnen und Mehrfachauswahl gehen weiterhin nur mit Maus bzw. Stick-Zeiger. Test `tests/e2e/padfield.spec.ts`.
+
+## Nachtrag: Zoom in der Schlacht
+
+In der Schlacht belegen `tabPrev`/`tabNext` (Q/E, LB/RB) das Herauszoomen und Hineinzoomen, die Richtungen verschieben das vergrößerte Bild, `back` zeigt wieder die ganze Karte. Nicht vergrößert bleiben die Richtungen beim Fokus der Knöpfe. Das Feldlager hat weiterhin keinen Zoom (Wunsch des Nutzers).

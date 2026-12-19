@@ -10,7 +10,8 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
 import { terrainInfo } from '../gfx/terrainView';
 import { CONDITIONS, type ConditionId } from '../content/effects';
-import { setupZoom, ZOOM_ENABLED, type ZoomCam } from '../gfx/zoomCam';
+import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
+import { sceneActions } from '../gfx/focus';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../core/simulate';
 import { EV_STRIDE, TICK_RATE, type BattleResult, type BattleSetup, type Side, type SquadStats } from '../core/types';
@@ -29,6 +30,9 @@ import { spawnEvent, kill, createEmitters } from './battle/effects';
 import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
 import { startPlayback, updateProjectiles, persistOutcome } from './battle/playback';
+
+/** So lange nach eigenem Zoomen oder Verschieben folgt die Kamera nicht. */
+const FOLLOW_PAUSE_MS = 4000;
 
 export class BattleScene extends Phaser.Scene {
   run!: RunState;
@@ -234,14 +238,62 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Hauptkamera zoomt aufs Feld (Mausrad, Ziehen, zwei Finger, +/−), eine zweite Kamera zeigt Bedienelemente unverändert. */
+  /**
+   * Hauptkamera zoomt aufs Feld (Mausrad, Ziehen, zwei Finger, +/−, Q/E bzw. LB/RB), eine zweite Kamera zeigt die
+   * Bedienelemente unverändert. Startet mit der ganzen Karte. Vergrößert folgt die Kamera sanft dem Kampf bzw. dem
+   * gewählten Trupp, außer der Spieler hat gerade selbst gezoomt oder verschoben. Pfeiltasten verschieben, Zurück zeigt alles.
+   */
   setupCamera() {
-    this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: true, startZoom: 1.25 });
+    this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: true, enabled: true, startZoom: 1 });
+    const zoomBy = (k: number) => this.zc.apply(this.zc.zoom * k);
+    const zoomed = () => this.zc.zoom > 1.001;
+    const pan = (dx: number, dy: number) => () => {
+      if (!zoomed()) return false;
+      this.zc.panBy(dx, dy);
+      return true;
+    };
+    sceneActions(this, {
+      tabNext: () => {
+        zoomBy(1.25);
+        return true;
+      },
+      tabPrev: () => {
+        zoomBy(0.8);
+        return true;
+      },
+      up: pan(0, -90),
+      down: pan(0, 90),
+      left: pan(-90, 0),
+      right: pan(90, 0),
+      back: () => {
+        if (!zoomed()) return false;
+        this.zc.apply(1);
+        return true;
+      },
+    });
+    this.events.on(Phaser.Scenes.Events.UPDATE, () => this.follow());
     // Handy: Zoomen mit zwei Fingern, daher ohne Knöpfe
-    if (MOBILE || !ZOOM_ENABLED) return;
+    if (MOBILE) return;
     const yc = PANEL_TOP + (H - PANEL_TOP - 6) / 2;
-    button(this, 250, yc, 46, 46, '−', () => this.zc.apply(this.zc.zoom / 1.2), { size: 20 });
-    button(this, 302, yc, 46, 46, '+', () => this.zc.apply(this.zc.zoom * 1.2), { size: 20 });
+    button(this, 250, yc, 46, 46, '−', () => zoomBy(1 / 1.25), { size: 20 });
+    button(this, 302, yc, 46, 46, '+', () => zoomBy(1.25), { size: 20 });
+  }
+
+  /** Kamera folgt (nur vergrößert): gewählter Trupp, sonst die Mitte aller kämpfenden Figuren. */
+  follow() {
+    const r = this.res;
+    if (!r || this.zc.zoom <= 1.001 || this.time.now - this.zc.lastUser < FOLLOW_PAUSE_MS) return;
+    let sx = 0;
+    let sy = 0;
+    let n = 0;
+    for (let i = 0; i < r.units.length; i++) {
+      if (this.dead[i] || this.hidden[i]) continue;
+      if (this.selSquad >= 0 && r.units[i].squad !== this.selSquad) continue;
+      sx += this.sprites[i].x;
+      sy += this.sprites[i].y;
+      n++;
+    }
+    if (n) this.zc.drift(sx / n, sy / n, 0.03);
   }
 
   refreshSpeed() {

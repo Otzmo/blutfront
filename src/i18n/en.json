@@ -641,7 +641,7 @@
         "Wave mode: an endless war march. Every wave runs the same way (the campaign has its own page):",
         "",
         "1. Camp: You see the next enemy wave in advance. Recruit squads with gold (“Recruit ▸”), give them orders and place them in your three rows.",
-        "2. Battle: The units fight on their own. You can only watch, change the speed and click squads.",
+        "2. Battle: The units fight on their own. You can only watch, change the speed and click squads. Zoom: mouse wheel, + / − or Q/E (controller LB/RB); drag or arrow keys move the view. When zoomed in, the camera follows the fight or the selected squad. Esc/Back shows everything again.",
         "3. Victory: +250 gold, and your whole army is ready again for the next wave. The fallen are not lost.",
         "4. Defeat: The war march ends. The highest wave per faction is saved.",
         "",

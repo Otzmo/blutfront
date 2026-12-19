@@ -5,7 +5,8 @@ import { H, W } from './iso';
  * Zoom fürs Spielfeld: Die Hauptkamera zoomt und verschiebt das Feld, eine zweite Kamera zeigt die
  * Bedienelemente unverändert. Objekte ab Tiefe `uiDepth` zeigt nur die zweite Kamera.
  * Bedienung: Mausrad, zwei Finger (zoomen und verschieben), optional Ziehen mit einem Finger
- * bzw. der linken Maustaste (`dragPan`), sonst mit der rechten Maustaste.
+ * bzw. der linken Maustaste (`dragPan`), sonst mit der rechten Maustaste. Nur mit `enabled` (zurzeit nur in der Schlacht;
+ * im Feldlager immer die ganze Karte, Wunsch des Nutzers).
  */
 export interface ZoomCam {
   uiCam: Phaser.Cameras.Scene2D.Camera;
@@ -17,23 +18,32 @@ export interface ZoomCam {
   world(p: { x: number; y: number }): { x: number; y: number };
   /** true, solange gerade gezoomt oder verschoben wird (Antippen dann nicht als Klick werten) */
   busy(): boolean;
+  /** Ansicht um Bildschirmpunkte verschieben (Tasten, Steuerkreuz). */
+  panBy(dx: number, dy: number): void;
+  /** Mitte der Ansicht ein Stück (`k` 0–1) in Richtung des Weltpunkts ziehen (Kamera folgt). */
+  drift(x: number, y: number, k: number): void;
+  /** Zeitpunkt (ms, `scene.time.now`) der letzten Zoom- oder Verschiebe-Bedienung durch den Spieler. */
+  readonly lastUser: number;
 }
 
 export const ZOOM_MAX = 2.4;
-/** Zoomen abgeschaltet (Wunsch: immer die ganze Karte sehen). */
-export const ZOOM_ENABLED = false;
 
 export function setupZoom(
   scene: Phaser.Scene,
   opts: {
     uiDepth: number;
     dragPan: boolean;
+    /** Zoom erlaubt; sonst bleibt immer die ganze Karte sichtbar. */
+    enabled?: boolean;
     startZoom?: number;
     /** wird gerufen, wenn ein Zwei-Finger-Zoom beginnt (z. B. um ein angefangenes Ziehen abzubrechen) */
     onGesture?: () => void;
   },
 ): ZoomCam {
+  const ZOOM_ENABLED = opts.enabled === true;
   const cam = scene.cameras.main;
+  let lastUser = -Infinity;
+  const touched = () => (lastUser = scene.time.now);
   const uiCam = scene.cameras.add(0, 0, W, H);
   uiCam.fadeIn(300, 0, 0, 0);
   scene.input.addPointer(1); // zweiter Finger
@@ -49,6 +59,7 @@ export function setupZoom(
   };
   const apply = (z: number, sx = W / 2, sy = H / 2) => {
     if (!ZOOM_ENABLED) return;
+    touched();
     const before = cam.getWorldPoint(sx, sy);
     zoom = Phaser.Math.Clamp(z, 1, ZOOM_MAX);
     cam.setZoom(zoom);
@@ -62,9 +73,10 @@ export function setupZoom(
   clamp();
 
   if (ZOOM_ENABLED)
-    scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) =>
-      apply(zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y),
-    );
+    scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => {
+      touched();
+      apply(zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y);
+    });
 
   // Ziehen mit einem Finger/der Maus
   let drag: { x: number; y: number; sx: number; sy: number; id: number } | null = null;
@@ -100,6 +112,7 @@ export function setupZoom(
       if (f.length < 2) return;
       const [a, b] = f;
       const d = Math.max(20, Math.hypot(a.x - b.x, a.y - b.y));
+      touched();
       zoom = Phaser.Math.Clamp((pinch.z * d) / pinch.d, 1, ZOOM_MAX);
       cam.setZoom(zoom);
       // Der Weltpunkt unter der Fingermitte bleibt unter der Fingermitte.
@@ -113,6 +126,7 @@ export function setupZoom(
     if (!drag || !p.isDown || p.id !== drag.id) return;
     if (!panning && Math.hypot(p.x - drag.x, p.y - drag.y) < 8) return;
     panning = true;
+    touched();
     cam.scrollX = drag.sx - (p.x - drag.x) / zoom;
     cam.scrollY = drag.sy - (p.y - drag.y) / zoom;
     clamp();
@@ -148,5 +162,21 @@ export function setupZoom(
       return { x: w.x, y: w.y };
     },
     busy: () => panning || gestureUntilUp || pinch !== null,
+    panBy: (dx, dy) => {
+      if (!ZOOM_ENABLED) return;
+      touched();
+      cam.scrollX += dx / zoom;
+      cam.scrollY += dy / zoom;
+      clamp();
+    },
+    drift: (x, y, k) => {
+      if (zoom <= 1.001) return;
+      const m = { x: cam.scrollX + W / 2, y: cam.scrollY + H / 2 };
+      cam.centerOn(m.x + (x - m.x) * k, m.y + (y - m.y) * k);
+      clamp();
+    },
+    get lastUser() {
+      return lastUser;
+    },
   };
 }
