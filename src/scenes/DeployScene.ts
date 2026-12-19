@@ -76,6 +76,7 @@ import { loadRun, saveRun } from '../platform/save';
 import { currentWave, type Wave } from '../core/waves';
 import { MOVE_CHOICES, moveName, moveText, ordersShort, ordersText, pathAttackText, pathHoldText, pathText } from '../gfx/orderText';
 import { num, t } from '../i18n';
+import { sceneActions } from '../gfx/focus';
 import {
   archDesc,
   archName,
@@ -519,15 +520,24 @@ export class DeployScene extends Phaser.Scene {
       },
       { primary: true, size: M ? 22 : 18 },
     );
-    this.input.keyboard?.on('keydown-Z', (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey) this.undo();
-    });
-    this.input.keyboard?.on('keydown-ESC', () => {
-      this.pathDraw = null;
-      this.multi = [];
-      this.sel = null;
-      this.moreObjs.forEach((o) => o.setVisible(false));
-      this.renderSelection();
+    sceneActions(this, {
+      undo: () => {
+        this.undo();
+        return true;
+      },
+      // Zurück: offenes Fenster oder Auswahl schließen; ohne beides bleibt es beim Fokus (Schließen-Knöpfe)
+      back: () => {
+        const open = this.pathDraw || this.multi.length || this.sel || this.moreObjs.some((o) => o.visible);
+        if (!open) return false;
+        this.pathDraw = null;
+        this.multi = [];
+        this.sel = null;
+        this.moreObjs.forEach((o) => o.setVisible(false));
+        this.renderSelection();
+        return true;
+      },
+      tabNext: () => this.switchTab(),
+      tabPrev: () => this.switchTab(),
     });
     this.lastState = this.snapshot();
     this.refreshCamp();
@@ -629,6 +639,16 @@ export class DeployScene extends Phaser.Scene {
     this.undoStack.push(this.lastState);
     if (this.undoStack.length > 60) this.undoStack.shift();
     this.lastState = cur;
+  }
+
+  /** Reiter im Trupp-Fenster wechseln (Schultertasten / Q, E). */
+  private switchTab(): boolean {
+    if (!this.sel?.squad) return false;
+    this.tab = this.tab === 'orders' ? 'profile' : 'orders';
+    this.ordersNote = '';
+    sfx.play('pick');
+    this.renderSelection();
+    return true;
   }
 
   private undo() {

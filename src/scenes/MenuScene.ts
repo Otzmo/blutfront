@@ -19,6 +19,7 @@ import { clearRun, loadProfile, peekRun, saveRun, setMode } from '../platform/sa
 import { archetypeById } from '../core/campaign';
 import { regionName } from '../gfx/campaignText';
 import { getLanguage, LANGS, setLanguage, t } from '../i18n';
+import { openControls } from '../gfx/controls';
 import { updateSettings } from '../platform/save';
 import { takeNotices } from '../platform/storage';
 
@@ -402,6 +403,7 @@ export class MenuScene extends Phaser.Scene {
       },
       { size: 13 },
     );
+    button(this, 285, H - 20, 180, 28, t('controls.button'), () => openControls(this), { size: 13 });
     if (MOBILE && !STANDALONE) {
       this.add.rectangle(W / 2, CY - 22, 880, 30, 0x050404, 0.85).setDepth(DEPTH_UI + 1);
       text(this, W / 2, CY - 22, t('menu.homeTip'), 17, COLOR.gold, { fontStyle: 'italic' }).setOrigin(0.5);

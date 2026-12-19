@@ -18,6 +18,9 @@ import { getSettings } from './platform/save';
 import { setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
 import { setNoticeText } from './platform/storage';
 import { installErrorHandlers } from './ui/errorScreen';
+import { mergeBindings } from './input/actions';
+import { onAction, setBindings, startInput } from './input/hub';
+import { installFocus } from './gfx/focus';
 
 logStart();
 setLanguage(getSettings().language ?? systemLanguage(navigator.language));
@@ -30,6 +33,7 @@ installErrorHandlers(() => ({
   copied: t('error.copied'),
 }));
 setNoticeText((n) => t(`notice.${n}`));
+setBindings(mergeBindings(getSettings().keys));
 
 async function start() {
   try {
@@ -54,6 +58,11 @@ async function start() {
     scene: [BootScene, MenuScene, DeployScene, BattleScene, EndScene, CampaignSetupScene, MapScene, FameScene],
   });
   (window as unknown as { __game: Phaser.Game }).__game = game;
+  game.events.once(Phaser.Core.Events.READY, () => startInput(game.canvas));
+  installFocus(game);
+  onAction((a) => {
+    if (a === 'mute') sfx.toggleMute();
+  });
   // Handy: Manche Browser (z. B. iOS, In-App-Browser) melden mehr Höhe, als sichtbar ist.
   // Darum den wirklich sichtbaren Bereich messen und das Spiel genau dort einpassen.
   const box = document.getElementById('game')!;
@@ -81,10 +90,6 @@ async function start() {
   const unlock = () => sfx.unlock();
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'm' || e.key === 'M') sfx.toggleMute();
-  });
 }
 
 start();

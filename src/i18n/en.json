@@ -717,7 +717,9 @@
         "• Click a unit to see its squad: figures, health, order and current weapon",
         "",
         "Key M mutes the sound. On touch devices a short tap triggers at once, a long press only shows the explanation. Tip for phones: in the browser “Share” → “Add to Home Screen”, then Blutfront starts like an app without browser bars."
-      ]
+      ],
+      "keyboard": "Keyboard: arrow keys select a button, {confirm} confirms, {back} closes windows, {undo} undoes, {help} opens this help. Change the keys in the main menu under “Controls”.",
+      "pad": "Controller: the D-pad selects, {confirm} confirms, {back} closes, {tab} switches tabs. The left stick moves a pointer; {confirm} clicks with it, hold it to drag squads."
     },
     "title": "War Manual"
   },
@@ -964,5 +966,35 @@
       "range": "+{n} fields range"
     },
     "bonuses": "Bonuses"
+  },
+  "controls": {
+    "button": "Controls",
+    "title": "Controls",
+    "hint": "Click a key to change it. The left stick moves a pointer like a mouse.",
+    "pressHint": "Press the new key (Esc cancels).",
+    "press": "Press a key …",
+    "keyboard": "Keyboard",
+    "controller": "Controller",
+    "reset": "Restore defaults",
+    "action": {
+      "up": "Up",
+      "down": "Down",
+      "left": "Left",
+      "right": "Right",
+      "confirm": "Confirm",
+      "back": "Back / close",
+      "tabPrev": "Previous tab",
+      "tabNext": "Next tab",
+      "help": "Help",
+      "mute": "Sound on/off",
+      "undo": "Undo"
+    }
+  },
+  "keys": {
+    "ctrl": "Ctrl",
+    "space": "Space",
+    "enter": "Enter",
+    "escape": "Esc",
+    "backspace": "Backspace"
   }
 }

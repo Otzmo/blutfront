@@ -39,6 +39,7 @@ import {
 import { BANNERS, CONDITIONS } from '../content/effects';
 import { CAMPAIGN_DISCOUNT_PCT, type RunState } from '../core/run';
 import { t } from '../i18n';
+import { registerFocus } from '../gfx/focus';
 import { archName, bannerName, bannerText, bonusText, condName, condText, rankName, taskName, taskText } from '../gfx/names';
 import {
   bossName,
@@ -397,10 +398,19 @@ export class MapScene extends Phaser.Scene {
           img.setScale(sc);
           hover.setVisible(false);
         });
-        zone.on('pointerup', () => {
+        const pick = () => {
           if (this.busy) return;
           hover.setVisible(false);
           if (!this.popObjs.length || !this.popBlocking) this.showNode(s, i, isOpt);
+        };
+        zone.on('pointerup', pick);
+        registerFocus(this, {
+          view: zone,
+          hit: zone,
+          primary: isOpt,
+          enabled: () => !this.busy,
+          activate: pick,
+          onFocus: (on) => zone.emit(on ? 'pointerover' : 'pointerout'),
         });
       }),
     );
@@ -732,13 +742,15 @@ export class MapScene extends Phaser.Scene {
           .setInteractive({ useHandCursor: true })
           .setDepth(4),
       );
-      z.on('pointerup', () => {
+      const pickRegion = () => {
         if (this.busy || this.view === k) return;
         this.view = k;
         this.closePop();
         sfx.play('click');
         this.drawRegion();
-      });
+      };
+      z.on('pointerup', pickRegion);
+      registerFocus(this, { view: z, hit: z, enabled: () => !this.busy && this.view !== k, activate: pickRegion });
     });
   }
 
@@ -814,6 +826,7 @@ export class MapScene extends Phaser.Scene {
       this.flyover();
     };
     bg.on('pointerup', finish);
+    registerFocus(this, { view: bg, hit: bg, close: true, enabled: () => !done, activate: finish });
     this.time.delayedCall(7500, finish);
   }
 

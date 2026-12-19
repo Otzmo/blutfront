@@ -717,7 +717,9 @@
         "• Klick auf eine Einheit zeigt ihren Trupp: Figuren, Leben, Befehl und aktuelle Waffe",
         "",
         "Taste M schaltet den Ton stumm. Auf Touch-Geräten löst kurzes Antippen sofort aus, langes Drücken zeigt nur die Erklärung. Tipp fürs Handy: Im Browser „Teilen“ → „Zum Home-Bildschirm“, dann startet Blutfront wie eine App ohne Browserleisten."
-      ]
+      ],
+      "keyboard": "Tastatur: Pfeiltasten wählen einen Knopf, {confirm} bestätigt, {back} schließt Fenster, {undo} nimmt zurück, {help} öffnet diese Hilfe. Die Belegung änderst du im Hauptmenü unter „Steuerung“.",
+      "pad": "Controller: Steuerkreuz wählt, {confirm} bestätigt, {back} schließt, {tab} wechselt Reiter. Der linke Stick bewegt einen Zeiger; {confirm} klickt damit, gedrückt halten zieht Trupps."
     },
     "title": "Kriegshandbuch"
   },
@@ -964,5 +966,35 @@
       "range": "+{n} Felder Reichweite"
     },
     "bonuses": "Boni"
+  },
+  "controls": {
+    "button": "Steuerung",
+    "title": "Steuerung",
+    "hint": "Klicke auf eine Taste, um sie neu zu belegen. Der linke Stick steuert einen Zeiger wie eine Maus.",
+    "pressHint": "Neue Taste drücken (Esc bricht ab).",
+    "press": "Taste drücken …",
+    "keyboard": "Tastatur",
+    "controller": "Controller",
+    "reset": "Standard wiederherstellen",
+    "action": {
+      "up": "Hoch",
+      "down": "Runter",
+      "left": "Links",
+      "right": "Rechts",
+      "confirm": "Bestätigen",
+      "back": "Zurück / Schließen",
+      "tabPrev": "Vorheriger Reiter",
+      "tabNext": "Nächster Reiter",
+      "help": "Hilfe",
+      "mute": "Ton an/aus",
+      "undo": "Rückgängig"
+    }
+  },
+  "keys": {
+    "ctrl": "Strg",
+    "space": "Leertaste",
+    "enter": "Enter",
+    "escape": "Esc",
+    "backspace": "Rücktaste"
   }
 }

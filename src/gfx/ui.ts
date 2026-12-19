@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH_UI } from './field';
 import { sfx } from '../audio/sfx';
 import { t } from '../i18n';
+import { registerFocus } from './focus';
 
 export const FONT_TITLE = 'Cinzel, Georgia, serif';
 export const FONT_BODY = '"EB Garamond", Georgia, serif';
@@ -239,6 +240,23 @@ export function button(
       sfx.play('click');
       onClick();
     }
+  });
+  registerFocus(scene, {
+    view: c,
+    hit: zone,
+    primary: opts.primary,
+    close: label === '×',
+    help: label === '?',
+    enabled: () => enabled,
+    activate: () => {
+      sfx.play('click');
+      onClick();
+    },
+    onFocus: (on) => {
+      hover = on;
+      draw();
+      opts.onHover?.(on);
+    },
   });
   return {
     container: c,
@@ -587,10 +605,12 @@ export function soundButton(scene: Phaser.Scene, x: number, y: number, size = 30
     tip.setVisible(false);
     draw();
   });
-  zone.on('pointerup', () => {
+  const toggle = () => {
     sfx.toggleMute();
     sfx.play('click');
-  });
+  };
+  zone.on('pointerup', toggle);
+  registerFocus(scene, { view: c, hit: zone, enabled: () => true, activate: toggle });
   const off = sfx.onMuteChange(() => {
     draw();
     refreshTip();

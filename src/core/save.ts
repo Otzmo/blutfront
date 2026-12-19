@@ -146,6 +146,8 @@ export const SettingsSchema = z.object({
   chapterSeen: z.string().optional(),
   /** Sprache; fehlt sie, gilt die Sprache des Systems. */
   language: z.enum(['de', 'en']).optional(),
+  /** Abweichende Tastenbelegung je Aktion (KeyboardEvent.code); fehlt sie, gilt die Standardbelegung. */
+  keys: z.record(z.string(), z.array(z.string()).max(2)).optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, muted: false, mode: 'wellen' };

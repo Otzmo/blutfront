@@ -24,4 +24,11 @@ describe('Schichten (docs/architecture.md §2)', () => {
     for (const f of files('src/content'))
       for (const i of imports(f.src)) expect(i === 'zod' || i.startsWith('./'), `${f.name}: ${i}`).toBe(true);
   });
+  it('Eingabe nutzt nur Browser-APIs und sich selbst', () => {
+    for (const f of files('src/input')) for (const i of imports(f.src)) expect(i.startsWith('./'), `${f.name}: ${i}`).toBe(true);
+  });
+  it('Tasten werden nur im Eingabesystem abgefragt', () => {
+    for (const dir of ['src/scenes', 'src/gfx', 'src/ui', 'src/platform'])
+      for (const f of files(dir)) expect(f.src, f.name).not.toMatch(/keydown|keyup|input\.keyboard|getGamepads/);
+  });
 });

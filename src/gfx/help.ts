@@ -10,6 +10,8 @@ import { MOVE_CHOICES, moveText, pathAttackText, pathHoldText, pathText } from '
 import { archDesc, archName, archStrong, archWeak } from './names';
 import { terrainLines, terrainName } from './campaignText';
 import { t, tList } from '../i18n';
+import { actionGlyph } from './glyphs';
+import type { Action } from '../input/actions';
 
 interface Page {
   id: string;
@@ -40,7 +42,22 @@ const PAGES: Page[] = [
     id: 'orders',
     extra: () => [...MOVE_CHOICES.map((m) => `• ${moveText(m)}`), `• ${pathText()}`, `• ${pathAttackText()}`, `• ${pathHoldText()}`],
   },
-  { id: 'controls' },
+  {
+    id: 'controls',
+    extra: () => {
+      const g = (a: Action, pad: boolean) => actionGlyph(a, pad);
+      return [
+        '',
+        t('help.controls.keyboard', {
+          confirm: g('confirm', false),
+          back: g('back', false),
+          undo: g('undo', false),
+          help: g('help', false),
+        }),
+        t('help.controls.pad', { confirm: g('confirm', true), back: g('back', true), tab: `${g('tabPrev', true)}/${g('tabNext', true)}` }),
+      ];
+    },
+  },
 ];
 
 const pageName = (p: Page) => t(`help.${p.id}.name`);
