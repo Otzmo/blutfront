@@ -1,0 +1,42 @@
+name: Desktop-Builds
+
+# Baut die Desktop-App für Windows und Linux (Steam Deck) und legt sie als Zip zum Herunterladen ab
+# (Actions → Desktop-Builds → Lauf öffnen → „Artifacts“). Startet von Hand oder wenn sich die App auf main
+# oder einem Feature-Zweig ändert.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'feat/**']
+    paths: ['electron/**', 'electron-builder.yml', 'package.json', 'src/**']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win -c.win.signAndEditExecutable=true
+            name: blutfront-windows
+          - os: ubuntu-latest
+            target: --linux
+            name: blutfront-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run electron:compile
+      - run: npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: release/*.zip
+          retention-days: 14

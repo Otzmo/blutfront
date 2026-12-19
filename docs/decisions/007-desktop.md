@@ -18,17 +18,23 @@ laufen. Spielstände sollen als Dateien im Benutzerordner liegen (Steam Auto-Clo
     Protokoll `<userData>/logs/blutfront.log`, ab 1 MB nach `blutfront.1.log` verschoben.
 - Steam: Platzhalter. Der Hauptprozess meldet `steam.available = false`; `src/platform/steam.ts` schreibt
   Erfolge dann nur ins Protokoll. steamworks.js wird eingebunden, wenn es eine Steam-App-ID gibt.
-- Befehle: `electron:dev` (Vite-Server + App), `electron:build` (Browser-Build + Übersetzen), `electron:start`.
-  `npm run check` baut und testet die App mit (`tests/e2e/desktop.spec.ts`, unter Linux ohne Bildschirm headless).
+- Befehle: `electron:dev` (Vite-Server + App), `electron:start` (App aus `dist/` + `dist-electron/`),
+  `electron:build` (Pakete für Linux und Windows mit electron-builder nach `release/`, je Ordner und Zip;
+  `electron:build:linux`/`:win` einzeln). `npm run check` übersetzt und testet die App
+  (`tests/e2e/desktop.spec.ts`, unter Linux ohne Bildschirm headless), packt sie aber nicht (dauert zu lange).
+- Pakete: electron-builder (Rückfrage beantwortet). Steam verteilt einen Programmordner, darum kein
+  Installationsprogramm, sondern `dir` (Inhalt eines Steam-Depots) und `zip` (zum Ausprobieren). Keine
+  automatischen Updates (`publish: null`). Alle Bibliotheken sind von Vite gebündelt, darum stehen alle Pakete
+  unter `devDependencies` und das Paket enthält keine `node_modules`. Auf Linux wird die Windows-.exe ohne
+  Symbol gebaut (bräuchte Wine); der GitHub-Workflow `desktop.yml` baut sie auf Windows mit Symbol.
 
 ## Alternativen
 
 - Laden über `file://`: Module-Worker und manche Speicher-APIs sind dort eingeschränkt.
 - Asynchrone Brücke (`invoke`): müsste die ganze Ablage und den Start des Spiels asynchron machen.
-- Installationspaket jetzt (electron-builder o. ä.): neue Abhängigkeit, erst nach Rückfrage.
+- @electron/packager statt electron-builder: nur Ordner, kein Zip, keine Symbole aus einem PNG.
 
 ## Folgen
 
 - Gleicher Spielcode in Browser und Desktop; Unterschiede nur in `src/platform/`.
-- Für eine Steam-Veröffentlichung fehlen noch: Werkzeug für Installationspakete (Windows/Linux), steamworks.js
-  mit App-ID, Test auf echter Hardware (Steam Deck, Overlay, Controller).
+- Für eine Steam-Veröffentlichung fehlen noch: steamworks.js mit App-ID, Code-Signatur für Windows (optional), Test auf echter Hardware (Steam Deck, Overlay, Controller).

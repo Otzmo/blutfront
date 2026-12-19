@@ -1,0 +1,24 @@
+# Desktop-Builds (npm run electron:build). Steam verteilt einen Programmordner, kein Installationsprogramm:
+# darum Ordner (dir) für Steam und zusätzlich ein Zip zum Ausprobieren.
+appId: de.blutfront.game
+productName: Blutfront
+directories:
+  output: release
+  buildResources: build
+# Nur das fertige Spiel und die Electron-Dateien. Alle Bibliotheken stecken schon gebündelt in dist/.
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+  - '!node_modules/**'
+icon: public/icon-512.png
+asar: true
+# Keine automatischen Updates: die verteilt Steam.
+publish: null
+win:
+  target: [dir, zip]
+  # Programmdaten der .exe (Symbol, Name) setzen; auf Linux-Rechnern ohne Wine nicht möglich, dann übersprungen.
+  signAndEditExecutable: false
+linux:
+  target: [dir, zip]
+  category: Game
