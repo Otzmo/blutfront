@@ -13,10 +13,26 @@ import { CampaignSetupScene } from './scenes/CampaignSetupScene';
 import { MapScene } from './scenes/MapScene';
 import { FameScene } from './scenes/FameScene';
 import { sfx } from './audio/sfx';
-import { resetOnUpdate } from './core/campaign';
+import { logStart, logWarn } from './platform/logging';
+import { setNoticeText } from './platform/storage';
+import { installErrorHandlers } from './ui/errorScreen';
 
-// Jede neue Version setzt alle Spielstände zurück, nur der Ruhm bleibt (wird erstattet).
-resetOnUpdate(__BUILD_ID__);
+logStart();
+installErrorHandlers(() => ({
+  title: 'Ein Fehler ist aufgetreten',
+  body: 'Das Spiel muss neu geladen werden. Dein Spielstand wurde nicht überschrieben. Das Protokoll hilft uns bei der Fehlersuche.',
+  reload: 'Neu laden',
+  copy: 'Protokoll kopieren',
+  copied: 'Kopiert',
+}));
+setNoticeText(
+  (n) =>
+    ({
+      backup: 'Ein Spielstand war beschädigt. Die letzte Sicherung wurde geladen.',
+      lost: 'Ein Spielstand war beschädigt und konnte nicht geladen werden. Er bleibt für die Fehlersuche erhalten.',
+      writeFailed: 'Speichern fehlgeschlagen. Ist der Speicher voll?',
+    })[n],
+);
 
 async function start() {
   try {
@@ -26,8 +42,8 @@ async function start() {
       document.fonts.load('400 18px "EB Garamond"'),
       document.fonts.load('600 18px "EB Garamond"'),
     ]);
-  } catch {
-    /* Fallback-Schriften genügen */
+  } catch (e) {
+    logWarn(`Schriften nicht geladen, Ersatzschriften: ${String(e)}`);
   }
 
   const game = new Phaser.Game({

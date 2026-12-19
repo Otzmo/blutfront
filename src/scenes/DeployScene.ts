@@ -70,19 +70,18 @@ import {
   dismissValue,
   duplicate,
   isPlayerCell,
-  loadRun,
   maxSquads,
   recruitArchetype,
   recruitPrice,
   duplicatePrice,
   squadValue,
-  saveRun,
   sameLoadout,
   setOrders,
   squadOrders,
   type RunState,
   type Squad,
 } from '../core/run';
+import { loadRun, saveRun } from '../platform/save';
 import { currentWave, type Wave } from '../core/waves';
 import { MOVE_CHOICES, MOVE_LABEL, ordersShort, ordersText, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../gfx/orderText';
 

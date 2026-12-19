@@ -1,3 +1,4 @@
+import { logError, openOrCopyLog } from '../platform/logging';
 import { randomSeed } from '../platform/random';
 import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
@@ -13,8 +14,10 @@ import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, soundButton } fr
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../core/units';
-import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../core/run';
-import { archetypeById, regionsOf, updateNotice } from '../core/campaign';
+import { newRun } from '../core/run';
+import { clearRun, loadProfile, peekRun, saveRun, setMode } from '../platform/save';
+import { archetypeById, regionsOf } from '../core/campaign';
+import { takeNotices } from '../platform/storage';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
 const PLAYABLE: Faction[] = ['menschen'];
@@ -350,18 +353,37 @@ export class MenuScene extends Phaser.Scene {
       ['Ruhmeshalle', () => fadeTo(this, 'Fame', { faction: f })],
     );
 
-    if (updateNotice) {
+    const notice = takeNotices().join(' ');
+    if (notice) {
       const ny = CY - (MOBILE && !STANDALONE ? 60 : 22);
       this.add
         .rectangle(W / 2, ny, 900, 32, 0x050404, 0.85)
         .setStrokeStyle(1, COLOR.goldHex, 0.6)
         .setDepth(DEPTH_UI + 1);
-      text(this, W / 2, ny, updateNotice, M ? 17 : 15, COLOR.gold, { fontStyle: 'italic' })
+      text(this, W / 2, ny, notice, M ? 17 : 15, COLOR.gold, { fontStyle: 'italic' })
         .setOrigin(0.5)
         .setDepth(DEPTH_UI + 2);
     }
     // Fußzeile
     text(this, W / 2, H - 16, `Feldzüge: ${profile.campaigns} · Version ${__APP_VERSION__}`, M ? 15 : 13, COLOR.dim).setOrigin(0.5);
+    const logBtn = button(
+      this,
+      W - 100,
+      H - 20,
+      170,
+      28,
+      'Fehlerprotokoll',
+      () => {
+        openOrCopyLog().then(
+          (r) => logBtn.setLabel(r === 'copied' ? 'Kopiert' : 'Geöffnet'),
+          (e) => {
+            logError('Fehlerprotokoll nicht kopierbar', e);
+            logBtn.setLabel('Nicht möglich');
+          },
+        );
+      },
+      { size: 13 },
+    );
     if (MOBILE && !STANDALONE) {
       this.add.rectangle(W / 2, CY - 22, 880, 30, 0x050404, 0.85).setDepth(DEPTH_UI + 1);
       text(

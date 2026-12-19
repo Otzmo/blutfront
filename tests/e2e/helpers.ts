@@ -47,9 +47,12 @@ export async function clickText(page: Page, label: string): Promise<void> {
 export async function freshStart(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e.fresh')) return;
+    sessionStorage.setItem('e2e.fresh', '1');
+    localStorage.clear();
+  });
   await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
   await waitForScene(page, 'Menu');
   return errors;
 }

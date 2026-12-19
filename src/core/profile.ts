@@ -1,0 +1,27 @@
+// Zugriff des Core auf das Spielerprofil (Ruhm, Freischaltungen). Der Core kennt keinen Speicher:
+// die Plattform setzt beim Start ihren Speicher über `useProfileStore` ein (src/platform/save.ts).
+import type { Profile } from './run';
+import { emptyProfile } from './save';
+
+export interface ProfileStore {
+  load(): Profile;
+  save(p: Profile): void;
+}
+
+/** Nur im Arbeitsspeicher: für Tests und Werkzeuge (scripts/). */
+export function memoryProfileStore(): ProfileStore {
+  let p = emptyProfile();
+  return { load: () => structuredClone(p), save: (q) => (p = structuredClone(q)) };
+}
+
+let store: ProfileStore = memoryProfileStore();
+
+export function useProfileStore(s: ProfileStore) {
+  store = s;
+}
+export function loadProfile(): Profile {
+  return store.load();
+}
+export function saveProfile(p: Profile) {
+  store.save(p);
+}

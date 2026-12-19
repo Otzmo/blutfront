@@ -1,0 +1,153 @@
+// Spielstände: Formate, Prüfung mit Zod und Migrationen. Gelesen und geschrieben wird in `src/platform/save.ts`.
+// Regel: Formatänderung = neue Version + Migrationsfunktion + Beispiel-Spielstand in tests/fixtures/savegames.
+import { z } from 'zod';
+import { BannerIdSchema, ConditionIdSchema } from '../content/effects';
+import { FactionSchema, LoadoutSchema } from '../content/ids';
+import { isArchetype } from './archetypes';
+import { isPlayerCell, type Profile, type RunState } from './run';
+import { MOVE_ORDERS, type Orders } from './types';
+import { isValidLoadout, migrateLoadout, removedRefund, type Loadout } from './units';
+
+const int = z.number().int();
+
+const OrdersSchema: z.ZodType<Orders> = z.object({
+  move: z.enum(MOVE_ORDERS as [Orders['move'], ...Orders['move'][]]),
+  wait: z.union([z.literal(5), z.literal(10), z.literal(15)]),
+  path: z.array(int).optional(),
+  pathHold: z.boolean().optional(),
+});
+
+const SquadSchema = z.object({
+  id: int,
+  unit: LoadoutSchema,
+  cx: int.nullable(),
+  cy: int.nullable(),
+  orders: OrdersSchema.optional(),
+  paid: int.optional(),
+  hp: z.array(int).optional(),
+  xp: int.optional(),
+  leader: z.boolean().optional(),
+  banner: BannerIdSchema.optional(),
+});
+
+const HeroSchema = z.object({ name: z.string(), arch: z.string(), bonuses: z.array(z.string()) });
+const RivalSchema = HeroSchema.extend({ banner: BannerIdSchema, weather: ConditionIdSchema, doctrine: z.string().optional() });
+const MapNodeSchema = z.object({
+  t: z.enum(['schlacht', 'schwer', 'dorf', 'lager', 'schmiede', 'boss']),
+  links: z.array(int),
+  str: int.optional(),
+  cond: ConditionIdSchema.optional(),
+  task: z.string().optional(),
+});
+const CampaignSchema = z.object({
+  leader: HeroSchema,
+  rival: RivalSchema,
+  rivalKnown: int.optional(),
+  map: z.array(z.array(z.array(MapNodeSchema))),
+  region: int,
+  stage: int,
+  node: int,
+  path: z.array(z.tuple([int, int, int])),
+  target: z.tuple([int, int]).optional(),
+  battleNo: int,
+  discount: z.boolean().optional(),
+  fame: int,
+  won: z.boolean().optional(),
+  banners: z.array(BannerIdSchema).optional(),
+  bannerChoice: z.array(BannerIdSchema).optional(),
+  cheap: z.object({ arch: z.string(), pct: int }).optional(),
+});
+
+export const RUN_VERSION = 2;
+export const RunStateSchema: z.ZodType<RunState> = z.object({
+  version: z.literal(RUN_VERSION),
+  faction: FactionSchema,
+  enemyFaction: FactionSchema,
+  seed: int,
+  wave: int,
+  gold: int,
+  squads: z.array(SquadSchema),
+  nextId: int,
+  battles: int,
+  scouted: z.array(LoadoutSchema).optional(),
+  campaign: CampaignSchema.optional(),
+});
+
+/** Spielstand prüfen und auf die aktuelle Version bringen. Wirft bei unlesbaren Daten (die Plattform lädt dann die Sicherung). */
+export function parseRun(raw: unknown): RunState {
+  // Stufe 1: grobe Form, damit die Umstellung alter Trupps darauf arbeiten kann.
+  const loose = z.looseObject({ version: z.literal(RUN_VERSION), squads: z.array(z.looseObject({ unit: z.looseObject({}) })) }).parse(raw);
+  const run = structuredClone(loose) as unknown as RunState & { gold: number; scouted?: Loadout[] };
+  for (const q of run.squads) {
+    run.gold += removedRefund(q.unit);
+    q.unit = migrateLoadout(q.unit);
+  }
+  if (run.scouted) run.scouted = run.scouted.map(migrateLoadout).filter((l) => isValidLoadout(l));
+  // Es gibt nur noch Archetypen: Trupps mit eigener Ausrüstung fallen aus alten Spielständen heraus.
+  run.squads = run.squads.filter((q) => isValidLoadout(q.unit) && isArchetype(q.unit));
+  // Felder außerhalb der eigenen Reihen (z. B. nach geänderter Kartenaufteilung) neu aufstellen lassen
+  const seen = new Set<string>();
+  for (const q of run.squads) {
+    const key = `${q.cx},${q.cy}`;
+    if (q.cx === null || q.cy === null || !isPlayerCell(q.cx, q.cy) || seen.has(key)) {
+      q.cx = null;
+      q.cy = null;
+    } else seen.add(key);
+  }
+  // Stufe 2: vollständige Prüfung (unbekannte Felder fallen weg).
+  return RunStateSchema.parse(run);
+}
+
+export const PROFILE_VERSION = 1;
+const perFaction = <T extends z.ZodType>(t: T) => z.object({ menschen: t, orks: t });
+export const ProfileSchema: z.ZodType<Profile> = z.object({
+  version: z.literal(PROFILE_VERSION),
+  best: perFaction(int),
+  campaigns: int,
+  fame: perFaction(int).optional(),
+  wins: perFaction(int).optional(),
+  banners: perFaction(z.array(BannerIdSchema)).optional(),
+  heroBonuses: perFaction(z.array(z.string())).optional(),
+  lastHero: z.partialRecord(FactionSchema, HeroSchema).optional(),
+});
+
+export function emptyProfile(): Profile {
+  return { version: PROFILE_VERSION, best: { menschen: 0, orks: 0 }, campaigns: 0 };
+}
+
+/** Version 0 (bis Dezember 2026): Profil ohne Feld `version`, Einträge je Fraktion konnten fehlen. */
+export function migrateProfile_v0_to_v1(raw: Record<string, unknown>): Record<string, unknown> {
+  const fill = (v: unknown, empty: unknown) =>
+    v && typeof v === 'object' ? { menschen: empty, orks: empty, ...(v as object) } : undefined;
+  const out: Record<string, unknown> = {
+    ...raw,
+    version: 1,
+    best: fill(raw.best, 0) ?? { menschen: 0, orks: 0 },
+    campaigns: raw.campaigns ?? 0,
+  };
+  for (const k of ['fame', 'wins'] as const) if (raw[k] !== undefined) out[k] = fill(raw[k], 0);
+  for (const k of ['banners', 'heroBonuses'] as const) if (raw[k] !== undefined) out[k] = fill(raw[k], []);
+  return out;
+}
+
+export function parseProfile(raw: unknown): Profile {
+  let p = z.looseObject({}).parse(raw) as Record<string, unknown>;
+  if (p.version === undefined) p = migrateProfile_v0_to_v1(p);
+  return ProfileSchema.parse(p);
+}
+
+export const SETTINGS_VERSION = 1;
+export const SettingsSchema = z.object({
+  version: z.literal(SETTINGS_VERSION),
+  muted: z.boolean(),
+  /** Zuletzt gespielter Modus. */
+  mode: z.enum(['wellen', 'kampagne']),
+  /** Zuletzt gezeigter Kapitelbeginn: `<seed>:<region>`. */
+  chapterSeen: z.string().optional(),
+});
+export type Settings = z.infer<typeof SettingsSchema>;
+export const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, muted: false, mode: 'wellen' };
+
+export function parseSettings(raw: unknown): Settings {
+  return SettingsSchema.parse(raw);
+}

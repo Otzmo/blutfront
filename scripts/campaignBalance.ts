@@ -2,16 +2,6 @@
 // Bot: heilt vor jeder Schlacht, kauft mehrere zufällige Heere gegen die sichtbare Gegnerarmee und nimmt das beste,
 // wählt den Weg zufällig (Feldlager bevorzugt, wenn verwundet), steigert in der Schmiede einen Trupp.
 // Aufruf: npx vite-node scripts/campaignBalance.ts -- <Läufe> <Versuche> [BAL-Werte als key=wert,...] [Preise id=preis,...]
-const mem: Record<string, string> = {};
-(globalThis as unknown as { localStorage: unknown }).localStorage = {
-  getItem: (k: string) => mem[k] ?? null,
-  setItem: (k: string, v: string) => {
-    mem[k] = v;
-  },
-  removeItem: (k: string) => {
-    delete mem[k];
-  },
-};
 
 import { simulate } from '../src/core/simulate';
 import {

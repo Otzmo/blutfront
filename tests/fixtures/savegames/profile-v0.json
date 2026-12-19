@@ -1,0 +1,26 @@
+{
+  "best": {
+    "menschen": 7
+  },
+  "campaigns": 3,
+  "fame": {
+    "menschen": 12
+  },
+  "wins": {
+    "menschen": 1,
+    "orks": 0
+  },
+  "banners": {
+    "menschen": ["eiserne_linie"]
+  },
+  "heroBonuses": {
+    "menschen": ["tempo"]
+  },
+  "lastHero": {
+    "menschen": {
+      "name": "Ritter Konrad",
+      "arch": "schildwall",
+      "bonuses": ["leben", "schaden"]
+    }
+  }
+}

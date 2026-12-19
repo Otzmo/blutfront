@@ -1,21 +1,9 @@
 import type { BannerId, ConditionId } from '../content/effects';
 // Spielstand eines Feldzugs: Gold, Trupps (Archetypen), aktuelle Welle.
 import { hashInts } from './rng';
-import { archetypeCost, archetypeOf, isArchetype, type ArchetypeDef } from './archetypes';
+import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
-import {
-  BASES,
-  defaultLoadout,
-  isValidLoadout,
-  loadoutCost,
-  migrateLoadout,
-  otherFaction,
-  removedRefund,
-  unitDef,
-  type BaseType,
-  type Faction,
-  type Loadout,
-} from './units';
+import { BASES, defaultLoadout, loadoutCost, otherFaction, unitDef, type BaseType, type Faction, type Loadout } from './units';
 
 export const START_GOLD = 500;
 export const GOLD_PER_WIN = 250;
@@ -298,34 +286,11 @@ export function baseCost(base: BaseType): number {
 
 export { BASES };
 
-// ---------- Speichern ----------
+// ---------- Spielstand-Typen (Lesen und Schreiben: src/platform/save.ts, Format: save.ts) ----------
 export type GameMode = 'wellen' | 'kampagne';
-const MODE_KEY = 'blutfront.mode';
-const RUN_KEYS: Record<GameMode, string> = { wellen: 'blutfront.run.v2', kampagne: 'blutfront.campaign.v1' };
-let mode: GameMode = (() => {
-  try {
-    return localStorage.getItem(MODE_KEY) === 'kampagne' ? 'kampagne' : 'wellen';
-  } catch {
-    return 'wellen';
-  }
-})();
-
-/** Aktiver Modus: bestimmt, welcher Spielstand geladen und gespeichert wird. */
-export function setMode(m: GameMode) {
-  mode = m;
-  try {
-    localStorage.setItem(MODE_KEY, m);
-  } catch {
-    /* egal */
-  }
-}
-export function getMode(): GameMode {
-  return mode;
-}
-const runKey = () => RUN_KEYS[mode];
-const PROFILE_KEY = 'blutfront.profile.v2';
 
 export interface Profile {
+  version: 1;
   /** Höchste erreichte Welle je Fraktion. */
   best: Record<Faction, number>;
   campaigns: number;
@@ -339,84 +304,4 @@ export interface Profile {
   heroBonuses?: Record<Faction, string[]>;
   /** Zuletzt gewählter Held je Fraktion. */
   lastHero?: Partial<Record<Faction, HeroDef>>;
-}
-
-export function saveRun(run: RunState) {
-  try {
-    localStorage.setItem(runKey(), JSON.stringify(run));
-  } catch {
-    /* Speicher voll oder gesperrt */
-  }
-}
-
-export function loadRun(): RunState | null {
-  try {
-    const raw = localStorage.getItem(runKey());
-    if (!raw) return null;
-    const run = JSON.parse(raw) as RunState;
-    if (run.version !== 2) return null;
-    if (run.campaign && typeof run.campaign.leader !== 'object') return null; // alte Kampagne mit festen Befehlshabern
-    for (const q of run.squads) {
-      run.gold += removedRefund(q.unit);
-      q.unit = migrateLoadout(q.unit);
-    }
-    if (run.scouted) run.scouted = run.scouted.map(migrateLoadout).filter((l) => isValidLoadout(l));
-    // Es gibt nur noch Archetypen: Trupps mit eigener Ausrüstung fallen aus alten Spielständen heraus.
-    run.squads = run.squads.filter((q) => isValidLoadout(q.unit) && isArchetype(q.unit));
-    delete (run as RunState & { archetypes?: boolean }).archetypes;
-    // Felder außerhalb der eigenen Reihen (z. B. nach geänderter Kartenaufteilung) neu aufstellen lassen
-    const seen = new Set<string>();
-    for (const q of run.squads) {
-      const key = `${q.cx},${q.cy}`;
-      if (q.cx === null || q.cy === null || !isPlayerCell(q.cx, q.cy) || seen.has(key)) {
-        q.cx = null;
-        q.cy = null;
-      } else seen.add(key);
-    }
-    return run;
-  } catch {
-    return null;
-  }
-}
-
-/** Spielstand eines bestimmten Modus lesen, ohne den aktiven Modus zu wechseln. */
-export function peekRun(m: GameMode): RunState | null {
-  const prev = mode;
-  mode = m;
-  try {
-    return loadRun();
-  } finally {
-    mode = prev;
-  }
-}
-
-export function clearRun() {
-  try {
-    localStorage.removeItem(runKey());
-    if (mode === 'wellen') localStorage.removeItem('blutfront.run.v1');
-  } catch {
-    /* egal */
-  }
-}
-
-export function loadProfile(): Profile {
-  const empty: Profile = { best: { menschen: 0, orks: 0 }, campaigns: 0 };
-  try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw) as Partial<Profile>;
-      return { ...p, best: { ...empty.best, ...(p.best ?? {}) }, campaigns: p.campaigns ?? 0 };
-    }
-  } catch {
-    /* egal */
-  }
-  return empty;
-}
-
-export function saveProfile(p: Profile) {
-  try {
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
-  } catch {
-    /* egal */
-  }
 }

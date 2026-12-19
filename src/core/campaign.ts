@@ -7,9 +7,7 @@ import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacemen
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
 import { archetypeCost, archetypeOf, ARCHETYPES, type ArchetypeDef } from './archetypes';
 import {
-  loadProfile,
   placements,
-  saveProfile,
   squadValue,
   strengthPermille,
   type CampaignState,
@@ -21,6 +19,7 @@ import {
   type Squad,
 } from './run';
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
+import { loadProfile, saveProfile } from './profile';
 import {
   BAL,
   BANNER_VALUE,
@@ -836,42 +835,3 @@ export function unlockBanner(f: Faction, id: BannerId): boolean {
 }
 
 export { CONDITION_IDS };
-
-// ---------- Neue Version ----------
-const BUILD_KEY = 'blutfront.build';
-/** Hinweis für das Hauptmenü, wenn beim Start zurückgesetzt wurde (sonst null). */
-export let updateNotice: string | null = null;
-
-/**
- * Bei jeder neuen Version (Wunsch des Nutzers): alle Spielstände löschen, nur der Ruhm bleibt.
- * Freigeschaltete Banner und Heldenboni werden zurückgenommen und ihr Ruhm erstattet, damit man ihn neu vergeben kann.
- * Einstellungen (Ton) bleiben.
- */
-export function resetOnUpdate(build: string) {
-  try {
-    const prev = localStorage.getItem(BUILD_KEY);
-    if (prev === build) return;
-    const p = loadProfile();
-    const fame: Record<Faction, number> = { menschen: 0, orks: 0 };
-    for (const f of ['menschen', 'orks'] as Faction[]) {
-      fame[f] =
-        (p.fame?.[f] ?? 0) +
-        (p.banners?.[f] ?? []).reduce((s, id) => s + (BANNERS[id]?.fame ?? 0), 0) +
-        (p.heroBonuses?.[f] ?? []).reduce((s, id) => s + (BONUS_BY_ID.get(id)?.fame ?? 0), 0);
-    }
-    const keep = new Set([BUILD_KEY, 'blutfront.muted']);
-    const drop: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith('blutfront.') && !keep.has(k)) drop.push(k);
-    }
-    for (const k of drop) localStorage.removeItem(k);
-    saveProfile({ best: { menschen: 0, orks: 0 }, campaigns: 0, fame });
-    localStorage.setItem(BUILD_KEY, build);
-    // Beim allerersten Start gibt es nichts zu melden.
-    if (drop.length)
-      updateNotice = 'Neue Version: Spielstände zurückgesetzt. Dein Ruhm bleibt und kann in der Ruhmeshalle neu vergeben werden.';
-  } catch {
-    /* Speicher gesperrt: egal */
-  }
-}

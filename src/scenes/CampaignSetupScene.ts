@@ -20,7 +20,8 @@ import {
   newCampaign,
   unlockedBonuses,
 } from '../core/campaign';
-import { clearRun, loadProfile, saveProfile, saveRun, setMode, type HeroDef } from '../core/run';
+import { type HeroDef } from '../core/run';
+import { clearRun, loadProfile, saveProfile, saveRun, setMode } from '../platform/save';
 import { FACTION_NAMES, otherFaction, type Faction } from '../core/units';
 
 const INK = '#2a1a0e';

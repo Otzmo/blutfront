@@ -7,7 +7,7 @@ import { ensureScroll } from '../gfx/sceneArt';
 import { button, COLOR, FONT_TITLE, fadeTo, text, title, soundButton } from '../gfx/ui';
 import { FACTION_NAMES, type Faction, type Loadout } from '../core/units';
 import { unitImage } from '../gfx/units';
-import { loadProfile } from '../core/run';
+import { loadProfile } from '../platform/save';
 import { archetypeById, REGIONS_BY } from '../core/campaign';
 
 const INK = '#2a1a0e';

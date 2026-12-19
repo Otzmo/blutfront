@@ -1,9 +1,9 @@
+import { getSettings, updateSettings } from '../platform/save';
+import { logError } from '../platform/logging';
 // Synthetisierte Soundeffekte und Musik (Web Audio), keine Audiodateien nötig.
 
 export type SoundName =
   'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'horn' | 'victory' | 'defeat' | 'click' | 'pick' | 'step';
-
-const MUTE_KEY = 'blutfront.muted';
 
 class Sfx {
   private ctx: AudioContext | null = null;
@@ -19,11 +19,7 @@ class Sfx {
   private listeners = new Set<(muted: boolean) => void>();
 
   constructor() {
-    try {
-      this.muted = localStorage.getItem(MUTE_KEY) === '1';
-    } catch {
-      /* egal */
-    }
+    this.muted = getSettings().muted;
   }
 
   /** Muss aus einer Nutzeraktion heraus aufgerufen werden (Browser-Regel). */
@@ -33,7 +29,8 @@ class Sfx {
       if (!AC) return;
       try {
         this.ctx = new AC();
-      } catch {
+      } catch (e) {
+        logError('Ton nicht verfügbar', e);
         return;
       }
       this.master = this.ctx.createGain();
@@ -69,11 +66,7 @@ class Sfx {
   setMuted(m: boolean) {
     this.muted = m;
     for (const fn of this.listeners) fn(m);
-    try {
-      localStorage.setItem(MUTE_KEY, m ? '1' : '0');
-    } catch {
-      /* egal */
-    }
+    if (getSettings().muted !== m) updateSettings({ muted: m });
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
   }
 
@@ -273,10 +266,11 @@ class Sfx {
     setTimeout(() => {
       for (const n of nodes) {
         if (n instanceof AudioScheduledSourceNode) {
+          // stop() wirft nur, wenn der Ton schon gestoppt ist: das ist hier erwünscht.
           try {
             n.stop();
-          } catch {
-            /* schon gestoppt */
+          } catch (e) {
+            if (!(e instanceof DOMException)) throw e;
           }
         }
         n.disconnect();
@@ -374,10 +368,11 @@ class Sfx {
     setTimeout(() => {
       for (const n of nodes) {
         if (n instanceof OscillatorNode) {
+          // stop() wirft nur, wenn der Ton schon gestoppt ist: das ist hier erwünscht.
           try {
             n.stop();
-          } catch {
-            /* schon gestoppt */
+          } catch (e) {
+            if (!(e instanceof DOMException)) throw e;
           }
         }
         n.disconnect();

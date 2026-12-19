@@ -1,3 +1,4 @@
+import { logWarn } from '../platform/logging';
 import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
 import { groundStyleFor } from '../gfx/groundArt';
@@ -32,7 +33,8 @@ import { FACTION_NAMES, loadoutLongName, unitDef, WEAPONS, type Faction, type Lo
 import { DEFAULT_ORDERS } from '../core/types';
 import { ordersShort } from '../gfx/orderText';
 import { sfx, type SoundName } from '../audio/sfx';
-import { battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, saveProfile, saveRun, type RunState } from '../core/run';
+import { battleSeed, GOLD_PER_WIN, type RunState } from '../core/run';
+import { clearRun, loadProfile, loadRun, saveProfile, saveRun } from '../platform/save';
 import { currentWave } from '../core/waves';
 import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, type CampaignOutcome } from '../core/campaign';
 import { archetypeOf } from '../core/archetypes';
@@ -259,13 +261,15 @@ export class BattleScene extends Phaser.Scene {
         worker.terminate();
         onResult(e.data);
       };
-      worker.onerror = () => {
+      worker.onerror = (e) => {
+        logWarn(`Rechen-Worker fehlgeschlagen, rechne im Hauptthread: ${e.message}`);
         worker.terminate();
         onResult(simulate(setup));
       };
       worker.postMessage(setup);
       this.events.once('shutdown', () => worker.terminate());
-    } catch {
+    } catch (e) {
+      logWarn(`Rechen-Worker nicht verfügbar, rechne im Hauptthread: ${String(e)}`);
       onResult(simulate(setup));
     }
   }

@@ -7,7 +7,7 @@ import { H, W } from '../gfx/iso';
 import { MOBILE } from '../gfx/mobile';
 import { button, COLOR, fadeTo, panel, soundButton, text, title } from '../gfx/ui';
 import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
-import { loadProfile } from '../core/run';
+import { loadProfile } from '../platform/save';
 import { BANNER_IDS, BANNERS } from '../content/effects';
 import { FACTION_NAMES, type Faction } from '../core/units';
 

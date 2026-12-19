@@ -9,9 +9,16 @@ const files = (dir: string) =>
 const imports = (src: string) => [...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]);
 
 describe('Schichten (docs/architecture.md §2)', () => {
-  it('Core nutzt nur sich selbst und Content', () => {
+  // Zod ist eine reine Rechenbibliothek; der Core prüft damit Spielstände (Entscheidung 004).
+  it('Core nutzt nur sich selbst, Content und Zod', () => {
     for (const f of files('src/core'))
-      for (const i of imports(f.src)) expect(i.startsWith('./') || i.startsWith('../content/'), `${f.name}: ${i}`).toBe(true);
+      for (const i of imports(f.src))
+        expect(i === 'zod' || i.startsWith('./') || i.startsWith('../content/'), `${f.name}: ${i}`).toBe(true);
+  });
+  it('Core kennt weder Phaser noch Browser-APIs noch Math.random', () => {
+    const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    for (const f of files('src/core'))
+      expect(code(f.src), f.name).not.toMatch(/\b(localStorage|window|document|navigator|Math\.random)\b|from 'phaser'/);
   });
   it('Content nutzt nur Zod und sich selbst', () => {
     for (const f of files('src/content'))

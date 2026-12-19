@@ -43,7 +43,8 @@ import {
 } from '../core/campaign';
 import { FORMATIONS } from '../core/waves';
 import { BANNERS, CONDITIONS } from '../content/effects';
-import { clearRun, loadRun, saveRun, type RunState } from '../core/run';
+import { type RunState } from '../core/run';
+import { clearRun, getSettings, loadRun, saveRun, updateSettings } from '../platform/save';
 
 /** Landschaftsstil: 0 Grenzmark (Wald), 1 Schwarzmoor (Sumpf), 2 Aschberge (Berge). */
 const styleOf = (R: RegionDef) => (R.name === 'Die Grenzmark' ? 0 : R.name === 'Das Schwarzmoor' ? 1 : 2);
@@ -56,7 +57,6 @@ const MX = 30;
 const MW = W - 60;
 const MH = MAP_BOTTOM - MAP_TOP;
 const ROMAN = ['I', 'II', 'III'];
-const CHAPTER_KEY = 'blutfront.chapterSeen';
 /** Heerfigur steht neben dem Ort, nicht darauf. */
 const TOK = { x: -30, y: 18 };
 
@@ -745,22 +745,14 @@ export class MapScene extends Phaser.Scene {
   private needsIntro(): boolean {
     const c = this.run.campaign!;
     if (c.stage >= 0 || this.view !== c.region) return false;
-    try {
-      return localStorage.getItem(CHAPTER_KEY) !== `${this.run.seed}:${c.region}`;
-    } catch {
-      return false;
-    }
+    return getSettings().chapterSeen !== `${this.run.seed}:${c.region}`;
   }
 
   private intro() {
     const c = this.run.campaign!;
     const r = c.region;
     const RR = this.regions[r];
-    try {
-      localStorage.setItem(CHAPTER_KEY, `${this.run.seed}:${r}`);
-    } catch {
-      /* egal */
-    }
+    updateSettings({ chapterSeen: `${this.run.seed}:${r}` });
     this.busy = true;
     this.roadLimit = this.pos(r, -1, 0, 1).x + 10;
     this.drawRoads();

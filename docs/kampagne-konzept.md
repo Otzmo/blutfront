@@ -1,7 +1,7 @@
 # Kampagne – Konzept (umgesetzt)
 
 Roguelike-Kampagne neben dem bisherigen Modus, der künftig **Wellen-Modus** heißt.
-Umgesetzt (Etappen 1–4). Die Zahlen unten sind nach dem Balancing mit dem Kampagnen-Bot eingestellt; alle Stellschrauben stehen in `BAL` in `src/game/campaign.ts`.
+Umgesetzt (Etappen 1–4). Die Zahlen unten sind nach dem Balancing mit dem Kampagnen-Bot eingestellt; alle Stellschrauben stehen in `BAL` in `src/content/campaign.ts`.
 
 ## Grundregeln
 - Zuerst die **Menschen-Kampagne**; die Ork-Kampagne folgt (Menschen-Anführer werden dort Rivalen).
