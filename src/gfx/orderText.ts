@@ -1,5 +1,5 @@
 // Namen und Erklärungen der Befehle (Feldlager, Schlacht, Hilfe).
-import type { MoveOrder, Orders } from '../sim/types';
+import type { MoveOrder, Orders } from '../core/types';
 
 export const MOVE_LABEL: Record<MoveOrder, [string, string]> = {
   vorruecken: ['Vorrücken', 'Vorrücken: läuft direkt auf den nächsten Feind zu und greift an, sobald er in Reichweite ist.'],

@@ -1,7 +1,7 @@
 // Alle Grafiken werden zur Laufzeit per Canvas gezeichnet: keine externen Bilddateien.
 import Phaser from 'phaser';
 import { W, H, PX, PY } from './iso';
-import { CELL } from '../sim/types';
+import { CELL } from '../core/types';
 
 type Ctx = CanvasRenderingContext2D;
 const OUT = '#09080a';

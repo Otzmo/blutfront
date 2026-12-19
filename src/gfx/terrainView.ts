@@ -1,8 +1,8 @@
 // Zeichnet das Gelände einer Welle: Bodentextur je Zelle und Requisiten, nach y sortiert.
 import { MOBILE, MOBILE_PANEL_SCALE } from './mobile';
 import Phaser from 'phaser';
-import { CELL, GRID } from '../sim/types';
-import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
+import { CELL, GRID } from '../core/types';
+import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../core/terrain';
 import { cellCorners, toScreen } from './iso';
 import { DEPTH_GROUND } from './field';
 import { treeKeys, type GroundStyle } from './groundArt';

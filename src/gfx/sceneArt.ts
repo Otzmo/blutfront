@@ -1,7 +1,7 @@
 // Gemalte Flächen für die Nebenbildschirme: Pergament und Schriftrolle, die Ruhmeshalle
 // (Steinwand, Säulen, Bögen) und die Banner, die dort hängen (freigeschaltet oder verhüllt).
 import Phaser from 'phaser';
-import type { BannerId } from '../sim/effects';
+import type { BannerId } from '../content/effects';
 import { H, W } from './iso';
 
 type Ctx = CanvasRenderingContext2D;

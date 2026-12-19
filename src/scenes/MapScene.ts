@@ -10,9 +10,9 @@ import { drawRegionIcon, ensureNodeTextures, paintLand } from '../gfx/mapArt';
 import { MOBILE } from '../gfx/mobile';
 import { button, COLOR, fadeTo, icon, markObjects, panel, soundButton, text, title } from '../gfx/ui';
 import { ensureUnitTexture } from '../gfx/unitArt';
-import { hashInts } from '../sim/rng';
-import { TERRAIN } from '../sim/terrain';
-import { archetypeOf } from '../game/archetypes';
+import { hashInts } from '../core/rng';
+import { TERRAIN } from '../core/terrain';
+import { archetypeOf } from '../core/archetypes';
 import {
   BOSS_STAGE,
   campaignWave,
@@ -40,10 +40,10 @@ import {
   MAX_CARRIED,
   taskOf,
   type RegionDef,
-} from '../game/campaign';
-import { FORMATIONS } from '../game/waves';
-import { BANNERS, CONDITIONS } from '../sim/effects';
-import { clearRun, loadRun, saveRun, type RunState } from '../game/run';
+} from '../core/campaign';
+import { FORMATIONS } from '../core/waves';
+import { BANNERS, CONDITIONS } from '../content/effects';
+import { clearRun, loadRun, saveRun, type RunState } from '../core/run';
 
 /** Landschaftsstil: 0 Grenzmark (Wald), 1 Schwarzmoor (Sumpf), 2 Aschberge (Berge). */
 const styleOf = (R: RegionDef) => (R.name === 'Die Grenzmark' ? 0 : R.name === 'Das Schwarzmoor' ? 1 : 2);

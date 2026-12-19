@@ -1,14 +1,14 @@
 // Preis-Balancing der Archetypen: Zufallsheere gleichen Goldes kämpfen gegeneinander (jede Paarung auf beiden Seiten).
 // Für jeden Archetyp: Siegquote der Heere, gewichtet mit seinem Goldanteil. Über 50 % = zu billig, unter 50 % = zu teuer.
 // Aufruf: npx vite-node scripts/archBalance.ts -- <Schlachten je Runde> <Runden> [Preise als id=preis,...]
-import { simulate } from '../src/sim/simulate';
-import { generateWave } from '../src/game/waves';
-import { autoPlace } from '../src/game/autoplace';
-import { newRun, placements } from '../src/game/run';
-import { Rng, hashInts } from '../src/sim/rng';
-import { ARCH_STATS } from '../src/sim/archStats';
-import { ARCHETYPES } from '../src/game/archetypes';
-import type { Loadout } from '../src/sim/units';
+import { simulate } from '../src/core/simulate';
+import { generateWave } from '../src/core/waves';
+import { autoPlace } from '../src/core/autoplace';
+import { newRun, placements } from '../src/core/run';
+import { Rng, hashInts } from '../src/core/rng';
+import { ARCH_STATS } from '../src/content/archetypes';
+import { ARCHETYPES } from '../src/core/archetypes';
+import type { Loadout } from '../src/core/units';
 
 const args = process.argv.slice(2).filter((a) => a !== '--');
 const N = Number(args[0] ?? 200);
@@ -41,7 +41,7 @@ function army(rng: Rng, budget: number): string[] {
 
 function fight(seed: number, a: string[], b: string[]): number {
   // a als Spieler (autoPlace), b als Gegner (Gegner-Aufstellung). 1 = a gewinnt.
-  const run = newRun('menschen');
+  const run = newRun('menschen', seed);
   run.squads = a.map((id, i) => {
     const d = ARCHETYPES.find((x) => x.id === id)!;
     return { id: i + 1, unit: { ...d.unit }, cx: null, cy: null, ...(d.orders ? { orders: { ...d.orders } } : {}) };

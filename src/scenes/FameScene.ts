@@ -6,10 +6,10 @@ import { ensureHallBackdrop, ensureHallBanner } from '../gfx/sceneArt';
 import { H, W } from '../gfx/iso';
 import { MOBILE } from '../gfx/mobile';
 import { button, COLOR, fadeTo, panel, soundButton, text, title } from '../gfx/ui';
-import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../game/campaign';
-import { loadProfile } from '../game/run';
-import { BANNER_IDS, BANNERS } from '../sim/effects';
-import { FACTION_NAMES, type Faction } from '../sim/units';
+import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
+import { loadProfile } from '../core/run';
+import { BANNER_IDS, BANNERS } from '../content/effects';
+import { FACTION_NAMES, type Faction } from '../core/units';
 
 export class FameScene extends Phaser.Scene {
   private faction: Faction = 'menschen';

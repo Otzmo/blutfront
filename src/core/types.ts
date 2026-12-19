@@ -1,4 +1,4 @@
-import type { BannerId, ConditionId } from './effects';
+import type { BannerId, ConditionId } from '../content/effects';
 import type { TerrainId } from './terrain';
 import type { Loadout } from './units';
 

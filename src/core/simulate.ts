@@ -4,7 +4,7 @@
 
 import { formation } from './formation';
 import { Rng } from './rng';
-import { BANNER_IDS, BANNER_RADIUS, type BannerId } from './effects';
+import { BANNER_IDS, BANNER_RADIUS, type BannerId } from '../content/effects';
 import { isBlocked, PALISADE_HP, speedPctOn, TERRAIN, T_PALISADE, T_PLAIN, type TerrainId } from './terrain';
 import {
   CELL,

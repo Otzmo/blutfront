@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simulate } from '../../src/sim/simulate';
+import { simulate } from '../../src/core/simulate';
 import {
   applyCampaignResult,
   campaignPlacements,
@@ -8,11 +8,11 @@ import {
   generateRegion,
   newCampaign,
   reachable,
-} from '../../src/game/campaign';
-import { autoPlace } from '../../src/game/autoplace';
-import { EV_STRIDE, EV_WALL, GRID, type BattleSetup, type SquadPlacement } from '../../src/sim/types';
-import { addPalisade, addRiver, emptyTerrain, isBlocked } from '../../src/sim/terrain';
-import { ARCHETYPES } from '../../src/game/archetypes';
+} from '../../src/core/campaign';
+import { autoPlace } from '../../src/core/autoplace';
+import { EV_STRIDE, EV_WALL, GRID, type BattleSetup, type SquadPlacement } from '../../src/core/types';
+import { addPalisade, addRiver, emptyTerrain, isBlocked } from '../../src/core/terrain';
+import { ARCHETYPES } from '../../src/core/archetypes';
 
 const A = (id: string) => ARCHETYPES.find((a) => a.id === id)!.unit;
 const hold = { move: 'halten', wait: 10 } as const;
@@ -72,7 +72,7 @@ describe('Kampagne', () => {
   });
 
   it('Ein Lauf: Schlacht schlagen, Verluste bleiben, Gold und Ruhm kommen', () => {
-    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] });
+    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] }, 7);
     expect(run.squads.length).toBe(1);
     expect(run.squads[0].leader).toBe(true);
     const [s, i] = reachable(run.campaign!)[0];

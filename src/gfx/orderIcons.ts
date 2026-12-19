@@ -1,6 +1,6 @@
 // Kleine Abzeichen über einem Trupp: Bewegungsbefehl als Bildzeichen.
 import Phaser from 'phaser';
-import { DEFAULT_ORDERS, type Orders } from '../sim/types';
+import { DEFAULT_ORDERS, type Orders } from '../core/types';
 
 const GOLD = 0xe0c27a;
 const DARK = 0x1a1412;

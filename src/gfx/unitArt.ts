@@ -2,7 +2,7 @@
 // Texturen werden erst bei Bedarf gezeichnet (ensureUnitTexture): in dreifacher Größe gemalt (SS)
 // und sauber auf Texturgröße heruntergerechnet, mit Lichtkante und Bodenschatten, in drei Varianten (Hautton, Haare, Bart, Kriegsbemalung).
 import Phaser from 'phaser';
-import type { ArmorId, Faction, Loadout, WeaponId } from '../sim/units';
+import type { ArmorId, Faction, Loadout, WeaponId } from '../core/units';
 
 type Ctx = CanvasRenderingContext2D;
 const OUT = '#0b090a';

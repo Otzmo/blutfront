@@ -1,5 +1,5 @@
-import { simulate } from './simulate';
-import type { BattleSetup } from './types';
+import { simulate } from '../core/simulate';
+import type { BattleSetup } from '../core/types';
 
 self.onmessage = (e: MessageEvent<BattleSetup>) => {
   const result = simulate(e.data);

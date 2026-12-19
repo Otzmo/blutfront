@@ -1,10 +1,10 @@
 // Kampagne: Weltkarte mit drei Regionen, Anführer und Rivale, bleibende Verluste, Veteranen.
 // Konzept: docs/kampagne-konzept.md
-import { hashInts, randomSeed, Rng } from '../sim/rng';
-import { BANNER_IDS, BANNERS, CONDITION_IDS, CONDITIONS, type BannerId, type ConditionId } from '../sim/effects';
-import { addPalisade, addRiver, T_FOREST, T_HILL, T_RUINS, T_SWAMP, type TerrainId } from '../sim/terrain';
-import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from '../sim/types';
-import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from '../sim/units';
+import { hashInts, Rng } from './rng';
+import { BANNER_IDS, BANNERS, CONDITION_IDS, CONDITIONS, type BannerId, type ConditionId } from '../content/effects';
+import { addPalisade, addRiver, T_FOREST, T_HILL, T_RUINS, T_SWAMP, type TerrainId } from './terrain';
+import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from './types';
+import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
 import { archetypeCost, archetypeOf, ARCHETYPES, type ArchetypeDef } from './archetypes';
 import {
   loadProfile,
@@ -21,173 +21,53 @@ import {
   type Squad,
 } from './run';
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
+import {
+  BAL,
+  BANNER_VALUE,
+  MAX_SAME_ARCH,
+  RANK_NAMES,
+  RANK_PCT,
+  REINF_PCT,
+  REINF_TICK,
+  COND_PCT,
+  DOCTRINES,
+  FAME,
+  HERO_BONUS_SLOTS,
+  HERO_BONUSES,
+  HERO_NAMES,
+  MAX_CARRIED,
+  RANK_XP,
+  STAGES,
+  TASKS,
+  type Bonus,
+  type Doctrine,
+  type Role,
+  type Task,
+} from '../content/campaign';
+export * from '../content/campaign';
 
 // ---------- Zahlen ----------
-/** Alle Stellschrauben der Kampagne an einer Stelle (Balancing). */
-export const BAL = {
-  startGold: 700,
-  goldBattle: 250,
-  goldHard: 400,
-  goldHardBanner: 250,
-  goldBoss: 450,
-  healPct: 40,
-  enemyBase: 350,
-  enemyPer: 80,
-  hardStr: 130,
-  bossStr: [130, 140, 145],
-  /** Zusätzliches Leben des Anführer-Trupps in Prozent (seine Garde). */
-  leaderHp: 40,
-  /** Höchstzahl gegnerischer Trupps (normal, Boss Region 1/2, Boss Region 3). */
-  enemyMax: 12,
-  bossMax: [10, 10, 12],
-};
 export const CAMPAIGN_START_GOLD = BAL.startGold;
 export const GOLD_BATTLE = BAL.goldBattle;
 export const GOLD_HARD = BAL.goldHard; // ohne freie Banner
 export const GOLD_HARD_BANNER = BAL.goldHardBanner;
-/** Wert eines Banners; Verkauf bringt die Hälfte. */
-export const BANNER_VALUE = 200;
-export const MAX_CARRIED = 3;
+export const BOSS_STAGE = STAGES;
 export const GOLD_BOSS = BAL.goldBoss;
 export const HEAL_PCT = BAL.healPct;
-export const STAGES = 6;
-export const BOSS_STAGE = STAGES;
-const FAME = { schlacht: 1, schwer: 2, boss: 5, sieg: 10 };
-/** Veteranenränge: Bonus auf Leben und Schaden. */
-export const RANK_PCT = [0, 10, 20];
-export const RANK_NAMES = ['Rekrut', 'Veteran', 'Elite'];
-const RANK_XP = [0, 2, 5];
-
 // ---------- Anführer und Rivalen ----------
-/** Ein Heldenbonus: gilt für alle eigenen Trupps. Freigeschaltet mit Ruhm (0 = von Anfang an frei). */
-export interface Bonus {
-  id: string;
-  text: string;
-  fame: number;
-  armorAdd?: number;
-  dmgPct?: number;
-  hpPct?: number;
-  speedPct?: number;
-  cdPct?: number;
-  /** Preisnachlass in Prozent. */
-  pricePct?: number;
-}
-
-/** Vorrat der Heldenboni (eigener Held und Rivale ziehen daraus). */
-export const HERO_BONUSES: Bonus[] = [
-  { id: 'ruestung', text: 'Alle Trupps +1 Rüstung', fame: 0, armorAdd: 1 },
-  { id: 'leben', text: 'Alle Trupps +15 % Leben', fame: 0, hpPct: 15 },
-  { id: 'schaden', text: 'Alle Trupps +15 % Schaden', fame: 0, dmgPct: 15 },
-  { id: 'tempo', text: 'Alle Trupps +15 % Tempo', fame: 6, speedPct: 15 },
-  { id: 'eifer', text: 'Alle Trupps greifen 15 % schneller an', fame: 8, cdPct: 15 },
-  { id: 'sold', text: 'Alle Trupps kosten 15 % weniger', fame: 8, pricePct: 15 },
-  { id: 'zaeh', text: 'Alle Trupps +25 % Leben', fame: 10, hpPct: 25 },
-  { id: 'wut', text: 'Alle Trupps +20 % Schaden', fame: 10, dmgPct: 20 },
-  { id: 'panzer', text: 'Alle Trupps +2 Rüstung', fame: 12, armorAdd: 2 },
-];
 export const BONUS_BY_ID = new Map(HERO_BONUSES.map((b) => [b.id, b]));
-/** Höchstzahl der Boni eines Helden. */
-export const HERO_BONUS_SLOTS = 2;
 /** Trupparten, die ein Held führen kann: alle Archetypen. */
 export const HERO_ARCHS = ARCHETYPES.map((a) => a.id);
 
-const HERO_NAMES: Record<Faction, string[]> = {
-  menschen: [
-    'Bruder Anselm',
-    'Markgraf Ulrich',
-    'Hauptfrau Mechthild',
-    'Ritter Konrad',
-    'Gräfin Adelheid',
-    'Hauptmann Gerold',
-    'Vogt Eberhard',
-    'Schwester Irmgard',
-    'Bannerherr Wolfram',
-    'Freiherr Dietmar',
-    'Hauptfrau Kunigunde',
-    'Ritter Rupprecht',
-  ],
-  orks: [
-    'Murgash Schädelsammler',
-    'Vrakka Wolfsmutter',
-    'Dhurok Steinrufer',
-    'Gorzak Eisenzahn',
-    'Skarra Blutauge',
-    'Uthrak der Graue',
-    'Brogha Knochenbrecher',
-    'Nazgra Aschfaust',
-    'Krull Spaltschädel',
-    'Yrga Rabenkralle',
-    'Thokk der Lange',
-    'Grishna Feuermaul',
-  ],
-};
 /** Zufälliger Heldenname (für Held und Rivale). */
 export function heroName(f: Faction, seed: number, avoid?: string): string {
   const list = HERO_NAMES[f].filter((n) => n !== avoid);
   return list[new Rng(seed).int(list.length)];
 }
 
-type Role = 'nahkampf' | 'fernkampf' | 'kavallerie' | 'schwer';
-/** Kriegsordnung des Rivalen: Anteile der Rollen (in Prozent der Trupps) für alle seine Heere. */
-export interface Doctrine {
-  id: string;
-  name: string;
-  text: string;
-  share: Record<Role, number>;
-}
-export const DOCTRINES: Doctrine[] = [
-  {
-    id: 'schildmauer',
-    name: 'Schildmauer',
-    text: 'viel Fußvolk, wenig Schützen',
-    share: { nahkampf: 60, fernkampf: 25, kavallerie: 10, schwer: 5 },
-  },
-  {
-    id: 'schuetzenwall',
-    name: 'Schützenwall',
-    text: 'viele Schützen hinter dünner Front',
-    share: { nahkampf: 30, fernkampf: 50, kavallerie: 10, schwer: 10 },
-  },
-  {
-    id: 'reiterei',
-    name: 'Reiterei',
-    text: 'viele Reiter, wenig Fußvolk',
-    share: { nahkampf: 30, fernkampf: 20, kavallerie: 45, schwer: 5 },
-  },
-  {
-    id: 'belagerung',
-    name: 'Belagerung',
-    text: 'Steinschleudern hinter starker Front',
-    share: { nahkampf: 45, fernkampf: 25, kavallerie: 10, schwer: 20 },
-  },
-  {
-    id: 'gemischt',
-    name: 'Gemischte Ordnung',
-    text: 'von allem etwas',
-    share: { nahkampf: 40, fernkampf: 30, kavallerie: 20, schwer: 10 },
-  },
-];
-/** Auftrag eines Feindheers: verschiebt die Kriegsordnung für diese eine Schlacht. Steht vorher auf der Karte. */
-export interface Task {
-  id: string;
-  name: string;
-  icon: string;
-  text: string;
-  shift: Partial<Record<Role, number>>;
-  machines?: number;
-}
-export const TASKS: Task[] = [
-  { id: 'hauptheer', name: 'Hauptheer', icon: '⚔', text: 'genau nach seiner Kriegsordnung', shift: {} },
-  { id: 'vorhut', name: 'Vorhut', icon: '🐎', text: 'viele Reiter', shift: { kavallerie: 60 } },
-  { id: 'posten', name: 'Schützenposten', icon: '🏹', text: 'viele Schützen, die ihre Stellung halten', shift: { fernkampf: 60 } },
-  { id: 'tross', name: 'Tross', icon: '⚙', text: 'Steinschleudern mit Bedeckung', shift: { schwer: 50 }, machines: 3 },
-];
 export const taskOf = (nd: MapNode): Task | undefined =>
   nd.t === 'schlacht' || nd.t === 'schwer' ? (TASKS.find((t) => t.id === nd.task) ?? TASKS[0]) : undefined;
 export const doctrineOf = (r: RivalDef): Doctrine => DOCTRINES.find((d) => d.id === r.doctrine) ?? DOCTRINES[DOCTRINES.length - 1];
-/** Höchstens so viele Trupps einer Truppart in einem Heer. */
-export const MAX_SAME_ARCH = 3;
-
 /**
  * Heer des Rivalen: folgt seiner Kriegsordnung (Anteile je Rolle), seine Truppart macht etwa ein Viertel aus,
  * keine Truppart mehr als `MAX_SAME_ARCH`-mal. Kein Kontern gegen das Heer des Spielers.
@@ -335,12 +215,6 @@ export const BOSS_RULE_TEXT: Record<BossRule, string> = {
   fluss: 'Ein Fluss teilt das Feld, nur zwei Furten führen hinüber.',
   palisade: 'Eine Palisade mit zwei Lücken schützt den Feind; Steinschleudern zerschlagen sie.',
 };
-/** Anteil an Schlachten mit Bedingung je Kapitel (schwere Schlachten und Bosse immer). */
-const COND_PCT = [30, 60, 70];
-/** Verstärkung: Anteil des Gegnergolds und Ankunft in Ticks. */
-export const REINF_PCT = 30;
-export const REINF_TICK = 20 * 20;
-
 export const NODE_INFO: Record<NodeType, { name: string; icon: string; desc: string }> = {
   schlacht: { name: 'Schlacht', icon: '⚔', desc: `Kampf gegen einen Kriegstrupp. Beute: ${GOLD_BATTLE} Gold.` },
   schwer: {
@@ -426,7 +300,7 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
   return [...stages, [boss]];
 }
 
-export function newCampaign(faction: Faction, hero: HeroDef, seed = randomSeed()): RunState {
+export function newCampaign(faction: Faction, hero: HeroDef, seed: number): RunState {
   const leader: HeroDef = { name: hero.name, arch: hero.arch, bonuses: hero.bonuses.slice(0, HERO_BONUS_SLOTS) };
   const rival = randomRival(otherFaction(faction), seed);
   const map = [0, 1, 2].map((r) => generateRegion(seed, r, faction));

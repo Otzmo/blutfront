@@ -1,4 +1,4 @@
-import { CELL, FIELD, SCALE } from '../sim/types';
+import { CELL, FIELD, SCALE } from '../core/types';
 import { MOBILE } from './mobile';
 
 export const W = 1280;

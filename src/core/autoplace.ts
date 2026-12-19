@@ -1,5 +1,5 @@
-import { GRID, PLAYER_ROWS } from '../sim/types';
-import { unitDef, type Role } from '../sim/units';
+import { GRID, PLAYER_ROWS } from './types';
+import { unitDef, type Role } from './units';
 import type { RunState } from './run';
 
 // Spielerreihen von vorne nach hinten.

@@ -1,13 +1,13 @@
 // Gemalter Boden des Schlachtfelds: ein Bild für das ganze Feld, Gelände weich eingeblendet,
 // Hügel mit echtem Relief, Niemandsland zertrampelt. Nur Darstellung, keine Spielregeln.
 import Phaser from 'phaser';
-import { CELL, ENEMY_ROWS, FIELD, GRID, PLAYER_ROWS } from '../sim/types';
-import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_RIVER, T_RUINS, T_SWAMP, type TerrainId } from '../sim/terrain';
+import { CELL, ENEMY_ROWS, FIELD, GRID, PLAYER_ROWS } from '../core/types';
+import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_RIVER, T_RUINS, T_SWAMP, type TerrainId } from '../core/terrain';
 import { PX, PY } from './iso';
 import { makeNoise } from './mapArt';
-import { Rng } from '../sim/rng';
-import { regionsOf } from '../game/campaign';
-import type { RunState } from '../game/run';
+import { Rng } from '../core/rng';
+import { regionsOf } from '../core/campaign';
+import type { RunState } from '../core/run';
 
 type Ctx = CanvasRenderingContext2D;
 export const GW = FIELD * PX;

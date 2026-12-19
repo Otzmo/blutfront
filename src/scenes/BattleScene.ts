@@ -9,11 +9,11 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
 import { breakWall, terrainInfo } from '../gfx/terrainView';
 import { drawCrown, drawFlag } from '../gfx/campaignMarks';
-import { BANNER_RADIUS, BANNERS, CONDITIONS, type ConditionId } from '../sim/effects';
-import { CELL as CELL_F, GRID as GRID_N, SCALE as SCALE_M } from '../sim/types';
+import { BANNER_RADIUS, BANNERS, CONDITIONS, type ConditionId } from '../content/effects';
+import { CELL as CELL_F, GRID as GRID_N, SCALE as SCALE_M } from '../core/types';
 import { setupZoom, ZOOM_ENABLED, type ZoomCam } from '../gfx/zoomCam';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
-import { simulate } from '../sim/simulate';
+import { simulate } from '../core/simulate';
 import {
   EV_CLEAVE,
   EV_LOB,
@@ -27,18 +27,18 @@ import {
   type BattleSetup,
   type Side,
   type SquadStats,
-} from '../sim/types';
-import { FACTION_NAMES, loadoutLongName, unitDef, WEAPONS, type Faction, type Loadout } from '../sim/units';
-import { DEFAULT_ORDERS } from '../sim/types';
-import { ordersShort } from '../game/orderText';
+} from '../core/types';
+import { FACTION_NAMES, loadoutLongName, unitDef, WEAPONS, type Faction, type Loadout } from '../core/units';
+import { DEFAULT_ORDERS } from '../core/types';
+import { ordersShort } from '../gfx/orderText';
 import { sfx, type SoundName } from '../audio/sfx';
-import { battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, saveProfile, saveRun, type RunState } from '../game/run';
-import { currentWave } from '../game/waves';
-import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, type CampaignOutcome } from '../game/campaign';
-import { archetypeOf } from '../game/archetypes';
+import { battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, saveProfile, saveRun, type RunState } from '../core/run';
+import { currentWave } from '../core/waves';
+import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, type CampaignOutcome } from '../core/campaign';
+import { archetypeOf } from '../core/archetypes';
 import { droppedWeapon, ensureWarBanner } from '../gfx/battleFx';
 import { addWeather, breathPuff } from '../gfx/atmosphere';
-import { battleLabel } from '../game/campaign';
+import { battleLabel } from '../core/campaign';
 
 type ProjName = (typeof PROJ_CODES)[number];
 /** Grundtempo der Wiedergabe: 1× zeigt die Schlacht doppelt so schnell wie in Echtzeit. */
@@ -254,7 +254,7 @@ export class BattleScene extends Phaser.Scene {
       this.startPlayback(r);
     };
     try {
-      const worker = new Worker(new URL('../sim/worker.ts', import.meta.url), { type: 'module' });
+      const worker = new Worker(new URL('../platform/simWorker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = (e: MessageEvent<BattleResult>) => {
         worker.terminate();
         onResult(e.data);

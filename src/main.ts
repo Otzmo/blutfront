@@ -13,7 +13,7 @@ import { CampaignSetupScene } from './scenes/CampaignSetupScene';
 import { MapScene } from './scenes/MapScene';
 import { FameScene } from './scenes/FameScene';
 import { sfx } from './audio/sfx';
-import { resetOnUpdate } from './game/campaign';
+import { resetOnUpdate } from './core/campaign';
 
 // Jede neue Version setzt alle Spielstände zurück, nur der Ruhm bleibt (wird erstattet).
 resetOnUpdate(__BUILD_ID__);

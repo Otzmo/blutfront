@@ -1,8 +1,8 @@
-import type { BannerId, ConditionId } from '../sim/effects';
+import type { BannerId, ConditionId } from '../content/effects';
 // Spielstand eines Feldzugs: Gold, Trupps (Archetypen), aktuelle Welle.
-import { hashInts, randomSeed } from '../sim/rng';
+import { hashInts } from './rng';
 import { archetypeCost, archetypeOf, isArchetype, type ArchetypeDef } from './archetypes';
-import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from '../sim/types';
+import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
 import {
   BASES,
   defaultLoadout,
@@ -15,7 +15,7 @@ import {
   type BaseType,
   type Faction,
   type Loadout,
-} from '../sim/units';
+} from './units';
 
 export const START_GOLD = 500;
 export const GOLD_PER_WIN = 250;
@@ -146,12 +146,13 @@ export function strengthPermille(sq: Squad, size: number): number {
   return Math.floor(sq.hp.reduce((a, b) => a + b, 0) / Math.max(1, size));
 }
 
-export function newRun(faction: Faction): RunState {
+/** Neuer Lauf im Wellen-Modus. `seed` bestimmt alle Zufälle des Laufs. */
+export function newRun(faction: Faction, seed: number): RunState {
   return {
     version: 2,
     faction,
     enemyFaction: otherFaction(faction),
-    seed: randomSeed(),
+    seed,
     wave: 1,
     gold: START_GOLD,
     squads: [],

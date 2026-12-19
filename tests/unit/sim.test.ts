@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { simulate } from '../../src/sim/simulate';
-import { generateWave } from '../../src/game/waves';
-import { GRID, type BattleSetup } from '../../src/sim/types';
+import { simulate } from '../../src/core/simulate';
+import { generateWave } from '../../src/core/waves';
+import { GRID, type BattleSetup } from '../../src/core/types';
 
 function setup(seed: number, wave: number): BattleSetup {
   const a = generateWave(seed + 1, wave, 'menschen');
@@ -49,7 +49,7 @@ describe('Simulation', () => {
 
 describe('Befehle', () => {
   const foot = { base: 'fuss', weapon: 'schwert', armor: 'leicht' } as const;
-  const one = (orders?: import('../../src/sim/types').Orders): BattleSetup => ({
+  const one = (orders?: import('../../src/core/types').Orders): BattleSetup => ({
     seed: 5,
     sides: [[{ unit: foot, cx: 5, cy: 10, orders }], [{ unit: foot, cx: 5, cy: 1 }]],
   });
@@ -68,7 +68,7 @@ describe('Befehle', () => {
   };
 
   it('sind deterministisch', () => {
-    const o: import('../../src/sim/types').Orders = { move: 'flanke', wait: 5, path: [-4000, -2000, -4000, -8000], pathHold: true };
+    const o: import('../../src/core/types').Orders = { move: 'flanke', wait: 5, path: [-4000, -2000, -4000, -8000], pathHold: true };
     expect(simulate(one(o)).checksum).toBe(simulate(one(o)).checksum);
   });
 
@@ -131,7 +131,7 @@ describe('Zweitwaffe', () => {
   });
 
   it('Alte Spielstände: Fernkampfwaffe wird zur Zweitwaffe', async () => {
-    const { migrateLoadout, isValidLoadout } = await import('../../src/sim/units');
+    const { migrateLoadout, isValidLoadout } = await import('../../src/core/units');
     const m = migrateLoadout({ base: 'fuss', weapon: 'langbogen', armor: 'leicht' });
     expect(m).toEqual({ base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' });
     expect(isValidLoadout(m)).toBe(true);
@@ -140,7 +140,7 @@ describe('Zweitwaffe', () => {
 
 describe('Schild und Zweitwaffe', () => {
   it('Schild gibt +1 Rüstung und −25 % Fernkampfschaden, Zweitwaffe +50 % ihres Schadens', async () => {
-    const u = await import('../../src/sim/units');
+    const u = await import('../../src/core/units');
     const plain = u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'mittel' });
     const sh = u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true });
     expect(sh.armor).toBe(plain.armor + 1);

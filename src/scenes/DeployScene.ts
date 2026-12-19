@@ -28,8 +28,8 @@ import {
   nodeAt,
   commanderBonus,
   BAL,
-} from '../game/campaign';
-import { BANNERS, CONDITIONS, type BannerId } from '../sim/effects';
+} from '../core/campaign';
+import { BANNERS, CONDITIONS, type BannerId } from '../content/effects';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { dashLine, orderBadge } from '../gfx/orderIcons';
@@ -43,8 +43,8 @@ import {
   PLAYER_ROWS,
   type Orders,
   type SquadPlacement,
-} from '../sim/types';
-import { TERRAIN, type TerrainId } from '../sim/terrain';
+} from '../core/types';
+import { TERRAIN, type TerrainId } from '../core/terrain';
 import {
   BASE_ORDER,
   BASES,
@@ -61,9 +61,9 @@ import {
   type Loadout,
   type UnitDef,
   type WeaponDef,
-} from '../sim/units';
-import { archetypeOf, ARCHETYPES } from '../game/archetypes';
-import { autoPlace } from '../game/autoplace';
+} from '../core/units';
+import { archetypeOf, ARCHETYPES } from '../core/archetypes';
+import { autoPlace } from '../core/autoplace';
 import {
   dismiss,
   dismissAll,
@@ -82,9 +82,9 @@ import {
   squadOrders,
   type RunState,
   type Squad,
-} from '../game/run';
-import { currentWave, type Wave } from '../game/waves';
-import { MOVE_CHOICES, MOVE_LABEL, ordersShort, ordersText, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
+} from '../core/run';
+import { currentWave, type Wave } from '../core/waves';
+import { MOVE_CHOICES, MOVE_LABEL, ordersShort, ordersText, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../gfx/orderText';
 
 const BASE_LABEL: Record<BaseType, string> = { fuss: 'Fußtruppen', reiter: 'Reiter', geraet: 'Kriegsgerät' };
 

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { CELL, ENEMY_ROWS, FIELD, PLAYER_ROWS } from '../sim/types';
-import type { TerrainId } from '../sim/terrain';
+import { CELL, ENEMY_ROWS, FIELD, PLAYER_ROWS } from '../core/types';
+import type { TerrainId } from '../core/terrain';
 import { drawTerrain } from './terrainView';
 import { H, ORIGIN_X, ORIGIN_Y, W, toScreen } from './iso';
 import { ensureTrees, paintCliff, paintGround, treeKeys, type GroundStyle } from './groundArt';

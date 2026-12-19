@@ -4,10 +4,10 @@ import Phaser from 'phaser';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { button, COLOR, panel, text, title } from './ui';
-import { TERRAIN } from '../sim/terrain';
-import { loadoutCost } from '../sim/units';
-import { ARCHETYPES } from '../game/archetypes';
-import { MOVE_CHOICES, MOVE_LABEL, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from '../game/orderText';
+import { TERRAIN } from '../core/terrain';
+import { loadoutCost } from '../core/units';
+import { ARCHETYPES } from '../core/archetypes';
+import { MOVE_CHOICES, MOVE_LABEL, PATH_ATTACK_TEXT, PATH_HOLD_TEXT, PATH_TEXT } from './orderText';
 
 interface Page {
   name: string;

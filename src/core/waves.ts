@@ -1,9 +1,9 @@
-import type { ConditionId } from '../sim/effects';
+import type { ConditionId } from '../content/effects';
 // Gegnerwellen: die KI kauft mit ihrem Gold zufällig ausgerüstete Trupps.
-import { hashInts, Rng } from '../sim/rng';
-import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from '../sim/terrain';
-import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from '../sim/types';
-import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from '../sim/units';
+import { hashInts, Rng } from './rng';
+import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from './terrain';
+import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from './types';
+import { allLoadouts, loadoutCost, unitDef, WEAPONS, type Faction, type Loadout, type Role } from './units';
 import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
 import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 

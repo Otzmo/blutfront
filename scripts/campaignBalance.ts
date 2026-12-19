@@ -13,7 +13,7 @@ const mem: Record<string, string> = {};
   },
 };
 
-import { simulate } from '../src/sim/simulate';
+import { simulate } from '../src/core/simulate';
 import {
   applyCampaignResult,
   BAL,
@@ -30,12 +30,12 @@ import {
   promote,
   reachable,
   missingPermille,
-} from '../src/game/campaign';
-import { battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/game/run';
-import { autoPlace } from '../src/game/autoplace';
-import { Rng, hashInts } from '../src/sim/rng';
-import { ARCHETYPES } from '../src/game/archetypes';
-import { ARCH_STATS } from '../src/sim/archStats';
+} from '../src/core/campaign';
+import { battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/core/run';
+import { autoPlace } from '../src/core/autoplace';
+import { Rng, hashInts } from '../src/core/rng';
+import { ARCHETYPES } from '../src/core/archetypes';
+import { ARCH_STATS } from '../src/content/archetypes';
 
 const args = process.argv.slice(2).filter((a) => a !== '--');
 const RUNS = Number(args[0] ?? 40);

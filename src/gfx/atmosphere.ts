@@ -1,11 +1,11 @@
 // Licht, Tageszeit und Wetter über dem Schlachtfeld. Tageszeit je Region (Stil des Bodens),
 // Wetter je Bedingung der Schlacht. Alles nur Darstellung.
 import Phaser from 'phaser';
-import type { ConditionId } from '../sim/effects';
+import type { ConditionId } from '../content/effects';
 import { DEPTH_FX } from './field';
 import type { GroundStyle } from './groundArt';
 import { FIELD_BOTTOM, H, ORIGIN_X, ORIGIN_Y, PX, W } from './iso';
-import { FIELD } from '../sim/types';
+import { FIELD } from '../core/types';
 import { ensureNodeTextures } from './mapArt';
 
 type Ctx = CanvasRenderingContext2D;

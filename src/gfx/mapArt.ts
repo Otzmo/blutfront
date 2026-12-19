@@ -1,7 +1,7 @@
 // Kampagnenkarte: gemalte Landschaft je Region, gezeichnete Orte, Nebel, Wolken, Krähen.
 // Alles per Canvas zur Laufzeit, keine Bilddateien. Nur Darstellung, kein Einfluss auf die Simulation.
 import Phaser from 'phaser';
-import { Rng } from '../sim/rng';
+import { Rng } from '../core/rng';
 
 type Ctx = CanvasRenderingContext2D;
 const INK = '#120c08';

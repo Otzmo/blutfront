@@ -1,4 +1,5 @@
 // Kampagne: eigenen Helden zusammenstellen. Der Rivale wird zufällig erzeugt und zeigt sich erst im Feldzug.
+import { randomSeed } from '../platform/random';
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
@@ -18,9 +19,9 @@ import {
   heroName,
   newCampaign,
   unlockedBonuses,
-} from '../game/campaign';
-import { clearRun, loadProfile, saveProfile, saveRun, setMode, type HeroDef } from '../game/run';
-import { FACTION_NAMES, otherFaction, type Faction } from '../sim/units';
+} from '../core/campaign';
+import { clearRun, loadProfile, saveProfile, saveRun, setMode, type HeroDef } from '../core/run';
+import { FACTION_NAMES, otherFaction, type Faction } from '../core/units';
 
 const INK = '#2a1a0e';
 
@@ -242,7 +243,7 @@ export class CampaignSetupScene extends Phaser.Scene {
         saveProfile(p);
         setMode('kampagne');
         clearRun();
-        saveRun(newCampaign(own, this.hero));
+        saveRun(newCampaign(own, this.hero, randomSeed()));
         fadeTo(this, 'Map');
       },
       { primary: true, size: 20 },

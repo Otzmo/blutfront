@@ -1,13 +1,13 @@
 // Spielt viele Feldzüge mit einem einfachen Bot durch, um die Balance grob zu prüfen.
 // Der Bot kauft mit seinem Gold zufällige Ausrüstungen (wie die Gegner-KI) und stellt automatisch auf.
-import { simulate } from '../src/sim/simulate';
-import { currentWave } from '../src/game/waves';
-import { battleSeed, GOLD_PER_WIN, newRun, placements } from '../src/game/run';
-import { autoPlace } from '../src/game/autoplace';
-import { Rng } from '../src/sim/rng';
-import { MAX_SQUADS } from '../src/sim/types';
-import { loadoutCost, type Faction } from '../src/sim/units';
-import { ARCHETYPE_LOADOUTS } from '../src/game/archetypes';
+import { simulate } from '../src/core/simulate';
+import { currentWave } from '../src/core/waves';
+import { battleSeed, GOLD_PER_WIN, newRun, placements } from '../src/core/run';
+import { autoPlace } from '../src/core/autoplace';
+import { Rng } from '../src/core/rng';
+import { MAX_SQUADS } from '../src/core/types';
+import { loadoutCost, type Faction } from '../src/core/units';
+import { ARCHETYPE_LOADOUTS } from '../src/core/archetypes';
 
 const RUNS = Number(process.argv[2] ?? 30);
 /** Wie viele Einkaufsvarianten der Bot gegen die sichtbare Welle ausprobiert (1 = rein zufällig). */
@@ -20,8 +20,7 @@ for (const faction of ['menschen', 'orks'] as Faction[]) {
   let ms = 0;
   let maxUnits = 0;
   for (let r = 0; r < RUNS; r++) {
-    const run = newRun(faction);
-    run.seed = 1000 + r;
+    const run = newRun(faction, 1000 + r);
     const pick = new Rng(77 + r);
     while (run.wave <= MAX_WAVE) {
       // Gold ausgeben: mehrere zufällige Einkäufe gegen die sichtbare Welle testen, den besten nehmen.

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { formation } from '../sim/formation';
-import { BASES, type Faction, type Loadout } from '../sim/units';
-import type { Side } from '../sim/types';
+import { formation } from '../core/formation';
+import { BASES, type Faction, type Loadout } from '../core/units';
+import type { Side } from '../core/types';
 import { milliToScreen } from './iso';
 import { ensureUnitTexture, UNIT_ORIGIN_Y, UNIT_SCALE } from './unitArt';
 

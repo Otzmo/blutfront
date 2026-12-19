@@ -1,3 +1,4 @@
+import { randomSeed } from '../platform/random';
 import Phaser from 'phaser';
 import { helpButton } from '../gfx/help';
 import { MOBILE, STANDALONE } from '../gfx/mobile';
@@ -11,9 +12,9 @@ import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, soundButton } from '../gfx/ui';
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
-import { otherFaction, type Faction, type Loadout } from '../sim/units';
-import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../game/run';
-import { archetypeById, regionsOf, updateNotice } from '../game/campaign';
+import { otherFaction, type Faction, type Loadout } from '../core/units';
+import { clearRun, loadProfile, newRun, peekRun, saveRun, setMode } from '../core/run';
+import { archetypeById, regionsOf, updateNotice } from '../core/campaign';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
 const PLAYABLE: Faction[] = ['menschen'];
@@ -328,7 +329,7 @@ export class MenuScene extends Phaser.Scene {
       () => {
         setMode('wellen');
         clearRun();
-        saveRun(newRun(f));
+        saveRun(newRun(f, randomSeed()));
         fadeTo(this, 'Deploy');
       },
       'Neuer Feldzug',

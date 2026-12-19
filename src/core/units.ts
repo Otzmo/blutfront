@@ -1,50 +1,11 @@
-import { ARCH_STATS, type ArchAttack, type ArchStats } from './archStats';
+import { ARCH_STATS, type ArchAttack, type ArchStats } from '../content/archetypes';
 // Einheiten = Grundtyp + Waffe + Rüstung. Alle Werte sind Ganzzahlen.
 // Distanzen in Milli-Feldern (1000 = 1 Feld), Zeiten in Ticks (20 Ticks = 1 Sekunde),
 // Tempo in Milli-Feldern pro Tick.
 
-export type Faction = 'menschen' | 'orks';
-export type BaseType = 'fuss' | 'reiter' | 'geraet';
-/** Rolle: steuert Aufstellung und Zielwahl. */
-export type Role = 'nahkampf' | 'fernkampf' | 'kavallerie' | 'schwer';
+export type { ArmorId, BaseType, Faction, Loadout, Role, WeaponId } from '../content/ids';
+import type { ArmorId, BaseType, Faction, Loadout, Role, WeaponId } from '../content/ids';
 export type Projectile = 'none' | 'arrow' | 'bolt' | 'spear' | 'stone' | 'boulder' | 'ballbolt';
-
-export type WeaponId =
-  // Fußtruppen, Nahkampf
-  | 'schwert'
-  | 'axt'
-  | 'speer'
-  // Fußtruppen, Fernkampf
-  | 'schleuder'
-  | 'langbogen'
-  | 'armbrust'
-  // Reiter
-  | 'lanze'
-  | 'saebel'
-  | 'reiterbogen'
-  | 'reiterarmbrust'
-  // Kriegsgerät
-  | 'steinschleuder'
-  | 'speerschleuder'
-  | 'kriegswagen'
-  | 'streitwagen';
-
-export type ArmorId = 'leicht' | 'mittel' | 'schwer';
-
-/**
- * Ausrüstung eines Trupps. Fußtruppen und Reiter tragen immer eine Nahkampfwaffe (`weapon`) und
- * optional eine Fernkampfwaffe (`ranged`). Beim Kriegsgerät ist `weapon` die Maschine.
- */
-export interface Loadout {
-  base: BaseType;
-  weapon: WeaponId;
-  ranged?: WeaponId;
-  armor: ArmorId;
-  /** Schild (nur mit einhändiger Nahkampfwaffe und ohne zweihändige Fernkampfwaffe): +1 Rüstung, −25 % Fernkampfschaden. */
-  shield?: boolean;
-  /** Zweitwaffe (nur ohne Schild, einhändig): jeder Nahkampftreffer +50 % ihres Schadens. */
-  offhand?: WeaponId;
-}
 
 export const FACTION_NAMES: Record<Faction, string> = { menschen: 'Menschen', orks: 'Orks' };
 

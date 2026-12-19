@@ -51,7 +51,3 @@ export function hashInts(...nums: number[]): number {
   }
   return h >>> 0;
 }
-
-export function randomSeed(): number {
-  return (Math.random() * 0xffffffff) >>> 0;
-}

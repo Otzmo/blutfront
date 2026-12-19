@@ -1,7 +1,7 @@
 // Texturen für Schlachteffekte: steckende Pfeile, Krater, fallengelassene Waffen, Splitter,
 // Wrackteile, Leuchten der Anführer, Schatten der Geschosse und die Banner des Schlussbilds.
 import Phaser from 'phaser';
-import type { Faction, Loadout } from '../sim/units';
+import type { Faction, Loadout } from '../core/units';
 
 type Ctx = CanvasRenderingContext2D;
 const OUT = '#0b090a';
