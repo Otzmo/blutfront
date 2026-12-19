@@ -87,7 +87,7 @@ export class DeployScene extends Phaser.Scene {
   }
 
   create() {
-    sfx.music('menu');
+    sfx.music('march');
     const run = loadRun();
     if (!run) {
       this.scene.start('Menu');

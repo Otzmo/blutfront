@@ -62,6 +62,9 @@ async function start() {
     scene: [BootScene, MenuScene, DeployScene, BattleScene, EndScene, CampaignSetupScene, MapScene, FameScene],
   });
   (window as unknown as { __game: Phaser.Game }).__game = game;
+  // Hörproben für Tests (Pegel prüfen); lädt erst bei Bedarf
+  (window as unknown as { __audioPreview: unknown }).__audioPreview = (what: string, bars?: number, wav?: boolean) =>
+    import('./audio/preview').then((m) => m.renderPreview(what, bars, wav));
   game.events.once(Phaser.Core.Events.READY, () => startInput(game.canvas));
   installFocus(game);
   // Desktop-App: Vollbild aus den Einstellungen (im Browser verlangt das eine Spieleraktion).
