@@ -1,10 +1,120 @@
-# Blutfront – Hinweise für Claude
+# CLAUDE.md
+
+Verbindliche Arbeitsregeln für Claude Code in diesem Projekt.
+Details zu Architektur, Ordnern und Steam: `docs/architecture.md` – vor jeder größeren Änderung lesen.
+
+## Projekt
+
+- Kommerzielles 2D-Spiel, Veröffentlichung auf **Steam** (Windows, Steam Deck/Linux; macOS optional).
+- Entwicklung im Browser, Auslieferung als **Electron**-Desktop-App.
+- Der Projektinhaber programmiert nicht. Claude Code übernimmt die gesamte technische Umsetzung.
+
+## Kommunikation mit dem Projektinhaber
+
+- Auf Deutsch, in einfachen Worten. Fachbegriffe kurz erklären.
+- Nie verlangen, dass er Code liest oder prüft. Qualität wird ausschließlich durch die automatischen Prüfungen unten sichergestellt.
+- Ihn nur fragen bei: Spieldesign, Inhalten, Prioritäten, Kosten, Veröffentlichung, unumkehrbaren Schritten.
+- Nach jeder Aufgabe melden: was geändert wurde, was er im Spiel selbst ausprobieren soll, bekannte Einschränkungen.
+
+## Tech-Stack (fest)
+
+TypeScript (`strict: true`) · Vite · Phaser 3 für Echtzeit-Spielfelder · HTML/CSS für Menüs und HUD · Zod für Laufzeitdaten · Vitest · Playwright · ESLint · Prettier · Electron · steamworks.js · Git/GitHub.
+
+Keine weitere Abhängigkeit ohne Rückfrage. Bei Rückfrage nennen: Zweck, Alternative ohne Abhängigkeit, Größe, Lizenz, Wartungsstatus.
+
+## Befehle
+
+| Zweck | Befehl |
+|---|---|
+| Entwicklungsserver | `npm run dev` |
+| Typprüfung | `npm run typecheck` (`tsc --noEmit`) |
+| Lint | `npm run lint` |
+| Formatieren | `npm run format` |
+| Unit-Tests | `npm run test` |
+| End-to-End-Tests | `npm run test:e2e` |
+| Browser-Build | `npm run build` |
+| Desktop starten | `npm run electron:dev` |
+| Desktop-Build | `npm run electron:build` |
+| Alles prüfen | `npm run check` (typecheck + lint + test + build + test:e2e) |
+
+Fehlen Skripte, zuerst in `package.json` anlegen.
+
+## Definition of Done
+
+Eine Aufgabe ist erst fertig, wenn **alle** Punkte erfüllt sind:
+
+1. `npm run check` läuft ohne Fehler und ohne neue Warnungen.
+2. Neue oder geänderte Spiellogik in `src/core/` hat Vitest-Tests.
+3. Neue Bildschirme oder Abläufe sind im Playwright-Smoke-Test abgedeckt.
+4. Alle neuen Texte liegen in den Sprachdateien (`de`, `en`), keine Texte im Code.
+5. Bedienung funktioniert mit Tastatur/Maus **und** Controller.
+6. Betroffene Dokumentation (`docs/`) ist aktualisiert.
+7. Commit ist erstellt.
+
+Nie „fertig“ melden, wenn ein Punkt fehlt. Stattdessen offen sagen, was fehlt und warum.
+
+## Architekturregeln
+
+- `src/core/` enthält die Spiellogik und importiert **nie** Phaser, DOM, Electron oder Browser-APIs.
+- Spiellogik läuft mit festem Takt (Fixed Timestep), Zufall nur über den zentralen, seedbaren Zufallsgenerator.
+- Spielinhalte (Werte, Einheiten, Level) liegen als Daten in `src/content/`, validiert mit Zod.
+- Eingaben gehen nur über das Aktionssystem in `src/input/` (nie direkt Tasten abfragen).
+- Speichern, Dateien, Steam und Logging nur über `src/platform/`.
+- Vor neuem Code nach vorhandenen Lösungen suchen und diese erweitern. Keine Parallel-Systeme.
+- Keine Abstraktion „für später“. Erst bauen, wenn sie zweimal gebraucht wird.
+
+## Fehlerbehandlung
+
+- Fehler nie still verschlucken. Kein leeres `catch`, keine Fallbacks, die Fehler verdecken.
+- Unerwartete Fehler ins Log schreiben (`src/platform/logging`), dem Spieler eine verständliche Meldung zeigen.
+- `any`, `@ts-ignore` und `eslint-disable` nur mit Kommentar, der den Grund nennt.
+
+## Spielstände
+
+- Jeder Spielstand hat ein Feld `version`.
+- Formatänderung = neue Version + Migrationsfunktion + Test mit altem Beispiel-Spielstand.
+- Alte Spielstände dürfen nach Updates nie unlesbar werden.
+
+## Git
+
+- `main` ist immer lauffähig. Größere Features auf Branch `feat/<name>`, Fehlerbehebungen auf `fix/<name>`.
+- Ein Commit pro abgeschlossener Aufgabe, Nachricht auf Deutsch: `feat: …`, `fix: …`, `refactor: …`, `test: …`, `docs: …`.
+- Vor riskanten Änderungen committen, damit zurückgesetzt werden kann.
+- Nach erfolgreichem `npm run check` auf GitHub pushen.
+- Nie: Force-Push auf `main`, Historie umschreiben, Zugangsdaten/Steam-Schlüssel/`.env` committen.
+
+## Arbeitsablauf bei neuen Anforderungen
+
+1. Betroffene Systeme im Code und in `docs/` prüfen.
+2. Einfachste passende Lösung kurz vorschlagen. Bei Spieldesign-Fragen erst Rückmeldung abwarten.
+3. In kleinen Schritten umsetzen.
+4. `npm run check` ausführen, Fehler beheben.
+5. Zusammenfassung an den Projektinhaber (siehe Kommunikation).
+
+## Entscheidungen dokumentieren
+
+Wichtige technische Entscheidungen als kurze Datei in `docs/decisions/NNN-titel.md`:
+Kontext · Entscheidung · Alternativen · Folgen. Bestehende Entscheidungen nicht stillschweigend umgehen.
+
+## Stand und offene Widersprüche
+
+Diese Regeln gelten ab jetzt als Ziel. Der bestehende Code (siehe „Blutfront: bisheriger Stand“ unten) erfüllt sie noch nicht.
+Bis der Projektinhaber entscheidet, gelten bei diesen Punkten weiter seine früheren Anweisungen:
+
+- Spielstände: Bisher löscht jedes Update alle Spielstände außer dem Ruhm (`resetOnUpdate`). Die Architektur verlangt, dass Spielstände Updates überleben.
+- Ordner: Bisher `src/sim/` und `src/game/` statt `src/core/` und `src/content/`; kein Zod, kein i18n, keine Electron-App, keine Controller-Bedienung.
+- Takt: Die Simulation läuft mit 20 Ticks/s, die Architektur nennt 60.
+- Git: Bisher wird direkt auf `main` gepusht, nach dem Test im claude.ai-Artefakt.
+- Befehle: `npm run check`, `lint`, `typecheck`, `test:e2e`, `electron:*` fehlen noch in `package.json`.
+
+## Blutfront: bisheriger Stand
+
 
 Browser-Auto-Battler-Roguelike (Menschen gegen Orks, düstere Fantasy). Eigenes Spiel: nur Genre-Mechaniken übernehmen, keine Namen, Grafiken oder Inhalte anderer Spiele.
 
 Antworten an den Nutzer immer auf Deutsch.
 
-## Arbeitsablauf (wichtig)
+### Arbeitsablauf (wichtig)
 
 1. Änderung umsetzen, dann `npm test` und `npm run build`.
 2. **Zuerst das claude.ai-Artefakt aktualisieren** (Slug `509cfb9a-eec7-41f8-9ebc-3db7cac14d44`) mit den Dateien aus `dist/` (`publish_files`; vorher `get_artifact` für Version und Freigabe, alte gehashte Assets mit `mode: "replace"` entfernen).
@@ -15,14 +125,14 @@ Antworten an den Nutzer immer auf Deutsch.
 7. Balancing (auch mit Auftrag) nur noch über den Preis. Die Werte der Archetypen legt der Nutzer fest (Tabelle „Blutfront Archetypen“, claude.ai-Sheet https://claude.ai/artifact/8XWaPdmbzzLxMLQLzdkMuc).
 8. Orks haben immer exakt dieselben Einheiten wie die Menschen, nur mit anderen Namen.
 
-## Befehle
+### Befehle
 
 - `npm run dev` – Entwicklungsserver
 - `npm test` – Vitest (Determinismus der Simulation)
 - `npm run build` – Typprüfung + Vite-Build nach `dist/`
 - `npm run balance -- <runs> <versuche>` – Bot kauft pro Welle mehrere zufällige Heere gegen die bekannte Welle und nimmt das beste; zeigt die erreichte Welle
 
-## Architektur
+### Architektur
 
 - `src/sim/` – deterministische Simulation, ohne Phaser. Läuft im Web Worker (`worker.ts`), Fallback im Hauptthread.
 - `src/sim/units.ts` – Grundtypen (Fußtrupp, Reiter, Kriegsgerät), 14 Waffen, 3 Rüstungen. Ein Trupp ist ein `Loadout` {base, weapon, ranged?, armor, shield?, offhand?}: `weapon` ist immer eine Nahkampfwaffe (beim Kriegsgerät die Maschine), `ranged` eine optionale Fernkampfwaffe. `unitDef()` berechnet daraus die Werte; `melee` ist die Ausweichwaffe (Nahkampfwaffe des Schützen bzw. Mannschaft der Fernkampf-Maschinen). Wird ein Teil eines Schützentrupps im Nahkampf angegriffen, wechselt der ganze Trupp darauf (jede Figur gegen den nächsten Feind), bis kein Feind mehr näher als 1 Feld ist (`sqMelee`/`sqEngaged` in `simulate.ts`). Alte Spielstände mit Fernkampfwaffe in `weapon` werden über `migrateLoadout` umgestellt. Die Gegner-KI gibt Schützen nur die Standard-Nahkampfwaffe (`allLoadouts()` ohne `full`). Rüstung ist reine Verteidigung, Boni gegen Grundtypen über `bonusVs` (nur Fußtruppen-Waffen; Reiterwaffen haben keine Boni, ihre Fernkampfwaffen beschreiben im Feld `move` die Bewegung). Schild (`shield`, +1 Rüstung, −25 % Fernkampfschaden über `rangedTakenPct`) nur mit einhändiger Nahkampfwaffe und ohne zweihändige Fernkampfwaffe (`twoHanded`: Bogen, Armbrust, Reiterbogen, Reiterarmbrust; alle Nahkampfwaffen der Fußtrupps und Reiter sind einhändig); sonst Zweitwaffe (`offhand`, einhändig, +50 % ihres Schadens je Hieb, ihr `bonusVs` wird zur Hauptwaffe addiert, Preis Waffe + 30). Fußschützen kämpfen im Nahkampf mit halbem Schaden (`ARCHER_MELEE_PCT`). Diese Regeln gelten nur noch für Ausrüstungen, die kein Archetyp sind (Tests); Archetypen haben feste Werte (siehe unten).
@@ -44,7 +154,7 @@ Antworten an den Nutzer immer auf Deutsch.
 - `src/audio/sfx.ts` – Web-Audio-Synthese für Effekte und Musik. Freigabe nach dem ersten Klick, Stummschalten mit M bzw. Knopf oben links neben „Menü“.
 - `src/scenes/` – Boot, Menu, Deploy (Feldlager: anwerben, ausrüsten, aufstellen; Klick zeigt Reichweite bzw. Geländewirkung), Battle (spielt das vorberechnete Ergebnis ab), End.
 
-## Regeln für die Simulation
+### Regeln für die Simulation
 
 - Trupps: Fußtrupp 9 Krieger, Reiter 3. Die frühere Regel „3 Reiter so stark wie 9 Fußkrieger“ gilt nicht mehr (Wunsch des Nutzers); die Reiterwerte legt der Nutzer in der Archetypen-Tabelle fest. Rüstung bremst Reiterhiebe mit 3 statt 2 je Punkt.
 
