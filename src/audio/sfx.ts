@@ -1,8 +1,7 @@
 // Synthetisierte Soundeffekte und Musik (Web Audio), keine Audiodateien nötig.
 
 export type SoundName =
-  | 'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'horn'
-  | 'victory' | 'defeat' | 'click' | 'pick' | 'step';
+  'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'horn' | 'victory' | 'defeat' | 'click' | 'pick' | 'step';
 
 const MUTE_KEY = 'blutfront.muted';
 
@@ -20,7 +19,11 @@ class Sfx {
   private listeners = new Set<(muted: boolean) => void>();
 
   constructor() {
-    try { this.muted = localStorage.getItem(MUTE_KEY) === '1'; } catch { /* egal */ }
+    try {
+      this.muted = localStorage.getItem(MUTE_KEY) === '1';
+    } catch {
+      /* egal */
+    }
   }
 
   /** Muss aus einer Nutzeraktion heraus aufgerufen werden (Browser-Regel). */
@@ -66,7 +69,11 @@ class Sfx {
   setMuted(m: boolean) {
     this.muted = m;
     for (const fn of this.listeners) fn(m);
-    try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch { /* egal */ }
+    try {
+      localStorage.setItem(MUTE_KEY, m ? '1' : '0');
+    } catch {
+      /* egal */
+    }
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
   }
 
@@ -77,7 +84,16 @@ class Sfx {
     g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
   }
 
-  private noiseBurst(t: number, dur: number, type: BiquadFilterType, freq: number, q: number, peak: number, out: AudioNode, freqEnd?: number) {
+  private noiseBurst(
+    t: number,
+    dur: number,
+    type: BiquadFilterType,
+    freq: number,
+    q: number,
+    peak: number,
+    out: AudioNode,
+    freqEnd?: number,
+  ) {
     const ctx = this.ctx!;
     const src = ctx.createBufferSource();
     src.buffer = this.noise;
@@ -240,7 +256,10 @@ class Sfx {
   }
 
   private stopAmb() {
-    if (this.ambTimer !== null) { clearTimeout(this.ambTimer); this.ambTimer = null; }
+    if (this.ambTimer !== null) {
+      clearTimeout(this.ambTimer);
+      this.ambTimer = null;
+    }
     if (!this.ctx) return;
     const nodes = this.ambNodes;
     this.ambNodes = [];
@@ -253,7 +272,13 @@ class Sfx {
     }
     setTimeout(() => {
       for (const n of nodes) {
-        if (n instanceof AudioScheduledSourceNode) { try { n.stop(); } catch { /* schon gestoppt */ } }
+        if (n instanceof AudioScheduledSourceNode) {
+          try {
+            n.stop();
+          } catch {
+            /* schon gestoppt */
+          }
+        }
         n.disconnect();
       }
     }, 1000);
@@ -289,7 +314,12 @@ class Sfx {
     lfo.start();
     const root = kind === 'battle' ? 41.2 : 36.7; // E1 / D1
     const voices: AudioNode[] = [lfo, bus];
-    for (const [mul, det, type] of [[1, -6, 'sawtooth'], [1, 7, 'sawtooth'], [1.5, 3, 'sawtooth'], [2, -4, 'triangle']] as const) {
+    for (const [mul, det, type] of [
+      [1, -6, 'sawtooth'],
+      [1, 7, 'sawtooth'],
+      [1.5, 3, 'sawtooth'],
+      [2, -4, 'triangle'],
+    ] as const) {
       const o = ctx.createOscillator();
       o.type = type;
       o.frequency.value = root * mul;
@@ -327,7 +357,10 @@ class Sfx {
   }
 
   private stopMusic() {
-    if (this.musicTimer !== null) { clearTimeout(this.musicTimer); this.musicTimer = null; }
+    if (this.musicTimer !== null) {
+      clearTimeout(this.musicTimer);
+      this.musicTimer = null;
+    }
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     const nodes = this.musicNodes;
@@ -340,7 +373,13 @@ class Sfx {
     }
     setTimeout(() => {
       for (const n of nodes) {
-        if (n instanceof OscillatorNode) { try { n.stop(); } catch { /* schon gestoppt */ } }
+        if (n instanceof OscillatorNode) {
+          try {
+            n.stop();
+          } catch {
+            /* schon gestoppt */
+          }
+        }
         n.disconnect();
       }
     }, 1400);

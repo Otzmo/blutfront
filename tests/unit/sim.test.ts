@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { simulate } from '../src/sim/simulate';
-import { generateWave } from '../src/game/waves';
-import { GRID, type BattleSetup } from '../src/sim/types';
+import { simulate } from '../../src/sim/simulate';
+import { generateWave } from '../../src/game/waves';
+import { GRID, type BattleSetup } from '../../src/sim/types';
 
 function setup(seed: number, wave: number): BattleSetup {
   const a = generateWave(seed + 1, wave, 'menschen');
@@ -49,20 +49,26 @@ describe('Simulation', () => {
 
 describe('Befehle', () => {
   const foot = { base: 'fuss', weapon: 'schwert', armor: 'leicht' } as const;
-  const one = (orders?: import('../src/sim/types').Orders): BattleSetup => ({
+  const one = (orders?: import('../../src/sim/types').Orders): BattleSetup => ({
     seed: 5,
     sides: [[{ unit: foot, cx: 5, cy: 10, orders }], [{ unit: foot, cx: 5, cy: 1 }]],
   });
   // Mittlere y-Position der Spielerfiguren nach t Ticks
   const meanY = (r: ReturnType<typeof simulate>, t: number) => {
     const n = r.units.length;
-    let sum = 0, cnt = 0;
-    r.units.forEach((u, i) => { if (u.side === 0) { sum += r.frames[(t * n + i) * 3 + 1]; cnt++; } });
+    let sum = 0,
+      cnt = 0;
+    r.units.forEach((u, i) => {
+      if (u.side === 0) {
+        sum += r.frames[(t * n + i) * 3 + 1];
+        cnt++;
+      }
+    });
     return sum / cnt;
   };
 
   it('sind deterministisch', () => {
-    const o: import('../src/sim/types').Orders = { move: 'flanke', wait: 5, path: [-4000, -2000, -4000, -8000], pathHold: true };
+    const o: import('../../src/sim/types').Orders = { move: 'flanke', wait: 5, path: [-4000, -2000, -4000, -8000], pathHold: true };
     expect(simulate(one(o)).checksum).toBe(simulate(one(o)).checksum);
   });
 
@@ -77,7 +83,19 @@ describe('Befehle', () => {
     const path = [-4000, -2000, -4000, -6000];
     const r = simulate(one({ move: 'flanke', wait: 10, path, pathHold: true }));
     const n = r.units.length;
-    const at = (t: number) => { let x = 0, y = 0, c = 0; r.units.forEach((u, i) => { if (u.side === 0) { x += r.frames[(t * n + i) * 3]; y += r.frames[(t * n + i) * 3 + 1]; c++; } }); return [x / c, y / c]; };
+    const at = (t: number) => {
+      let x = 0,
+        y = 0,
+        c = 0;
+      r.units.forEach((u, i) => {
+        if (u.side === 0) {
+          x += r.frames[(t * n + i) * 3];
+          y += r.frames[(t * n + i) * 3 + 1];
+          c++;
+        }
+      });
+      return [x / c, y / c];
+    };
     const [x0, y0] = at(0);
     const t = Math.min(r.ticks, 200);
     const [x1, y1] = at(t);
@@ -96,8 +114,12 @@ describe('Zweitwaffe', () => {
   it('Schützen schießen und wechseln im Nahkampf auf die Nahkampfwaffe', () => {
     const archers = { base: 'fuss', weapon: 'axt', ranged: 'langbogen', armor: 'leicht' } as const;
     const foot = { base: 'fuss', weapon: 'axt', armor: 'schwer' } as const;
-    const r = simulate({ seed: 3, sides: [[{ unit: archers, cx: 5, cy: 10, orders: { move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]] });
-    let shots = 0, melee = 0;
+    const r = simulate({
+      seed: 3,
+      sides: [[{ unit: archers, cx: 5, cy: 10, orders: { move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]],
+    });
+    let shots = 0,
+      melee = 0;
     for (let e = 0; e < r.events.length; e += 6) {
       if (r.units[r.events[e + 1]].side !== 0) continue;
       const code = r.events[e + 2];
@@ -109,7 +131,7 @@ describe('Zweitwaffe', () => {
   });
 
   it('Alte Spielstände: Fernkampfwaffe wird zur Zweitwaffe', async () => {
-    const { migrateLoadout, isValidLoadout } = await import('../src/sim/units');
+    const { migrateLoadout, isValidLoadout } = await import('../../src/sim/units');
     const m = migrateLoadout({ base: 'fuss', weapon: 'langbogen', armor: 'leicht' });
     expect(m).toEqual({ base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht' });
     expect(isValidLoadout(m)).toBe(true);
@@ -118,7 +140,7 @@ describe('Zweitwaffe', () => {
 
 describe('Schild und Zweitwaffe', () => {
   it('Schild gibt +1 Rüstung und −25 % Fernkampfschaden, Zweitwaffe +50 % ihres Schadens', async () => {
-    const u = await import('../src/sim/units');
+    const u = await import('../../src/sim/units');
     const plain = u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'mittel' });
     const sh = u.unitDef({ base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true });
     expect(sh.armor).toBe(plain.armor + 1);
@@ -129,8 +151,9 @@ describe('Schild und Zweitwaffe', () => {
     expect(dual.bonusVs).toEqual({ fuss: 125 });
     expect(u.unitDef({ base: 'fuss', weapon: 'schwert', offhand: 'schwert', armor: 'leicht' }).bonusVs).toEqual({});
     expect(u.unitDef({ base: 'fuss', weapon: 'speer', offhand: 'speer', armor: 'leicht' }).bonusVs).toEqual({ reiter: 150 });
-    expect(u.loadoutCost({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' }))
-      .toBe(u.loadoutCost({ base: 'fuss', weapon: 'axt', armor: 'leicht' }) + 30);
+    expect(u.loadoutCost({ base: 'fuss', weapon: 'axt', offhand: 'schwert', armor: 'leicht' })).toBe(
+      u.loadoutCost({ base: 'fuss', weapon: 'axt', armor: 'leicht' }) + 30,
+    );
     expect(u.isValidLoadout({ base: 'reiter', weapon: 'saebel', ranged: 'reiterbogen', armor: 'leicht', shield: true })).toBe(false);
     expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', ranged: 'langbogen', armor: 'leicht', shield: true })).toBe(false);
     expect(u.isValidLoadout({ base: 'fuss', weapon: 'schwert', ranged: 'schleuder', armor: 'leicht', shield: true })).toBe(true);

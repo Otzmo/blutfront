@@ -1,7 +1,12 @@
 // Kampagnen-Kennzeichen über einem Trupp: Anführer (Krone), Veteranenrang (Winkel), Kraft (Balken).
 import Phaser from 'phaser';
 
-export function squadMarks(scene: Phaser.Scene, x: number, y: number, o: { leader?: boolean; rival?: boolean; rank?: number; strength?: number }): Phaser.GameObjects.GameObject[] {
+export function squadMarks(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  o: { leader?: boolean; rival?: boolean; rank?: number; strength?: number },
+): Phaser.GameObjects.GameObject[] {
   const out: Phaser.GameObjects.GameObject[] = [];
   const g = scene.add.graphics().setDepth(9000 + y / 10);
   out.push(g);
@@ -10,18 +15,34 @@ export function squadMarks(scene: Phaser.Scene, x: number, y: number, o: { leade
     // kleine Krone
     g.fillStyle(0x000000, 0.6).fillRect(x - 10, y - 5, 20, 9);
     g.fillStyle(c, 1);
-    g.fillPoints([
-      new Phaser.Math.Vector2(x - 9, y + 3), new Phaser.Math.Vector2(x - 9, y - 4), new Phaser.Math.Vector2(x - 5, y),
-      new Phaser.Math.Vector2(x, y - 6), new Phaser.Math.Vector2(x + 5, y), new Phaser.Math.Vector2(x + 9, y - 4), new Phaser.Math.Vector2(x + 9, y + 3),
-    ], true);
+    g.fillPoints(
+      [
+        new Phaser.Math.Vector2(x - 9, y + 3),
+        new Phaser.Math.Vector2(x - 9, y - 4),
+        new Phaser.Math.Vector2(x - 5, y),
+        new Phaser.Math.Vector2(x, y - 6),
+        new Phaser.Math.Vector2(x + 5, y),
+        new Phaser.Math.Vector2(x + 9, y - 4),
+        new Phaser.Math.Vector2(x + 9, y + 3),
+      ],
+      true,
+    );
   }
   const rank = o.rank ?? 0;
   for (let k = 0; k < rank && !o.leader && !o.rival; k++) {
     const yy = y + 2 - k * 5;
     g.lineStyle(4, 0x000000, 0.7);
-    g.beginPath(); g.moveTo(x - 7, yy); g.lineTo(x, yy - 4); g.lineTo(x + 7, yy); g.strokePath();
+    g.beginPath();
+    g.moveTo(x - 7, yy);
+    g.lineTo(x, yy - 4);
+    g.lineTo(x + 7, yy);
+    g.strokePath();
     g.lineStyle(2, 0xe0c27a, 1);
-    g.beginPath(); g.moveTo(x - 7, yy); g.lineTo(x, yy - 4); g.lineTo(x + 7, yy); g.strokePath();
+    g.beginPath();
+    g.moveTo(x - 7, yy);
+    g.lineTo(x, yy - 4);
+    g.lineTo(x + 7, yy);
+    g.strokePath();
   }
   if (o.strength !== undefined && o.strength < 1000) {
     const w = 30;
@@ -39,7 +60,10 @@ export function drawFlag(g: Phaser.GameObjects.Graphics, x: number, y: number, c
   const h = s * 0.42;
   const edge = enemy ? 0xd0483a : 0xe0c27a;
   g.lineStyle(Math.max(2, s / 12), 0x2a1c10, 1);
-  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s); g.strokePath();
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x, y - s);
+  g.strokePath();
   const N = t === undefined ? 1 : 6;
   const V = Phaser.Math.Vector2;
   // Wellenversatz an der Stelle k (0 = Stange)
@@ -53,13 +77,16 @@ export function drawFlag(g: Phaser.GameObjects.Graphics, x: number, y: number, c
   }
   const tip = new V(x + w * 0.72, y - s + h / 2 + wave(N * 0.85));
   const outline = [...top, tip, ...bot.slice().reverse()];
-  g.fillStyle(0x000000, 0.5).fillPoints(outline.map((p) => new V(p.x + 1.2, p.y + 1.2)), true);
+  g.fillStyle(0x000000, 0.5).fillPoints(
+    outline.map((p) => new V(p.x + 1.2, p.y + 1.2)),
+    true,
+  );
   g.fillStyle(color, 1).fillPoints(outline, true);
   if (t !== undefined) {
     // Falten: Streifen je nach Neigung heller oder dunkler
     for (let k = 0; k < N; k++) {
       const slope = wave(k + 1) - wave(k);
-      const a = Math.min(0.35, Math.abs(slope) / (h * 0.12) * 0.18);
+      const a = Math.min(0.35, (Math.abs(slope) / (h * 0.12)) * 0.18);
       const last = k === N - 1;
       const quad = last ? [top[k], top[k + 1], tip, bot[k + 1], bot[k]] : [top[k], top[k + 1], bot[k + 1], bot[k]];
       g.fillStyle(slope > 0 ? 0x000000 : 0xffffff, slope > 0 ? a : a * 0.5).fillPoints(quad, true);
@@ -73,8 +100,16 @@ export function drawFlag(g: Phaser.GameObjects.Graphics, x: number, y: number, c
 export function drawCrown(g: Phaser.GameObjects.Graphics, x: number, y: number, c: number) {
   g.fillStyle(0x000000, 0.6).fillRect(x - 10, y - 5, 20, 9);
   g.fillStyle(c, 1);
-  g.fillPoints([
-    new Phaser.Math.Vector2(x - 9, y + 3), new Phaser.Math.Vector2(x - 9, y - 4), new Phaser.Math.Vector2(x - 5, y),
-    new Phaser.Math.Vector2(x, y - 6), new Phaser.Math.Vector2(x + 5, y), new Phaser.Math.Vector2(x + 9, y - 4), new Phaser.Math.Vector2(x + 9, y + 3),
-  ], true);
+  g.fillPoints(
+    [
+      new Phaser.Math.Vector2(x - 9, y + 3),
+      new Phaser.Math.Vector2(x - 9, y - 4),
+      new Phaser.Math.Vector2(x - 5, y),
+      new Phaser.Math.Vector2(x, y - 6),
+      new Phaser.Math.Vector2(x + 5, y),
+      new Phaser.Math.Vector2(x + 9, y - 4),
+      new Phaser.Math.Vector2(x + 9, y + 3),
+    ],
+    true,
+  );
 }

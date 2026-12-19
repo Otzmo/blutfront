@@ -8,8 +8,13 @@ import { DEPTH_GROUND } from './field';
 import { treeKeys, type GroundStyle } from './groundArt';
 
 const KEY: Record<number, string> = {
-  [T_FOREST]: 'ter_forest', [T_SWAMP]: 'ter_swamp', [T_HILL]: 'ter_hill', [T_RUINS]: 'ter_ruins',
-  [T_RIVER]: 'ter_river', [T_FORD]: 'ter_ford', [T_PALISADE]: 'ter_palisade',
+  [T_FOREST]: 'ter_forest',
+  [T_SWAMP]: 'ter_swamp',
+  [T_HILL]: 'ter_hill',
+  [T_RUINS]: 'ter_ruins',
+  [T_RIVER]: 'ter_river',
+  [T_FORD]: 'ter_ford',
+  [T_PALISADE]: 'ter_palisade',
 };
 
 /** Palisadenstücke der zuletzt gezeichneten Karte (Zelle → Bilder), damit die Schlacht sie zerstören kann. */
@@ -20,7 +25,10 @@ export function breakWall(scene: Phaser.Scene, cell: number) {
   const imgs = wallImages.get(cell);
   if (!imgs) return;
   for (const im of imgs) {
-    scene.add.image(im.x, im.y, 'prop_splinters').setOrigin(0.5, 0.8).setDepth(im.y - 2);
+    scene.add
+      .image(im.x, im.y, 'prop_splinters')
+      .setOrigin(0.5, 0.8)
+      .setDepth(im.y - 2);
     scene.tweens.add({ targets: im, alpha: 0, y: im.y + 6, duration: 400, onComplete: () => im.destroy() });
   }
   wallImages.delete(cell);
@@ -33,13 +41,23 @@ function hash(a: number, b: number, c: number): number {
 }
 
 /** Gelände auf das Feld setzen. Mit `style` ist der Boden bereits gemalt (groundArt): dann nur noch Requisiten. */
-export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefined, ground?: Phaser.GameObjects.RenderTexture, style?: GroundStyle) {
+export function drawTerrain(
+  scene: Phaser.Scene,
+  terrain: TerrainId[] | undefined,
+  ground?: Phaser.GameObjects.RenderTexture,
+  style?: GroundStyle,
+) {
   const painted = style !== undefined;
   const trees = treeKeys(style ?? 3);
   const objs: Phaser.GameObjects.GameObject[] = [];
   wallImages.clear();
   if (!terrain) return objs;
-  const rt = ground ?? scene.add.renderTexture(0, 0, scene.scale.width, scene.scale.height).setOrigin(0).setDepth(DEPTH_GROUND + 0.5);
+  const rt =
+    ground ??
+    scene.add
+      .renderTexture(0, 0, scene.scale.width, scene.scale.height)
+      .setOrigin(0)
+      .setDepth(DEPTH_GROUND + 0.5);
   if (!ground) objs.push(rt);
   for (let cy = 0; cy < GRID; cy++) {
     for (let cx = 0; cx < GRID; cx++) {
@@ -53,14 +71,18 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
         const list: Phaser.GameObjects.Image[] = [];
         for (let i = 0; i < 3; i++) {
           const p = toScreen(cx * CELL + 0.35 + i * 0.65, cy * CELL + 1);
-          const img = scene.add.image(p.x, p.y, 'prop_stake').setOrigin(0.5, 0.9).setDepth(p.y - 1);
+          const img = scene.add
+            .image(p.x, p.y, 'prop_stake')
+            .setOrigin(0.5, 0.9)
+            .setDepth(p.y - 1);
           objs.push(img);
           list.push(img);
         }
         wallImages.set(cy * GRID + cx, list);
         continue;
       }
-      const n = t === T_FOREST ? 3 : t === T_SWAMP ? (painted ? 2 : 3) : t === T_RUINS ? 2 : t === T_HILL ? (hash(cx, cy, 3) % 3 === 0 ? 1 : 0) : 0;
+      const n =
+        t === T_FOREST ? 3 : t === T_SWAMP ? (painted ? 2 : 3) : t === T_RUINS ? 2 : t === T_HILL ? (hash(cx, cy, 3) % 3 === 0 ? 1 : 0) : 0;
       for (let i = 0; i < n; i++) {
         const h = hash(cx, cy, 10 + i);
         const wx = cx * CELL + 0.3 + (h % 140) / 100;
@@ -70,10 +92,20 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
         let alpha = 1;
         let ground2 = false;
         switch (t) {
-          case T_FOREST: key = i < 2 ? (painted ? trees[h % trees.length] : `prop_tree${h % 3}`) : painted ? 'bush0' : 'prop_stump'; break;
-          case T_SWAMP: key = painted ? (i === 0 ? 'prop_reeds' : trees[h % 2 ? 0 : 2]) : i === 0 ? 'prop_bog' : 'prop_reeds'; ground2 = !painted && i === 0; break;
-          case T_RUINS: key = i === 0 ? (h % 2 ? 'prop_wall' : 'prop_pillar') : 'prop_rubble'; break;
-          case T_HILL: key = 'prop_boulder'; alpha = 0.9; break;
+          case T_FOREST:
+            key = i < 2 ? (painted ? trees[h % trees.length] : `prop_tree${h % 3}`) : painted ? 'bush0' : 'prop_stump';
+            break;
+          case T_SWAMP:
+            key = painted ? (i === 0 ? 'prop_reeds' : trees[h % 2 ? 0 : 2]) : i === 0 ? 'prop_bog' : 'prop_reeds';
+            ground2 = !painted && i === 0;
+            break;
+          case T_RUINS:
+            key = i === 0 ? (h % 2 ? 'prop_wall' : 'prop_pillar') : 'prop_rubble';
+            break;
+          case T_HILL:
+            key = 'prop_boulder';
+            alpha = 0.9;
+            break;
         }
         if (!key) continue;
         if (ground2) {
@@ -81,7 +113,11 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
         } else {
           const tall = (t === T_FOREST && i < 2) || (painted && t === T_SWAMP && i === 1);
           if (tall) alpha = 0.88;
-          const img = scene.add.image(p.x, p.y, key).setOrigin(0.5, 0.92).setDepth(p.y - 1).setAlpha(alpha);
+          const img = scene.add
+            .image(p.x, p.y, key)
+            .setOrigin(0.5, 0.92)
+            .setDepth(p.y - 1)
+            .setAlpha(alpha);
           if (tall) img.setScale(painted ? 0.72 : 0.75);
           objs.push(img);
         }
@@ -89,13 +125,20 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
     }
   }
   // Hügel als Erhebung über den ganzen Block
-  let x0 = GRID; let y0 = GRID; let x1 = -1; let y1 = -1;
-  for (let cy = 0; cy < GRID; cy++) for (let cx = 0; cx < GRID; cx++) {
-    if (terrain[cy * GRID + cx] !== T_HILL) continue;
-    x0 = Math.min(x0, cx); y0 = Math.min(y0, cy); x1 = Math.max(x1, cx); y1 = Math.max(y1, cy);
-  }
+  let x0 = GRID;
+  let y0 = GRID;
+  let x1 = -1;
+  let y1 = -1;
+  for (let cy = 0; cy < GRID; cy++)
+    for (let cx = 0; cx < GRID; cx++) {
+      if (terrain[cy * GRID + cx] !== T_HILL) continue;
+      x0 = Math.min(x0, cx);
+      y0 = Math.min(y0, cy);
+      x1 = Math.max(x1, cx);
+      y1 = Math.max(y1, cy);
+    }
   if (x1 >= 0 && !painted) {
-    const c = toScreen((x0 + x1 + 1) * CELL / 2, (y0 + y1 + 1) * CELL / 2);
+    const c = toScreen(((x0 + x1 + 1) * CELL) / 2, ((y0 + y1 + 1) * CELL) / 2);
     const k = Math.max(x1 - x0 + 1, y1 - y0 + 1) / 3;
     const f = scene.textures.getFrame('hill_mound');
     rt.draw('hill_mound', c.x - (f.width / 2) * k, c.y - (f.height / 2 + 6) * k, 1);
@@ -106,7 +149,10 @@ export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefine
 /** Hält eine kleine Infotafel für eine Geländezelle bereit. */
 export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefined, depth: number) {
   const g = scene.add.graphics().setDepth(depth);
-  const box = scene.add.container(0, 0).setDepth(depth + 1).setVisible(false);
+  const box = scene.add
+    .container(0, 0)
+    .setDepth(depth + 1)
+    .setVisible(false);
   const bg = scene.add.graphics();
   const title = scene.add.text(10, 8, '', { fontFamily: 'Cinzel, serif', fontSize: '15px', color: '#e8d6a8', fontStyle: 'bold' });
   const body = scene.add.text(10, 30, '', { fontFamily: '"EB Garamond", serif', fontSize: '14px', color: '#cfc2a8', lineSpacing: 2 });

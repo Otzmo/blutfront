@@ -10,11 +10,17 @@ function drawMove(g: Phaser.GameObjects.Graphics, o: Orders) {
   g.fillStyle(GOLD, 1);
   const shield = () => {
     g.beginPath();
-    g.moveTo(-4, -5); g.lineTo(4, -5); g.lineTo(4, 0); g.lineTo(0, 5); g.lineTo(-4, 0); g.closePath();
+    g.moveTo(-4, -5);
+    g.lineTo(4, -5);
+    g.lineTo(4, 0);
+    g.lineTo(0, 5);
+    g.lineTo(-4, 0);
+    g.closePath();
   };
   switch (o.move) {
     case 'halten': // Schild
-      shield(); g.strokePath();
+      shield();
+      g.strokePath();
       break;
     case 'warten': // Sanduhr
       g.fillTriangle(-4, -5, 4, -5, 0, 0);
@@ -23,10 +29,12 @@ function drawMove(g: Phaser.GameObjects.Graphics, o: Orders) {
     case 'abstand': // Pfeil mit Sperrbalken: bis auf Reichweite
       g.lineBetween(0, 6, 0, -1);
       g.fillTriangle(0, -4, -3, 0, 3, 0);
-      g.lineStyle(2, GOLD, 1); g.lineBetween(-5, -6, 5, -6);
+      g.lineStyle(2, GOLD, 1);
+      g.lineBetween(-5, -6, 5, -6);
       break;
     case 'flanke': // Hakenpfeil: zur Seite, dann nach vorn
-      g.lineBetween(-5, 5, 3, 5); g.lineBetween(3, 5, 3, -2);
+      g.lineBetween(-5, 5, 3, 5);
+      g.lineBetween(3, 5, 3, -2);
       g.fillTriangle(3, -6, 0, -2, 6, -2);
       break;
     default: // Vorrücken: Pfeil nach vorn
@@ -49,7 +57,9 @@ export function orderBadge(scene: Phaser.Scene, x: number, y: number, o: Orders 
   drawMove(icon, ord);
   parts.push(icon);
   if (ord.move === 'warten') {
-    parts.push(scene.add.text(0, 9, `${ord.wait}`, { fontFamily: '"EB Garamond", serif', fontSize: '10px', color: '#e0c27a' }).setOrigin(0.5, 0.2));
+    parts.push(
+      scene.add.text(0, 9, `${ord.wait}`, { fontFamily: '"EB Garamond", serif', fontSize: '10px', color: '#e0c27a' }).setOrigin(0.5, 0.2),
+    );
   }
   c.add(parts);
   return c;

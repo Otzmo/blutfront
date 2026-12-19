@@ -3,12 +3,33 @@
 // wählt den Weg zufällig (Feldlager bevorzugt, wenn verwundet), steigert in der Schmiede einen Trupp.
 // Aufruf: npx vite-node scripts/campaignBalance.ts -- <Läufe> <Versuche> [BAL-Werte als key=wert,...] [Preise id=preis,...]
 const mem: Record<string, string> = {};
-(globalThis as any).localStorage = { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; }, removeItem: (k: string) => { delete mem[k]; } };
+(globalThis as unknown as { localStorage: unknown }).localStorage = {
+  getItem: (k: string) => mem[k] ?? null,
+  setItem: (k: string, v: string) => {
+    mem[k] = v;
+  },
+  removeItem: (k: string) => {
+    delete mem[k];
+  },
+};
 
 import { simulate } from '../src/sim/simulate';
 import {
-  applyCampaignResult, BAL, campaignPlacements, campaignWave, chooseBanner, enterNode, healAll, healCost, HERO_ARCHS,
-  isBattle, newCampaign, nodeAt, promote, reachable, missingPermille,
+  applyCampaignResult,
+  BAL,
+  campaignPlacements,
+  campaignWave,
+  chooseBanner,
+  enterNode,
+  healAll,
+  healCost,
+  HERO_ARCHS,
+  isBattle,
+  newCampaign,
+  nodeAt,
+  promote,
+  reachable,
+  missingPermille,
 } from '../src/game/campaign';
 import { battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/game/run';
 import { autoPlace } from '../src/game/autoplace';
@@ -19,11 +40,16 @@ import { ARCH_STATS } from '../src/sim/archStats';
 const args = process.argv.slice(2).filter((a) => a !== '--');
 const RUNS = Number(args[0] ?? 40);
 const TRIES = Number(args[1] ?? 4);
-if (args[2]) for (const kv of args[2].split(',')) {
-  const [k, v] = kv.split('=');
-  (BAL as any)[k] = v.includes('/') ? v.split('/').map(Number) : Number(v);
-}
-if (args[3]) for (const kv of args[3].split(',')) { const [id, p] = kv.split('='); ARCH_STATS.find((a) => a.id === id)!.price = Number(p); }
+if (args[2])
+  for (const kv of args[2].split(',')) {
+    const [k, v] = kv.split('=');
+    (BAL as unknown as Record<string, unknown>)[k] = v.includes('/') ? v.split('/').map(Number) : Number(v);
+  }
+if (args[3])
+  for (const kv of args[3].split(',')) {
+    const [id, p] = kv.split('=');
+    ARCH_STATS.find((a) => a.id === id)!.price = Number(p);
+  }
 
 const clone = (r: RunState): RunState => JSON.parse(JSON.stringify(r));
 
@@ -38,7 +64,12 @@ function shop(run: RunState, rng: Rng) {
 
 function fight(run: RunState) {
   const w = campaignWave(run);
-  return simulate({ seed: battleSeed(run), sides: [campaignPlacements(run), w.squads], terrain: w.terrain, ...(w.condition ? { condition: w.condition } : {}) });
+  return simulate({
+    seed: battleSeed(run),
+    sides: [campaignPlacements(run), w.squads],
+    terrain: w.terrain,
+    ...(w.condition ? { condition: w.condition } : {}),
+  });
 }
 
 const wonAt: number[] = [0, 0, 0];
@@ -59,10 +90,19 @@ for (let r = 0; r < RUNS; r++) {
     const [s, n] = pref.length ? pref[0] : opts[rng.int(opts.length)];
     const nd = nodeAt(c, s, n);
     enterNode(run, s, n);
-    if (nd.t === 'schmiede') { const q = run.squads.filter((x) => !x.leader); if (q.length) promote(q[rng.int(q.length)]); }
+    if (nd.t === 'schmiede') {
+      const q = run.squads.filter((x) => !x.leader);
+      if (q.length) promote(q[rng.int(q.length)]);
+    }
     if (!isBattle(nd.t)) continue;
     // heilen, soweit Gold reicht
-    for (const q of run.squads) { const hc = healCost(q); if (hc && hc <= run.gold) { run.gold -= hc; delete q.hp; } }
+    for (const q of run.squads) {
+      const hc = healCost(q);
+      if (hc && hc <= run.gold) {
+        run.gold -= hc;
+        delete q.hp;
+      }
+    }
     let best: { run: RunState; score: number } | null = null;
     for (let k = 0; k < TRIES; k++) {
       const t = clone(run);
@@ -90,6 +130,10 @@ for (let r = 0; r < RUNS; r++) {
   if (run.campaign!.won) wins++;
   void c0;
 }
-console.log(`BAL ${JSON.stringify({ startGold: BAL.startGold, enemyBase: BAL.enemyBase, enemyPer: BAL.enemyPer, hardStr: BAL.hardStr, bossStr: BAL.bossStr })}`);
-console.log(`${RUNS} Kampagnen: Siege ${wins} (${Math.round((wins * 100) / RUNS)} %), Festungen genommen R1 ${wonAt[0]} R2 ${wonAt[1]} R3 ${wonAt[2]}, Ø Schlachten ${(battles.reduce((a, b) => a + b, 0) / RUNS).toFixed(1)}`);
+console.log(
+  `BAL ${JSON.stringify({ startGold: BAL.startGold, enemyBase: BAL.enemyBase, enemyPer: BAL.enemyPer, hardStr: BAL.hardStr, bossStr: BAL.bossStr })}`,
+);
+console.log(
+  `${RUNS} Kampagnen: Siege ${wins} (${Math.round((wins * 100) / RUNS)} %), Festungen genommen R1 ${wonAt[0]} R2 ${wonAt[1]} R3 ${wonAt[2]}, Ø Schlachten ${(battles.reduce((a, b) => a + b, 0) / RUNS).toFixed(1)}`,
+);
 console.log('Niederlagen:', JSON.stringify(lostAt));

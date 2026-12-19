@@ -7,8 +7,18 @@ import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacemen
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from '../sim/units';
 import { archetypeCost, archetypeOf, ARCHETYPES, type ArchetypeDef } from './archetypes';
 import {
-  loadProfile, placements, saveProfile, squadValue, strengthPermille,
-  type CampaignState, type HeroDef, type MapNode, type RivalDef, type NodeType, type RunState, type Squad,
+  loadProfile,
+  placements,
+  saveProfile,
+  squadValue,
+  strengthPermille,
+  type CampaignState,
+  type HeroDef,
+  type MapNode,
+  type RivalDef,
+  type NodeType,
+  type RunState,
+  type Squad,
 } from './run';
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
 
@@ -83,12 +93,32 @@ export const HERO_ARCHS = ARCHETYPES.map((a) => a.id);
 
 const HERO_NAMES: Record<Faction, string[]> = {
   menschen: [
-    'Bruder Anselm', 'Markgraf Ulrich', 'Hauptfrau Mechthild', 'Ritter Konrad', 'Gräfin Adelheid', 'Hauptmann Gerold',
-    'Vogt Eberhard', 'Schwester Irmgard', 'Bannerherr Wolfram', 'Freiherr Dietmar', 'Hauptfrau Kunigunde', 'Ritter Rupprecht',
+    'Bruder Anselm',
+    'Markgraf Ulrich',
+    'Hauptfrau Mechthild',
+    'Ritter Konrad',
+    'Gräfin Adelheid',
+    'Hauptmann Gerold',
+    'Vogt Eberhard',
+    'Schwester Irmgard',
+    'Bannerherr Wolfram',
+    'Freiherr Dietmar',
+    'Hauptfrau Kunigunde',
+    'Ritter Rupprecht',
   ],
   orks: [
-    'Murgash Schädelsammler', 'Vrakka Wolfsmutter', 'Dhurok Steinrufer', 'Gorzak Eisenzahn', 'Skarra Blutauge', 'Uthrak der Graue',
-    'Brogha Knochenbrecher', 'Nazgra Aschfaust', 'Krull Spaltschädel', 'Yrga Rabenkralle', 'Thokk der Lange', 'Grishna Feuermaul',
+    'Murgash Schädelsammler',
+    'Vrakka Wolfsmutter',
+    'Dhurok Steinrufer',
+    'Gorzak Eisenzahn',
+    'Skarra Blutauge',
+    'Uthrak der Graue',
+    'Brogha Knochenbrecher',
+    'Nazgra Aschfaust',
+    'Krull Spaltschädel',
+    'Yrga Rabenkralle',
+    'Thokk der Lange',
+    'Grishna Feuermaul',
   ],
 };
 /** Zufälliger Heldenname (für Held und Rivale). */
@@ -99,23 +129,61 @@ export function heroName(f: Faction, seed: number, avoid?: string): string {
 
 type Role = 'nahkampf' | 'fernkampf' | 'kavallerie' | 'schwer';
 /** Kriegsordnung des Rivalen: Anteile der Rollen (in Prozent der Trupps) für alle seine Heere. */
-export interface Doctrine { id: string; name: string; text: string; share: Record<Role, number> }
+export interface Doctrine {
+  id: string;
+  name: string;
+  text: string;
+  share: Record<Role, number>;
+}
 export const DOCTRINES: Doctrine[] = [
-  { id: 'schildmauer', name: 'Schildmauer', text: 'viel Fußvolk, wenig Schützen', share: { nahkampf: 60, fernkampf: 25, kavallerie: 10, schwer: 5 } },
-  { id: 'schuetzenwall', name: 'Schützenwall', text: 'viele Schützen hinter dünner Front', share: { nahkampf: 30, fernkampf: 50, kavallerie: 10, schwer: 10 } },
-  { id: 'reiterei', name: 'Reiterei', text: 'viele Reiter, wenig Fußvolk', share: { nahkampf: 30, fernkampf: 20, kavallerie: 45, schwer: 5 } },
-  { id: 'belagerung', name: 'Belagerung', text: 'Steinschleudern hinter starker Front', share: { nahkampf: 45, fernkampf: 25, kavallerie: 10, schwer: 20 } },
-  { id: 'gemischt', name: 'Gemischte Ordnung', text: 'von allem etwas', share: { nahkampf: 40, fernkampf: 30, kavallerie: 20, schwer: 10 } },
+  {
+    id: 'schildmauer',
+    name: 'Schildmauer',
+    text: 'viel Fußvolk, wenig Schützen',
+    share: { nahkampf: 60, fernkampf: 25, kavallerie: 10, schwer: 5 },
+  },
+  {
+    id: 'schuetzenwall',
+    name: 'Schützenwall',
+    text: 'viele Schützen hinter dünner Front',
+    share: { nahkampf: 30, fernkampf: 50, kavallerie: 10, schwer: 10 },
+  },
+  {
+    id: 'reiterei',
+    name: 'Reiterei',
+    text: 'viele Reiter, wenig Fußvolk',
+    share: { nahkampf: 30, fernkampf: 20, kavallerie: 45, schwer: 5 },
+  },
+  {
+    id: 'belagerung',
+    name: 'Belagerung',
+    text: 'Steinschleudern hinter starker Front',
+    share: { nahkampf: 45, fernkampf: 25, kavallerie: 10, schwer: 20 },
+  },
+  {
+    id: 'gemischt',
+    name: 'Gemischte Ordnung',
+    text: 'von allem etwas',
+    share: { nahkampf: 40, fernkampf: 30, kavallerie: 20, schwer: 10 },
+  },
 ];
 /** Auftrag eines Feindheers: verschiebt die Kriegsordnung für diese eine Schlacht. Steht vorher auf der Karte. */
-export interface Task { id: string; name: string; icon: string; text: string; shift: Partial<Record<Role, number>>; machines?: number }
+export interface Task {
+  id: string;
+  name: string;
+  icon: string;
+  text: string;
+  shift: Partial<Record<Role, number>>;
+  machines?: number;
+}
 export const TASKS: Task[] = [
   { id: 'hauptheer', name: 'Hauptheer', icon: '⚔', text: 'genau nach seiner Kriegsordnung', shift: {} },
   { id: 'vorhut', name: 'Vorhut', icon: '🐎', text: 'viele Reiter', shift: { kavallerie: 60 } },
   { id: 'posten', name: 'Schützenposten', icon: '🏹', text: 'viele Schützen, die ihre Stellung halten', shift: { fernkampf: 60 } },
   { id: 'tross', name: 'Tross', icon: '⚙', text: 'Steinschleudern mit Bedeckung', shift: { schwer: 50 }, machines: 3 },
 ];
-export const taskOf = (nd: MapNode): Task | undefined => (nd.t === 'schlacht' || nd.t === 'schwer' ? TASKS.find((t) => t.id === nd.task) ?? TASKS[0] : undefined);
+export const taskOf = (nd: MapNode): Task | undefined =>
+  nd.t === 'schlacht' || nd.t === 'schwer' ? (TASKS.find((t) => t.id === nd.task) ?? TASKS[0]) : undefined;
 export const doctrineOf = (r: RivalDef): Doctrine => DOCTRINES.find((d) => d.id === r.doctrine) ?? DOCTRINES[DOCTRINES.length - 1];
 /** Höchstens so viele Trupps einer Truppart in einem Heer. */
 export const MAX_SAME_ARCH = 3;
@@ -124,7 +192,16 @@ export const MAX_SAME_ARCH = 3;
  * Heer des Rivalen: folgt seiner Kriegsordnung (Anteile je Rolle), seine Truppart macht etwa ein Viertel aus,
  * keine Truppart mehr als `MAX_SAME_ARCH`-mal. Kein Kontern gegen das Heer des Spielers.
  */
-export function rivalArmy(rng: Rng, budget: number, maxSquads: number, rival: RivalDef, price: (l: Loadout) => number, battleNo: number, prior: Loadout[] = [], task?: Task): Loadout[] {
+export function rivalArmy(
+  rng: Rng,
+  budget: number,
+  maxSquads: number,
+  rival: RivalDef,
+  price: (l: Loadout) => number,
+  battleNo: number,
+  prior: Loadout[] = [],
+  task?: Task,
+): Loadout[] {
   const share = { ...doctrineOf(rival).share };
   for (const [r, v] of Object.entries(task?.shift ?? {}) as [Role, number][]) share[r] += v;
   const all = [...prior];
@@ -134,8 +211,10 @@ export function rivalArmy(rng: Rng, budget: number, maxSquads: number, rival: Ri
   const maxMachines = battleNo < 1 ? 0 : Math.max(task?.machines ?? 0, 1 + Math.floor((2 + battleNo) / 5));
   const count = (id: string) => all.filter((l) => archetypeOf(l)?.id === id).length;
   const roleCount = (r: Role) => all.filter((l) => unitDef(l).role === r).length;
-  const ok = (a: ArchetypeDef) => price(a.unit) <= left && count(a.id) < MAX_SAME_ARCH
-    && !(a.unit.base === 'geraet' && all.filter((l) => l.base === 'geraet').length >= maxMachines);
+  const ok = (a: ArchetypeDef) =>
+    price(a.unit) <= left &&
+    count(a.id) < MAX_SAME_ARCH &&
+    !(a.unit.base === 'geraet' && all.filter((l) => l.base === 'geraet').length >= maxMachines);
   while (out.length < maxSquads) {
     const n = all.length + 1;
     const fav = ARCHETYPES.find((a) => a.id === rival.arch);
@@ -145,10 +224,13 @@ export function rivalArmy(rng: Rng, budget: number, maxSquads: number, rival: Ri
       // Rolle mit dem größten Rückstand auf ihren Anteil, die noch etwas Kaufbares hat.
       const roles = (Object.keys(share) as Role[])
         .filter((r) => ARCHETYPES.some((a) => unitDef(a.unit).role === r && ok(a)))
-        .sort((p, q) => (share[q] * n - roleCount(q) * 100) - (share[p] * n - roleCount(p) * 100));
+        .sort((p, q) => share[q] * n - roleCount(q) * 100 - (share[p] * n - roleCount(p) * 100));
       if (!roles.length) break;
       const cands = ARCHETYPES.filter((a) => unitDef(a.unit).role === roles[0] && ok(a));
-      pick = rng.weighted(cands, cands.map((a) => Math.max(4, 100 - Math.abs(price(a.unit) - targetCost))));
+      pick = rng.weighted(
+        cands,
+        cands.map((a) => Math.max(4, 100 - Math.abs(price(a.unit) - targetCost))),
+      );
     }
     const l = { ...pick.unit };
     out.push(l);
@@ -210,9 +292,24 @@ export interface RegionDef {
   conds: ConditionId[];
 }
 
-const GRENZMARK: Omit<RegionDef, 'boss'> = { name: 'Die Grenzmark', land: 'Dörfer und Wälder', terrain: [T_FOREST, T_FOREST, T_HILL, T_SWAMP], conds: ['regen', 'nebel', 'nacht', 'frost', 'glatteis'] };
-const SCHWARZMOOR: Omit<RegionDef, 'boss'> = { name: 'Das Schwarzmoor', land: 'Flussauen und Sümpfe', terrain: [T_SWAMP, T_SWAMP, T_FOREST, T_RUINS], conds: ['regen', 'nebel', 'schlamm', 'nacht'] };
-const ASCHBERGE: Omit<RegionDef, 'boss'> = { name: 'Die Aschberge', land: 'Orkland', terrain: [T_HILL, T_HILL, T_RUINS, T_RUINS], conds: ['glutsommer', 'nacht', 'nebel', 'frost', 'glatteis'] };
+const GRENZMARK: Omit<RegionDef, 'boss'> = {
+  name: 'Die Grenzmark',
+  land: 'Dörfer und Wälder',
+  terrain: [T_FOREST, T_FOREST, T_HILL, T_SWAMP],
+  conds: ['regen', 'nebel', 'nacht', 'frost', 'glatteis'],
+};
+const SCHWARZMOOR: Omit<RegionDef, 'boss'> = {
+  name: 'Das Schwarzmoor',
+  land: 'Flussauen und Sümpfe',
+  terrain: [T_SWAMP, T_SWAMP, T_FOREST, T_RUINS],
+  conds: ['regen', 'nebel', 'schlamm', 'nacht'],
+};
+const ASCHBERGE: Omit<RegionDef, 'boss'> = {
+  name: 'Die Aschberge',
+  land: 'Orkland',
+  terrain: [T_HILL, T_HILL, T_RUINS, T_RUINS],
+  conds: ['glutsommer', 'nacht', 'nebel', 'frost', 'glatteis'],
+};
 
 /** Kapitel je Fraktion: die Menschen ziehen ins Orkland, die Orks in die Grenzmark. */
 export const REGIONS_BY: Record<Faction, RegionDef[]> = {
@@ -246,7 +343,11 @@ export const REINF_TICK = 20 * 20;
 
 export const NODE_INFO: Record<NodeType, { name: string; icon: string; desc: string }> = {
   schlacht: { name: 'Schlacht', icon: '⚔', desc: `Kampf gegen einen Kriegstrupp. Beute: ${GOLD_BATTLE} Gold.` },
-  schwer: { name: 'Schwere Schlacht', icon: '☠', desc: `Starker Feind mit Banner. Beute: ${GOLD_HARD_BANNER} Gold und ein Banner (ohne freie Banner ${GOLD_HARD} Gold).` },
+  schwer: {
+    name: 'Schwere Schlacht',
+    icon: '☠',
+    desc: `Starker Feind mit Banner. Beute: ${GOLD_HARD_BANNER} Gold und ein Banner (ohne freie Banner ${GOLD_HARD} Gold).`,
+  },
   dorf: { name: 'Dorf', icon: '⌂', desc: 'Die Dörfler helfen: alle Archetypen beim nächsten Anwerben 25 % billiger.' },
   lager: { name: 'Feldlager', icon: '▲', desc: 'Rast: alle Verluste werden kostenlos aufgefüllt und geheilt.' },
   schmiede: { name: 'Schmiede', icon: '⚒', desc: 'Ein Trupp deiner Wahl steigt um einen Veteranenrang auf.' },
@@ -288,14 +389,24 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
   for (let s = 0; s < STAGES; s++) {
     for (let i = 0; i < counts[s]; i++) {
       const nd = stages[s][i];
-      if (s === 0 || s === STAGES - 2) { nd.t = 'schlacht'; }
-      else if (s === STAGES - 1) { nd.t = rng.int(100) < 60 ? 'lager' : 'schmiede'; }
-      else {
+      if (s === 0 || s === STAGES - 2) {
+        nd.t = 'schlacht';
+      } else if (s === STAGES - 1) {
+        nd.t = rng.int(100) < 60 ? 'lager' : 'schmiede';
+      } else {
         const parentRest = stages[s - 1].some((p) => p.links.includes(i) && rest(p.t));
-        const opts: [NodeType, number][] = [['schlacht', 50], ['dorf', 15], ['lager', 10], ['schmiede', 10]];
+        const opts: [NodeType, number][] = [
+          ['schlacht', 50],
+          ['dorf', 15],
+          ['lager', 10],
+          ['schmiede', 10],
+        ];
         if (s >= 2) opts.push(['schwer', 15]);
         const pool = parentRest ? opts.filter(([t]) => !rest(t)) : opts;
-        nd.t = rng.weighted(pool.map((o) => o[0]), pool.map((o) => o[1]));
+        nd.t = rng.weighted(
+          pool.map((o) => o[0]),
+          pool.map((o) => o[1]),
+        );
       }
       if (nd.t === 'schlacht') nd.str = 90 + rng.int(3) * 10;
       if (nd.t === 'schwer') nd.str = BAL.hardStr;
@@ -304,11 +415,13 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
   }
   // Aufträge der Feindheere (eigener Zufall, damit die Karte gleich bleibt). Die allererste Schlacht hat keinen Tross.
   const trng = new Rng(hashInts(seed, region, 0x7a5c));
-  stages.forEach((nodes, s) => nodes.forEach((nd) => {
-    if (nd.t !== 'schlacht' && nd.t !== 'schwer') return;
-    const pool = region === 0 && s === 0 ? TASKS.filter((t) => t.id !== 'tross') : TASKS;
-    nd.task = pool[trng.int(pool.length)].id;
-  }));
+  stages.forEach((nodes, s) =>
+    nodes.forEach((nd) => {
+      if (nd.t !== 'schlacht' && nd.t !== 'schwer') return;
+      const pool = region === 0 && s === 0 ? TASKS.filter((t) => t.id !== 'tross') : TASKS;
+      nd.task = pool[trng.int(pool.length)].id;
+    }),
+  );
   const boss: MapNode = { t: 'boss', links: [], str: BAL.bossStr[region] };
   return [...stages, [boss]];
 }
@@ -319,13 +432,31 @@ export function newCampaign(faction: Faction, hero: HeroDef, seed = randomSeed()
   const map = [0, 1, 2].map((r) => generateRegion(seed, r, faction));
   for (const reg of map) reg[BOSS_STAGE][0].cond = rival.weather;
   const c: CampaignState = {
-    leader, rival, rivalKnown: 0, map, region: 0, stage: -1, node: 0, path: [], battleNo: 0, fame: 0, banners: [],
+    leader,
+    rival,
+    rivalKnown: 0,
+    map,
+    region: 0,
+    stage: -1,
+    node: 0,
+    path: [],
+    battleNo: 0,
+    fame: 0,
+    banners: [],
   };
   const cheap = heroBonuses(leader.bonuses).find((b) => b.pricePct);
   if (cheap) c.cheap = { arch: '*', pct: cheap.pricePct! };
   const run: RunState = {
-    version: 2, faction, enemyFaction: otherFaction(faction), seed, wave: 1, gold: BAL.startGold - heroCost(leader.arch),
-    squads: [], nextId: 1, battles: 0, campaign: c,
+    version: 2,
+    faction,
+    enemyFaction: otherFaction(faction),
+    seed,
+    wave: 1,
+    gold: BAL.startGold - heroCost(leader.arch),
+    squads: [],
+    nextId: 1,
+    battles: 0,
+    campaign: c,
   };
   const a = archetypeById(leader.arch)!;
   // Der Anführer hält zu Beginn hinter seinem Heer (Befehl lässt sich im Feldlager ändern).
@@ -382,7 +513,10 @@ export function healCost(sq: Squad): number {
 
 /** Voller Preis eines Trupps (der Anführer zählt wie ein angeworbener Trupp). */
 export function squadValueFull(sq: Squad): number {
-  if (sq.leader) { const a = archetypeOf(sq.unit); return a ? archetypeCost(a) : loadoutCost(sq.unit); }
+  if (sq.leader) {
+    const a = archetypeOf(sq.unit);
+    return a ? archetypeCost(a) : loadoutCost(sq.unit);
+  }
   return squadValue(sq);
 }
 
@@ -437,7 +571,7 @@ export const RIVAL_ID = 999;
 
 /** Gegnergold einer Schlacht: (Grundwert + Zuwachs × Nummer der Schlacht) × Stärke. */
 export function enemyGold(c: CampaignState, nd: MapNode): number {
-  const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : nd.str ?? 100;
+  const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : (nd.str ?? 100);
   return Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f) / 100);
 }
 
@@ -470,7 +604,14 @@ export function campaignWave(run: RunState): Wave {
   const main = rivalArmy(army, budget - reinf, maxMain, rival, disc, c.battleNo, [], task);
   // Schlachtordnung: jede Schlacht zufällig; die Festung ist ihre eigene Stellung.
   const formation = boss ? undefined : FORMATION_IDS[army.int(FORMATION_IDS.length)];
-  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, { ...opts, budget: budget - reinf, maxSquads: maxMain, salt, picks: main, formation });
+  const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, {
+    ...opts,
+    budget: budget - reinf,
+    maxSquads: maxMain,
+    salt,
+    picks: main,
+    formation,
+  });
   if (task?.id === 'posten') {
     // Schützenposten: die Schützen halten ihre Stellung.
     for (const q of w.squads) if (q.unit.ranged && q.unit.base === 'fuss') q.orders = { move: 'halten', wait: 10 };
@@ -478,9 +619,21 @@ export function campaignWave(run: RunState): Wave {
   if (reinf) {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
     const extra = rivalArmy(army, reinf, 4, rival, disc, c.battleNo, main);
-    const r = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, { ...opts, budget: reinf, maxSquads: 4, salt: salt ^ 0x5eed, picks: extra });
+    const r = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, true, {
+      ...opts,
+      budget: reinf,
+      maxSquads: 4,
+      salt: salt ^ 0x5eed,
+      picks: extra,
+    });
     r.squads.forEach((q, k) => {
-      w.squads.push({ ...q, cx: k % 2 ? GRID - 1 : 0, cy: ENEMY_ROWS[Math.floor(k / 2) % ENEMY_ROWS.length], arrive: REINF_TICK, orders: { move: 'vorruecken', wait: 10 } });
+      w.squads.push({
+        ...q,
+        cx: k % 2 ? GRID - 1 : 0,
+        cy: ENEMY_ROWS[Math.floor(k / 2) % ENEMY_ROWS.length],
+        arrive: REINF_TICK,
+        orders: { move: 'vorruecken', wait: 10 },
+      });
     });
   }
   if (boss && rule === 'fluss') w.terrain = addRiver(w.terrain, salt);
@@ -510,15 +663,28 @@ function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
   const move = (x: number, y: number) => {
     const q = w.squads.find((s) => s.cx === x && s.cy === y && !s.arrive);
     if (!q) return;
-    for (const cy of [...ENEMY_ROWS].reverse()) for (let k = 0; k < GRID; k++) {
-      const nx = (cx + (k % 2 ? -1 : 1) * Math.ceil(k / 2) + GRID) % GRID;
-      if (free(nx, cy) && !(nx === cx && (cy === back || cy === front))) { q.cx = nx; q.cy = cy; return; }
-    }
+    for (const cy of [...ENEMY_ROWS].reverse())
+      for (let k = 0; k < GRID; k++) {
+        const nx = (cx + (k % 2 ? -1 : 1) * Math.ceil(k / 2) + GRID) % GRID;
+        if (free(nx, cy) && !(nx === cx && (cy === back || cy === front))) {
+          q.cx = nx;
+          q.cy = cy;
+          return;
+        }
+      }
   };
   move(cx, back);
   move(cx, front);
   const base = { unit: { ...a.unit }, vet: RANK_PCT[2], ...commanderBonus(c.rival) };
-  w.squads.push({ ...base, cx, cy: back, id: RIVAL_ID, leader: c.region === 2 ? 'hold' : 'flee', banner: rival.banner, orders: { move: 'halten', wait: 10 } });
+  w.squads.push({
+    ...base,
+    cx,
+    cy: back,
+    id: RIVAL_ID,
+    leader: c.region === 2 ? 'hold' : 'flee',
+    banner: rival.banner,
+    orders: { move: 'halten', wait: 10 },
+  });
   w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, orders: { move: 'halten', wait: 10 } });
   w.name = rival.name;
 }
@@ -573,20 +739,34 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
   const [stage, node] = c.target ?? [0, 0];
   const nd = nodeAt(c, stage, node);
   const out: CampaignOutcome = {
-    win: r.winner === 0, gold: 0, fame: 0, promoted: [], lostSquads: 0, rivalFled: false,
-    regionDone: false, campaignWon: false, leaderFell: r.leaderEnd?.side === 0,
+    win: r.winner === 0,
+    gold: 0,
+    fame: 0,
+    promoted: [],
+    lostSquads: 0,
+    rivalFled: false,
+    regionDone: false,
+    campaignWon: false,
+    leaderFell: r.leaderEnd?.side === 0,
   };
   // Verluste übernehmen
   const stats = new Map(r.squads.filter((q) => q.side === 0 && q.id !== undefined).map((q) => [q.id!, q]));
   const survivors: Squad[] = [];
   for (const sq of run.squads) {
     const st = stats.get(sq.id);
-    if (!st) { survivors.push(sq); continue; }
+    if (!st) {
+      survivors.push(sq);
+      continue;
+    }
     const left = (st.endHp ?? []).filter((v) => v > 0);
-    if (left.length === 0 && !sq.leader) { out.lostSquads++; continue; }
+    if (left.length === 0 && !sq.leader) {
+      out.lostSquads++;
+      continue;
+    }
     const full = sq.leader || (left.length === squadSize(sq) && left.every((v) => v >= 1000));
     // Der Anführer ist zu Beginn jeder Schlacht wieder voll geheilt.
-    if (full) delete sq.hp; else sq.hp = left;
+    if (full) delete sq.hp;
+    else sq.hp = left;
     if (out.win && !sq.leader) {
       const before = rankOf(sq);
       sq.xp = (sq.xp ?? 0) + 1;
@@ -615,8 +795,13 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
       const rng = new Rng(hashInts(run.seed, c.battleNo, 0xb055));
       const pick: BannerId[] = [];
       while (pick.length < 2 && pool.length) pick.push(pool.splice(rng.int(pool.length), 1)[0]);
-      if (pick.length === 1) { c.banners = [...(c.banners ?? []), pick[0]]; out.banner = pick[0]; }
-      else if (pick.length === 2) { c.bannerChoice = pick; out.bannerChoice = pick; }
+      if (pick.length === 1) {
+        c.banners = [...(c.banners ?? []), pick[0]];
+        out.banner = pick[0];
+      } else if (pick.length === 2) {
+        c.bannerChoice = pick;
+        out.bannerChoice = pick;
+      }
       c.region++;
       c.stage = -1;
       c.node = 0;
@@ -654,7 +839,10 @@ export function bankFame(run: RunState) {
   const f: Faction = run.faction;
   p.fame = { menschen: 0, orks: 0, ...(p.fame ?? {}) };
   p.fame[f] += c.fame;
-  if (c.won) { p.wins = { menschen: 0, orks: 0, ...(p.wins ?? {}) }; p.wins[f]++; }
+  if (c.won) {
+    p.wins = { menschen: 0, orks: 0, ...(p.wins ?? {}) };
+    p.wins[f]++;
+  }
   saveProfile(p);
 }
 
@@ -663,12 +851,21 @@ export function bankFame(run: RunState) {
 export function enterNode(run: RunState, stage: number, node: number): string {
   const c = run.campaign!;
   const nd = nodeAt(c, stage, node);
-  if (isBattle(nd.t)) { c.target = [stage, node]; return ''; }
+  if (isBattle(nd.t)) {
+    c.target = [stage, node];
+    return '';
+  }
   c.stage = stage;
   c.node = node;
   c.path.push([c.region, stage, node]);
-  if (nd.t === 'dorf') { c.discount = true; return 'Die Dörfler bieten Unterkunft und Waffen: Beim nächsten Anwerben sind alle Archetypen 25 % billiger.'; }
-  if (nd.t === 'lager') { healAll(run); return 'Rast im Feldlager: Alle Trupps sind aufgefüllt und geheilt.'; }
+  if (nd.t === 'dorf') {
+    c.discount = true;
+    return 'Die Dörfler bieten Unterkunft und Waffen: Beim nächsten Anwerben sind alle Archetypen 25 % billiger.';
+  }
+  if (nd.t === 'lager') {
+    healAll(run);
+    return 'Rast im Feldlager: Alle Trupps sind aufgefüllt und geheilt.';
+  }
   return '';
 }
 
@@ -702,7 +899,10 @@ export function carriedCount(run: RunState): number {
 
 /** Banner einem Trupp geben (null = abnehmen). Höchstens drei werden getragen. */
 export function carryBanner(run: RunState, sq: Squad, id: BannerId | null): boolean {
-  if (id === null) { delete sq.banner; return true; }
+  if (id === null) {
+    delete sq.banner;
+    return true;
+  }
   if (!(run.campaign?.banners ?? []).includes(id)) return false;
   const holder = run.squads.find((q) => q.banner === id);
   if (!holder && !sq.banner && carriedCount(run) >= MAX_CARRIED) return false;
@@ -780,9 +980,10 @@ export function resetOnUpdate(build: string) {
     const p = loadProfile();
     const fame: Record<Faction, number> = { menschen: 0, orks: 0 };
     for (const f of ['menschen', 'orks'] as Faction[]) {
-      fame[f] = (p.fame?.[f] ?? 0)
-        + (p.banners?.[f] ?? []).reduce((s, id) => s + (BANNERS[id]?.fame ?? 0), 0)
-        + (p.heroBonuses?.[f] ?? []).reduce((s, id) => s + (BONUS_BY_ID.get(id)?.fame ?? 0), 0);
+      fame[f] =
+        (p.fame?.[f] ?? 0) +
+        (p.banners?.[f] ?? []).reduce((s, id) => s + (BANNERS[id]?.fame ?? 0), 0) +
+        (p.heroBonuses?.[f] ?? []).reduce((s, id) => s + (BONUS_BY_ID.get(id)?.fame ?? 0), 0);
     }
     const keep = new Set([BUILD_KEY, 'blutfront.muted']);
     const drop: string[] = [];
@@ -794,6 +995,9 @@ export function resetOnUpdate(build: string) {
     saveProfile({ best: { menschen: 0, orks: 0 }, campaigns: 0, fame });
     localStorage.setItem(BUILD_KEY, build);
     // Beim allerersten Start gibt es nichts zu melden.
-    if (drop.length) updateNotice = 'Neue Version: Spielstände zurückgesetzt. Dein Ruhm bleibt und kann in der Ruhmeshalle neu vergeben werden.';
-  } catch { /* Speicher gesperrt: egal */ }
+    if (drop.length)
+      updateNotice = 'Neue Version: Spielstände zurückgesetzt. Dein Ruhm bleibt und kann in der Ruhmeshalle neu vergeben werden.';
+  } catch {
+    /* Speicher gesperrt: egal */
+  }
 }

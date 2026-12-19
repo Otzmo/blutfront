@@ -15,9 +15,10 @@ function detect(): boolean {
 export const MOBILE = detect();
 
 /** Läuft die Seite als App vom Home-Bildschirm (ohne Browserleisten)? */
-export const STANDALONE = window.matchMedia?.('(display-mode: standalone)').matches
-  || window.matchMedia?.('(display-mode: fullscreen)').matches
-  || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+export const STANDALONE =
+  window.matchMedia?.('(display-mode: standalone)').matches ||
+  window.matchMedia?.('(display-mode: fullscreen)').matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /** Höchste Vergrößerung für Fenster im Handy-Modus. */
 export const MOBILE_PANEL_SCALE = 1.6;

@@ -19,15 +19,58 @@ const NML1 = Math.min(...PLAYER_ROWS) * CELL;
 export type GroundStyle = 0 | 1 | 2 | 3;
 
 const PAL: Record<GroundStyle, { ground: [number, number][]; mud: number; grass: string[]; litter: number }> = {
-  0: { ground: [[0.2, 0x2a3018], [0.45, 0x3c4422], [0.65, 0x4e5228], [0.85, 0x5e5a32]], mud: 0x3a2c1c, grass: ['#4a5a28', '#5e6a30', '#3a4820'], litter: 0x22281a },
-  1: { ground: [[0.2, 0x1c2218], [0.45, 0x283022], [0.65, 0x343a26], [0.85, 0x404226]], mud: 0x262418, grass: ['#3a4628', '#4a5430', '#2e3a22'], litter: 0x1a2016 },
-  2: { ground: [[0.2, 0x221a16], [0.45, 0x30261e], [0.65, 0x3e3228], [0.85, 0x4c4034]], mud: 0x2a1e16, grass: ['#4a4030', '#3a3226', '#5a4a34'], litter: 0x1e1814 },
-  3: { ground: [[0.2, 0x262016], [0.45, 0x342c1e], [0.65, 0x433826], [0.85, 0x52462e]], mud: 0x2e2216, grass: ['#5a5430', '#6a5e34', '#4a4428'], litter: 0x241e16 },
+  0: {
+    ground: [
+      [0.2, 0x2a3018],
+      [0.45, 0x3c4422],
+      [0.65, 0x4e5228],
+      [0.85, 0x5e5a32],
+    ],
+    mud: 0x3a2c1c,
+    grass: ['#4a5a28', '#5e6a30', '#3a4820'],
+    litter: 0x22281a,
+  },
+  1: {
+    ground: [
+      [0.2, 0x1c2218],
+      [0.45, 0x283022],
+      [0.65, 0x343a26],
+      [0.85, 0x404226],
+    ],
+    mud: 0x262418,
+    grass: ['#3a4628', '#4a5430', '#2e3a22'],
+    litter: 0x1a2016,
+  },
+  2: {
+    ground: [
+      [0.2, 0x221a16],
+      [0.45, 0x30261e],
+      [0.65, 0x3e3228],
+      [0.85, 0x4c4034],
+    ],
+    mud: 0x2a1e16,
+    grass: ['#4a4030', '#3a3226', '#5a4a34'],
+    litter: 0x1e1814,
+  },
+  3: {
+    ground: [
+      [0.2, 0x262016],
+      [0.45, 0x342c1e],
+      [0.65, 0x433826],
+      [0.85, 0x52462e],
+    ],
+    mud: 0x2e2216,
+    grass: ['#5a5430', '#6a5e34', '#4a4428'],
+    litter: 0x241e16,
+  },
 };
 
 const hex = (n: number) => [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 const mix = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const sstep = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const sstep = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 function ramp(stops: [number, number][], h: number): number[] {
   if (h <= stops[0][0]) return hex(stops[0][1]);
   for (let i = 1; i < stops.length; i++) {
@@ -80,17 +123,30 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   const weight = (t: number, wx: number, wy: number, jit = 0.32, lo = 0.38, hi = 0.62) => {
     const u = wx / CELL - 0.5 + (jN(wx / 3, wy / 3, 2) - 0.5) * jit * 2;
     const v = wy / CELL - 0.5 + (jN(wx / 3 + 40, wy / 3, 2) - 0.5) * jit * 2;
-    const x0 = Math.floor(u), y0 = Math.floor(v);
-    const fx = u - x0, fy = v - y0;
+    const x0 = Math.floor(u),
+      y0 = Math.floor(v);
+    const fx = u - x0,
+      fy = v - y0;
     const I = (cx: number, cy: number) => (at(Math.max(0, Math.min(GRID - 1, cx)), Math.max(0, Math.min(GRID - 1, cy))) === t ? 1 : 0);
-    const val = I(x0, y0) * (1 - fx) * (1 - fy) + I(x0 + 1, y0) * fx * (1 - fy) + I(x0, y0 + 1) * (1 - fx) * fy + I(x0 + 1, y0 + 1) * fx * fy;
+    const val =
+      I(x0, y0) * (1 - fx) * (1 - fy) + I(x0 + 1, y0) * fx * (1 - fy) + I(x0, y0 + 1) * (1 - fx) * fy + I(x0 + 1, y0 + 1) * fx * fy;
     return sstep(lo, hi, val);
   };
   // Hügel: Mittelpunkt und Größe des Blocks
   let hill: { cx: number; cy: number; r: number } | null = null;
   if (has(T_HILL)) {
-    let x0 = GRID, y0 = GRID, x1 = -1, y1 = -1;
-    for (let cy = 0; cy < GRID; cy++) for (let cx = 0; cx < GRID; cx++) if (at(cx, cy) === T_HILL) { x0 = Math.min(x0, cx); y0 = Math.min(y0, cy); x1 = Math.max(x1, cx); y1 = Math.max(y1, cy); }
+    let x0 = GRID,
+      y0 = GRID,
+      x1 = -1,
+      y1 = -1;
+    for (let cy = 0; cy < GRID; cy++)
+      for (let cx = 0; cx < GRID; cx++)
+        if (at(cx, cy) === T_HILL) {
+          x0 = Math.min(x0, cx);
+          y0 = Math.min(y0, cy);
+          x1 = Math.max(x1, cx);
+          y1 = Math.max(y1, cy);
+        }
     hill = { cx: ((x0 + x1 + 1) * CELL) / 2, cy: ((y0 + y1 + 1) * CELL) / 2, r: (Math.max(x1 - x0, y1 - y0) + 1) * CELL * 0.55 };
   }
   const height = (wx: number, wy: number) => {
@@ -104,7 +160,8 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
 
   // 1. Grundfarbe mit Hangschatten in halber Auflösung
   const S = 2;
-  const sw = Math.ceil(GW / S), sh = Math.ceil(GH / S);
+  const sw = Math.ceil(GW / S),
+    sh = Math.ceil(GH / S);
   const small = document.createElement('canvas');
   small.width = sw;
   small.height = sh;
@@ -139,7 +196,8 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
         }
         const wr = has(T_RUINS) ? weight(T_RUINS, wx, wy) : 0;
         if (wr) {
-          const sx = (wy * 3.1) % 1, sy = (wx * 2.4 + (Math.floor(wy * 3.1) % 2) * 0.5) % 1;
+          const sx = (wy * 3.1) % 1,
+            sy = (wx * 2.4 + (Math.floor(wy * 3.1) % 2) * 0.5) % 1;
           const mortar = sx < 0.1 || sy < 0.12 ? 1 : 0;
           const missing = dN(wx * 1.7, wy * 1.7 + 50, 2) < 0.4 ? 1 : 0;
           const stone = mix([78, 72, 64], [58, 54, 50], dN(Math.floor(wx * 2.4), Math.floor(wy * 3.1), 1));
@@ -184,26 +242,38 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   const rng = new Rng(seed * 101 + style);
   const fl = () => rng.next() / 4294967296;
   const R = (n: number) => rng.int(n);
-  const wAt = (t: number, x: number, y: number) => { const { wx, wy } = toWorld(x, y); return terrain && has(t) ? weight(t, wx, wy) : 0; };
-  const inBand = (x: number) => { const wy = toWorld(x, 0).wy; return wy >= NML0 - 0.5 && wy < NML1 + 0.5; };
-  const blocked = (x: number, y: number) => wAt(T_RIVER, x, y) > 0.3 || wAt(T_FORD, x, y) > 0.3 || wAt(T_SWAMP, x, y) > 0.5 || wAt(T_RUINS, x, y) > 0.5;
+  const wAt = (t: number, x: number, y: number) => {
+    const { wx, wy } = toWorld(x, y);
+    return terrain && has(t) ? weight(t, wx, wy) : 0;
+  };
+  const inBand = (x: number) => {
+    const wy = toWorld(x, 0).wy;
+    return wy >= NML0 - 0.5 && wy < NML1 + 0.5;
+  };
+  const blocked = (x: number, y: number) =>
+    wAt(T_RIVER, x, y) > 0.3 || wAt(T_FORD, x, y) > 0.3 || wAt(T_SWAMP, x, y) > 0.5 || wAt(T_RUINS, x, y) > 0.5;
 
   // Fahrspuren und Hufabdrücke im Niemandsland (quer über das Feld, in der Tiefe)
   for (let k = 0; k < 5; k++) {
     let y = 20 + R(GH - 40);
-    const x0 = toPix(0, NML1 + 1).x, x1 = toPix(0, NML0 - 1).x;
+    const x0 = toPix(0, NML1 + 1).x,
+      x1 = toPix(0, NML0 - 1).x;
     ctx.strokeStyle = 'rgba(14,10,6,0.35)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x0, y);
-    for (let x = x0; x <= x1; x += 20) { y += (fl() - 0.5) * 8; ctx.lineTo(x, y); }
+    for (let x = x0; x <= x1; x += 20) {
+      y += (fl() - 0.5) * 8;
+      ctx.lineTo(x, y);
+    }
     ctx.stroke();
     ctx.strokeStyle = 'rgba(120,100,70,0.12)';
     ctx.lineWidth = 1;
     ctx.stroke();
   }
   for (let k = 0; k < 260; k++) {
-    const x = R(GW), y = R(GH);
+    const x = R(GW),
+      y = R(GH);
     if (!inBand(x) || blocked(x, y)) continue;
     ctx.fillStyle = 'rgba(12,8,6,0.35)';
     ctx.beginPath();
@@ -212,18 +282,24 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   }
   // Pfützen
   for (let k = 0; k < (style === 1 ? 40 : 14); k++) {
-    const x = R(GW), y = R(GH);
+    const x = R(GW),
+      y = R(GH);
     if (blocked(x, y)) continue;
     const w = 6 + R(16);
     ctx.fillStyle = 'rgba(14,20,22,0.75)';
-    ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, w * 0.4, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.strokeStyle = 'rgba(150,170,170,0.18)';
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(x - w * 0.2, y - 1, w * 0.5, w * 0.12, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(x - w * 0.2, y - 1, w * 0.5, w * 0.12, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
   }
   // Grasbüschel (dünner im Niemandsland, keine im Wasser)
   for (let k = 0; k < 5200; k++) {
-    const x = R(GW), y = R(GH);
+    const x = R(GW),
+      y = R(GH);
     if (blocked(x, y)) continue;
     const { wx, wy } = toWorld(x, y);
     const dens = hN(wx / 3 + 70, wy / 3, 2);
@@ -241,24 +317,35 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   }
   // Steinchen
   for (let k = 0; k < 900; k++) {
-    const x = R(GW), y = R(GH);
+    const x = R(GW),
+      y = R(GH);
     if (blocked(x, y)) continue;
     const s = 0.8 + fl() * 2;
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(x + 0.6, y + 0.6, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + 0.6, y + 0.6, s, s * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = `rgba(${90 + R(40)},${84 + R(30)},${74 + R(20)},0.7)`;
-    ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
   // Waldboden: Laub und Farne
   if (has(T_FOREST)) {
     for (let k = 0; k < 4000; k++) {
-      const x = R(GW), y = R(GH);
+      const x = R(GW),
+        y = R(GH);
       const w = wAt(T_FOREST, x, y);
       if (w < 0.5) continue;
       if (k % 5 === 0) {
         ctx.strokeStyle = style === 2 ? '#2a2018' : '#2e4020';
         ctx.lineWidth = 1;
-        for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + j * 2.5, y - 4 + Math.abs(j)); ctx.stroke(); }
+        for (let j = -2; j <= 2; j++) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + j * 2.5, y - 4 + Math.abs(j));
+          ctx.stroke();
+        }
       } else {
         ctx.fillStyle = [`rgba(90,50,20,0.6)`, `rgba(110,70,26,0.5)`, `rgba(50,40,20,0.6)`][k % 3];
         ctx.fillRect(x, y, 2, 1.2);
@@ -268,32 +355,48 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   // Moor: Seerosen und Glanz
   if (has(T_SWAMP)) {
     for (let k = 0; k < 900; k++) {
-      const x = R(GW), y = R(GH);
+      const x = R(GW),
+        y = R(GH);
       if (wAt(T_SWAMP, x, y) < 0.6) continue;
       const { wx, wy } = toWorld(x, y);
       const pool = dN(wx * 1.3 + 20, wy * 1.3, 3) > 0.52;
       if (pool && k % 4 === 0) {
         ctx.fillStyle = 'rgba(60,90,44,0.85)';
-        ctx.beginPath(); ctx.ellipse(x, y, 3, 1.6, 0, 0.3, Math.PI * 2); ctx.lineTo(x, y); ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(x, y, 3, 1.6, 0, 0.3, Math.PI * 2);
+        ctx.lineTo(x, y);
+        ctx.fill();
       } else if (pool) {
         ctx.strokeStyle = 'rgba(160,190,180,0.15)';
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 5 + R(6), y); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 5 + R(6), y);
+        ctx.stroke();
       } else if (k % 3 === 0) {
         ctx.strokeStyle = '#3e4a2a';
-        for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.moveTo(x + j * 1.5, y); ctx.lineTo(x + j * 1.5 + (j - 1), y - 5 - R(4)); ctx.stroke(); }
+        for (let j = 0; j < 3; j++) {
+          ctx.beginPath();
+          ctx.moveTo(x + j * 1.5, y);
+          ctx.lineTo(x + j * 1.5 + (j - 1), y - 5 - R(4));
+          ctx.stroke();
+        }
       }
     }
   }
   // Fluss: Strömung und Schaum an den Ufern
   if (has(T_RIVER)) {
     for (let k = 0; k < 1400; k++) {
-      const x = R(GW), y = R(GH);
+      const x = R(GW),
+        y = R(GH);
       const w = wAt(T_RIVER, x, y);
       if (w > 0.85) {
         ctx.strokeStyle = 'rgba(140,180,190,0.16)';
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 1, y + 5, x, y + 10 + R(8)); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.quadraticCurveTo(x + 1, y + 5, x, y + 10 + R(8));
+        ctx.stroke();
       } else if (w > 0.25 && w < 0.6) {
         ctx.fillStyle = 'rgba(200,220,220,0.35)';
         ctx.fillRect(x, y, 1.5, 1.5);
@@ -302,26 +405,37 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   }
   if (has(T_FORD)) {
     for (let k = 0; k < 500; k++) {
-      const x = R(GW), y = R(GH);
+      const x = R(GW),
+        y = R(GH);
       if (wAt(T_FORD, x, y) < 0.7) continue;
       const s = 2 + fl() * 3;
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
-      ctx.beginPath(); ctx.ellipse(x + 1, y + 1, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(x + 1, y + 1, s, s * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = `rgba(${96 + R(30)},${100 + R(20)},${96},0.85)`;
-      ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.strokeStyle = 'rgba(210,230,230,0.35)';
-      ctx.beginPath(); ctx.ellipse(x, y + 1, s + 2, s * 0.6 + 1, 0, 0.2, Math.PI - 0.2); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(x, y + 1, s + 2, s * 0.6 + 1, 0, 0.2, Math.PI - 0.2);
+      ctx.stroke();
     }
   }
   // Schutt der Ruinen
   if (has(T_RUINS)) {
     for (let k = 0; k < 500; k++) {
-      const x = R(GW), y = R(GH);
+      const x = R(GW),
+        y = R(GH);
       if (wAt(T_RUINS, x, y) < 0.4) continue;
       if (k % 3 === 0) {
         ctx.strokeStyle = 'rgba(70,90,40,0.5)';
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 3 + R(4), y + (fl() - 0.5) * 3); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 3 + R(4), y + (fl() - 0.5) * 3);
+        ctx.stroke();
       } else {
         ctx.fillStyle = 'rgba(0,0,0,0.4)';
         ctx.fillRect(x + 1, y + 1, 3 + R(3), 2);
@@ -332,7 +446,8 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   }
   // Überbleibsel früherer Kämpfe im Niemandsland: zerbrochene Pfeile, Schilde, Knochen
   for (let k = 0; k < 70; k++) {
-    const x = R(GW), y = R(GH);
+    const x = R(GW),
+      y = R(GH);
     if (!inBand(x) || blocked(x, y)) continue;
     const kind = k % 5;
     ctx.save();
@@ -341,20 +456,32 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
     if (kind < 3) {
       ctx.strokeStyle = 'rgba(80,58,34,0.8)';
       ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5, 0);
+      ctx.lineTo(5, 0);
+      ctx.stroke();
       ctx.fillStyle = 'rgba(140,40,30,0.8)';
       ctx.fillRect(-6, -1, 2, 2);
     } else if (kind === 3) {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath(); ctx.ellipse(1, 1, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(1, 1, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = 'rgba(90,60,36,0.9)';
-      ctx.beginPath(); ctx.ellipse(0, 0, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = 'rgba(140,120,80,0.9)';
-      ctx.beginPath(); ctx.ellipse(0, 0, 1.4, 1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 1.4, 1, 0, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       ctx.fillStyle = 'rgba(200,190,160,0.7)';
       ctx.fillRect(-3, -0.6, 6, 1.2);
-      ctx.beginPath(); ctx.arc(-3, 0, 1.1, 0, Math.PI * 2); ctx.arc(3, 0, 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-3, 0, 1.1, 0, Math.PI * 2);
+      ctx.arc(3, 0, 1.1, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -364,7 +491,10 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   edge.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = edge;
   ctx.fillRect(0, 0, GW, 14);
-  for (const [x0, dir] of [[0, 1], [GW, -1]] as const) {
+  for (const [x0, dir] of [
+    [0, 1],
+    [GW, -1],
+  ] as const) {
     const g = ctx.createLinearGradient(x0, 0, x0 + dir * 18, 0);
     g.addColorStop(0, 'rgba(0,0,0,0.45)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -388,7 +518,11 @@ export function paintCliff(scene: Phaser.Scene, style: GroundStyle): string {
   g.addColorStop(1, '#120e0a');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, GW, D);
-  for (const [y, a] of [[9, 0.5], [18, 0.4], [26, 0.35]] as const) {
+  for (const [y, a] of [
+    [9, 0.5],
+    [18, 0.4],
+    [26, 0.35],
+  ] as const) {
     ctx.strokeStyle = `rgba(8,6,4,${a})`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -397,21 +531,29 @@ export function paintCliff(scene: Phaser.Scene, style: GroundStyle): string {
     ctx.stroke();
   }
   for (let k = 0; k < 220; k++) {
-    const x = R(GW), y = 4 + R(D - 8);
+    const x = R(GW),
+      y = 4 + R(D - 8);
     const s = 2 + R(5);
     ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath(); ctx.ellipse(x + 1, y + 1, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + 1, y + 1, s, s * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = `rgba(${70 + R(30)},${60 + R(24)},${50 + R(18)},0.9)`;
-    ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = 'rgba(255,240,210,0.12)';
-    ctx.beginPath(); ctx.ellipse(x - s * 0.3, y - s * 0.25, s * 0.5, s * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x - s * 0.3, y - s * 0.25, s * 0.5, s * 0.25, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
   // Wurzeln
   ctx.strokeStyle = 'rgba(30,20,12,0.9)';
   for (let k = 0; k < 40; k++) {
     const x = R(GW);
     ctx.lineWidth = 1 + R(2);
-    ctx.beginPath(); ctx.moveTo(x, 0);
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
     ctx.bezierCurveTo(x + R(10) - 5, 6, x + R(14) - 7, 10, x + R(16) - 8, 8 + R(14));
     ctx.stroke();
   }
@@ -421,7 +563,12 @@ export function paintCliff(scene: Phaser.Scene, style: GroundStyle): string {
   ctx.fillRect(0, 0, GW, 3);
   ctx.strokeStyle = lip;
   ctx.lineWidth = 1;
-  for (let x = 0; x < GW; x += 2) { ctx.beginPath(); ctx.moveTo(x, 2); ctx.lineTo(x + R(3) - 1, 4 + R(5)); ctx.stroke(); }
+  for (let x = 0; x < GW; x += 2) {
+    ctx.beginPath();
+    ctx.moveTo(x, 2);
+    ctx.lineTo(x + R(3) - 1, 4 + R(5));
+    ctx.stroke();
+  }
   tex.refresh();
   return key;
 }
@@ -437,72 +584,127 @@ export function ensureTrees(scene: Phaser.Scene) {
     draw(c);
     t.refresh();
   };
-  const leaf = (key: string, seed: number, cols: string[]) => mk(key, 56, 70, (ctx) => {
-    const rng = new Rng(seed);
-    const fl = () => rng.next() / 4294967296;
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(30, 66, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
-    const tg = ctx.createLinearGradient(24, 0, 32, 0);
-    tg.addColorStop(0, '#4a3420'); tg.addColorStop(1, '#1e140c');
-    ctx.fillStyle = tg;
-    ctx.beginPath(); ctx.moveTo(25, 67); ctx.lineTo(27, 36); ctx.lineTo(31, 36); ctx.lineTo(33, 67); ctx.closePath(); ctx.fill();
-    const blobs: [number, number, number][] = [];
-    for (let i = 0; i < 9; i++) blobs.push([28 + (fl() - 0.5) * 30, 24 + (fl() - 0.5) * 26, 8 + fl() * 7]);
-    blobs.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, r] of blobs) {
-      ctx.fillStyle = '#0c0a06';
-      ctx.beginPath(); ctx.arc(x, y, r + 1.2, 0, Math.PI * 2); ctx.fill();
-    }
-    for (const [x, y, r] of blobs) {
-      const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, 1, x, y, r);
-      g.addColorStop(0, cols[0]); g.addColorStop(0.6, cols[1]); g.addColorStop(1, cols[2]);
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    }
-  });
+  const leaf = (key: string, seed: number, cols: string[]) =>
+    mk(key, 56, 70, (ctx) => {
+      const rng = new Rng(seed);
+      const fl = () => rng.next() / 4294967296;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(30, 66, 18, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const tg = ctx.createLinearGradient(24, 0, 32, 0);
+      tg.addColorStop(0, '#4a3420');
+      tg.addColorStop(1, '#1e140c');
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.moveTo(25, 67);
+      ctx.lineTo(27, 36);
+      ctx.lineTo(31, 36);
+      ctx.lineTo(33, 67);
+      ctx.closePath();
+      ctx.fill();
+      const blobs: [number, number, number][] = [];
+      for (let i = 0; i < 9; i++) blobs.push([28 + (fl() - 0.5) * 30, 24 + (fl() - 0.5) * 26, 8 + fl() * 7]);
+      blobs.sort((a, b) => a[1] - b[1]);
+      for (const [x, y, r] of blobs) {
+        ctx.fillStyle = '#0c0a06';
+        ctx.beginPath();
+        ctx.arc(x, y, r + 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const [x, y, r] of blobs) {
+        const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, 1, x, y, r);
+        g.addColorStop(0, cols[0]);
+        g.addColorStop(0.6, cols[1]);
+        g.addColorStop(1, cols[2]);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
   leaf('tree_leaf0', 3, ['#5a7034', '#33461e', '#1a2410']);
   leaf('tree_leaf1', 9, ['#64743a', '#3a4a22', '#1c2612']);
   leaf('tree_autumn0', 5, ['#a0642a', '#6a3a1a', '#2e1a0c']);
   leaf('tree_autumn1', 11, ['#8a7030', '#5a4218', '#2a1e0c']);
-  const pine = (key: string, h: number) => mk(key, 40, h, (ctx) => {
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(21, h - 4, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#2a1a10';
-    ctx.fillRect(18, h - 14, 4, 12);
-    for (let k = 0; k < 4; k++) {
-      const y0 = h - 12 - k * (h - 18) / 4.2;
-      const w = 17 - k * 3.4;
-      ctx.fillStyle = '#0a0c08';
-      ctx.beginPath(); ctx.moveTo(20 - w - 1, y0 + 1); ctx.lineTo(20, y0 - (h - 18) / 2.6 - 1); ctx.lineTo(20 + w + 1, y0 + 1); ctx.closePath(); ctx.fill();
-      const g = ctx.createLinearGradient(20 - w, 0, 20 + w, 0);
-      g.addColorStop(0, '#3a5230'); g.addColorStop(0.5, '#22341c'); g.addColorStop(1, '#121c0e');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(20 - w, y0); ctx.lineTo(20, y0 - (h - 18) / 2.6); ctx.lineTo(20 + w, y0); ctx.closePath(); ctx.fill();
-    }
-  });
+  const pine = (key: string, h: number) =>
+    mk(key, 40, h, (ctx) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(21, h - 4, 13, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2a1a10';
+      ctx.fillRect(18, h - 14, 4, 12);
+      for (let k = 0; k < 4; k++) {
+        const y0 = h - 12 - (k * (h - 18)) / 4.2;
+        const w = 17 - k * 3.4;
+        ctx.fillStyle = '#0a0c08';
+        ctx.beginPath();
+        ctx.moveTo(20 - w - 1, y0 + 1);
+        ctx.lineTo(20, y0 - (h - 18) / 2.6 - 1);
+        ctx.lineTo(20 + w + 1, y0 + 1);
+        ctx.closePath();
+        ctx.fill();
+        const g = ctx.createLinearGradient(20 - w, 0, 20 + w, 0);
+        g.addColorStop(0, '#3a5230');
+        g.addColorStop(0.5, '#22341c');
+        g.addColorStop(1, '#121c0e');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(20 - w, y0);
+        ctx.lineTo(20, y0 - (h - 18) / 2.6);
+        ctx.lineTo(20 + w, y0);
+        ctx.closePath();
+        ctx.fill();
+      }
+    });
   pine('tree_pine0', 70);
   pine('tree_pine1', 60);
-  const dead = (key: string, seed: number, h: number, moss: boolean, ember: boolean) => mk(key, 50, h, (ctx) => {
-    const rng = new Rng(seed);
-    const fl = () => rng.next() / 4294967296;
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(25, h - 3, 12, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-    const br = (x0: number, y0: number, a: number, l: number, d: number) => {
-      const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l;
-      ctx.strokeStyle = '#08060a';
-      ctx.lineWidth = d * 1.5 + 1.6;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.strokeStyle = ember ? '#2a1a14' : '#3a2c22';
-      ctx.lineWidth = d * 1.5;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      if (moss && d > 1) { ctx.strokeStyle = 'rgba(80,100,50,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 - 1, y0); ctx.lineTo(x1 - 1, y1); ctx.stroke(); }
-      if (ember && d === 3) { ctx.strokeStyle = 'rgba(255,110,30,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 1, y0); ctx.lineTo(x0 + 1, y0 - 6); ctx.stroke(); }
-      if (d <= 0) return;
-      br(x1, y1, a - 0.35 - fl() * 0.4, l * 0.68, d - 1);
-      br(x1, y1, a + 0.3 + fl() * 0.4, l * 0.62, d - 1);
-    };
-    br(25, h - 3, -Math.PI / 2 + (fl() - 0.5) * 0.2, h * 0.36, 3);
-  });
+  const dead = (key: string, seed: number, h: number, moss: boolean, ember: boolean) =>
+    mk(key, 50, h, (ctx) => {
+      const rng = new Rng(seed);
+      const fl = () => rng.next() / 4294967296;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(25, h - 3, 12, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const br = (x0: number, y0: number, a: number, l: number, d: number) => {
+        const x1 = x0 + Math.cos(a) * l,
+          y1 = y0 + Math.sin(a) * l;
+        ctx.strokeStyle = '#08060a';
+        ctx.lineWidth = d * 1.5 + 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        ctx.strokeStyle = ember ? '#2a1a14' : '#3a2c22';
+        ctx.lineWidth = d * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+        if (moss && d > 1) {
+          ctx.strokeStyle = 'rgba(80,100,50,0.6)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0 - 1, y0);
+          ctx.lineTo(x1 - 1, y1);
+          ctx.stroke();
+        }
+        if (ember && d === 3) {
+          ctx.strokeStyle = 'rgba(255,110,30,0.5)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0 + 1, y0);
+          ctx.lineTo(x0 + 1, y0 - 6);
+          ctx.stroke();
+        }
+        if (d <= 0) return;
+        br(x1, y1, a - 0.35 - fl() * 0.4, l * 0.68, d - 1);
+        br(x1, y1, a + 0.3 + fl() * 0.4, l * 0.62, d - 1);
+      };
+      br(25, h - 3, -Math.PI / 2 + (fl() - 0.5) * 0.2, h * 0.36, 3);
+    });
   dead('tree_dead0', 7, 64, false, false);
   dead('tree_dead1', 19, 56, false, false);
   dead('tree_moss0', 23, 62, true, false);
@@ -511,22 +713,42 @@ export function ensureTrees(scene: Phaser.Scene) {
   dead('tree_char1', 37, 50, false, true);
   mk('bush0', 26, 16, (ctx) => {
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath(); ctx.ellipse(13, 14, 11, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-    for (const [x, y, r] of [[8, 9, 5], [16, 8, 6], [12, 6, 5]] as const) {
-      ctx.fillStyle = '#0c0a06'; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(13, 14, 11, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (const [x, y, r] of [
+      [8, 9, 5],
+      [16, 8, 6],
+      [12, 6, 5],
+    ] as const) {
+      ctx.fillStyle = '#0c0a06';
+      ctx.beginPath();
+      ctx.arc(x, y, r + 1, 0, Math.PI * 2);
+      ctx.fill();
     }
-    for (const [x, y, r] of [[8, 9, 5], [16, 8, 6], [12, 6, 5]] as const) {
+    for (const [x, y, r] of [
+      [8, 9, 5],
+      [16, 8, 6],
+      [12, 6, 5],
+    ] as const) {
       const g = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, r);
-      g.addColorStop(0, '#4a5a2a'); g.addColorStop(1, '#1e2812');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      g.addColorStop(0, '#4a5a2a');
+      g.addColorStop(1, '#1e2812');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
     }
   });
 }
 
 /** Baumarten je Bodenstil. */
 export function treeKeys(style: GroundStyle): string[] {
-  return style === 0 ? ['tree_leaf0', 'tree_pine0', 'tree_leaf1', 'tree_pine1']
-    : style === 1 ? ['tree_moss0', 'tree_pine1', 'tree_moss1', 'tree_dead0']
-      : style === 2 ? ['tree_char0', 'tree_char1', 'tree_dead1', 'tree_char0']
+  return style === 0
+    ? ['tree_leaf0', 'tree_pine0', 'tree_leaf1', 'tree_pine1']
+    : style === 1
+      ? ['tree_moss0', 'tree_pine1', 'tree_moss1', 'tree_dead0']
+      : style === 2
+        ? ['tree_char0', 'tree_char1', 'tree_dead1', 'tree_char0']
         : ['tree_autumn0', 'tree_dead0', 'tree_autumn1', 'tree_leaf1'];
 }

@@ -61,7 +61,13 @@ export function playerIncome(wave: number): number {
 const ALL = allLoadouts();
 
 /** Anteile im gesichteten Heer des Spielers (0..100). */
-interface Scout { reiter: number; schuetzen: number; geraet: number; fuss: number; schwer: number }
+interface Scout {
+  reiter: number;
+  schuetzen: number;
+  geraet: number;
+  fuss: number;
+  schwer: number;
+}
 
 function scout(army: Loadout[] | undefined): Scout | null {
   if (!army || army.length === 0) return null;
@@ -89,8 +95,8 @@ function counterWeight(l: Loadout, sc: Scout): number {
   if (l.base === 'reiter') k += sc.schuetzen;
   if (l.armor === 'schwer' && l.base === 'fuss') k += Math.floor(sc.schuetzen / 2);
   if (l.shield) k += Math.floor(sc.schuetzen / 2);
-  if ((w.bonusVs.geraet ?? 100) >= 150 ) k += sc.geraet * 2;
-  if (w.splash || (d.bonusVs.fuss ?? 100) > 100 || l.base === 'geraet' && d.splash) k += sc.fuss;
+  if ((w.bonusVs.geraet ?? 100) >= 150) k += sc.geraet * 2;
+  if (w.splash || (d.bonusVs.fuss ?? 100) > 100 || (l.base === 'geraet' && d.splash)) k += sc.fuss;
   if (l.ranged === 'armbrust') k += sc.schwer;
   return k;
 }
@@ -113,7 +119,10 @@ function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wav
   } else if (l.ranged) {
     if (roll < 60) o.move = 'abstand';
   } else if (l.base === 'reiter') {
-    if (!flank && roll < 55) { o.move = 'warten'; o.wait = roll < 25 ? 5 : 10; }
+    if (!flank && roll < 55) {
+      o.move = 'warten';
+      o.wait = roll < 25 ? 5 : 10;
+    }
   } else if ((t === T_FOREST && roll < 60) || roll < 8) o.move = 'warten';
   return o.move === 'vorruecken' ? undefined : o;
 }
@@ -137,7 +146,14 @@ export interface WaveOpts {
   formation?: Formation;
 }
 
-export function generateWave(seed: number, wave: number, _faction: Faction, scouted?: Loadout[], onlyArchetypes = false, opts: WaveOpts = {}): Wave {
+export function generateWave(
+  seed: number,
+  wave: number,
+  _faction: Faction,
+  scouted?: Loadout[],
+  onlyArchetypes = false,
+  opts: WaveOpts = {},
+): Wave {
   const rng = new Rng(opts.salt !== undefined ? hashInts(seed, wave, 0x3a7e, opts.salt) : hashInts(seed, wave, 0x3a7e));
   const archetypes: Archetype[] = wave <= 2 ? ['horde', 'schuetzen', 'gemischt'] : ['horde', 'schuetzen', 'sturm', 'gemischt', 'geschuetz'];
   const arch = rng.pick(archetypes);
@@ -260,7 +276,14 @@ function laneCost(terrain: TerrainId[], cx: number, base: Loadout['base']): numb
  * - Nahkämpfer meiden Bahnen durch Sumpf; gegen viele Reiter stehen Speere an den Flanken.
  * Jede Zelle wird bewertet, der Trupp nimmt die beste freie. Etwas Zufall sorgt für Abwechslung.
  */
-function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout | null, wave: number, formation?: Formation): SquadPlacement[] {
+function placeEnemy(
+  rng: Rng,
+  units: Loadout[],
+  terrain: TerrainId[],
+  sc: Scout | null,
+  wave: number,
+  formation?: Formation,
+): SquadPlacement[] {
   const taken = new Map<string, Loadout>();
   const at = (cx: number, cy: number) => taken.get(`${cx},${cy}`);
   const mid2 = GRID - 1; // doppelte Mitte (2·5,5)
@@ -291,7 +314,8 @@ function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout 
     } else if (slot === 'schuetzen') {
       v += cy === MID ? 30 : cy === BACK ? 22 : 0;
       const shield = at(cx, cy + 1);
-      if (shield && slotOf(shield) === 'front') v += 30; // direkt hinter eigenen Nahkämpfern
+      if (shield && slotOf(shield) === 'front')
+        v += 30; // direkt hinter eigenen Nahkämpfern
       else if (cy === MID && !at(cx, FRONT)) v -= 15; // ungedeckt
       v -= center * 2;
       if (t === T_HILL) v += 40;
@@ -330,7 +354,10 @@ function placeEnemy(rng: Rng, units: Loadout[], terrain: TerrainId[], sc: Scout 
       for (let cx = 0; cx < GRID; cx++) {
         if (at(cx, cy)) continue;
         const v = score(l, cx, cy, idx);
-        if (v > bestV) { bestV = v; best = [cx, cy]; }
+        if (v > bestV) {
+          bestV = v;
+          best = [cx, cy];
+        }
       }
     }
     if (!best) break;

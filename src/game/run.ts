@@ -4,8 +4,17 @@ import { hashInts, randomSeed } from '../sim/rng';
 import { archetypeCost, archetypeOf, isArchetype, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from '../sim/types';
 import {
-  BASES, defaultLoadout, isValidLoadout, loadoutCost, migrateLoadout, otherFaction, removedRefund, unitDef,
-  type BaseType, type Faction, type Loadout,
+  BASES,
+  defaultLoadout,
+  isValidLoadout,
+  loadoutCost,
+  migrateLoadout,
+  otherFaction,
+  removedRefund,
+  unitDef,
+  type BaseType,
+  type Faction,
+  type Loadout,
 } from '../sim/units';
 
 export const START_GOLD = 500;
@@ -167,7 +176,10 @@ export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
 
 /** Preis für „Nochmal“: in der Kampagne der Anwerbepreis des Archetyps. */
 export function duplicatePrice(run: RunState, src: Squad): number {
-  if (run.campaign) { const a = archetypeOf(src.unit); if (a) return recruitPrice(run, a); }
+  if (run.campaign) {
+    const a = archetypeOf(src.unit);
+    if (a) return recruitPrice(run, a);
+  }
   return squadValue(src);
 }
 
@@ -177,8 +189,9 @@ export function duplicate(run: RunState, src: Squad): Squad | null {
   if (run.gold < cost || run.squads.length >= maxSquads(run)) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...src.unit }, cx: null, cy: null };
-  if (run.campaign) { if (cost !== loadoutCost(src.unit)) sq.paid = cost; }
-  else if (src.paid !== undefined) sq.paid = src.paid;
+  if (run.campaign) {
+    if (cost !== loadoutCost(src.unit)) sq.paid = cost;
+  } else if (src.paid !== undefined) sq.paid = src.paid;
   if (src.orders) sq.orders = { ...src.orders };
   run.squads.push(sq);
   return sq;
@@ -205,7 +218,11 @@ export function dismissValue(sq: Squad, run?: RunState): number {
 }
 
 function squadSizeOf(sq: Squad, fallback: number): number {
-  try { return unitDef(sq.unit).squadSize; } catch { return fallback; }
+  try {
+    return unitDef(sq.unit).squadSize;
+  } catch {
+    return fallback;
+  }
 }
 
 export function dismiss(run: RunState, sq: Squad) {
@@ -222,7 +239,11 @@ export function placements(run: RunState): SquadPlacement[] {
   return run.squads
     .filter((s) => s.cx !== null && s.cy !== null)
     .map((s) => ({
-      unit: s.unit, cx: s.cx!, cy: s.cy!, orders: squadOrders(s), id: s.id,
+      unit: s.unit,
+      cx: s.cx!,
+      cy: s.cy!,
+      orders: squadOrders(s),
+      id: s.id,
     }));
 }
 
@@ -231,7 +252,8 @@ export function squadOrders(s: Squad): Orders {
   const o = s.orders;
   if (!o) return { ...DEFAULT_ORDERS };
   const m: string = o.move;
-  const move: Orders['move'] = m === 'stellung' ? 'halten' : m === 'hinterhalt' ? 'warten' : MOVE_ORDERS.includes(o.move) ? o.move : 'vorruecken';
+  const move: Orders['move'] =
+    m === 'stellung' ? 'halten' : m === 'hinterhalt' ? 'warten' : MOVE_ORDERS.includes(o.move) ? o.move : 'vorruecken';
   const out: Orders = { move, wait: o.wait === 5 || o.wait === 15 ? o.wait : 10 };
   if (o.path?.length) out.path = [...o.path];
   if (o.pathHold) out.pathHold = true;
@@ -251,8 +273,14 @@ export function setOrders(run: RunState, squad: Squad, orders: Orders, scope: 'o
 }
 
 export function sameLoadout(a: Loadout, b: Loadout): boolean {
-  return a.base === b.base && a.weapon === b.weapon && a.ranged === b.ranged && a.armor === b.armor
-    && !!a.shield === !!b.shield && a.offhand === b.offhand;
+  return (
+    a.base === b.base &&
+    a.weapon === b.weapon &&
+    a.ranged === b.ranged &&
+    a.armor === b.armor &&
+    !!a.shield === !!b.shield &&
+    a.offhand === b.offhand
+  );
 }
 
 export function battleSeed(run: RunState): number {
@@ -273,14 +301,26 @@ export { BASES };
 export type GameMode = 'wellen' | 'kampagne';
 const MODE_KEY = 'blutfront.mode';
 const RUN_KEYS: Record<GameMode, string> = { wellen: 'blutfront.run.v2', kampagne: 'blutfront.campaign.v1' };
-let mode: GameMode = (() => { try { return localStorage.getItem(MODE_KEY) === 'kampagne' ? 'kampagne' : 'wellen'; } catch { return 'wellen'; } })();
+let mode: GameMode = (() => {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'kampagne' ? 'kampagne' : 'wellen';
+  } catch {
+    return 'wellen';
+  }
+})();
 
 /** Aktiver Modus: bestimmt, welcher Spielstand geladen und gespeichert wird. */
 export function setMode(m: GameMode) {
   mode = m;
-  try { localStorage.setItem(MODE_KEY, m); } catch { /* egal */ }
+  try {
+    localStorage.setItem(MODE_KEY, m);
+  } catch {
+    /* egal */
+  }
 }
-export function getMode(): GameMode { return mode; }
+export function getMode(): GameMode {
+  return mode;
+}
 const runKey = () => RUN_KEYS[mode];
 const PROFILE_KEY = 'blutfront.profile.v2';
 
@@ -301,7 +341,11 @@ export interface Profile {
 }
 
 export function saveRun(run: RunState) {
-  try { localStorage.setItem(runKey(), JSON.stringify(run)); } catch { /* Speicher voll oder gesperrt */ }
+  try {
+    localStorage.setItem(runKey(), JSON.stringify(run));
+  } catch {
+    /* Speicher voll oder gesperrt */
+  }
 }
 
 export function loadRun(): RunState | null {
@@ -323,8 +367,10 @@ export function loadRun(): RunState | null {
     const seen = new Set<string>();
     for (const q of run.squads) {
       const key = `${q.cx},${q.cy}`;
-      if (q.cx === null || q.cy === null || !isPlayerCell(q.cx, q.cy) || seen.has(key)) { q.cx = null; q.cy = null; }
-      else seen.add(key);
+      if (q.cx === null || q.cy === null || !isPlayerCell(q.cx, q.cy) || seen.has(key)) {
+        q.cx = null;
+        q.cy = null;
+      } else seen.add(key);
     }
     return run;
   } catch {
@@ -336,14 +382,20 @@ export function loadRun(): RunState | null {
 export function peekRun(m: GameMode): RunState | null {
   const prev = mode;
   mode = m;
-  try { return loadRun(); } finally { mode = prev; }
+  try {
+    return loadRun();
+  } finally {
+    mode = prev;
+  }
 }
 
 export function clearRun() {
   try {
     localStorage.removeItem(runKey());
     if (mode === 'wellen') localStorage.removeItem('blutfront.run.v1');
-  } catch { /* egal */ }
+  } catch {
+    /* egal */
+  }
 }
 
 export function loadProfile(): Profile {
@@ -354,10 +406,16 @@ export function loadProfile(): Profile {
       const p = JSON.parse(raw) as Partial<Profile>;
       return { ...p, best: { ...empty.best, ...(p.best ?? {}) }, campaigns: p.campaigns ?? 0 };
     }
-  } catch { /* egal */ }
+  } catch {
+    /* egal */
+  }
   return empty;
 }
 
 export function saveProfile(p: Profile) {
-  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch { /* egal */ }
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+  } catch {
+    /* egal */
+  }
 }

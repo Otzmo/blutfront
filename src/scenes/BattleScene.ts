@@ -15,16 +15,24 @@ import { setupZoom, ZOOM_ENABLED, type ZoomCam } from '../gfx/zoomCam';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../sim/simulate';
 import {
-  EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, EV_WALL, PROJ_CODES, TICK_RATE,
-  type BattleResult, type BattleSetup, type Side, type SquadStats,
+  EV_CLEAVE,
+  EV_LOB,
+  EV_MELEE,
+  EV_SHOT,
+  EV_STRIDE,
+  EV_WALL,
+  PROJ_CODES,
+  TICK_RATE,
+  type BattleResult,
+  type BattleSetup,
+  type Side,
+  type SquadStats,
 } from '../sim/types';
 import { FACTION_NAMES, loadoutLongName, unitDef, WEAPONS, type Faction, type Loadout } from '../sim/units';
 import { DEFAULT_ORDERS } from '../sim/types';
 import { ordersShort } from '../game/orderText';
 import { sfx, type SoundName } from '../audio/sfx';
-import {
-  battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, saveProfile, saveRun, type RunState,
-} from '../game/run';
+import { battleSeed, clearRun, GOLD_PER_WIN, loadProfile, loadRun, saveProfile, saveRun, type RunState } from '../game/run';
 import { currentWave } from '../game/waves';
 import { applyCampaignResult, bankFame, battlePlacements, battleWave, campaignShort, type CampaignOutcome } from '../game/campaign';
 import { archetypeOf } from '../game/archetypes';
@@ -38,7 +46,13 @@ const PLAY_SPEED = 2;
 /** Dauer einer Nahkampfbewegung (Ausholen und Stoß) in ms. */
 const LUNGE_MS = 230;
 const PROJ_KEY: Record<ProjName, string> = {
-  none: 'p_stone', arrow: 'p_arrow', bolt: 'p_bolt', spear: 'p_spear', stone: 'p_stone', boulder: 'p_boulder', ballbolt: 'p_ballbolt',
+  none: 'p_stone',
+  arrow: 'p_arrow',
+  bolt: 'p_bolt',
+  spear: 'p_spear',
+  stone: 'p_stone',
+  boulder: 'p_boulder',
+  ballbolt: 'p_ballbolt',
 };
 const PROJ_ARC: Record<ProjName, number> = { none: 0, arrow: 34, bolt: 8, spear: 24, stone: 16, boulder: 130, ballbolt: 10 };
 
@@ -124,11 +138,16 @@ export class BattleScene extends Phaser.Scene {
   /** Fackel je Einheit (Licht und Flamme) bei Nacht und Nebel. */
   private torches: ([Phaser.GameObjects.Image, Phaser.GameObjects.Image, Phaser.GameObjects.Image] | null)[] = [];
 
-  constructor() { super('Battle'); }
+  constructor() {
+    super('Battle');
+  }
 
   create() {
     const run = loadRun();
-    if (!run) { this.scene.start('Menu'); return; }
+    if (!run) {
+      this.scene.start('Menu');
+      return;
+    }
     this.run = run;
     this.res = null;
     this.outcome = null;
@@ -161,10 +180,18 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.music('battle');
 
-    if (run.campaign && !run.campaign.target) { this.scene.start('Map'); return; }
+    if (run.campaign && !run.campaign.target) {
+      this.scene.start('Map');
+      return;
+    }
     const wave = battleWave(run, currentWave);
     drawField(this, { style: groundStyleFor(this.run), terrain: wave.terrain });
-    const setup: BattleSetup = { seed: battleSeed(run), sides: [battlePlacements(run), wave.squads], terrain: wave.terrain, ...(wave.condition ? { condition: wave.condition } : {}) };
+    const setup: BattleSetup = {
+      seed: battleSeed(run),
+      sides: [battlePlacements(run), wave.squads],
+      terrain: wave.terrain,
+      ...(wave.condition ? { condition: wave.condition } : {}),
+    };
 
     // Alle Anzeigen und Knöpfe liegen unten; die untere Zeile sitzt auf Höhe yb.
     // Eine schmale Leiste unten: Welle, Ton, Hilfe, Zoom, Kräfte, Tempo, Überspringen
@@ -173,7 +200,13 @@ export class BattleScene extends Phaser.Scene {
     const yc = PANEL_TOP + bh / 2;
     panel(this, 6, PANEL_TOP, W - 12, bh);
     const vet = wave.squads[0]?.vet ?? 0;
-    title(this, 18, vet ? yc - 10 : yc, run.campaign ? campaignShort(run) : `Welle ${run.wave}`, M ? (run.campaign ? 19 : 24) : (run.campaign ? 16 : 20)).setOrigin(0, 0.5);
+    title(
+      this,
+      18,
+      vet ? yc - 10 : yc,
+      run.campaign ? campaignShort(run) : `Welle ${run.wave}`,
+      M ? (run.campaign ? 19 : 24) : run.campaign ? 16 : 20,
+    ).setOrigin(0, 0.5);
     if (vet) text(this, 18, yc + 14, `Gegner +${vet} %`, M ? 15 : 12, COLOR.bad).setOrigin(0, 0.5);
     soundButton(this, M ? 172 : 168, yc, M ? 38 : 30);
     helpButton(this, M ? 218 : 204, yc, M ? 38 : 30);
@@ -199,7 +232,11 @@ export class BattleScene extends Phaser.Scene {
       if (panned || over.length > 0 || this.ended) return;
       const w = this.zc.world(p);
       const u = this.unitAt(w.x, w.y);
-      if (u >= 0) { info.hide(); this.selectSquad(this.res!.units[u].squad); return; }
+      if (u >= 0) {
+        info.hide();
+        this.selectSquad(this.res!.units[u].squad);
+        return;
+      }
       this.selectSquad(-1);
       const c = screenToCell(w.x, w.y);
       if (c) info.show(c.cx, c.cy, p.x, p.y);
@@ -218,8 +255,14 @@ export class BattleScene extends Phaser.Scene {
     };
     try {
       const worker = new Worker(new URL('../sim/worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = (e: MessageEvent<BattleResult>) => { worker.terminate(); onResult(e.data); };
-      worker.onerror = () => { worker.terminate(); onResult(simulate(setup)); };
+      worker.onmessage = (e: MessageEvent<BattleResult>) => {
+        worker.terminate();
+        onResult(e.data);
+      };
+      worker.onerror = () => {
+        worker.terminate();
+        onResult(simulate(setup));
+      };
       worker.postMessage(setup);
       this.events.once('shutdown', () => worker.terminate());
     } catch {
@@ -244,7 +287,10 @@ export class BattleScene extends Phaser.Scene {
       this.outcome = applyCampaignResult(run, r);
       this.winGold = this.outcome.gold;
       if (this.outcome.win && !this.outcome.campaignWon) saveRun(run);
-      else { bankFame(run); clearRun(); }
+      else {
+        bankFame(run);
+        clearRun();
+      }
       return;
     }
     const profile = loadProfile();
@@ -267,30 +313,57 @@ export class BattleScene extends Phaser.Scene {
     const base = { emitting: false } as const;
     this.emit = {
       blood: this.add.particles(0, 0, 'blooddrop', {
-        ...base, lifespan: { min: 250, max: 500 }, speed: { min: 30, max: 110 }, angle: { min: 200, max: 340 },
-        gravityY: 320, scale: { min: 0.5, max: 1.1 },
+        ...base,
+        lifespan: { min: 250, max: 500 },
+        speed: { min: 30, max: 110 },
+        angle: { min: 200, max: 340 },
+        gravityY: 320,
+        scale: { min: 0.5, max: 1.1 },
       }),
       spark: this.add.particles(0, 0, 'spark', {
-        ...base, lifespan: 180, speed: { min: 20, max: 90 }, scale: { start: 0.6, end: 0 }, blendMode: 'ADD',
+        ...base,
+        lifespan: 180,
+        speed: { min: 20, max: 90 },
+        scale: { start: 0.6, end: 0 },
+        blendMode: 'ADD',
       }),
       fire: this.add.particles(0, 0, 'fire', {
-        ...base, lifespan: { min: 300, max: 700 }, speed: { min: 20, max: 110 }, scale: { start: 1.3, end: 0 },
-        blendMode: 'ADD', gravityY: -40,
+        ...base,
+        lifespan: { min: 300, max: 700 },
+        speed: { min: 20, max: 110 },
+        scale: { start: 1.3, end: 0 },
+        blendMode: 'ADD',
+        gravityY: -40,
       }),
       smoke: this.add.particles(0, 0, 'smoke', {
-        ...base, lifespan: { min: 1000, max: 2000 }, speed: { min: 8, max: 40 }, scale: { start: 0.6, end: 2.2 },
-        alpha: { start: 0.7, end: 0 }, gravityY: -25,
+        ...base,
+        lifespan: { min: 1000, max: 2000 },
+        speed: { min: 8, max: 40 },
+        scale: { start: 0.6, end: 2.2 },
+        alpha: { start: 0.7, end: 0 },
+        gravityY: -25,
       }),
       dust: this.add.particles(0, 0, 'dust', {
-        ...base, lifespan: 600, speed: { min: 30, max: 90 }, scale: { start: 0.5, end: 1.6 }, alpha: { start: 0.6, end: 0 },
+        ...base,
+        lifespan: 600,
+        speed: { min: 30, max: 90 },
+        scale: { start: 0.5, end: 1.6 },
+        alpha: { start: 0.6, end: 0 },
       }),
     };
     for (const e of Object.values(this.emit)) e.setDepth(DEPTH_FX);
     this.emit.smoke.setDepth(DEPTH_FX - 1);
-    this.splinter = this.add.particles(0, 0, 'fx_splinter', {
-      emitting: false, lifespan: { min: 380, max: 700 }, speed: { min: 40, max: 130 }, angle: { min: 200, max: 340 },
-      gravityY: 380, rotate: { min: 0, max: 360 }, scale: { min: 0.5, max: 1 },
-    }).setDepth(DEPTH_FX);
+    this.splinter = this.add
+      .particles(0, 0, 'fx_splinter', {
+        emitting: false,
+        lifespan: { min: 380, max: 700 },
+        speed: { min: 40, max: 130 },
+        angle: { min: 200, max: 340 },
+        gravityY: 380,
+        rotate: { min: 0, max: 360 },
+        scale: { min: 0.5, max: 1 },
+      })
+      .setDepth(DEPTH_FX);
   }
 
   private buildHud() {
@@ -305,7 +378,9 @@ export class BattleScene extends Phaser.Scene {
     const fs = M ? 16 : 13;
     this.bars = this.add.graphics().setDepth(DEPTH_UI + 1);
     icon(this, 'troops', a + 8, yc - 12, M ? 18 : 15);
-    icon(this, 'troops', b - 8, yc - 12, M ? 18 : 15).setFlipX(true).setTint(0xff9a8a);
+    icon(this, 'troops', b - 8, yc - 12, M ? 18 : 15)
+      .setFlipX(true)
+      .setTint(0xff9a8a);
     this.counts = [
       text(this, a + 20, yc - 4, '', fs, COLOR.text).setOrigin(0, 1),
       text(this, b - 20, yc - 4, '', fs, COLOR.text).setOrigin(1, 1),
@@ -313,7 +388,19 @@ export class BattleScene extends Phaser.Scene {
     const sw = M ? 64 : 52;
     const s0 = M ? 848 : 900;
     [1, 2, 4].forEach((s, i) => {
-      const btn = button(this, s0 + i * (sw + 6), yc, sw, h, `${s}×`, () => { this.speed = s; this.refreshSpeed(); }, { size: M ? 20 : 16 });
+      const btn = button(
+        this,
+        s0 + i * (sw + 6),
+        yc,
+        sw,
+        h,
+        `${s}×`,
+        () => {
+          this.speed = s;
+          this.refreshSpeed();
+        },
+        { size: M ? 20 : 16 },
+      );
       this.speedBtns.push(btn);
     });
     this.refreshSpeed();
@@ -349,13 +436,22 @@ export class BattleScene extends Phaser.Scene {
       this.lastHp[i] = r.frames[i * 3 + 2];
       this.prevX[i] = p.x;
       this.totals[u.side]++;
-      if (this.hidden[i]) { this.sprites[i].setVisible(false); this.rings[i].setVisible(false); }
+      if (this.hidden[i]) {
+        this.sprites[i].setVisible(false);
+        this.rings[i].setVisible(false);
+      }
       // Anführer (eigener) und Rivale leuchten
       const sid = r.squads[u.squad].id;
       const lead = (u.side === 0 && sid === this.leaderId && this.leaderId >= 0) || (u.side === 1 && sid === 999);
       if (lead) {
-        const g = this.add.image(p.x, p.y, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.32).setScale(0.8)
-          .setTint(u.side === 0 ? 0xffd890 : 0xff7050).setDepth(RING_DEPTH + p.y + 0.5).setVisible(!this.hidden[i]);
+        const g = this.add
+          .image(p.x, p.y, 'fx_glow')
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setAlpha(0.32)
+          .setScale(0.8)
+          .setTint(u.side === 0 ? 0xffd890 : 0xff7050)
+          .setDepth(RING_DEPTH + p.y + 0.5)
+          .setVisible(!this.hidden[i]);
         this.tweens.add({ targets: g, alpha: 0.14, scale: 0.95, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         this.glows.push(g);
         this.leaderAlive.set(u.squad, (this.leaderAlive.get(u.squad) ?? 0) + 1);
@@ -367,21 +463,45 @@ export class BattleScene extends Phaser.Scene {
     const dark = this.cond === 'nacht' || this.cond === 'nebel';
     for (let i = 0; i < n; i++) {
       const u = r.units[i];
-      if (!dark || u.unit.base === 'geraet' || (i * 7 + u.squad) % 4 !== 0) { this.torches.push(null); continue; }
+      if (!dark || u.unit.base === 'geraet' || (i * 7 + u.squad) % 4 !== 0) {
+        this.torches.push(null);
+        continue;
+      }
       const s = this.sprites[i];
-      const light = this.add.image(s.x, s.y - 14, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD)
-        .setTint(0xffa040).setScale(1.5).setAlpha(this.cond === 'nacht' ? 0.42 : 0.3).setDepth(DEPTH_FX + 3).setVisible(s.visible);
-      const flame = this.add.image(s.x, s.y - 22, 'fire').setBlendMode(Phaser.BlendModes.ADD).setScale(0.32).setDepth(DEPTH_FX + 3).setVisible(s.visible);
+      const light = this.add
+        .image(s.x, s.y - 14, 'fx_glow')
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(0xffa040)
+        .setScale(1.5)
+        .setAlpha(this.cond === 'nacht' ? 0.42 : 0.3)
+        .setDepth(DEPTH_FX + 3)
+        .setVisible(s.visible);
+      const flame = this.add
+        .image(s.x, s.y - 22, 'fire')
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setScale(0.32)
+        .setDepth(DEPTH_FX + 3)
+        .setVisible(s.visible);
       this.tweens.add({ targets: flame, scaleY: 0.42, scaleX: 0.26, duration: 110 + (i % 5) * 20, yoyo: true, repeat: -1 });
-      const stick = this.add.image(s.x, s.y - 20, 'fx_torch').setOrigin(0.5, 0).setDepth(DEPTH_FX + 2.5).setVisible(s.visible).setTint(0x8a7060);
+      const stick = this.add
+        .image(s.x, s.y - 20, 'fx_torch')
+        .setOrigin(0.5, 0)
+        .setDepth(DEPTH_FX + 2.5)
+        .setVisible(s.visible)
+        .setTint(0x8a7060);
       this.torches.push([light, flame, stick]);
     }
     // Tick des letzten Todes: dort läuft der Schluss in Zeitlupe
     if (r.winner !== -1 && !r.timeout) {
       for (let i = 0; i < n; i++) {
         if (r.frames[(r.ticks * n + i) * 3 + 2] > 0) continue;
-        let lo = 0; let hi = r.ticks;
-        while (lo < hi) { const m = (lo + hi) >> 1; if (r.frames[(m * n + i) * 3 + 2] <= 0) hi = m; else lo = m + 1; }
+        let lo = 0;
+        let hi = r.ticks;
+        while (lo < hi) {
+          const m = (lo + hi) >> 1;
+          if (r.frames[(m * n + i) * 3 + 2] <= 0) hi = m;
+          else lo = m + 1;
+        }
         this.finalTick = Math.max(this.finalTick, lo);
       }
     }
@@ -398,14 +518,39 @@ export class BattleScene extends Phaser.Scene {
     const bot = this.add.rectangle(0, PANEL_TOP, W, barH, 0x000000, 1).setOrigin(0).setDepth(D);
     this.tweens.add({ targets: top, y: 0, duration: 380, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: bot, y: PANEL_TOP - barH, duration: 380, ease: 'Quad.easeOut' });
-    const band = this.add.image(W / 2, H / 2 - 50, 'fx_ray').setDepth(D).setAngle(90).setScale(1.6, 2.6).setAlpha(0).setTint(0x000000);
-    const shade = this.add.rectangle(W / 2, H / 2 - 50, W, 150, 0x000000, 0.55).setDepth(D).setAlpha(0);
-    const place = title(this, W / 2, H / 2 - 78, this.introInfo.place, MOBILE ? 44 : 40, '#e0c27a').setOrigin(0.5).setDepth(D + 1).setAlpha(0).setScale(1.15);
-    const foe = text(this, W / 2, H / 2 - 34, this.introInfo.foe, MOBILE ? 22 : 19, '#d8c8b0', { fontStyle: 'italic' }).setOrigin(0.5).setDepth(D + 1).setAlpha(0);
-    const weather = text(this, W / 2, H / 2 - 6, this.introInfo.weather, MOBILE ? 19 : 16, '#a8d8f0').setOrigin(0.5).setDepth(D + 1).setAlpha(0);
-    const rule = this.add.graphics().setDepth(D + 1).setAlpha(0);
+    const band = this.add
+      .image(W / 2, H / 2 - 50, 'fx_ray')
+      .setDepth(D)
+      .setAngle(90)
+      .setScale(1.6, 2.6)
+      .setAlpha(0)
+      .setTint(0x000000);
+    const shade = this.add
+      .rectangle(W / 2, H / 2 - 50, W, 150, 0x000000, 0.55)
+      .setDepth(D)
+      .setAlpha(0);
+    const place = title(this, W / 2, H / 2 - 78, this.introInfo.place, MOBILE ? 44 : 40, '#e0c27a')
+      .setOrigin(0.5)
+      .setDepth(D + 1)
+      .setAlpha(0)
+      .setScale(1.15);
+    const foe = text(this, W / 2, H / 2 - 34, this.introInfo.foe, MOBILE ? 22 : 19, '#d8c8b0', { fontStyle: 'italic' })
+      .setOrigin(0.5)
+      .setDepth(D + 1)
+      .setAlpha(0);
+    const weather = text(this, W / 2, H / 2 - 6, this.introInfo.weather, MOBILE ? 19 : 16, '#a8d8f0')
+      .setOrigin(0.5)
+      .setDepth(D + 1)
+      .setAlpha(0);
+    const rule = this.add
+      .graphics()
+      .setDepth(D + 1)
+      .setAlpha(0);
     rule.lineStyle(1.5, 0xc9a45c, 0.8).lineBetween(W / 2 - 220, H / 2 - 54, W / 2 + 220, H / 2 - 54);
-    rule.fillStyle(0xc9a45c, 1).fillCircle(W / 2 - 224, H / 2 - 54, 2.5).fillCircle(W / 2 + 224, H / 2 - 54, 2.5);
+    rule
+      .fillStyle(0xc9a45c, 1)
+      .fillCircle(W / 2 - 224, H / 2 - 54, 2.5)
+      .fillCircle(W / 2 + 224, H / 2 - 54, 2.5);
     this.introObjs = [top, bot, band, shade, place, foe, weather, rule];
     this.tweens.add({ targets: shade, alpha: 1, duration: 300 });
     this.tweens.add({ targets: place, alpha: 1, scale: 1, duration: 600, delay: 150, ease: 'Cubic.easeOut' });
@@ -422,14 +567,20 @@ export class BattleScene extends Phaser.Scene {
     this.introObjs = [];
     this.introUntil = 0;
     this.tweens.add({
-      targets: objs, alpha: 0, duration: 380,
+      targets: objs,
+      alpha: 0,
+      duration: 380,
       onComplete: () => objs.forEach((o) => o.destroy()),
     });
     const [top, bot] = objs as Phaser.GameObjects.Rectangle[];
     this.tweens.add({ targets: top, y: -top.height, duration: 420 });
     this.tweens.add({ targets: bot, y: PANEL_TOP, duration: 420 });
     if (this.skipping) return;
-    const banner = title(this, W / 2, H / 2 - 40, 'Zum Angriff!', 52, '#c9a45c').setOrigin(0.5).setAlpha(0).setScale(1.4).setDepth(DEPTH_UI + 9);
+    const banner = title(this, W / 2, H / 2 - 40, 'Zum Angriff!', 52, '#c9a45c')
+      .setOrigin(0.5)
+      .setAlpha(0)
+      .setScale(1.4)
+      .setDepth(DEPTH_UI + 9);
     this.tweens.add({ targets: banner, alpha: 1, scale: 1, duration: 260, ease: 'Back.easeOut' });
     this.tweens.add({ targets: banner, alpha: 0, duration: 300, delay: 900, onComplete: () => banner.destroy() });
     sfx.play('horn');
@@ -449,8 +600,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** Spielt einen Effekt, räumlich nach Bildschirmposition verteilt. */
   private sfxAt(name: SoundName, x: number, vol = 1) {
-    if (this.skipping || this.speed > 2 && Math.random() < 0.5) return;
-    sfx.play(name, (x - W / 2) / (W / 2) * 0.8, vol);
+    if (this.skipping || (this.speed > 2 && Math.random() < 0.5)) return;
+    sfx.play(name, ((x - W / 2) / (W / 2)) * 0.8, vol);
   }
 
   private skip() {
@@ -459,7 +610,10 @@ export class BattleScene extends Phaser.Scene {
     this.skipping = true;
     this.endIntro();
     this.slowUntil = 0;
-    for (const p of this.projs) { p.img.destroy(); p.shadow?.destroy(); }
+    for (const p of this.projs) {
+      p.img.destroy();
+      p.shadow?.destroy();
+    }
     this.projs = [];
     this.evIdx = this.res.events.length / EV_STRIDE;
   }
@@ -470,7 +624,8 @@ export class BattleScene extends Phaser.Scene {
     const n = r.units.length;
     if (this.simTick < r.ticks && time >= this.introUntil) {
       let k = 1;
-      if (time < this.slowUntil) k = this.slowK; else this.slowK = 1;
+      if (time < this.slowUntil) k = this.slowK;
+      else this.slowK = 1;
       // Schluss: der letzte Tod in Zeitlupe
       if (!this.finalDone && this.finalTick >= 0 && this.simTick >= this.finalTick - 10 && !this.skipping) {
         this.finalDone = true;
@@ -488,14 +643,20 @@ export class BattleScene extends Phaser.Scene {
     for (let i = 0; i < n; i++) {
       if (this.dead[i]) continue;
       if (this.hidden[i]) {
-        if (this.simTick < (r.squads[r.units[i].squad].arrive ?? 0)) { alive[r.units[i].side]++; continue; }
+        if (this.simTick < (r.squads[r.units[i].squad].arrive ?? 0)) {
+          alive[r.units[i].side]++;
+          continue;
+        }
         this.hidden[i] = 0;
         this.sprites[i].setVisible(true).setAlpha(0);
         this.rings[i].setVisible(true);
         this.tweens.add({ targets: this.sprites[i], alpha: 1, duration: 400 });
         this.glows[i]?.setVisible(true);
         this.torches[i]?.forEach((o) => o.setVisible(true));
-        if (r.units[i].side === 1 && !this.reinfShown) { this.reinfShown = true; this.announce('Verstärkung trifft ein!'); }
+        if (r.units[i].side === 1 && !this.reinfShown) {
+          this.reinfShown = true;
+          this.announce('Verstärkung trifft ein!');
+        }
       }
       const s = this.sprites[i];
       const b0 = (f0 * n + i) * 3;
@@ -528,9 +689,16 @@ export class BattleScene extends Phaser.Scene {
         ox -= face * 2.4 * k;
         ang -= face * 5 * k;
       }
-      s.setPosition(p.x + ox, p.y + oy).setDepth(p.y).setAngle(ang);
+      s.setPosition(p.x + ox, p.y + oy)
+        .setDepth(p.y)
+        .setAngle(ang);
       s.scaleY = s.scaleX * sy;
-      if ((this.cond === 'frost' || this.cond === 'glatteis') && !this.skipping && r.units[i].unit.base !== 'geraet' && Math.random() < 0.004) {
+      if (
+        (this.cond === 'frost' || this.cond === 'glatteis') &&
+        !this.skipping &&
+        r.units[i].unit.base !== 'geraet' &&
+        Math.random() < 0.004
+      ) {
         breathPuff(this, p.x + ox, p.y + oy - (r.units[i].unit.base === 'reiter' ? 26 : 22), face);
       }
       const torch = this.torches[i];
@@ -545,8 +713,14 @@ export class BattleScene extends Phaser.Scene {
       if (moving && !this.skipping && r.units[i].unit.base !== 'fuss' && Math.random() < 0.06 * Math.min(2, this.speed)) {
         this.emit.dust.emitParticleAt(p.x - (s.flipX ? -6 : 6), p.y - 1, 1);
       }
-      const frame = this.lunge[i] > time || this.atkUntil[i] > time ? 'atk'
-        : moving ? ((Math.floor((time * Math.min(3, this.speed * PLAY_SPEED)) / 240) + i) % 2 ? 'w1' : 'w2') : 'idle';
+      const frame =
+        this.lunge[i] > time || this.atkUntil[i] > time
+          ? 'atk'
+          : moving
+            ? (Math.floor((time * Math.min(3, this.speed * PLAY_SPEED)) / 240) + i) % 2
+              ? 'w1'
+              : 'w2'
+            : 'idle';
       if (s.frame.name !== frame) s.setFrame(frame);
       this.prevX[i] = p.x;
 
@@ -560,14 +734,24 @@ export class BattleScene extends Phaser.Scene {
           // bleibende Blutspritzer am Boden
           if (this.decals < 500 && Math.random() < 0.18) {
             this.decals++;
-            this.add.image(p.x + Phaser.Math.Between(-7, 7), p.y + Phaser.Math.Between(-2, 3), `fx_splat${this.decals % 3}`)
-              .setDepth(DEPTH_DECAL + p.y).setFlipX(Math.random() < 0.5).setAlpha(0.8).setScale(Phaser.Math.FloatBetween(0.7, 1.1));
+            this.add
+              .image(p.x + Phaser.Math.Between(-7, 7), p.y + Phaser.Math.Between(-2, 3), `fx_splat${this.decals % 3}`)
+              .setDepth(DEPTH_DECAL + p.y)
+              .setFlipX(Math.random() < 0.5)
+              .setAlpha(0.8)
+              .setScale(Phaser.Math.FloatBetween(0.7, 1.1));
           }
         }
       }
       this.lastHp[i] = hp;
-      if (hp <= 0) { this.kill(i, p.x, p.y); continue; }
-      if (this.flashUntil[i] && this.flashUntil[i] < time) { s.clearTint(); this.flashUntil[i] = 0; }
+      if (hp <= 0) {
+        this.kill(i, p.x, p.y);
+        continue;
+      }
+      if (this.flashUntil[i] && this.flashUntil[i] < time) {
+        s.clearTint();
+        this.flashUntil[i] = 0;
+      }
       alive[r.units[i].side]++;
     }
 
@@ -610,7 +794,10 @@ export class BattleScene extends Phaser.Scene {
     const arrive = ev[o + 5];
     if (type === EV_WALL) {
       breakWall(this, tx);
-      const c = milliToScreen((tx % GRID_N) * CELL_F * SCALE_M + CELL_F * SCALE_M / 2, Math.floor(tx / GRID_N) * CELL_F * SCALE_M + CELL_F * SCALE_M / 2);
+      const c = milliToScreen(
+        (tx % GRID_N) * CELL_F * SCALE_M + (CELL_F * SCALE_M) / 2,
+        Math.floor(tx / GRID_N) * CELL_F * SCALE_M + (CELL_F * SCALE_M) / 2,
+      );
       this.emit.dust.explode(14, c.x, c.y - 6);
       if (!this.skipping) {
         this.splinter.explode(16, c.x, c.y - 10);
@@ -637,7 +824,12 @@ export class BattleScene extends Phaser.Scene {
           this.firstClash = true;
           this.slowMo(650, 0.35);
           this.cameras.main.shake(220, 0.005);
-          const ring = this.add.image(tp.x, tp.y, 'ring').setDepth(DEPTH_FX - 2).setScale(0.4).setAlpha(0.9).setTint(0xb8a080);
+          const ring = this.add
+            .image(tp.x, tp.y, 'ring')
+            .setDepth(DEPTH_FX - 2)
+            .setScale(0.4)
+            .setAlpha(0.9)
+            .setTint(0xb8a080);
           this.tweens.add({ targets: ring, scale: 3.2, alpha: 0, duration: 700, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
           this.emit.dust.explode(16, tp.x, tp.y);
           this.sfxAt('thud', tp.x, 1);
@@ -646,7 +838,12 @@ export class BattleScene extends Phaser.Scene {
           this.charged[att] = 1;
           this.emit.dust.explode(9, tp.x, tp.y);
           this.emit.spark.explode(3, tp.x, tp.y - 10);
-          const ring = this.add.image(tp.x, tp.y, 'ring').setDepth(DEPTH_FX - 2).setScale(0.3).setAlpha(0.8).setTint(0xb8a080);
+          const ring = this.add
+            .image(tp.x, tp.y, 'ring')
+            .setDepth(DEPTH_FX - 2)
+            .setScale(0.3)
+            .setAlpha(0.8)
+            .setTint(0xb8a080);
           this.tweens.add({ targets: ring, scale: 1.8, alpha: 0, duration: 420, onComplete: () => ring.destroy() });
           this.cameras.main.shake(110, 0.003);
           this.sfxAt('thud', tp.x, 0.8);
@@ -657,7 +854,11 @@ export class BattleScene extends Phaser.Scene {
         if ((att + tick) % 2 === 0) this.sfxAt('clash', from.x, 0.55);
       } else {
         this.sfxAt('thud', tp.x, 0.8);
-        const ring = this.add.image(tp.x, tp.y, 'ring').setDepth(DEPTH_FX - 2).setScale(0.3).setAlpha(0.9);
+        const ring = this.add
+          .image(tp.x, tp.y, 'ring')
+          .setDepth(DEPTH_FX - 2)
+          .setScale(0.3)
+          .setAlpha(0.9);
         this.tweens.add({ targets: ring, scale: 1.4, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
         this.emit.dust.explode(6, tp.x, tp.y);
         this.cameras.main.shake(90, 0.002);
@@ -670,8 +871,13 @@ export class BattleScene extends Phaser.Scene {
     const lob = type >= EV_LOB;
     const kind = PROJ_CODES[type - (lob ? EV_LOB : EV_SHOT)] ?? 'stone';
     const img = this.add.image(from.x, from.y + heightOff, PROJ_KEY[kind]).setDepth(DEPTH_FX - 3);
-    const shadow = this.skipping ? null : this.add.image(from.x, from.y, 'fx_shadow').setDepth(DEPTH_DECAL + 9000)
-      .setAlpha(0.5).setScale(kind === 'boulder' ? 2.2 : kind === 'ballbolt' ? 1.4 : 0.8);
+    const shadow = this.skipping
+      ? null
+      : this.add
+          .image(from.x, from.y, 'fx_shadow')
+          .setDepth(DEPTH_DECAL + 9000)
+          .setAlpha(0.5)
+          .setScale(kind === 'boulder' ? 2.2 : kind === 'ballbolt' ? 1.4 : 0.8);
     if (kind === 'boulder') {
       this.emit.dust.explode(3, from.x, from.y - 6);
       this.sfxAt('thud', from.x, 0.55);
@@ -684,10 +890,15 @@ export class BattleScene extends Phaser.Scene {
       this.sfxAt('whoosh', from.x, kind === 'spear' ? 0.5 : 0.3);
     }
     this.projs.push({
-      img, kind, start: tick, arrive: Math.max(arrive, tick + 1),
-      sx: from.x, sy: from.y + heightOff,
+      img,
+      kind,
+      start: tick,
+      arrive: Math.max(arrive, tick + 1),
+      sx: from.x,
+      sy: from.y + heightOff,
       target: lob ? -1 : tx,
-      tx, ty,
+      tx,
+      ty,
       arc: PROJ_ARC[kind],
       shadow,
     });
@@ -718,7 +929,10 @@ export class BattleScene extends Phaser.Scene {
       const dx = s.x - x;
       const dy = s.y - 8 - y;
       const d = dx * dx + dy * dy;
-      if (d < bestD) { bestD = d; best = i; }
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
     }
     return best;
   }
@@ -728,18 +942,43 @@ export class BattleScene extends Phaser.Scene {
     this.selPanel.forEach((o) => o.destroy());
     this.selPanel = [];
     this.selText = null;
-    if (q < 0 || !this.res) { this.selG.clear(); return; }
+    if (q < 0 || !this.res) {
+      this.selG.clear();
+      return;
+    }
     const sq = this.res.squads[q];
     const D = DEPTH_UI + 6;
     const x = W - 6 - 360 - 72; // über der feindlichen Zone
     const y = 12;
-    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.selPanel.push(o); return o; };
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
+      this.selPanel.push(o);
+      return o;
+    };
     add(panel(this, x, y, 360, 110, 0.95)).setDepth(D);
     const enemy = sq.side === 1;
-    const icon = add(this.add.image(x + 32, y + 56, ensureUnitTexture(this, this.factionOf(sq.side), sq.unit)).setOrigin(0.5, 1).setDepth(D + 1).setFlipX(enemy));
+    const icon = add(
+      this.add
+        .image(x + 32, y + 56, ensureUnitTexture(this, this.factionOf(sq.side), sq.unit))
+        .setOrigin(0.5, 1)
+        .setDepth(D + 1)
+        .setFlipX(enemy),
+    );
     icon.setScale(Math.min(0.8, 44 / icon.height, 50 / icon.width));
-    add(title(this, x + 64, y + 10, archetypeOf(sq.unit)?.name[this.factionOf(sq.side)] || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''), 16, enemy ? '#d0483a' : COLOR.gold).setDepth(D + 1));
-    add(text(this, x + 64, y + 34, `${enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`}`, 13, COLOR.dim).setDepth(D + 1));
+    add(
+      title(
+        this,
+        x + 64,
+        y + 10,
+        archetypeOf(sq.unit)?.name[this.factionOf(sq.side)] || loadoutLongName(sq.unit).replace(/^[^:]*: /, ''),
+        16,
+        enemy ? '#d0483a' : COLOR.gold,
+      ).setDepth(D + 1),
+    );
+    add(
+      text(this, x + 64, y + 34, `${enemy ? 'Feind' : `Befehl: ${ordersShort(sq.orders ?? DEFAULT_ORDERS)}`}`, 13, COLOR.dim).setDepth(
+        D + 1,
+      ),
+    );
     this.selText = add(text(this, x + 16, y + 64, '', 14, COLOR.text, { lineSpacing: 2 }).setDepth(D + 1));
     add(button(this, x + 360 - 20, y + 20, 24, 24, '×', () => this.selectSquad(-1), { size: 14 }).container).setDepth(D + 2);
     if (MOBILE) {
@@ -776,12 +1015,13 @@ export class BattleScene extends Phaser.Scene {
     if (!this.selText) return;
     const d = unitDef(sq.unit);
     const weapon = sq.unit.ranged
-      ? (melee > 0 ? `Nahkampf: ${WEAPONS[sq.unit.weapon].name}` : `Fernkampf: ${WEAPONS[sq.unit.ranged].name}`)
-      : d.melee && melee > 0 ? 'Nahkampf: Mannschaft' : WEAPONS[sq.unit.weapon].name;
-    this.selText.setText([
-      `Figuren ${alive} / ${sq.size} · Leben ${hp} / ${maxHp}`,
-      `Waffe: ${weapon}`,
-    ].join('\n'));
+      ? melee > 0
+        ? `Nahkampf: ${WEAPONS[sq.unit.weapon].name}`
+        : `Fernkampf: ${WEAPONS[sq.unit.ranged].name}`
+      : d.melee && melee > 0
+        ? 'Nahkampf: Mannschaft'
+        : WEAPONS[sq.unit.weapon].name;
+    this.selText.setText([`Figuren ${alive} / ${sq.size} · Leben ${hp} / ${maxHp}`, `Waffe: ${weapon}`].join('\n'));
   }
 
   /** Kleiner Lebensbalken über jedem verwundeten Trupp. */
@@ -817,13 +1057,24 @@ export class BattleScene extends Phaser.Scene {
       const flagH = sq.unit.base === 'fuss' ? 30 : 38;
       if (sq.banner) {
         // Umkreis des Banners (Weltkreis um die Truppmitte) und die Fahne selbst
-        let wx = 0; let wy = 0; let k = 0;
-        for (let i = 0; i < n; i++) if (r.units[i].squad === q && !this.dead[i]) { wx += r.frames[(f0 * n + i) * 3]; wy += r.frames[(f0 * n + i) * 3 + 1]; k++; }
+        let wx = 0;
+        let wy = 0;
+        let k = 0;
+        for (let i = 0; i < n; i++)
+          if (r.units[i].squad === q && !this.dead[i]) {
+            wx += r.frames[(f0 * n + i) * 3];
+            wy += r.frames[(f0 * n + i) * 3 + 1];
+            k++;
+          }
         if (k) {
-          wx /= k; wy /= k;
+          wx /= k;
+          wy /= k;
           const pts: Phaser.Math.Vector2[] = [];
           for (let a = 0; a < 24; a++) {
-            const p = milliToScreen(wx + Math.cos((a / 24) * Math.PI * 2) * BANNER_RADIUS, wy + Math.sin((a / 24) * Math.PI * 2) * BANNER_RADIUS);
+            const p = milliToScreen(
+              wx + Math.cos((a / 24) * Math.PI * 2) * BANNER_RADIUS,
+              wy + Math.sin((a / 24) * Math.PI * 2) * BANNER_RADIUS,
+            );
             pts.push(new Phaser.Math.Vector2(p.x, p.y));
           }
           fg.lineStyle(1.5, BANNERS[sq.banner].color, 0.45).strokePoints(pts, true);
@@ -865,8 +1116,11 @@ export class BattleScene extends Phaser.Scene {
             this.stuck++;
             const gx = ex + (p.target < 0 ? 0 : Phaser.Math.Between(-9, 9));
             const gy = (p.target < 0 ? ey : ey + 12) + Phaser.Math.Between(-2, 3);
-            this.add.image(gx, gy, p.kind === 'bolt' ? 'fx_stuck_bolt' : 'fx_stuck_arrow').setOrigin(0.4, 0.9)
-              .setDepth(DEPTH_DECAL + 5000 + gy).setFlipX(p.sx > ex);
+            this.add
+              .image(gx, gy, p.kind === 'bolt' ? 'fx_stuck_bolt' : 'fx_stuck_arrow')
+              .setOrigin(0.4, 0.9)
+              .setDepth(DEPTH_DECAL + 5000 + gy)
+              .setFlipX(p.sx > ex);
           } else if (p.target >= 0 && Math.random() < 0.3 && !this.skipping) this.splinter.explode(2, ex, ey);
         }
         continue;
@@ -898,20 +1152,40 @@ export class BattleScene extends Phaser.Scene {
   private crash(x: number, y: number) {
     this.emit.dust.explode(12, x, y - 4);
     this.emit.smoke.explode(3, x, y - 6);
-    const ring = this.add.image(x, y, 'ring').setDepth(DEPTH_FX - 2).setScale(0.3).setAlpha(0.8);
+    const ring = this.add
+      .image(x, y, 'ring')
+      .setDepth(DEPTH_FX - 2)
+      .setScale(0.3)
+      .setAlpha(0.8);
     this.tweens.add({ targets: ring, scale: 2.2, alpha: 0, duration: 480, onComplete: () => ring.destroy() });
     if (!this.skipping) {
       this.emit.fire.explode(4, x, y - 6);
       this.emit.smoke.explode(4, x, y - 10);
     }
-    this.add.image(x, y, 'scorch').setDepth(DEPTH_DECAL + y).setScale(Phaser.Math.FloatBetween(0.6, 0.9)).setAlpha(0.6);
-    this.add.image(x, y + 1, 'fx_crater').setDepth(DEPTH_DECAL + y + 1).setScale(Phaser.Math.FloatBetween(0.75, 1)).setFlipX(Math.random() < 0.5);
+    this.add
+      .image(x, y, 'scorch')
+      .setDepth(DEPTH_DECAL + y)
+      .setScale(Phaser.Math.FloatBetween(0.6, 0.9))
+      .setAlpha(0.6);
+    this.add
+      .image(x, y + 1, 'fx_crater')
+      .setDepth(DEPTH_DECAL + y + 1)
+      .setScale(Phaser.Math.FloatBetween(0.75, 1))
+      .setFlipX(Math.random() < 0.5);
     if (!this.skipping) {
       for (let k = 0; k < 5; k++) {
-        const d = this.add.image(x, y - 4, 'debris').setDepth(DEPTH_FX - 1).setRotation(Math.random() * 3);
+        const d = this.add
+          .image(x, y - 4, 'debris')
+          .setDepth(DEPTH_FX - 1)
+          .setRotation(Math.random() * 3);
         this.tweens.add({
-          targets: d, x: x + Phaser.Math.Between(-26, 26), y: y + Phaser.Math.Between(-4, 8), angle: 360,
-          duration: 450, ease: 'Quad.easeOut', onComplete: () => d.destroy(),
+          targets: d,
+          x: x + Phaser.Math.Between(-26, 26),
+          y: y + Phaser.Math.Between(-4, 8),
+          angle: 360,
+          duration: 450,
+          ease: 'Quad.easeOut',
+          onComplete: () => d.destroy(),
         });
       }
     }
@@ -926,7 +1200,11 @@ export class BattleScene extends Phaser.Scene {
     if (!this.skipping) this.splinter.explode(5, x, y - 4);
     if (this.stuck < 320) {
       this.stuck++;
-      this.add.image(x, y + 10, 'fx_stuck_bolt').setOrigin(0.4, 0.9).setScale(1.8).setDepth(DEPTH_DECAL + 5000 + y);
+      this.add
+        .image(x, y + 10, 'fx_stuck_bolt')
+        .setOrigin(0.4, 0.9)
+        .setScale(1.8)
+        .setDepth(DEPTH_DECAL + 5000 + y);
     }
     this.sfxAt('thud', x, 0.6);
   }
@@ -956,28 +1234,48 @@ export class BattleScene extends Phaser.Scene {
         // Rauchsäule über dem Wrack
         this.time.addEvent({ delay: 260, repeat: 14, callback: () => this.emit.smoke.explode(1, x + Phaser.Math.Between(-4, 4), y - 14) });
       }
-      this.add.image(x, y + 2, 'fx_wreck').setDepth(DEPTH_DECAL + y + 1).setFlipX(Math.random() < 0.5);
-      this.add.image(x, y, 'scorch').setDepth(DEPTH_DECAL + y).setScale(0.7).setAlpha(0.5);
+      this.add
+        .image(x, y + 2, 'fx_wreck')
+        .setDepth(DEPTH_DECAL + y + 1)
+        .setFlipX(Math.random() < 0.5);
+      this.add
+        .image(x, y, 'scorch')
+        .setDepth(DEPTH_DECAL + y)
+        .setScale(0.7)
+        .setAlpha(0.5);
     } else {
       // Waffe fällt neben den Gefallenen
       const w = droppedWeapon(u.unit);
       if (w) {
         const dir = s.flipX ? -1 : 1;
-        this.add.image(x + dir * Phaser.Math.Between(6, 12), y + Phaser.Math.Between(-1, 4), w)
-          .setDepth(DEPTH_DECAL + 2000 + y).setRotation((Math.random() - 0.5) * 0.9).setFlipX(dir < 0).setAlpha(0.95);
+        this.add
+          .image(x + dir * Phaser.Math.Between(6, 12), y + Phaser.Math.Between(-1, 4), w)
+          .setDepth(DEPTH_DECAL + 2000 + y)
+          .setRotation((Math.random() - 0.5) * 0.9)
+          .setFlipX(dir < 0)
+          .setAlpha(0.95);
       }
       if (u.unit.shield && Math.random() < 0.5) {
-        this.add.image(x - (s.flipX ? -1 : 1) * 7, y + 3, 'fx_drop_shield').setDepth(DEPTH_DECAL + 2000 + y).setAlpha(0.95);
+        this.add
+          .image(x - (s.flipX ? -1 : 1) * 7, y + 3, 'fx_drop_shield')
+          .setDepth(DEPTH_DECAL + 2000 + y)
+          .setAlpha(0.95);
       }
       if (!this.skipping) this.emit.blood.explode(6, x, y - 10);
-      this.add.image(x, y, 'blood').setDepth(DEPTH_DECAL + y)
+      this.add
+        .image(x, y, 'blood')
+        .setDepth(DEPTH_DECAL + y)
         .setScale(Phaser.Math.FloatBetween(0.5, 0.9))
-        .setFlipX(Math.random() < 0.5).setAlpha(0.85);
+        .setFlipX(Math.random() < 0.5)
+        .setAlpha(0.85);
     }
     if (!mech && i % 3 === 0) this.sfxAt('death', x, 0.5);
     if (!this.skipping && this.finalTick >= 0 && Math.abs(this.simTick - this.finalTick) < 1.5) {
       // der letzte Tod: Blitz und Beben
-      const fl = this.add.rectangle(W / 2, H / 2, W, H, 0xfff0d0, 0.35).setDepth(DEPTH_UI - 1).setScrollFactor(0);
+      const fl = this.add
+        .rectangle(W / 2, H / 2, W, H, 0xfff0d0, 0.35)
+        .setDepth(DEPTH_UI - 1)
+        .setScrollFactor(0);
       this.tweens.add({ targets: fl, alpha: 0, duration: 450, onComplete: () => fl.destroy() });
       this.cameras.main.shake(260, 0.006);
       this.sfxAt('thud', x, 1);
@@ -997,7 +1295,10 @@ export class BattleScene extends Phaser.Scene {
     const fall = mech ? 0 : back * -84;
     const dark = mech ? 0x3a3030 : 0x6a4040;
     if (this.simTick >= this.res!.ticks || this.skipping) {
-      s.setAngle(mech ? 4 : fall).setAlpha(0.75).setTint(dark).setPosition(x, y + 2);
+      s.setAngle(mech ? 4 : fall)
+        .setAlpha(0.75)
+        .setTint(dark)
+        .setPosition(x, y + 2);
     } else {
       s.setTint(0xb07060);
       this.tweens.chain({
@@ -1017,8 +1318,14 @@ export class BattleScene extends Phaser.Scene {
     const c = this.run.campaign;
     const name = side === 0 ? 'Dein Anführer ist gefallen!' : `${c ? c.rival.name : 'Der feindliche Anführer'} ist gefallen!`;
     this.slowMo(1000, 0.3);
-    const ray = this.add.image(x, y + 4, 'fx_ray').setOrigin(0.5, 1).setBlendMode(Phaser.BlendModes.ADD)
-      .setTint(side === 0 ? 0xff6040 : 0xffd890).setScale(0.6, 0.35).setAlpha(0).setDepth(DEPTH_FX - 1);
+    const ray = this.add
+      .image(x, y + 4, 'fx_ray')
+      .setOrigin(0.5, 1)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(side === 0 ? 0xff6040 : 0xffd890)
+      .setScale(0.6, 0.35)
+      .setAlpha(0)
+      .setDepth(DEPTH_FX - 1);
     this.tweens.add({ targets: ray, alpha: 0.9, duration: 250, yoyo: true, hold: 600, onComplete: () => ray.destroy() });
     this.cameras.main.shake(200, 0.004);
     this.announce(name, side === 0 ? '#e0705f' : '#e0c27a');
@@ -1046,7 +1353,10 @@ export class BattleScene extends Phaser.Scene {
 
   /** Große Meldung in der Mitte (Verstärkung usw.). */
   private announce(msg: string, color = '#e0705f') {
-    const t = title(this, W / 2, 120, msg, 32, color).setOrigin(0.5).setAlpha(0).setDepth(DEPTH_UI + 9);
+    const t = title(this, W / 2, 120, msg, 32, color)
+      .setOrigin(0.5)
+      .setAlpha(0)
+      .setDepth(DEPTH_UI + 9);
     this.tweens.add({ targets: t, alpha: 1, duration: 250, yoyo: true, hold: 1600, onComplete: () => t.destroy() });
     sfx.play('horn');
   }
@@ -1055,7 +1365,12 @@ export class BattleScene extends Phaser.Scene {
   private showCondition(id: ConditionId) {
     const c = CONDITIONS[id];
     addWeather(this, id);
-    const lbl = text(this, W / 2, 10, `${c.icon} ${c.name}: ${c.text}`, MOBILE ? 18 : 15, '#a8d8f0', { backgroundColor: '#0a0c10cc', padding: { x: 10, y: 4 } }).setOrigin(0.5, 0).setDepth(DEPTH_UI + 4);
+    const lbl = text(this, W / 2, 10, `${c.icon} ${c.name}: ${c.text}`, MOBILE ? 18 : 15, '#a8d8f0', {
+      backgroundColor: '#0a0c10cc',
+      padding: { x: 10, y: 4 },
+    })
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH_UI + 4);
     void lbl;
   }
 
@@ -1064,41 +1379,93 @@ export class BattleScene extends Phaser.Scene {
     const D = DEPTH_UI + 10.5;
     if (win) {
       for (let k = 0; k < 9; k++) {
-        const ray = this.add.image(W / 2, H / 2 + 40, 'fx_ray').setOrigin(0.5, 1).setBlendMode(Phaser.BlendModes.ADD)
-          .setAngle(-80 + k * 20).setScale(2.4, 1.4).setAlpha(0).setDepth(D);
+        const ray = this.add
+          .image(W / 2, H / 2 + 40, 'fx_ray')
+          .setOrigin(0.5, 1)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setAngle(-80 + k * 20)
+          .setScale(2.4, 1.4)
+          .setAlpha(0)
+          .setDepth(D);
         this.tweens.add({ targets: ray, alpha: 0.18 + (k % 2) * 0.08, duration: 900, delay: k * 40 });
         this.tweens.add({ targets: ray, angle: ray.angle + 6, duration: 6000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }
-      this.add.particles(0, 0, 'ember', {
-        x: { min: W / 2 - 420, max: W / 2 + 420 }, y: H + 10, lifespan: 4200, speedY: { min: -120, max: -60 }, speedX: { min: -15, max: 15 },
-        scale: { start: 1.4, end: 0.2 }, alpha: { start: 0.9, end: 0 }, frequency: 70, tint: 0xffe0a0, blendMode: 'ADD',
-      }).setDepth(D);
+      this.add
+        .particles(0, 0, 'ember', {
+          x: { min: W / 2 - 420, max: W / 2 + 420 },
+          y: H + 10,
+          lifespan: 4200,
+          speedY: { min: -120, max: -60 },
+          speedX: { min: -15, max: 15 },
+          scale: { start: 1.4, end: 0.2 },
+          alpha: { start: 0.9, end: 0 },
+          frequency: 70,
+          tint: 0xffe0a0,
+          blendMode: 'ADD',
+        })
+        .setDepth(D);
     } else {
-      const burn = this.add.image(W / 2, H / 2, 'fx_burn').setDisplaySize(W, H).setAlpha(0).setDepth(D);
+      const burn = this.add
+        .image(W / 2, H / 2, 'fx_burn')
+        .setDisplaySize(W, H)
+        .setAlpha(0)
+        .setDepth(D);
       this.tweens.add({ targets: burn, alpha: 1, duration: 900 });
       this.tweens.add({ targets: burn, alpha: 0.75, duration: 1400, yoyo: true, repeat: -1, delay: 900, ease: 'Sine.easeInOut' });
-      this.add.particles(0, 0, 'ember', {
-        x: { min: 0, max: W }, y: H + 10, lifespan: 5000, speedY: { min: -90, max: -30 }, speedX: { min: -30, max: 30 },
-        scale: { start: 1.2, end: 0.3 }, alpha: { start: 0.9, end: 0 }, frequency: 50, blendMode: 'ADD',
-      }).setDepth(D);
-      this.add.particles(0, 0, 'smoke', {
-        x: { min: 0, max: W }, y: H + 30, lifespan: 6000, speedY: { min: -50, max: -20 }, scale: { start: 2, end: 5 },
-        alpha: { start: 0.35, end: 0 }, frequency: 220, tint: 0x201010,
-      }).setDepth(D);
+      this.add
+        .particles(0, 0, 'ember', {
+          x: { min: 0, max: W },
+          y: H + 10,
+          lifespan: 5000,
+          speedY: { min: -90, max: -30 },
+          speedX: { min: -30, max: 30 },
+          scale: { start: 1.2, end: 0.3 },
+          alpha: { start: 0.9, end: 0 },
+          frequency: 50,
+          blendMode: 'ADD',
+        })
+        .setDepth(D);
+      this.add
+        .particles(0, 0, 'smoke', {
+          x: { min: 0, max: W },
+          y: H + 30,
+          lifespan: 6000,
+          speedY: { min: -50, max: -20 },
+          scale: { start: 2, end: 5 },
+          alpha: { start: 0.35, end: 0 },
+          frequency: 220,
+          tint: 0x201010,
+        })
+        .setDepth(D);
     }
     if (MOBILE) return; // auf dem Handy füllt die Tafel fast den Schirm
     // Banner: Sieger aufrecht, Verlierer zerrissen
     const f = win ? this.run.faction : this.run.enemyFaction;
     const key = ensureWarBanner(this, f);
     const lose = ensureWarBanner(this, win ? this.run.enemyFaction : this.run.faction, true);
-    for (const [x, k, flip] of [[W / 2 - 440, key, false], [W / 2 + 440, key, true]] as const) {
-      const b = this.add.image(x, top - 20, k).setOrigin(0.5, 0).setDepth(D + 0.2).setFlipX(flip).setScale(1.25).setAlpha(0);
+    for (const [x, k, flip] of [
+      [W / 2 - 440, key, false],
+      [W / 2 + 440, key, true],
+    ] as const) {
+      const b = this.add
+        .image(x, top - 20, k)
+        .setOrigin(0.5, 0)
+        .setDepth(D + 0.2)
+        .setFlipX(flip)
+        .setScale(1.25)
+        .setAlpha(0);
       b.y -= 60;
       this.tweens.add({ targets: b, y: top - 20, alpha: 1, duration: 700, ease: 'Back.easeOut' });
       this.tweens.add({ targets: b, angle: flip ? -1.5 : 1.5, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
-    const torn = this.add.image(W / 2 + (win ? 540 : -540), top + 300, lose).setOrigin(0.5, 0).setDepth(D + 0.1)
-      .setAngle(win ? 12 : -12).setScale(0.9).setAlpha(0).setTint(0x8a7a70);
+    const torn = this.add
+      .image(W / 2 + (win ? 540 : -540), top + 300, lose)
+      .setOrigin(0.5, 0)
+      .setDepth(D + 0.1)
+      .setAngle(win ? 12 : -12)
+      .setScale(0.9)
+      .setAlpha(0)
+      .setTint(0x8a7a70);
     this.tweens.add({ targets: torn, alpha: 0.85, duration: 900, delay: 300 });
   }
 
@@ -1107,7 +1474,10 @@ export class BattleScene extends Phaser.Scene {
     const win = r.winner === 0;
     sfx.play(win ? 'victory' : 'defeat');
     const D = DEPTH_UI + 12;
-    this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setDepth(DEPTH_UI + 10);
+    this.add
+      .rectangle(0, 0, W, H, 0x000000, 0.6)
+      .setOrigin(0)
+      .setDepth(DEPTH_UI + 10);
     const PW = 680;
     const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => loadoutLongName(q.unit))).size);
     const PH = 316 + rowCount * 34 + (this.run.campaign ? 24 : 0);
@@ -1115,7 +1485,9 @@ export class BattleScene extends Phaser.Scene {
     this.endBackdrop(win, top);
     const fresh = markObjects(this);
     panel(this, W / 2 - PW / 2, top, PW, PH, 0.96).setDepth(DEPTH_UI + 11);
-    const t = title(this, W / 2, top + 50, win ? 'SIEG' : 'NIEDERLAGE', 54, win ? '#c9a45c' : '#b3241b').setOrigin(0.5).setDepth(D);
+    const t = title(this, W / 2, top + 50, win ? 'SIEG' : 'NIEDERLAGE', 54, win ? '#c9a45c' : '#b3241b')
+      .setOrigin(0.5)
+      .setDepth(D);
     t.setScale(1.4).setAlpha(0);
     this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 400, ease: 'Back.easeOut' });
     let sub: string;
@@ -1124,14 +1496,21 @@ export class BattleScene extends Phaser.Scene {
       const lines: string[] = [];
       if (win) {
         if (oc.campaignWon) lines.push(`${this.run.campaign.rival.name} ist gefallen. Der Feldzug ist gewonnen!`);
-        else if (oc.regionDone) lines.push(`${oc.rivalFled ? 'Der Rivale flieht in die nächste Region.' : 'Die Festung ist gefallen.'} Rast: dein Heer ist aufgefüllt.`);
+        else if (oc.regionDone)
+          lines.push(
+            `${oc.rivalFled ? 'Der Rivale flieht in die nächste Region.' : 'Die Festung ist gefallen.'} Rast: dein Heer ist aufgefüllt.`,
+          );
         else lines.push(`${r.survivors[0]} deiner Krieger stehen noch.`);
-        lines.push(`Beute: +${oc.gold} Gold · Ruhm +${oc.fame}${oc.lostSquads ? ` · ${oc.lostSquads} Trupp${oc.lostSquads > 1 ? 's' : ''} vernichtet` : ''}`);
+        lines.push(
+          `Beute: +${oc.gold} Gold · Ruhm +${oc.fame}${oc.lostSquads ? ` · ${oc.lostSquads} Trupp${oc.lostSquads > 1 ? 's' : ''} vernichtet` : ''}`,
+        );
         if (oc.banner) lines.push(`Erbeutet: ${BANNERS[oc.banner].name} – ${BANNERS[oc.banner].text}`);
         if (oc.bannerChoice) lines.push('Auf der Karte wählst du eines von zwei Bannern.');
         if (oc.promoted.length) lines.push(`Aufgestiegen: ${oc.promoted.slice(0, 3).join(', ')}${oc.promoted.length > 3 ? ' …' : ''}`);
       } else {
-        lines.push(oc.leaderFell ? 'Dein Anführer ist gefallen. Der Feldzug ist verloren.' : 'Dein Heer wurde geschlagen. Der Feldzug ist verloren.');
+        lines.push(
+          oc.leaderFell ? 'Dein Anführer ist gefallen. Der Feldzug ist verloren.' : 'Dein Heer wurde geschlagen. Der Feldzug ist verloren.',
+        );
         lines.push(`Ruhm dieses Feldzugs: ${this.run.campaign.fame}`);
       }
       sub = lines.join('\n');
@@ -1142,7 +1521,9 @@ export class BattleScene extends Phaser.Scene {
     } else {
       sub = `Dein Heer wurde in Welle ${this.run.wave} vernichtet. Der Feldzug ist verloren.`;
     }
-    text(this, W / 2, top + 92, sub, 18, COLOR.text, { align: 'center' }).setOrigin(0.5, 0).setDepth(D);
+    text(this, W / 2, top + 92, sub, 18, COLOR.text, { align: 'center' })
+      .setOrigin(0.5, 0)
+      .setDepth(D);
 
     // ---- Schlachtbericht ----
     const agg = (side: 0 | 1) => {
@@ -1151,7 +1532,12 @@ export class BattleScene extends Phaser.Scene {
         if (q.side !== side) continue;
         const k = loadoutLongName(q.unit);
         const a = m.get(k) ?? { ...q, size: 0, lost: 0, dealt: 0, taken: 0, kills: 0, squads: 0 };
-        a.size += q.size; a.lost += q.lost; a.dealt += q.dealt; a.taken += q.taken; a.kills += q.kills; a.squads++;
+        a.size += q.size;
+        a.lost += q.lost;
+        a.dealt += q.dealt;
+        a.taken += q.taken;
+        a.kills += q.kills;
+        a.squads++;
         m.set(k, a);
       }
       return [...m.values()].sort((x, y) => y.dealt - x.dealt);
@@ -1161,23 +1547,37 @@ export class BattleScene extends Phaser.Scene {
     const y0 = top + 152 + (this.run.campaign ? 24 : 0);
     const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
     const head = ['Truppe', 'Verluste', 'Schaden', 'Erlitten', 'Getötet'];
-    head.forEach((h, i) => text(this, cols[i], y0, h, 13, COLOR.gold, { fontFamily: 'Cinzel, serif', fontStyle: '700' })
-      .setOrigin(i === 0 ? 0 : 0.5, 0).setDepth(D));
+    head.forEach((h, i) =>
+      text(this, cols[i], y0, h, 13, COLOR.gold, { fontFamily: 'Cinzel, serif', fontStyle: '700' })
+        .setOrigin(i === 0 ? 0 : 0.5, 0)
+        .setDepth(D),
+    );
     const g = this.add.graphics().setDepth(D);
     g.lineStyle(1, COLOR.panelEdge, 1).lineBetween(W / 2 - 300, y0 + 22, W / 2 + 300, y0 + 22);
     const maxDealt = Math.max(1, ...mine.map((q) => q.dealt));
     const rows = mine.slice(0, 6);
     rows.forEach((q, i) => {
       const y = y0 + 32 + i * 34;
-      const icon = this.add.image(cols[0] + 14, y + 26, ensureUnitTexture(this, this.run.faction, q.unit)).setOrigin(0.5, 1).setDepth(D);
+      const icon = this.add
+        .image(cols[0] + 14, y + 26, ensureUnitTexture(this, this.run.faction, q.unit))
+        .setOrigin(0.5, 1)
+        .setDepth(D);
       icon.setScale(Math.min(0.6, 30 / icon.height, 34 / icon.width));
       text(this, cols[0] + 36, y + 5, `${shortName(q.unit)}${q.squads > 1 ? ` ×${q.squads}` : ''}`, 15, COLOR.text).setDepth(D);
-      text(this, cols[1], y + 4, `${q.lost}/${q.size}`, 16, q.lost === q.size ? COLOR.bad : q.lost === 0 ? COLOR.good : COLOR.text).setOrigin(0.5, 0).setDepth(D);
+      text(this, cols[1], y + 4, `${q.lost}/${q.size}`, 16, q.lost === q.size ? COLOR.bad : q.lost === 0 ? COLOR.good : COLOR.text)
+        .setOrigin(0.5, 0)
+        .setDepth(D);
       g.fillStyle(0x221a18, 1).fillRect(cols[2] - 40, y + 25, 80, 5);
-      g.fillStyle(0xb8402e, 1).fillRect(cols[2] - 40, y + 25, 80 * q.dealt / maxDealt, 5);
-      text(this, cols[2], y + 4, `${q.dealt}`, 16, COLOR.text).setOrigin(0.5, 0).setDepth(D);
-      text(this, cols[3], y + 4, `${q.taken}`, 16, COLOR.dim).setOrigin(0.5, 0).setDepth(D);
-      text(this, cols[4], y + 4, `${q.kills}`, 16, COLOR.text).setOrigin(0.5, 0).setDepth(D);
+      g.fillStyle(0xb8402e, 1).fillRect(cols[2] - 40, y + 25, (80 * q.dealt) / maxDealt, 5);
+      text(this, cols[2], y + 4, `${q.dealt}`, 16, COLOR.text)
+        .setOrigin(0.5, 0)
+        .setDepth(D);
+      text(this, cols[3], y + 4, `${q.taken}`, 16, COLOR.dim)
+        .setOrigin(0.5, 0)
+        .setDepth(D);
+      text(this, cols[4], y + 4, `${q.kills}`, 16, COLOR.text)
+        .setOrigin(0.5, 0)
+        .setDepth(D);
     });
     const yb = y0 + 32 + rows.length * 34 + 10;
     const notes: string[] = [];
@@ -1189,22 +1589,46 @@ export class BattleScene extends Phaser.Scene {
       const worst = foes[0];
       notes.push(`Gefährlichster Feind: ${loadoutLongName(worst.unit)} (${worst.dealt} Schaden, ${worst.kills} Opfer)`);
     }
-    text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 }).setOrigin(0.5, 0).setDepth(D);
+    text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 })
+      .setOrigin(0.5, 0)
+      .setDepth(D);
 
     const camp = this.run.campaign;
-    const b = button(this, W / 2, top + PH - 40, 240, 46, camp ? (win && !this.outcome?.campaignWon ? 'Zur Karte' : 'Weiter') : win ? 'Ins Feldlager' : 'Weiter', () => {
-      if (camp) {
-        if (win && !this.outcome?.campaignWon) fadeTo(this, 'Map');
-        else fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction, campaign: { won: !!this.outcome?.campaignWon, fame: camp.fame, battles: camp.battleNo, region: camp.region } });
-        return;
-      }
-      if (!win) fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction });
-      else fadeTo(this, 'Deploy');
-    }, { primary: true, size: 19 });
+    const b = button(
+      this,
+      W / 2,
+      top + PH - 40,
+      240,
+      46,
+      camp ? (win && !this.outcome?.campaignWon ? 'Zur Karte' : 'Weiter') : win ? 'Ins Feldlager' : 'Weiter',
+      () => {
+        if (camp) {
+          if (win && !this.outcome?.campaignWon) fadeTo(this, 'Map');
+          else
+            fadeTo(this, 'End', {
+              wave: this.run.wave,
+              faction: this.run.faction,
+              campaign: { won: !!this.outcome?.campaignWon, fame: camp.fame, battles: camp.battleNo, region: camp.region },
+            });
+          return;
+        }
+        if (!win) fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction });
+        else fadeTo(this, 'Deploy');
+      },
+      { primary: true, size: 19 },
+    );
     b.container.setDepth(DEPTH_UI + 13);
     if (MOBILE) {
       const k = Math.min(MOBILE_PANEL_SCALE, (H - 12) / PH, (W - 12) / PW);
-      wrapScaled(this, fresh().filter((o) => (o as unknown as { depth: number }).depth >= DEPTH_UI + 11), W / 2, H / 2, k, W / 2, H / 2);
+      wrapScaled(
+        this,
+        fresh().filter((o) => (o as unknown as { depth: number }).depth >= DEPTH_UI + 11),
+        W / 2,
+        H / 2,
+        k,
+        W / 2,
+        H / 2,
+      );
     }
   }
 }

@@ -3,7 +3,9 @@ import { createTextures } from '../gfx/textures';
 import { createBattleFxTextures } from '../gfx/battleFx';
 
 export class BootScene extends Phaser.Scene {
-  constructor() { super('Boot'); }
+  constructor() {
+    super('Boot');
+  }
 
   create() {
     createTextures(this);

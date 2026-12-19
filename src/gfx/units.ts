@@ -7,7 +7,8 @@ import { ensureUnitTexture, UNIT_ORIGIN_Y, UNIT_SCALE } from './unitArt';
 
 export function unitImage(scene: Phaser.Scene, faction: Faction, l: Loadout, x: number, y: number, side: Side, scaleMul = 1, variant = 0) {
   const key = ensureUnitTexture(scene, faction, l, variant);
-  return scene.add.image(x, y, key)
+  return scene.add
+    .image(x, y, key)
     .setOrigin(0.5, UNIT_ORIGIN_Y[l.base])
     .setScale(UNIT_SCALE[l.base] * scaleMul)
     .setFlipX(side === 1)
@@ -17,7 +18,10 @@ export function unitImage(scene: Phaser.Scene, faction: Faction, l: Loadout, x: 
 /** Ring in Heerfarbe unter einer Figur (über Leichen, unter lebenden Figuren). */
 export const RING_SCALE: Record<Loadout['base'], number> = { fuss: 0.75, reiter: 1.15, geraet: 1.5 };
 export function teamRing(scene: Phaser.Scene, l: Loadout, x: number, y: number, side: Side) {
-  return scene.add.image(x, y, `teamring${side}`).setScale(RING_SCALE[l.base]).setDepth(RING_DEPTH + y);
+  return scene.add
+    .image(x, y, `teamring${side}`)
+    .setScale(RING_SCALE[l.base])
+    .setDepth(RING_DEPTH + y);
 }
 export const RING_DEPTH = -9000;
 

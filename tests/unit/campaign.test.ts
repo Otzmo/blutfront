@@ -1,21 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { simulate } from '../src/sim/simulate';
-import { applyCampaignResult, campaignPlacements, campaignWave, enterNode, generateRegion, newCampaign, reachable } from '../src/game/campaign';
-import { autoPlace } from '../src/game/autoplace';
-import { EV_STRIDE, EV_WALL, GRID, type BattleSetup, type SquadPlacement } from '../src/sim/types';
-import { addPalisade, addRiver, emptyTerrain, isBlocked } from '../src/sim/terrain';
-import { ARCHETYPES } from '../src/game/archetypes';
+import { simulate } from '../../src/sim/simulate';
+import {
+  applyCampaignResult,
+  campaignPlacements,
+  campaignWave,
+  enterNode,
+  generateRegion,
+  newCampaign,
+  reachable,
+} from '../../src/game/campaign';
+import { autoPlace } from '../../src/game/autoplace';
+import { EV_STRIDE, EV_WALL, GRID, type BattleSetup, type SquadPlacement } from '../../src/sim/types';
+import { addPalisade, addRiver, emptyTerrain, isBlocked } from '../../src/sim/terrain';
+import { ARCHETYPES } from '../../src/game/archetypes';
 
 const A = (id: string) => ARCHETYPES.find((a) => a.id === id)!.unit;
 const hold = { move: 'halten', wait: 10 } as const;
 /** Steht je eine lebende Figur in einer gesperrten Zelle? */
 function entersWall(r: ReturnType<typeof simulate>, terrain: number[]): boolean {
   const n = r.units.length;
-  for (let t = 0; t <= r.ticks; t++) for (let i = 0; i < n; i++) {
-    const o = (t * n + i) * 3;
-    if (r.frames[o + 2] <= 0) continue;
-    if (isBlocked(terrain[Math.floor(r.frames[o + 1] / 2000) * GRID + Math.floor(r.frames[o] / 2000)] as 0)) return true;
-  }
+  for (let t = 0; t <= r.ticks; t++)
+    for (let i = 0; i < n; i++) {
+      const o = (t * n + i) * 3;
+      if (r.frames[o + 2] <= 0) continue;
+      if (isBlocked(terrain[Math.floor(r.frames[o + 1] / 2000) * GRID + Math.floor(r.frames[o] / 2000)] as 0)) return true;
+    }
   return false;
 }
 
@@ -23,15 +32,16 @@ const sw = { base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true } as
 
 describe('Kampagne', () => {
   it('Karte: Stufe 1 Schlacht, Stufe 6 Rast, Boss am Ende, jeder Ort erreichbar', () => {
-    for (const seed of [1, 7, 99, 12345]) for (let r = 0; r < 3; r++) {
-      const reg = generateRegion(seed, r);
-      expect(reg.length).toBe(7);
-      expect(reg[0].every((n) => n.t === 'schlacht')).toBe(true);
-      expect(reg[5].every((n) => n.t === 'lager' || n.t === 'schmiede')).toBe(true);
-      expect(reg[4].every((n) => n.t === 'schlacht')).toBe(true);
-      expect(reg[6][0].t).toBe('boss');
-      for (let s = 0; s < 5; s++) for (let j = 0; j < reg[s + 1].length; j++) expect(reg[s].some((n) => n.links.includes(j))).toBe(true);
-    }
+    for (const seed of [1, 7, 99, 12345])
+      for (let r = 0; r < 3; r++) {
+        const reg = generateRegion(seed, r);
+        expect(reg.length).toBe(7);
+        expect(reg[0].every((n) => n.t === 'schlacht')).toBe(true);
+        expect(reg[5].every((n) => n.t === 'lager' || n.t === 'schmiede')).toBe(true);
+        expect(reg[4].every((n) => n.t === 'schlacht')).toBe(true);
+        expect(reg[6][0].t).toBe('boss');
+        for (let s = 0; s < 5; s++) for (let j = 0; j < reg[s + 1].length; j++) expect(reg[s].some((n) => n.links.includes(j))).toBe(true);
+      }
   });
 
   it('Verwundete treten mit weniger Figuren und Leben an', () => {
@@ -44,7 +54,12 @@ describe('Kampagne', () => {
 
   it('Fällt der Anführer, verliert seine Seite; flieht der Rivale, gewinnt der Spieler', () => {
     const lone: SquadPlacement = { unit: sw, cx: 5, cy: 10, id: 1, leader: 'hold', hp: [50] };
-    const strong: SquadPlacement[] = [0, 1, 2, 3, 4, 6].map((cx) => ({ unit: { base: 'fuss', weapon: 'axt', armor: 'leicht', offhand: 'axt' }, cx, cy: 1, id: cx + 1 }));
+    const strong: SquadPlacement[] = [0, 1, 2, 3, 4, 6].map((cx) => ({
+      unit: { base: 'fuss', weapon: 'axt', armor: 'leicht', offhand: 'axt' },
+      cx,
+      cy: 1,
+      id: cx + 1,
+    }));
     const helpers: SquadPlacement[] = [0, 1, 2].map((cx) => ({ unit: sw, cx, cy: 11, id: 10 + cx }));
     const setup: BattleSetup = { seed: 5, sides: [[lone, ...helpers], strong] };
     const r = simulate(setup);
@@ -80,26 +95,60 @@ describe('Kampagne', () => {
 
   it('Fluss: niemand betritt das Wasser, die Nahkämpfer kommen über die Furten', () => {
     const terrain = addRiver(emptyTerrain(), 3);
-    const r = simulate({ seed: 7, terrain, sides: [[{ unit: A('schlaechter'), cx: 5, cy: 9 }, { unit: A('ritter'), cx: 1, cy: 10 }], [{ unit: A('schildwall'), cx: 5, cy: 2, orders: hold }]] });
+    const r = simulate({
+      seed: 7,
+      terrain,
+      sides: [
+        [
+          { unit: A('schlaechter'), cx: 5, cy: 9 },
+          { unit: A('ritter'), cx: 1, cy: 10 },
+        ],
+        [{ unit: A('schildwall'), cx: 5, cy: 2, orders: hold }],
+      ],
+    });
     expect(entersWall(r, terrain)).toBe(false);
     expect(r.winner).toBe(0);
   });
 
   it('Palisade: Steinschleudern zerschlagen sie, sonst bleibt sie zu', () => {
     const terrain = addPalisade(emptyTerrain(), 3);
-    const r = simulate({ seed: 5, terrain, sides: [
-      [{ unit: A('belagerung'), cx: 4, cy: 11 }, { unit: A('belagerung'), cx: 8, cy: 11 }, { unit: A('schildwall'), cx: 6, cy: 11, orders: hold }],
-      [{ unit: A('bogen'), cx: 5, cy: 1, orders: hold }, { unit: A('bogen'), cx: 8, cy: 1, orders: hold }],
-    ] });
+    const r = simulate({
+      seed: 5,
+      terrain,
+      sides: [
+        [
+          { unit: A('belagerung'), cx: 4, cy: 11 },
+          { unit: A('belagerung'), cx: 8, cy: 11 },
+          { unit: A('schildwall'), cx: 6, cy: 11, orders: hold },
+        ],
+        [
+          { unit: A('bogen'), cx: 5, cy: 1, orders: hold },
+          { unit: A('bogen'), cx: 8, cy: 1, orders: hold },
+        ],
+      ],
+    });
     let walls = 0;
     for (let k = 0; k < r.events.length; k += EV_STRIDE) if (r.events[k + 2] === EV_WALL) walls++;
     expect(walls).toBeGreaterThan(0);
-    const r2 = simulate({ seed: 5, terrain, sides: [[{ unit: A('schlaechter'), cx: 5, cy: 9 }], [{ unit: A('bogen'), cx: 5, cy: 1, orders: hold }]] });
+    const r2 = simulate({
+      seed: 5,
+      terrain,
+      sides: [[{ unit: A('schlaechter'), cx: 5, cy: 9 }], [{ unit: A('bogen'), cx: 5, cy: 1, orders: hold }]],
+    });
     expect(entersWall(r2, terrain)).toBe(false);
   });
 
   it('Verstärkung erscheint erst später und zählt bis dahin mit', () => {
-    const r = simulate({ seed: 2, sides: [[{ unit: A('ritter'), cx: 5, cy: 10 }], [{ unit: A('bogen'), cx: 5, cy: 2 }, { unit: A('schlaechter'), cx: 0, cy: 0, arrive: 400 }]] });
+    const r = simulate({
+      seed: 2,
+      sides: [
+        [{ unit: A('ritter'), cx: 5, cy: 10 }],
+        [
+          { unit: A('bogen'), cx: 5, cy: 2 },
+          { unit: A('schlaechter'), cx: 0, cy: 0, arrive: 400 },
+        ],
+      ],
+    });
     const q = r.squads.findIndex((s) => s.arrive === 400);
     const n = r.units.length;
     const i = r.units.findIndex((u) => u.squad === q);
@@ -109,7 +158,16 @@ describe('Kampagne', () => {
   });
 
   it('Banner und Bedingungen ändern den Verlauf', () => {
-    const sides: BattleSetup['sides'] = [[{ unit: A('schildwall'), cx: 5, cy: 9 }, { unit: A('bogen'), cx: 5, cy: 10 }], [{ unit: A('schlaechter'), cx: 5, cy: 2 }, { unit: A('armbrust'), cx: 6, cy: 1 }]];
+    const sides: BattleSetup['sides'] = [
+      [
+        { unit: A('schildwall'), cx: 5, cy: 9 },
+        { unit: A('bogen'), cx: 5, cy: 10 },
+      ],
+      [
+        { unit: A('schlaechter'), cx: 5, cy: 2 },
+        { unit: A('armbrust'), cx: 6, cy: 1 },
+      ],
+    ];
     const base = simulate({ seed: 4, sides });
     const banner = simulate({ seed: 4, sides: [[{ ...sides[0][0], banner: 'blutbanner' }, sides[0][1]], sides[1]] });
     const rain = simulate({ seed: 4, sides, condition: 'regen' });

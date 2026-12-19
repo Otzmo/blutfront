@@ -26,7 +26,9 @@ async function start() {
       document.fonts.load('400 18px "EB Garamond"'),
       document.fonts.load('600 18px "EB Garamond"'),
     ]);
-  } catch { /* Fallback-Schriften genügen */ }
+  } catch {
+    /* Fallback-Schriften genügen */
+  }
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -56,14 +58,20 @@ async function start() {
   window.visualViewport?.addEventListener('resize', refit);
   window.visualViewport?.addEventListener('scroll', refit);
   window.addEventListener('resize', refit);
-  window.addEventListener('orientationchange', () => { refit(); setTimeout(refit, 300); setTimeout(refit, 800); });
+  window.addEventListener('orientationchange', () => {
+    refit();
+    setTimeout(refit, 300);
+    setTimeout(refit, 800);
+  });
 
   // Audio darf erst nach einer Nutzeraktion starten.
   const unlock = () => sfx.unlock();
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);
 
-  window.addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') sfx.toggleMute(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'm' || e.key === 'M') sfx.toggleMute();
+  });
 }
 
 start();

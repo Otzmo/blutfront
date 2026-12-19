@@ -27,7 +27,10 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   const style = opts.style ?? 3;
   ensureTrees(scene);
   scene.add.image(0, 0, 'bg').setOrigin(0).setDepth(DEPTH_BG).setScrollFactor(0);
-  scene.add.image(0, 0, 'surround').setOrigin(0).setDepth(DEPTH_BG + 1);
+  scene.add
+    .image(0, 0, 'surround')
+    .setOrigin(0)
+    .setDepth(DEPTH_BG + 1);
   drawSides(scene, style);
   drawCliffs(scene, style);
 
@@ -48,7 +51,11 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   }
 
   if (opts.ambient !== false) addAmbience(scene, style);
-  if (opts.dim) scene.add.rectangle(0, 0, W, H, 0x000000, opts.dim).setOrigin(0).setDepth(DEPTH_FX + 50);
+  if (opts.dim)
+    scene.add
+      .rectangle(0, 0, W, H, 0x000000, opts.dim)
+      .setOrigin(0)
+      .setDepth(DEPTH_FX + 50);
   return rt;
 }
 
@@ -59,7 +66,10 @@ function drawCliffs(scene: Phaser.Scene, style: GroundStyle) {
   const TR = toScreen(0, 0);
   const g = scene.add.graphics().setDepth(DEPTH_GROUND - 2);
   g.fillStyle(0x000000, 0.4).fillRoundedRect(TL.x - 12, TL.y - 8, TR.x - TL.x + 24, L.y - TL.y + 34 + 22, 12);
-  scene.add.image(L.x, L.y, paintCliff(scene, style)).setOrigin(0).setDepth(DEPTH_GROUND - 1);
+  scene.add
+    .image(L.x, L.y, paintCliff(scene, style))
+    .setOrigin(0)
+    .setDepth(DEPTH_GROUND - 1);
 }
 
 /** Dunkle Bäume und Felsen links und rechts neben dem Feld, im Dunst. */
@@ -73,6 +83,12 @@ function drawSides(scene: Phaser.Scene, style: GroundStyle) {
     const x = left ? L - 12 - (h % 70) : R + 12 + (h % 70);
     const y = 40 + ((h >>> 8) % 600);
     const k = 0.9 + ((h >>> 16) % 60) / 100;
-    scene.add.image(x, y, keys[(h >>> 4) % keys.length]).setOrigin(0.5, 0.95).setScale(k).setTint(0x3a3430).setAlpha(0.85).setDepth(DEPTH_BG + 2 + y / 1000);
+    scene.add
+      .image(x, y, keys[(h >>> 4) % keys.length])
+      .setOrigin(0.5, 0.95)
+      .setScale(k)
+      .setTint(0x3a3430)
+      .setAlpha(0.85)
+      .setDepth(DEPTH_BG + 2 + y / 1000);
   }
 }

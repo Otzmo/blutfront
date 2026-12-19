@@ -23,13 +23,16 @@ export const ZOOM_MAX = 2.4;
 /** Zoomen abgeschaltet (Wunsch: immer die ganze Karte sehen). */
 export const ZOOM_ENABLED = false;
 
-export function setupZoom(scene: Phaser.Scene, opts: {
-  uiDepth: number;
-  dragPan: boolean;
-  startZoom?: number;
-  /** wird gerufen, wenn ein Zwei-Finger-Zoom beginnt (z. B. um ein angefangenes Ziehen abzubrechen) */
-  onGesture?: () => void;
-}): ZoomCam {
+export function setupZoom(
+  scene: Phaser.Scene,
+  opts: {
+    uiDepth: number;
+    dragPan: boolean;
+    startZoom?: number;
+    /** wird gerufen, wenn ein Zwei-Finger-Zoom beginnt (z. B. um ein angefangenes Ziehen abzubrechen) */
+    onGesture?: () => void;
+  },
+): ZoomCam {
   const cam = scene.cameras.main;
   const uiCam = scene.cameras.add(0, 0, W, H);
   uiCam.fadeIn(300, 0, 0, 0);
@@ -58,7 +61,10 @@ export function setupZoom(scene: Phaser.Scene, opts: {
   cam.centerOn(W / 2, H / 2);
   clamp();
 
-  if (ZOOM_ENABLED) scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) => apply(zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y));
+  if (ZOOM_ENABLED)
+    scene.input.on('wheel', (p: Phaser.Input.Pointer, _o: unknown, _dx: number, dy: number) =>
+      apply(zoom * (dy > 0 ? 0.9 : 1.1), p.x, p.y),
+    );
 
   // Ziehen mit einem Finger/der Maus
   let drag: { x: number; y: number; sx: number; sy: number; id: number } | null = null;
@@ -72,7 +78,8 @@ export function setupZoom(scene: Phaser.Scene, opts: {
     const f = fingers();
     if (f.length >= 2) {
       const [a, b] = f;
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const mx = (a.x + b.x) / 2,
+        my = (a.y + b.y) / 2;
       const w = cam.getWorldPoint(mx, my);
       pinch = { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), z: zoom, wx: w.x, wy: w.y };
       gestureUntilUp = true;
@@ -96,7 +103,8 @@ export function setupZoom(scene: Phaser.Scene, opts: {
       zoom = Phaser.Math.Clamp((pinch.z * d) / pinch.d, 1, ZOOM_MAX);
       cam.setZoom(zoom);
       // Der Weltpunkt unter der Fingermitte bleibt unter der Fingermitte.
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const mx = (a.x + b.x) / 2,
+        my = (a.y + b.y) / 2;
       cam.scrollX = pinch.wx - W / 2 - (mx - W / 2) / zoom;
       cam.scrollY = pinch.wy - H / 2 - (my - H / 2) / zoom;
       clamp();
@@ -113,7 +121,11 @@ export function setupZoom(scene: Phaser.Scene, opts: {
     // erst nach dem Loslassen aller Finger wieder normale Klicks
     scene.time.delayedCall(0, () => {
       if (fingers().length < 2) pinch = null;
-      if (fingers().length === 0) { gestureUntilUp = false; drag = null; panning = false; }
+      if (fingers().length === 0) {
+        gestureUntilUp = false;
+        drag = null;
+        panning = false;
+      }
     });
   });
   scene.input.mouse?.disableContextMenu();
@@ -127,9 +139,14 @@ export function setupZoom(scene: Phaser.Scene, opts: {
 
   return {
     uiCam,
-    get zoom() { return zoom; },
+    get zoom() {
+      return zoom;
+    },
     apply,
-    world: (p) => { const w = cam.getWorldPoint(p.x, p.y); return { x: w.x, y: w.y }; },
+    world: (p) => {
+      const w = cam.getWorldPoint(p.x, p.y);
+      return { x: w.x, y: w.y };
+    },
     busy: () => panning || gestureUntilUp || pinch !== null,
   };
 }

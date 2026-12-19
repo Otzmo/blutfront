@@ -7,8 +7,26 @@ import { Rng } from './rng';
 import { BANNER_IDS, BANNER_RADIUS, type BannerId } from './effects';
 import { isBlocked, PALISADE_HP, speedPctOn, TERRAIN, T_PALISADE, T_PLAIN, type TerrainId } from './terrain';
 import {
-  CELL, EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, EV_WALL, type SquadPlacement, FIELD, GRID, MAX_TICKS, MOVE_ORDERS, PATH_MAX_POINTS, PROJ_CODES, SCALE,
-  type BattleResult, type BattleSetup, type Side, type SquadStats, type UnitMeta,
+  CELL,
+  EV_CLEAVE,
+  EV_LOB,
+  EV_MELEE,
+  EV_SHOT,
+  EV_STRIDE,
+  EV_WALL,
+  type SquadPlacement,
+  FIELD,
+  GRID,
+  MAX_TICKS,
+  MOVE_ORDERS,
+  PATH_MAX_POINTS,
+  PROJ_CODES,
+  SCALE,
+  type BattleResult,
+  type BattleSetup,
+  type Side,
+  type SquadStats,
+  type UnitMeta,
 } from './types';
 import { MELEE_SWITCH, unitDef, type UnitDef } from './units';
 
@@ -35,7 +53,11 @@ const KITE_DIST = 2600;
 const PIERCE_WIDTH = 420;
 
 // Befehlscodes (Index in MOVE_ORDERS).
-const MO_ADVANCE = 0, MO_HOLD = 1, MO_WAIT = 2, MO_DISTANCE = 3, MO_FLANK = 4;
+const MO_ADVANCE = 0,
+  MO_HOLD = 1,
+  MO_WAIT = 2,
+  MO_DISTANCE = 3,
+  MO_FLANK = 4;
 /** Flanke: so nah am Rand gilt die Seitwärtsbewegung als beendet. */
 const FLANK_EDGE = 1200;
 /** Flanke: Feinde so nah unterbrechen das Umgehen sofort. */
@@ -80,10 +102,20 @@ function modDef(d: UnitDef, sq: SquadPlacement): UnitDef {
 }
 
 const B = (id: BannerId) => BANNER_IDS.indexOf(id);
-const BN_WOLKE = B('wolkenschild'), BN_EISEN = B('eiserne_linie'), BN_PFAHL = B('pfahlwall'), BN_FALKE = B('falkenauge');
-const BN_STURM = B('sturmbanner'), BN_BLUT = B('blutbanner'), BN_RABE = B('rabenbanner'), BN_WETTER = B('wetterfahne');
-const BN_TROMMEL = B('kriegstrommel'), BN_SCHRECK = B('schreckensbanner'), BN_AHNEN = B('ahnenbanner');
-const BN_ANSTURM = B('ansturmstandarte'), BN_RACHE = B('rache'), BN_FELDSCHER = B('feldscher');
+const BN_WOLKE = B('wolkenschild'),
+  BN_EISEN = B('eiserne_linie'),
+  BN_PFAHL = B('pfahlwall'),
+  BN_FALKE = B('falkenauge');
+const BN_STURM = B('sturmbanner'),
+  BN_BLUT = B('blutbanner'),
+  BN_RABE = B('rabenbanner'),
+  BN_WETTER = B('wetterfahne');
+const BN_TROMMEL = B('kriegstrommel'),
+  BN_SCHRECK = B('schreckensbanner'),
+  BN_AHNEN = B('ahnenbanner');
+const BN_ANSTURM = B('ansturmstandarte'),
+  BN_RACHE = B('rache'),
+  BN_FELDSCHER = B('feldscher');
 
 export function simulate(setup: BattleSetup): BattleResult {
   const rng = new Rng(setup.seed);
@@ -136,7 +168,13 @@ export function simulate(setup: BattleSetup): BattleResult {
       const hp = idiv(def.hp * (vet + (sq.hpPct ?? 0)), 100);
       const pos = formation(n, sq.cx, sq.cy);
       squadInfo.push({
-        side, unit: sq.unit, size: n, lost: 0, dealt: 0, taken: 0, kills: 0,
+        side,
+        unit: sq.unit,
+        size: n,
+        lost: 0,
+        dealt: 0,
+        taken: 0,
+        kills: 0,
         ...(sq.id !== undefined ? { id: sq.id } : {}),
         ...(sq.banner ? { banner: sq.banner } : {}),
         ...(sq.arrive ? { arrive: sq.arrive } : {}),
@@ -249,7 +287,11 @@ export function simulate(setup: BattleSetup): BattleResult {
     for (let r = 0; r < GRID; r++) {
       let b = false;
       let p = false;
-      for (let x = 0; x < GRID; x++) { const tt = terrain[r * GRID + x]; if (isBlocked(tt)) b = true; if (tt === T_PALISADE) p = true; }
+      for (let x = 0; x < GRID; x++) {
+        const tt = terrain[r * GRID + x];
+        if (isBlocked(tt)) b = true;
+        if (tt === T_PALISADE) p = true;
+      }
       if (b) barrierRows.push(r);
       if (p) palRows.push(r);
     }
@@ -294,7 +336,10 @@ export function simulate(setup: BattleSetup): BattleResult {
         if (isBlocked(terrain![r * GRID + c])) continue;
         const cx = c * CELL_MILLI + (CELL_MILLI >> 1);
         const sc = Math.abs(cx - x) + Math.abs(cx - tx);
-        if (sc < gScore) { gScore = sc; gx = cx; }
+        if (sc < gScore) {
+          gScore = sc;
+          gx = cx;
+        }
       }
       if (gx < 0) continue;
       const beyond = after < 0 ? top - 700 : bot + 700;
@@ -309,9 +354,21 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   const computeMods = () => {
     for (let q = 0; q < nSq; q++) {
-      mDmg[q] = racheOn[q] ? 35 : 0; mDmgR[q] = 0; mDmgM[q] = 0; mTaken[q] = 100; mRTaken[q] = 100; mArmor[q] = 0;
-      mSpeed[q] = 100; mRange[q] = 0; mRangeCap[q] = 0; mCd[q] = 100; mCharge[q] = 0; mVsR[q] = 0;
-      mNoCharge[q] = 0; mHeal[q] = 0; noCond[q] = 0;
+      mDmg[q] = racheOn[q] ? 35 : 0;
+      mDmgR[q] = 0;
+      mDmgM[q] = 0;
+      mTaken[q] = 100;
+      mRTaken[q] = 100;
+      mArmor[q] = 0;
+      mSpeed[q] = 100;
+      mRange[q] = 0;
+      mRangeCap[q] = 0;
+      mCd[q] = 100;
+      mCharge[q] = 0;
+      mVsR[q] = 0;
+      mNoCharge[q] = 0;
+      mHeal[q] = 0;
+      noCond[q] = 0;
     }
     for (const c of carriers) {
       if (!sqCnt[c]) continue;
@@ -320,22 +377,55 @@ export function simulate(setup: BattleSetup): BattleResult {
         if (!sqCnt[q] || !near(q, c)) continue;
         if (sqSide[q] !== sqSide[c]) {
           if (b === BN_RABE) mDmg[q] -= 30;
-          else if (b === BN_SCHRECK) { mSpeed[q] -= 30; mCd[q] += 15; }
+          else if (b === BN_SCHRECK) {
+            mSpeed[q] -= 30;
+            mCd[q] += 15;
+          }
           continue;
         }
         switch (b) {
-          case BN_WOLKE: mRTaken[q] -= 35; break;
-          case BN_EISEN: mArmor[q] += 2; break;
-          case BN_PFAHL: mVsR[q] += 75; break;
-          case BN_FALKE: if (sqDef[q].projectile !== 'none') mRange[q] += 1500; mDmg[q] += 10; break;
-          case BN_STURM: mSpeed[q] += 20; mDmgM[q] += 10; break;
-          case BN_BLUT: mDmg[q] += 20; break;
-          case BN_WETTER: noCond[q] = 1; break;
-          case BN_TROMMEL: mCd[q] -= 20; break;
-          case BN_AHNEN: if (sqVet[q] >= 20) mDmg[q] += 15; else { mDmg[q] += 10; mTaken[q] -= 9; } break;
-          case BN_ANSTURM: mDmg[q] += 15; mSpeed[q] += 10; break;
-          case BN_FELDSCHER: mHeal[q] = 1; break;
-          default: break;
+          case BN_WOLKE:
+            mRTaken[q] -= 35;
+            break;
+          case BN_EISEN:
+            mArmor[q] += 2;
+            break;
+          case BN_PFAHL:
+            mVsR[q] += 75;
+            break;
+          case BN_FALKE:
+            if (sqDef[q].projectile !== 'none') mRange[q] += 1500;
+            mDmg[q] += 10;
+            break;
+          case BN_STURM:
+            mSpeed[q] += 20;
+            mDmgM[q] += 10;
+            break;
+          case BN_BLUT:
+            mDmg[q] += 20;
+            break;
+          case BN_WETTER:
+            noCond[q] = 1;
+            break;
+          case BN_TROMMEL:
+            mCd[q] -= 20;
+            break;
+          case BN_AHNEN:
+            if (sqVet[q] >= 20) mDmg[q] += 15;
+            else {
+              mDmg[q] += 10;
+              mTaken[q] -= 9;
+            }
+            break;
+          case BN_ANSTURM:
+            mDmg[q] += 15;
+            mSpeed[q] += 10;
+            break;
+          case BN_FELDSCHER:
+            mHeal[q] = 1;
+            break;
+          default:
+            break;
         }
       }
     }
@@ -347,15 +437,34 @@ export function simulate(setup: BattleSetup): BattleResult {
       const rider = d.base === 'reiter';
       const ranged = d.projectile !== 'none';
       switch (cond) {
-        case 'regen': mDmgR[q] -= 25; break;
-        case 'nebel': if (ranged) mRangeCap[q] = 4000; break;
+        case 'regen':
+          mDmgR[q] -= 25;
+          break;
+        case 'nebel':
+          if (ranged) mRangeCap[q] = 4000;
+          break;
         case 'nacht':
           if (ranged) mRange[q] -= 2000;
           break;
-        case 'glutsommer': if (foot) mSpeed[q] -= sqHeavy[q] ? 25 : 15; break;
-        case 'frost': if (foot) { mSpeed[q] -= 15; mDmg[q] -= 10; } break;
-        case 'schlamm': if (rider) { mSpeed[q] -= 30; mNoCharge[q] = 1; } break;
-        case 'glatteis': if (rider || d.base === 'geraet') mNoCharge[q] = 1; if (rider) mDmgM[q] -= 15; break;
+        case 'glutsommer':
+          if (foot) mSpeed[q] -= sqHeavy[q] ? 25 : 15;
+          break;
+        case 'frost':
+          if (foot) {
+            mSpeed[q] -= 15;
+            mDmg[q] -= 10;
+          }
+          break;
+        case 'schlamm':
+          if (rider) {
+            mSpeed[q] -= 30;
+            mNoCharge[q] = 1;
+          }
+          break;
+        case 'glatteis':
+          if (rider || d.base === 'geraet') mNoCharge[q] = 1;
+          if (rider) mDmgM[q] -= 15;
+          break;
       }
     }
   };
@@ -380,7 +489,10 @@ export function simulate(setup: BattleSetup): BattleResult {
   const hit = (attacker: number, victim: number, dmg: number, melee = false) => {
     dmgAcc[victim] += dmg;
     // Wird ein Teil des Trupps im Nahkampf angegriffen, wechselt der ganze Trupp auf die Nahkampfwaffe.
-    if (melee && defs[victim].melee) { sqMelee[squadOf[victim]] = 1; sqEngaged[squadOf[victim]] = 1; }
+    if (melee && defs[victim].melee) {
+      sqMelee[squadOf[victim]] = 1;
+      sqEngaged[squadOf[victim]] = 1;
+    }
     squadInfo[squadOf[attacker]].dealt += dmg;
     squadInfo[squadOf[victim]].taken += dmg;
     lastHit[victim] = attacker;
@@ -428,7 +540,10 @@ export function simulate(setup: BattleSetup): BattleResult {
         const dx = xs[j] - xs[i];
         const dy = ys[j] - ys[i];
         const d2 = dx * dx + dy * dy;
-        if (d2 < bestD) { bestD = d2; best = j; }
+        if (d2 < bestD) {
+          bestD = d2;
+          best = j;
+        }
       }
       target[i] = best;
       retarget[i] = 6 + (i % 4);
@@ -444,8 +559,14 @@ export function simulate(setup: BattleSetup): BattleResult {
       const dx = xs[j] - xs[i];
       const dy = ys[j] - ys[i];
       const d2 = dx * dx + dy * dy;
-      if (d2 < bestD) { bestD = d2; best = j; }
-      if (minR2 > 0 && d2 >= minR2 && d2 < bestFarD) { bestFarD = d2; bestFar = j; }
+      if (d2 < bestD) {
+        bestD = d2;
+        best = j;
+      }
+      if (minR2 > 0 && d2 >= minR2 && d2 < bestFarD) {
+        bestFarD = d2;
+        bestFar = j;
+      }
     }
     target[i] = minR2 > 0 && bestFar >= 0 ? bestFar : best;
     retarget[i] = 8 + (i % 5);
@@ -466,8 +587,17 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   for (t = 1; t <= MAX_TICKS; t++) {
     dmgAcc.fill(0);
-    if (anyArrive) for (let i = 0; i < n; i++) if (arriveT[i] === t) { alive[i] = 1; retarget[i] = 0; }
-    if (barrierRows.length) for (let i = 0; i < n; i++) { prevX[i] = xs[i]; prevY[i] = ys[i]; }
+    if (anyArrive)
+      for (let i = 0; i < n; i++)
+        if (arriveT[i] === t) {
+          alive[i] = 1;
+          retarget[i] = 0;
+        }
+    if (barrierRows.length)
+      for (let i = 0; i < n; i++) {
+        prevX[i] = xs[i];
+        prevY[i] = ys[i];
+      }
     // Kein Feind mehr näher als 1 Feld: Trupp greift wieder zur Fernkampfwaffe.
     for (let q = 0; q < squadIndex; q++) {
       if (!sqEngaged[q]) sqMelee[q] = 0;
@@ -475,11 +605,15 @@ export function simulate(setup: BattleSetup): BattleResult {
     }
 
     // Schwerpunkte der Trupps
-    sqCx.fill(0); sqCy.fill(0); sqCnt.fill(0);
+    sqCx.fill(0);
+    sqCy.fill(0);
+    sqCnt.fill(0);
     for (let i = 0; i < n; i++) {
       if (!alive[i]) continue;
       const q = squadOf[i];
-      sqCx[q] += xs[i]; sqCy[q] += ys[i]; sqCnt[q]++;
+      sqCx[q] += xs[i];
+      sqCy[q] += ys[i];
+      sqCnt[q]++;
     }
     for (let q = 0; q < nSq; q++) {
       if (!sqCnt[q]) continue;
@@ -489,7 +623,8 @@ export function simulate(setup: BattleSetup): BattleResult {
     computeMods();
     if (t % 20 === 0) {
       for (let i = 0; i < n; i++) {
-        if (alive[i] && mHeal[squadOf[i]] && hps[i] < maxHps[i]) hps[i] = Math.min(maxHps[i], hps[i] + Math.max(1, idiv(maxHps[i] * 50, 1000)));
+        if (alive[i] && mHeal[squadOf[i]] && hps[i] < maxHps[i])
+          hps[i] = Math.min(maxHps[i], hps[i] + Math.max(1, idiv(maxHps[i] * 50, 1000)));
       }
     }
 
@@ -500,7 +635,10 @@ export function simulate(setup: BattleSetup): BattleResult {
       if (cd[i] > 0) cd[i]--;
       retarget[i]--;
       const close = def.melee !== null && sqMelee[squadOf[i]] === 1;
-      if (close !== (wasClose[i] === 1)) { wasClose[i] = close ? 1 : 0; retarget[i] = 0; }
+      if (close !== (wasClose[i] === 1)) {
+        wasClose[i] = close ? 1 : 0;
+        retarget[i] = 0;
+      }
       const myQ = squadOf[i];
       if (target[i] < 0 || !alive[target[i]] || retarget[i] <= 0) findTarget(i);
       const tg = target[i];
@@ -535,7 +673,21 @@ export function simulate(setup: BattleSetup): BattleResult {
           const area = charged && atk.weapon.breakthrough ? atk.weapon.breakthrough : atk.splash;
           if (area > 0) {
             events.push(t, i, EV_CLEAVE, xs[tg], ys[tg], t);
-            pending.push({ arrive: t, attacker: i, target: -1, x: xs[tg], y: ys[tg], dmg: base, splash: area, pierce: 0, dx: 0, dy: 0, len: 1, side: sides[i], ranged: false });
+            pending.push({
+              arrive: t,
+              attacker: i,
+              target: -1,
+              x: xs[tg],
+              y: ys[tg],
+              dmg: base,
+              splash: area,
+              pierce: 0,
+              dx: 0,
+              dy: 0,
+              len: 1,
+              side: sides[i],
+              ranged: false,
+            });
           } else {
             events.push(t, i, EV_MELEE, xs[tg], ys[tg], t);
             hit(i, tg, computeDamage(i, tg, base, false), true);
@@ -551,13 +703,45 @@ export function simulate(setup: BattleSetup): BattleResult {
             let wall = -1;
             if (def.splash > 0 && def.base === 'geraet' && palRows.length) {
               wall = covered(i, tg);
-              if (wall >= 0) { px = (wall % GRID) * CELL_MILLI + (CELL_MILLI >> 1); py = idiv(wall, GRID) * CELL_MILLI + (CELL_MILLI >> 1); }
+              if (wall >= 0) {
+                px = (wall % GRID) * CELL_MILLI + (CELL_MILLI >> 1);
+                py = idiv(wall, GRID) * CELL_MILLI + (CELL_MILLI >> 1);
+              }
             }
             events.push(t, i, EV_LOB + code, px, py, t + flight);
-            pending.push({ arrive: t + flight, attacker: i, target: -1, x: px, y: py, dmg: base, splash: def.splash, pierce, dx, dy, len: Math.max(1, dist), side: sides[i], ranged: true, wall });
+            pending.push({
+              arrive: t + flight,
+              attacker: i,
+              target: -1,
+              x: px,
+              y: py,
+              dmg: base,
+              splash: def.splash,
+              pierce,
+              dx,
+              dy,
+              len: Math.max(1, dist),
+              side: sides[i],
+              ranged: true,
+              wall,
+            });
           } else {
             events.push(t, i, EV_SHOT + code, tg, -1, t + flight);
-            pending.push({ arrive: t + flight, attacker: i, target: tg, x: 0, y: 0, dmg: base, splash: 0, pierce: 0, dx: 0, dy: 0, len: 1, side: sides[i], ranged: true });
+            pending.push({
+              arrive: t + flight,
+              attacker: i,
+              target: tg,
+              x: 0,
+              y: 0,
+              dmg: base,
+              splash: 0,
+              pierce: 0,
+              dx: 0,
+              dy: 0,
+              len: 1,
+              side: sides[i],
+              ranged: true,
+            });
           }
         }
       }
@@ -580,11 +764,22 @@ export function simulate(setup: BattleSetup): BattleResult {
             const ex = wx - xs[i];
             const ey = wy - ys[i];
             const ed = isqrt(ex * ex + ey * ey);
-            if (ed <= speed) { xs[i] = wx; ys[i] = wy; pathIdx[i] += 2; moveTicks[i]++; continue; }
+            if (ed <= speed) {
+              xs[i] = wx;
+              ys[i] = wy;
+              pathIdx[i] += 2;
+              moveTicks[i]++;
+              continue;
+            }
             const nx = xs[i] + idiv(ex * speed, ed);
             const ny = ys[i] + idiv(ey * speed, ed);
             if (barrierRows.length && blockedAt(nx, ny)) pathIdx[i] = pth.length;
-            else { xs[i] = nx; ys[i] = ny; moveTicks[i]++; continue; }
+            else {
+              xs[i] = nx;
+              ys[i] = ny;
+              moveTicks[i]++;
+              continue;
+            }
           }
         }
         mv = sqPathHold[myQ] ? MO_HOLD : MO_ADVANCE;
@@ -596,14 +791,20 @@ export function simulate(setup: BattleSetup): BattleResult {
         }
         if (flankPhase[i] === 0) {
           const ex = flankEdge[i] - xs[i];
-          if (Math.abs(ex) <= speed) { xs[i] = flankEdge[i]; flankPhase[i] = 1; }
-          else xs[i] += ex > 0 ? speed : -speed;
+          if (Math.abs(ex) <= speed) {
+            xs[i] = flankEdge[i];
+            flankPhase[i] = 1;
+          } else xs[i] += ex > 0 ? speed : -speed;
           continue;
         }
         if (flankPhase[i] === 1) {
           // Am Rand nach vorn, bis das Ziel etwa auf gleicher Höhe ist.
           if (Math.abs(dy) < 2500 || (barrierRows.length && blockedAt(xs[i], ys[i] + (dy > 0 ? 1200 : -1200)))) flankPhase[i] = 2;
-          else { ys[i] += dy > 0 ? speed : -speed; moveTicks[i]++; continue; }
+          else {
+            ys[i] += dy > 0 ? speed : -speed;
+            moveTicks[i]++;
+            continue;
+          }
         }
         mv = MO_ADVANCE;
       }
@@ -666,7 +867,10 @@ export function simulate(setup: BattleSetup): BattleResult {
       } else {
         if (pr.wall !== undefined && pr.wall >= 0 && terrain && terrain[pr.wall] === T_PALISADE) {
           wallHp[pr.wall] -= pr.dmg;
-          if (wallHp[pr.wall] <= 0) { terrain[pr.wall] = T_PLAIN; events.push(t, pr.attacker, EV_WALL, pr.wall, 0, t); }
+          if (wallHp[pr.wall] <= 0) {
+            terrain[pr.wall] = T_PLAIN;
+            events.push(t, pr.attacker, EV_WALL, pr.wall, 0, t);
+          }
         }
         const r2 = pr.splash * pr.splash;
         const half2 = idiv(r2, 4);
@@ -762,7 +966,10 @@ export function simulate(setup: BattleSetup): BattleResult {
         if (!alive[i] || !blockedAt(xs[i], ys[i])) continue;
         if (!blockedAt(xs[i], prevY[i])) ys[i] = prevY[i];
         else if (!blockedAt(prevX[i], ys[i])) xs[i] = prevX[i];
-        else { xs[i] = prevX[i]; ys[i] = prevY[i]; }
+        else {
+          xs[i] = prevX[i];
+          ys[i] = prevY[i];
+        }
       }
     }
 
@@ -773,7 +980,8 @@ export function simulate(setup: BattleSetup): BattleResult {
     let a1 = 0;
     for (let i = 0; i < n; i++) {
       if (!alive[i] && !(arriveT[i] > t)) continue;
-      if (sides[i] === 0) a0++; else a1++;
+      if (sides[i] === 0) a0++;
+      else a1++;
     }
     if (a0 === 0 || a1 === 0) {
       // Ausstehende Geschosse spielen keine Rolle mehr.
@@ -813,20 +1021,31 @@ export function simulate(setup: BattleSetup): BattleResult {
 
   const survivors: [number, number] = [0, 0];
   for (let i = 0; i < n; i++) if (alive[i]) survivors[sides[i]]++;
-  for (let q = 0; q < nSq; q++) squadInfo[q].endHp = sqUnits[q].map((i) => (alive[i] && hps[i] > 0 ? Math.max(1, idiv(hps[i] * 1000, maxHps[i])) : 0));
+  for (let q = 0; q < nSq; q++)
+    squadInfo[q].endHp = sqUnits[q].map((i) => (alive[i] && hps[i] > 0 ? Math.max(1, idiv(hps[i] * 1000, maxHps[i])) : 0));
 
   const outFrames = frames.slice(0, (ticks + 1) * n * 3);
   const outEvents = Int32Array.from(events);
 
   let h = 0x811c9dc5;
-  const mix = (v: number) => { h = Math.imul(h ^ (v | 0), 0x01000193); };
+  const mix = (v: number) => {
+    h = Math.imul(h ^ (v | 0), 0x01000193);
+  };
   for (let k = 0; k < outFrames.length; k++) mix(outFrames[k]);
   for (let k = 0; k < outEvents.length; k++) mix(outEvents[k]);
   mix(winner);
 
   return {
-    winner, timeout, ticks, units: metas, frames: outFrames, events: outEvents,
-    survivors, squads: squadInfo, ...(leaderEnd ? { leaderEnd } : {}), checksum: h >>> 0,
+    winner,
+    timeout,
+    ticks,
+    units: metas,
+    frames: outFrames,
+    events: outEvents,
+    survivors,
+    squads: squadInfo,
+    ...(leaderEnd ? { leaderEnd } : {}),
+    checksum: h >>> 0,
   };
 }
 

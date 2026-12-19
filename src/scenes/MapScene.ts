@@ -14,9 +14,32 @@ import { hashInts } from '../sim/rng';
 import { TERRAIN } from '../sim/terrain';
 import { archetypeOf } from '../game/archetypes';
 import {
-  BOSS_STAGE, campaignWave, canPromote, enemyGold, enterNode, isBattle, missingPermille, NODE_INFO, nodeAt, promote,
-  rankOf, RANK_NAMES, reachable, regionsOf, bankFame, rivalLines, heroBonuses, archetypeById, BOSS_RULES, BOSS_RULE_TEXT, BANNER_VALUE,
-  chooseBanner, sellBanner, MAX_CARRIED, taskOf, type RegionDef,
+  BOSS_STAGE,
+  campaignWave,
+  canPromote,
+  enemyGold,
+  enterNode,
+  isBattle,
+  missingPermille,
+  NODE_INFO,
+  nodeAt,
+  promote,
+  rankOf,
+  RANK_NAMES,
+  reachable,
+  regionsOf,
+  bankFame,
+  rivalLines,
+  heroBonuses,
+  archetypeById,
+  BOSS_RULES,
+  BOSS_RULE_TEXT,
+  BANNER_VALUE,
+  chooseBanner,
+  sellBanner,
+  MAX_CARRIED,
+  taskOf,
+  type RegionDef,
 } from '../game/campaign';
 import { FORMATIONS } from '../game/waves';
 import { BANNERS, CONDITIONS } from '../sim/effects';
@@ -39,24 +62,29 @@ const TOK = { x: -30, y: 18 };
 
 type Pt = { x: number; y: number };
 type Curve = (t: number) => Pt;
-interface Link { pts: Pt[]; walked: boolean; opt: boolean }
+interface Link {
+  pts: Pt[];
+  walked: boolean;
+  opt: boolean;
+}
 
 /** Erzähltext zum Kapitelbeginn. */
 function story(run: RunState, r: number): string {
   const c = run.campaign!;
   const L = c.leader.name;
   const R = c.rival.name;
-  const M = run.faction === 'menschen'
-    ? [
-      `Die Orks brennen die Dörfer der Grenzmark nieder. ${L} sammelt jeden, der ein Schwert halten kann, und zieht ihnen entgegen.`,
-      'Hinter der Grenze liegt das Schwarzmoor: Nebel, Sumpf und tote Wälder. Nur über die Krähenfurt geht es weiter.',
-      `Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten, und irgendwo dort oben wartet ${R}.`,
-    ]
-    : [
-      `In den Aschbergen ruft ${L} die Clans zusammen. Wer nicht folgt, wird gefressen. Wer folgt, bekommt Beute.`,
-      'Das Schwarzmoor trennt die Clans vom Menschenland. Die Krähenfurt muss fallen.',
-      `Das Menschenland: fette Dörfer, hohe Mauern. Und hinter den Mauern ${R}.`,
-    ];
+  const M =
+    run.faction === 'menschen'
+      ? [
+          `Die Orks brennen die Dörfer der Grenzmark nieder. ${L} sammelt jeden, der ein Schwert halten kann, und zieht ihnen entgegen.`,
+          'Hinter der Grenze liegt das Schwarzmoor: Nebel, Sumpf und tote Wälder. Nur über die Krähenfurt geht es weiter.',
+          `Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten, und irgendwo dort oben wartet ${R}.`,
+        ]
+      : [
+          `In den Aschbergen ruft ${L} die Clans zusammen. Wer nicht folgt, wird gefressen. Wer folgt, bekommt Beute.`,
+          'Das Schwarzmoor trennt die Clans vom Menschenland. Die Krähenfurt muss fallen.',
+          `Das Menschenland: fette Dörfer, hohe Mauern. Und hinter den Mauern ${R}.`,
+        ];
   return M[r];
 }
 
@@ -65,13 +93,20 @@ function dashed(g: Phaser.GameObjects.Graphics, pts: Pt[], on: number, gap: numb
   const per = on + gap;
   let acc = ((phase % per) + per) % per;
   for (let k = 1; k < pts.length; k++) {
-    const a = pts[k - 1], b = pts[k];
+    const a = pts[k - 1],
+      b = pts[k];
     const L = Math.hypot(b.x - a.x, b.y - a.y);
     let s = 0;
     while (s < L - 0.01) {
       const inOn = acc < on;
       const step = Math.min(inOn ? on - acc : per - acc, L - s);
-      if (inOn) g.lineBetween(a.x + ((b.x - a.x) * s) / L, a.y + ((b.y - a.y) * s) / L, a.x + ((b.x - a.x) * (s + step)) / L, a.y + ((b.y - a.y) * (s + step)) / L);
+      if (inOn)
+        g.lineBetween(
+          a.x + ((b.x - a.x) * s) / L,
+          a.y + ((b.y - a.y) * s) / L,
+          a.x + ((b.x - a.x) * (s + step)) / L,
+          a.y + ((b.y - a.y) * (s + step)) / L,
+        );
       s += step;
       acc = (acc + step) % per;
     }
@@ -94,12 +129,20 @@ export class MapScene extends Phaser.Scene {
   private roadLimit = Infinity;
   private roadFog = false;
 
-  constructor() { super('Map'); }
+  constructor() {
+    super('Map');
+  }
 
   create() {
     const run = loadRun();
-    if (!run?.campaign) { this.scene.start('Menu'); return; }
-    if (run.campaign.target) { this.scene.start('Deploy'); return; }
+    if (!run?.campaign) {
+      this.scene.start('Menu');
+      return;
+    }
+    if (run.campaign.target) {
+      this.scene.start('Deploy');
+      return;
+    }
     this.run = run;
     this.view = run.campaign.region;
     this.mapObjs = [];
@@ -128,7 +171,9 @@ export class MapScene extends Phaser.Scene {
     for (const f of this.ticks) f(time);
   }
 
-  private get regions(): RegionDef[] { return regionsOf(this.run); }
+  private get regions(): RegionDef[] {
+    return regionsOf(this.run);
+  }
 
   private pos(r: number, stage: number, i: number, n: number): Pt {
     const x = stage < 0 ? 96 : stage >= BOSS_STAGE ? 1160 : 230 + stage * 148;
@@ -161,7 +206,10 @@ export class MapScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.layer.list);
     this.layer.removeAll(true);
     this.layer.setScale(1).setPosition(0, 0);
-    this.mapObjs.forEach((o) => { this.tweens.killTweensOf(o); o.destroy(); });
+    this.mapObjs.forEach((o) => {
+      this.tweens.killTweensOf(o);
+      o.destroy();
+    });
     this.mapObjs = [];
     this.ticks = [];
     this.token = null;
@@ -201,18 +249,27 @@ export class MapScene extends Phaser.Scene {
       const cv = this.curve(start, P[0][i], r * 10000 + 9000 + i);
       this.roads.push({ pts: this.sample(cv), walked: visited.has(`0:${i}`), opt: here === 'start' && options.has(`0:${i}`) });
     });
-    reg.forEach((nodes, s) => nodes.forEach((nd, i) => {
-      const targets = s === STAGES_LAST ? [0] : nd.links;
-      for (const j of targets) {
-        const ns = s + 1;
-        if (ns > BOSS_STAGE) continue;
-        const cv = this.curve(P[s][i], P[ns][j], r * 10000 + s * 100 + i * 10 + j);
-        this.roads.push({ pts: this.sample(cv), walked: visited.has(`${s}:${i}`) && visited.has(`${ns}:${j}`), opt: here === `${s}:${i}` && options.has(`${ns}:${j}`) });
-      }
-    }));
+    reg.forEach((nodes, s) =>
+      nodes.forEach((nd, i) => {
+        const targets = s === STAGES_LAST ? [0] : nd.links;
+        for (const j of targets) {
+          const ns = s + 1;
+          if (ns > BOSS_STAGE) continue;
+          const cv = this.curve(P[s][i], P[ns][j], r * 10000 + s * 100 + i * 10 + j);
+          this.roads.push({
+            pts: this.sample(cv),
+            walked: visited.has(`${s}:${i}`) && visited.has(`${ns}:${j}`),
+            opt: here === `${s}:${i}` && options.has(`${ns}:${j}`),
+          });
+        }
+      }),
+    );
 
     // Landschaft (einmal gemalt, danach aus dem Speicher)
-    const avoid: { x: number; y: number; r: number }[] = [{ x: start.x - MX, y: start.y - MAP_TOP, r: 34 }, { x: MW - 64, y: 78, r: 46 }];
+    const avoid: { x: number; y: number; r: number }[] = [
+      { x: start.x - MX, y: start.y - MAP_TOP, r: 34 },
+      { x: MW - 64, y: 78, r: 46 },
+    ];
     P.forEach((row, s) => row.forEach((p) => avoid.push({ x: p.x - MX, y: p.y - MAP_TOP, r: s === BOSS_STAGE ? 76 : 42 })));
     for (const l of this.roads) for (let k = 0; k < l.pts.length; k += 2) avoid.push({ x: l.pts[k].x - MX, y: l.pts[k].y - MAP_TOP, r: 9 });
     const landKey = `mapland_${this.run.seed}_${this.run.faction}_${r}`;
@@ -221,7 +278,12 @@ export class MapScene extends Phaser.Scene {
 
     // Wolkenschatten ziehen über das Land
     for (let k = 0; k < 4; k++) {
-      const cl = this.L(this.add.image(0, 0, 'map_cloud').setScale(2 + (k % 3) * 0.6).setAlpha(0.55));
+      const cl = this.L(
+        this.add
+          .image(0, 0, 'map_cloud')
+          .setScale(2 + (k % 3) * 0.6)
+          .setAlpha(0.55),
+      );
       const speed = 0.006 + k * 0.002;
       const off = k * 420;
       const y = MAP_TOP + 60 + ((k * 151) % (MH - 80));
@@ -230,7 +292,12 @@ export class MapScene extends Phaser.Scene {
     // Moornebel
     if (st === 1) {
       land.mists.slice(0, 10).forEach((p, k) => {
-        const f = this.L(this.add.image(MX + p.x, MAP_TOP + p.y, 'map_fog').setScale(0.7).setAlpha(0.3));
+        const f = this.L(
+          this.add
+            .image(MX + p.x, MAP_TOP + p.y, 'map_fog')
+            .setScale(0.7)
+            .setAlpha(0.3),
+        );
         this.ticks.push((t) => f.setX(MX + p.x + Math.sin(t / 4000 + k) * 30).setAlpha(0.22 + 0.1 * Math.sin(t / 3000 + k * 2)));
       });
     }
@@ -251,73 +318,106 @@ export class MapScene extends Phaser.Scene {
     }
 
     // Aufbruch bzw. Eingang
-    this.L(this.add.image(start.x, start.y + 22, 'mn_start').setOrigin(0.5, 80 / 96).setScale(0.75).setAlpha(fog ? 0.5 : 1));
+    this.L(
+      this.add
+        .image(start.x, start.y + 22, 'mn_start')
+        .setOrigin(0.5, 80 / 96)
+        .setScale(0.75)
+        .setAlpha(fog ? 0.5 : 1),
+    );
     this.L(this.label(start.x, start.y + 26, r === 0 ? 'Aufbruch' : 'Eingang', COLOR.dim));
 
     // Orte
     const hover = this.L(this.label(0, 0, '', COLOR.gold)).setVisible(false);
-    reg.forEach((nodes, s) => nodes.forEach((nd, i) => {
-      const p = P[s][i];
-      const key = `${s}:${i}`;
-      const isOpt = options.has(key);
-      const was = visited.has(key);
-      const boss = nd.t === 'boss';
-      if (fog && !boss) {
-        const g = this.L(this.add.graphics());
-        g.fillStyle(0x000000, 0.45).fillEllipse(p.x, p.y + 14, 44, 16);
-        this.L(text(this, p.x, p.y, '?', 24, '#8a7a60').setOrigin(0.5));
-        return;
-      }
-      const sc = boss ? 0.95 : 0.8;
-      if (isOpt) {
-        const ring = this.L(this.add.ellipse(p.x, p.y + 22, boss ? 150 : 76, boss ? 36 : 24).setStrokeStyle(3, 0xffe08a, 0.9));
-        this.tweens.add({ targets: ring, alpha: 0.3, scaleX: 1.12, scaleY: 1.12, duration: 800, yoyo: true, repeat: -1 });
-      }
-      const img = this.L(this.add.image(p.x, p.y + 22, boss ? `mn_boss${r}` : `mn_${nd.t}`)
-        .setOrigin(0.5, boss ? 112 / 130 : 80 / 96).setScale(sc));
-      if (was) img.setTint(0x8a8274).setAlpha(0.8);
-      if (isOpt) this.tweens.add({ targets: img, y: img.y - 4, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      if (!was && !fog) this.nodeLife(nd.t, p, sc, st);
-      if (boss) {
-        const fg = this.L(this.add.graphics());
-        const col = BANNERS[c.rival.banner].color;
-        drawFlag(fg, p.x - 6, p.y - 62, col, 34, true);
-        drawCrown(fg, p.x + 4, p.y - 104, 0xd0483a);
-        this.L(this.label(p.x, p.y + 30, RR.boss, '#e0a090'));
-      }
-      if (nd.cond && !was) {
-        const bx = p.x + (boss ? 50 : 28), by = p.y + (boss ? 6 : 14);
-        this.L(this.add.circle(bx, by, 11, 0x0c1418, 0.95).setStrokeStyle(1.5, 0x7ab0c8, 1));
-        this.L(text(this, bx, by, CONDITIONS[nd.cond].icon, 13, '#a8d8f0').setOrigin(0.5));
-      }
-      const task = taskOf(nd);
-      if (task && !was) {
-        // Auftrag des Feindheers als Abzeichen links am Ort.
-        const bx = p.x - 30, by = p.y + 14;
-        this.L(this.add.circle(bx, by, 11, 0x1a0c0a, 0.95).setStrokeStyle(1.5, 0xc86a50, 1));
-        this.L(text(this, bx, by, task.icon, 12, '#f0b0a0').setOrigin(0.5));
-      }
-      if (nd.str && isBattle(nd.t) && !was) {
-        this.L(text(this, boss ? p.x : p.x - 16, p.y - (boss ? 108 : 24), '☠'.repeat(skulls(nd.str)), 13, '#e0503b', { stroke: '#000', strokeThickness: 3 }).setOrigin(boss ? 0.5 : 1, 1));
-      }
-      const zone = this.L(this.add.zone(p.x, p.y - (boss ? 20 : 8), boss ? 130 : 74, boss ? 120 : 84).setInteractive({ useHandCursor: true }));
-      zone.on('pointerover', () => {
-        if (this.busy) return;
-        img.setScale(sc * 1.1);
-        if (!boss) hover.setText(task && !was ? `${NODE_INFO[nd.t].name} · ${task.name}` : NODE_INFO[nd.t].name).setPosition(p.x, p.y + 28).setVisible(true);
-      });
-      zone.on('pointerout', () => { img.setScale(sc); hover.setVisible(false); });
-      zone.on('pointerup', () => {
-        if (this.busy) return;
-        hover.setVisible(false);
-        if (!this.popObjs.length || !this.popBlocking) this.showNode(s, i, isOpt);
-      });
-    }));
+    reg.forEach((nodes, s) =>
+      nodes.forEach((nd, i) => {
+        const p = P[s][i];
+        const key = `${s}:${i}`;
+        const isOpt = options.has(key);
+        const was = visited.has(key);
+        const boss = nd.t === 'boss';
+        if (fog && !boss) {
+          const g = this.L(this.add.graphics());
+          g.fillStyle(0x000000, 0.45).fillEllipse(p.x, p.y + 14, 44, 16);
+          this.L(text(this, p.x, p.y, '?', 24, '#8a7a60').setOrigin(0.5));
+          return;
+        }
+        const sc = boss ? 0.95 : 0.8;
+        if (isOpt) {
+          const ring = this.L(this.add.ellipse(p.x, p.y + 22, boss ? 150 : 76, boss ? 36 : 24).setStrokeStyle(3, 0xffe08a, 0.9));
+          this.tweens.add({ targets: ring, alpha: 0.3, scaleX: 1.12, scaleY: 1.12, duration: 800, yoyo: true, repeat: -1 });
+        }
+        const img = this.L(
+          this.add
+            .image(p.x, p.y + 22, boss ? `mn_boss${r}` : `mn_${nd.t}`)
+            .setOrigin(0.5, boss ? 112 / 130 : 80 / 96)
+            .setScale(sc),
+        );
+        if (was) img.setTint(0x8a8274).setAlpha(0.8);
+        if (isOpt) this.tweens.add({ targets: img, y: img.y - 4, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+        if (!was && !fog) this.nodeLife(nd.t, p, sc, st);
+        if (boss) {
+          const fg = this.L(this.add.graphics());
+          const col = BANNERS[c.rival.banner].color;
+          drawFlag(fg, p.x - 6, p.y - 62, col, 34, true);
+          drawCrown(fg, p.x + 4, p.y - 104, 0xd0483a);
+          this.L(this.label(p.x, p.y + 30, RR.boss, '#e0a090'));
+        }
+        if (nd.cond && !was) {
+          const bx = p.x + (boss ? 50 : 28),
+            by = p.y + (boss ? 6 : 14);
+          this.L(this.add.circle(bx, by, 11, 0x0c1418, 0.95).setStrokeStyle(1.5, 0x7ab0c8, 1));
+          this.L(text(this, bx, by, CONDITIONS[nd.cond].icon, 13, '#a8d8f0').setOrigin(0.5));
+        }
+        const task = taskOf(nd);
+        if (task && !was) {
+          // Auftrag des Feindheers als Abzeichen links am Ort.
+          const bx = p.x - 30,
+            by = p.y + 14;
+          this.L(this.add.circle(bx, by, 11, 0x1a0c0a, 0.95).setStrokeStyle(1.5, 0xc86a50, 1));
+          this.L(text(this, bx, by, task.icon, 12, '#f0b0a0').setOrigin(0.5));
+        }
+        if (nd.str && isBattle(nd.t) && !was) {
+          this.L(
+            text(this, boss ? p.x : p.x - 16, p.y - (boss ? 108 : 24), '☠'.repeat(skulls(nd.str)), 13, '#e0503b', {
+              stroke: '#000',
+              strokeThickness: 3,
+            }).setOrigin(boss ? 0.5 : 1, 1),
+          );
+        }
+        const zone = this.L(
+          this.add.zone(p.x, p.y - (boss ? 20 : 8), boss ? 130 : 74, boss ? 120 : 84).setInteractive({ useHandCursor: true }),
+        );
+        zone.on('pointerover', () => {
+          if (this.busy) return;
+          img.setScale(sc * 1.1);
+          if (!boss)
+            hover
+              .setText(task && !was ? `${NODE_INFO[nd.t].name} · ${task.name}` : NODE_INFO[nd.t].name)
+              .setPosition(p.x, p.y + 28)
+              .setVisible(true);
+        });
+        zone.on('pointerout', () => {
+          img.setScale(sc);
+          hover.setVisible(false);
+        });
+        zone.on('pointerup', () => {
+          if (this.busy) return;
+          hover.setVisible(false);
+          if (!this.popObjs.length || !this.popBlocking) this.showNode(s, i, isOpt);
+        });
+      }),
+    );
 
     // Nebel des Unbekannten
     if (fog) {
       for (let k = 0; k < 22; k++) {
-        const f = this.L(this.add.image(MX + (k % 6) * 230 + 40, MAP_TOP + Math.floor(k / 6) * 150 + 60, 'map_fog').setScale(1.9).setAlpha(0.75));
+        const f = this.L(
+          this.add
+            .image(MX + (k % 6) * 230 + 40, MAP_TOP + Math.floor(k / 6) * 150 + 60, 'map_fog')
+            .setScale(1.9)
+            .setAlpha(0.75),
+        );
         this.ticks.push((t) => f.setX(MX + (k % 6) * 230 + 40 + Math.sin(t / 5000 + k) * 40));
       }
     } else if (cur) {
@@ -326,9 +426,18 @@ export class MapScene extends Phaser.Scene {
         const d = s - reach;
         const x = this.pos(r, s, 0, 1).x;
         for (let k = 0; k < 4; k++) {
-          const f = this.L(this.add.image(x, MAP_TOP + 70 + k * 140, 'map_fog').setScale(1.5).setAlpha(Math.min(0.6, 0.18 + 0.1 * d)));
+          const f = this.L(
+            this.add
+              .image(x, MAP_TOP + 70 + k * 140, 'map_fog')
+              .setScale(1.5)
+              .setAlpha(Math.min(0.6, 0.18 + 0.1 * d)),
+          );
           const base = f.alpha;
-          this.ticks.push((t) => f.setPosition(x + Math.sin(t / 4500 + s + k) * 26, MAP_TOP + 70 + k * 140 + Math.cos(t / 6000 + k) * 12).setAlpha(base + 0.06 * Math.sin(t / 2500 + s * 3 + k)));
+          this.ticks.push((t) =>
+            f
+              .setPosition(x + Math.sin(t / 4500 + s + k) * 26, MAP_TOP + 70 + k * 140 + Math.cos(t / 6000 + k) * 12)
+              .setAlpha(base + 0.06 * Math.sin(t / 2500 + s * 3 + k)),
+          );
         }
       }
     }
@@ -357,11 +466,28 @@ export class MapScene extends Phaser.Scene {
     if (st === 2 && land.embers.length) {
       const pts = land.embers;
       let n = 0;
-      this.L(this.add.particles(0, 0, 'ember', {
-        emitZone: { type: 'random', source: { getRandomPoint: (pt: Phaser.Types.Math.Vector2Like) => { const e = pts[n++ % pts.length]; pt.x = MX + e.x + (Math.random() - 0.5) * 20; pt.y = MAP_TOP + e.y; return pt; } } } as Phaser.Types.GameObjects.Particles.EmitZoneData,
-        speedY: { min: -40, max: -15 }, speedX: { min: -6, max: 6 }, lifespan: 2600, alpha: { start: 1, end: 0 }, scale: { start: 1.2, end: 0.4 },
-        frequency: 140, blendMode: 'ADD',
-      }));
+      this.L(
+        this.add.particles(0, 0, 'ember', {
+          emitZone: {
+            type: 'random',
+            source: {
+              getRandomPoint: (pt: Phaser.Types.Math.Vector2Like) => {
+                const e = pts[n++ % pts.length];
+                pt.x = MX + e.x + (Math.random() - 0.5) * 20;
+                pt.y = MAP_TOP + e.y;
+                return pt;
+              },
+            },
+          } as Phaser.Types.GameObjects.Particles.EmitZoneData,
+          speedY: { min: -40, max: -15 },
+          speedX: { min: -6, max: 6 },
+          lifespan: 2600,
+          alpha: { start: 1, end: 0 },
+          scale: { start: 1.2, end: 0.4 },
+          frequency: 140,
+          blendMode: 'ADD',
+        }),
+      );
     }
 
     // Rahmen, Titel, Hinweis (außerhalb der Karte, zoomen nicht mit)
@@ -369,28 +495,66 @@ export class MapScene extends Phaser.Scene {
     fr.lineStyle(6, 0x1a120a, 1).strokeRect(MX - 3, MAP_TOP - 3, MW + 6, MH + 6);
     fr.lineStyle(2, 0xc9a45c, 0.75).strokeRect(MX - 1, MAP_TOP - 1, MW + 2, MH + 2);
     fr.lineStyle(1, 0xc9a45c, 0.35).strokeRect(MX + 5, MAP_TOP + 5, MW - 10, MH - 10);
-    for (const [x, y] of [[MX, MAP_TOP], [MX + MW, MAP_TOP], [MX, MAP_BOTTOM], [MX + MW, MAP_BOTTOM]]) {
+    for (const [x, y] of [
+      [MX, MAP_TOP],
+      [MX + MW, MAP_TOP],
+      [MX, MAP_BOTTOM],
+      [MX + MW, MAP_BOTTOM],
+    ]) {
       fr.fillStyle(0x1a120a, 1).fillCircle(x, y, 9);
-      fr.fillStyle(0xc9a45c, 1).fillPoints([new Phaser.Math.Vector2(x, y - 7), new Phaser.Math.Vector2(x + 7, y), new Phaser.Math.Vector2(x, y + 7), new Phaser.Math.Vector2(x - 7, y)], true);
+      fr.fillStyle(0xc9a45c, 1).fillPoints(
+        [
+          new Phaser.Math.Vector2(x, y - 7),
+          new Phaser.Math.Vector2(x + 7, y),
+          new Phaser.Math.Vector2(x, y + 7),
+          new Phaser.Math.Vector2(x - 7, y),
+        ],
+        true,
+      );
     }
     const info = `${RR.land} · Gelände: ${[...new Set(RR.terrain)].map((t) => TERRAIN[t].name).join(', ')} · Wetter: ${RR.conds.map((k) => CONDITIONS[k].name).join(', ')}`;
     const tt = this.m(title(this, MX + 34, MAP_TOP + 14, `${ROMAN[r]} · ${RR.name}`, 22, COLOR.gold).setDepth(7));
     const ti = this.m(text(this, MX + 36, MAP_TOP + 44, info, 13, '#b8a888').setDepth(7));
     const cw = Math.max(tt.width, ti.width) + 44;
     const cg = this.m(this.add.graphics().setDepth(6));
-    const cy0 = MAP_TOP + 10, ch = 56;
+    const cy0 = MAP_TOP + 10,
+      ch = 56;
     cg.fillStyle(0x000000, 0.4).fillRect(MX + 18, cy0 + 4, cw, ch);
-    cg.fillStyle(0x1c140d, 0.92).fillPoints([
-      new Phaser.Math.Vector2(MX + 14, cy0), new Phaser.Math.Vector2(MX + 14 + cw, cy0), new Phaser.Math.Vector2(MX + 4 + cw, cy0 + ch / 2),
-      new Phaser.Math.Vector2(MX + 14 + cw, cy0 + ch), new Phaser.Math.Vector2(MX + 14, cy0 + ch), new Phaser.Math.Vector2(MX + 24, cy0 + ch / 2),
-    ], true);
-    cg.lineStyle(1.5, 0xc9a45c, 0.8).strokePoints([
-      new Phaser.Math.Vector2(MX + 14, cy0), new Phaser.Math.Vector2(MX + 14 + cw, cy0), new Phaser.Math.Vector2(MX + 4 + cw, cy0 + ch / 2),
-      new Phaser.Math.Vector2(MX + 14 + cw, cy0 + ch), new Phaser.Math.Vector2(MX + 14, cy0 + ch), new Phaser.Math.Vector2(MX + 24, cy0 + ch / 2),
-    ], true);
-    const msg = fog ? 'Diese Region liegt noch im Nebel.' : cur && options.size ? 'Wähle den nächsten Ort: leuchtend umrandet.' : r < c.region ? 'Hier bist du schon durchgezogen.' : '';
+    cg.fillStyle(0x1c140d, 0.92).fillPoints(
+      [
+        new Phaser.Math.Vector2(MX + 14, cy0),
+        new Phaser.Math.Vector2(MX + 14 + cw, cy0),
+        new Phaser.Math.Vector2(MX + 4 + cw, cy0 + ch / 2),
+        new Phaser.Math.Vector2(MX + 14 + cw, cy0 + ch),
+        new Phaser.Math.Vector2(MX + 14, cy0 + ch),
+        new Phaser.Math.Vector2(MX + 24, cy0 + ch / 2),
+      ],
+      true,
+    );
+    cg.lineStyle(1.5, 0xc9a45c, 0.8).strokePoints(
+      [
+        new Phaser.Math.Vector2(MX + 14, cy0),
+        new Phaser.Math.Vector2(MX + 14 + cw, cy0),
+        new Phaser.Math.Vector2(MX + 4 + cw, cy0 + ch / 2),
+        new Phaser.Math.Vector2(MX + 14 + cw, cy0 + ch),
+        new Phaser.Math.Vector2(MX + 14, cy0 + ch),
+        new Phaser.Math.Vector2(MX + 24, cy0 + ch / 2),
+      ],
+      true,
+    );
+    const msg = fog
+      ? 'Diese Region liegt noch im Nebel.'
+      : cur && options.size
+        ? 'Wähle den nächsten Ort: leuchtend umrandet.'
+        : r < c.region
+          ? 'Hier bist du schon durchgezogen.'
+          : '';
     if (msg) {
-      const ht = this.m(text(this, W / 2, MAP_BOTTOM - 22, msg, 15, COLOR.text, { fontStyle: 'italic' }).setOrigin(0.5).setDepth(7));
+      const ht = this.m(
+        text(this, W / 2, MAP_BOTTOM - 22, msg, 15, COLOR.text, { fontStyle: 'italic' })
+          .setOrigin(0.5)
+          .setDepth(7),
+      );
       const hg = this.m(this.add.graphics().setDepth(6));
       hg.fillStyle(0x0c0806, 0.75).fillRoundedRect(W / 2 - ht.width / 2 - 18, MAP_BOTTOM - 36, ht.width + 36, 28, 14);
       hg.lineStyle(1, 0xc9a45c, 0.5).strokeRoundedRect(W / 2 - ht.width / 2 - 18, MAP_BOTTOM - 36, ht.width + 36, 28, 14);
@@ -400,7 +564,10 @@ export class MapScene extends Phaser.Scene {
 
   /** Beschriftung mit dunklem Schatten, gut lesbar auf der Landschaft. */
   private label(x: number, y: number, s: string, color: string) {
-    return text(this, x, y, s, 13, color, { align: 'center', wordWrap: { width: 150 }, stroke: '#0a0604', strokeThickness: 4 }).setOrigin(0.5, 0);
+    return text(this, x, y, s, 13, color, { align: 'center', wordWrap: { width: 150 }, stroke: '#0a0604', strokeThickness: 4 }).setOrigin(
+      0.5,
+      0,
+    );
   }
 
   /** Wege zeichnen; im Kameraflug nur bis roadLimit (Wege rollen sich aus). */
@@ -433,23 +600,53 @@ export class MapScene extends Phaser.Scene {
   private nodeLife(t: string, p: Pt, sc: number, st: number) {
     const gy = p.y + 22;
     if (t === 'dorf') {
-      this.L(this.add.particles(p.x + 6.5 * sc, gy - 46 * sc, 'smoke', {
-        speedY: { min: -16, max: -8 }, speedX: { min: 2, max: 9 }, scale: { start: 0.2, end: 0.7 }, alpha: { start: 0.55, end: 0 }, lifespan: 3200, frequency: 420,
-      }));
+      this.L(
+        this.add.particles(p.x + 6.5 * sc, gy - 46 * sc, 'smoke', {
+          speedY: { min: -16, max: -8 },
+          speedX: { min: 2, max: 9 },
+          scale: { start: 0.2, end: 0.7 },
+          alpha: { start: 0.55, end: 0 },
+          lifespan: 3200,
+          frequency: 420,
+        }),
+      );
     } else if (t === 'lager' || t === 'schmiede') {
       const fx = t === 'lager' ? p.x : p.x + 18 * sc;
       const fy = t === 'lager' ? gy - 5 * sc : gy - 12 * sc;
       const glow = this.L(this.add.image(fx, fy, 'map_glow').setBlendMode(Phaser.BlendModes.ADD).setScale(0.9));
       this.ticks.push((time) => glow.setAlpha(0.55 + 0.3 * Math.sin(time / 90 + p.x) * Math.sin(time / 37 + p.y)));
-      this.L(this.add.particles(fx, fy, t === 'lager' ? 'ember' : 'spark', {
-        speedY: { min: -30, max: -10 }, speedX: { min: -8, max: 8 }, lifespan: t === 'lager' ? 1400 : 500, alpha: { start: 1, end: 0 },
-        scale: t === 'lager' ? { start: 1, end: 0.3 } : { start: 0.35, end: 0 }, frequency: t === 'lager' ? 260 : 900, quantity: t === 'lager' ? 1 : 4, blendMode: 'ADD',
-      }));
+      this.L(
+        this.add.particles(fx, fy, t === 'lager' ? 'ember' : 'spark', {
+          speedY: { min: -30, max: -10 },
+          speedX: { min: -8, max: 8 },
+          lifespan: t === 'lager' ? 1400 : 500,
+          alpha: { start: 1, end: 0 },
+          scale: t === 'lager' ? { start: 1, end: 0.3 } : { start: 0.35, end: 0 },
+          frequency: t === 'lager' ? 260 : 900,
+          quantity: t === 'lager' ? 1 : 4,
+          blendMode: 'ADD',
+        }),
+      );
       if (t === 'lager') {
-        this.L(this.add.particles(fx, fy - 6, 'smoke', { speedY: { min: -14, max: -8 }, speedX: { min: 1, max: 6 }, scale: { start: 0.15, end: 0.5 }, alpha: { start: 0.4, end: 0 }, lifespan: 2600, frequency: 600 }));
+        this.L(
+          this.add.particles(fx, fy - 6, 'smoke', {
+            speedY: { min: -14, max: -8 },
+            speedX: { min: 1, max: 6 },
+            scale: { start: 0.15, end: 0.5 },
+            alpha: { start: 0.4, end: 0 },
+            lifespan: 2600,
+            frequency: 600,
+          }),
+        );
       }
     } else if (t === 'boss' && st === 2) {
-      const glow = this.L(this.add.image(p.x, gy - 30, 'map_glow').setBlendMode(Phaser.BlendModes.ADD).setScale(1.8).setAlpha(0.25));
+      const glow = this.L(
+        this.add
+          .image(p.x, gy - 30, 'map_glow')
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setScale(1.8)
+          .setAlpha(0.25),
+      );
       this.ticks.push((time) => glow.setAlpha(0.2 + 0.08 * Math.sin(time / 400)));
     }
   }
@@ -481,29 +678,66 @@ export class MapScene extends Phaser.Scene {
     const c = this.run.campaign!;
     const g = this.m(this.add.graphics().setDepth(3));
     const xs = [0, 1, 2].map((k) => W / 2 + (k - 1) * 380 - 90);
-    const lbls = this.regions.map((R, k) => this.m(title(this, xs[k] + 30, 30, `${ROMAN[k]}. ${R.name}`, 15, k === this.view ? COLOR.gold : k > c.region ? '#6a6050' : '#a89878').setOrigin(0, 0.5).setDepth(4)));
+    const lbls = this.regions.map((R, k) =>
+      this.m(
+        title(this, xs[k] + 30, 30, `${ROMAN[k]}. ${R.name}`, 15, k === this.view ? COLOR.gold : k > c.region ? '#6a6050' : '#a89878')
+          .setOrigin(0, 0.5)
+          .setDepth(4),
+      ),
+    );
     for (let k = 0; k < 2; k++) {
-      const x0 = xs[k] + 30 + lbls[k].width + 10, x1 = xs[k + 1] - 26;
+      const x0 = xs[k] + 30 + lbls[k].width + 10,
+        x1 = xs[k + 1] - 26;
       g.lineStyle(4, 0x0e0904, 1).lineBetween(x0, 30, x1, 30);
       g.lineStyle(2, k < c.region ? 0xa8281c : 0x8a7050, k < c.region ? 1 : 0.6);
       if (k < c.region) g.lineBetween(x0, 30, x1, 30);
-      else dashed(g, [{ x: x0, y: 30 }, { x: x1, y: 30 }], 6, 6, 0);
+      else
+        dashed(
+          g,
+          [
+            { x: x0, y: 30 },
+            { x: x1, y: 30 },
+          ],
+          6,
+          6,
+          0,
+        );
     }
     this.regions.forEach((R, k) => {
       const x = xs[k];
-      const done = k < c.region, now = k === c.region, later = k > c.region;
+      const done = k < c.region,
+        now = k === c.region,
+        later = k > c.region;
       g.fillStyle(0x000000, 0.5).fillCircle(x + 2, 32, 21);
       g.fillStyle(STYLE_COLOR[styleOf(R)], 1).fillCircle(x, 30, 20);
       drawRegionIcon(g, x, 31, styleOf(R), later ? 0.4 : 1);
       if (later) g.fillStyle(0x9a9aa0, 0.35).fillCircle(x, 30, 20);
       g.lineStyle(now ? 3 : 2, now ? 0xffe08a : done ? 0xa8281c : 0x5a4630, 1).strokeCircle(x, 30, 20);
-      if (done) { g.fillStyle(0xa8281c, 1).fillCircle(x + 15, 16, 7); }
-      if (done) this.m(text(this, x + 15, 16, '✓', 11, '#fff').setOrigin(0.5).setDepth(4));
+      if (done) {
+        g.fillStyle(0xa8281c, 1).fillCircle(x + 15, 16, 7);
+      }
+      if (done)
+        this.m(
+          text(this, x + 15, 16, '✓', 11, '#fff')
+            .setOrigin(0.5)
+            .setDepth(4),
+        );
       if (now) drawFlag(g, x + 12, 22, HERO_FLAG, 22);
       const lbl = lbls[k];
       if (k === this.view) g.lineStyle(2, 0xc9a45c, 0.9).lineBetween(x + 30, 44, x + 30 + lbl.width, 44);
-      const z = this.m(this.add.zone(x + 100, 30, 250, 50).setInteractive({ useHandCursor: true }).setDepth(4));
-      z.on('pointerup', () => { if (this.busy || this.view === k) return; this.view = k; this.closePop(); sfx.play('click'); this.drawRegion(); });
+      const z = this.m(
+        this.add
+          .zone(x + 100, 30, 250, 50)
+          .setInteractive({ useHandCursor: true })
+          .setDepth(4),
+      );
+      z.on('pointerup', () => {
+        if (this.busy || this.view === k) return;
+        this.view = k;
+        this.closePop();
+        sfx.play('click');
+        this.drawRegion();
+      });
     });
   }
 
@@ -511,14 +745,22 @@ export class MapScene extends Phaser.Scene {
   private needsIntro(): boolean {
     const c = this.run.campaign!;
     if (c.stage >= 0 || this.view !== c.region) return false;
-    try { return localStorage.getItem(CHAPTER_KEY) !== `${this.run.seed}:${c.region}`; } catch { return false; }
+    try {
+      return localStorage.getItem(CHAPTER_KEY) !== `${this.run.seed}:${c.region}`;
+    } catch {
+      return false;
+    }
   }
 
   private intro() {
     const c = this.run.campaign!;
     const r = c.region;
     const RR = this.regions[r];
-    try { localStorage.setItem(CHAPTER_KEY, `${this.run.seed}:${r}`); } catch { /* egal */ }
+    try {
+      localStorage.setItem(CHAPTER_KEY, `${this.run.seed}:${r}`);
+    } catch {
+      /* egal */
+    }
     this.busy = true;
     this.roadLimit = this.pos(r, -1, 0, 1).x + 10;
     this.drawRoads();
@@ -531,13 +773,38 @@ export class MapScene extends Phaser.Scene {
       title(this, W / 2, 222, RR.name, 54, COLOR.gold).setOrigin(0.5),
       text(this, W / 2, 278, RR.land, 20, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5),
       text(this, W / 2, 330, story(this.run, r), 22, COLOR.text, { align: 'center', wordWrap: { width: 780 } }).setOrigin(0.5, 0),
-      text(this, W / 2, 452, `Wetter der Gegend:  ${RR.conds.map((k) => `${CONDITIONS[k].icon} ${CONDITIONS[k].name}`).join('   ')}`, 17, '#a8d8f0').setOrigin(0.5),
+      text(
+        this,
+        W / 2,
+        452,
+        `Wetter der Gegend:  ${RR.conds.map((k) => `${CONDITIONS[k].icon} ${CONDITIONS[k].name}`).join('   ')}`,
+        17,
+        '#a8d8f0',
+      ).setOrigin(0.5),
       text(this, W / 2, 488, `Am Ende wartet: ${RR.boss}`, 17, '#e0a090').setOrigin(0.5),
-      text(this, W / 2, 590, MOBILE ? 'Antippen zum Fortfahren' : 'Klicken zum Fortfahren', 14, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5),
+      text(this, W / 2, 590, MOBILE ? 'Antippen zum Fortfahren' : 'Klicken zum Fortfahren', 14, COLOR.dim, {
+        fontStyle: 'italic',
+      }).setOrigin(0.5),
     ];
-    const deco = this.add.graphics().setDepth(D + 1).setAlpha(0);
-    deco.lineStyle(1.5, 0xc9a45c, 0.7).lineBetween(W / 2 - 300, 258, W / 2 - 40, 258).lineBetween(W / 2 + 40, 258, W / 2 + 300, 258);
-    deco.fillStyle(0xc9a45c, 1).fillPoints([new Phaser.Math.Vector2(W / 2, 252), new Phaser.Math.Vector2(W / 2 + 7, 258), new Phaser.Math.Vector2(W / 2, 264), new Phaser.Math.Vector2(W / 2 - 7, 258)], true);
+    const deco = this.add
+      .graphics()
+      .setDepth(D + 1)
+      .setAlpha(0);
+    deco
+      .lineStyle(1.5, 0xc9a45c, 0.7)
+      .lineBetween(W / 2 - 300, 258, W / 2 - 40, 258)
+      .lineBetween(W / 2 + 40, 258, W / 2 + 300, 258);
+    deco
+      .fillStyle(0xc9a45c, 1)
+      .fillPoints(
+        [
+          new Phaser.Math.Vector2(W / 2, 252),
+          new Phaser.Math.Vector2(W / 2 + 7, 258),
+          new Phaser.Math.Vector2(W / 2, 264),
+          new Phaser.Math.Vector2(W / 2 - 7, 258),
+        ],
+        true,
+      );
     objs.push(deco);
     lines.forEach((o, k) => {
       o.setDepth(D + 1).setAlpha(0);
@@ -562,13 +829,18 @@ export class MapScene extends Phaser.Scene {
     const r = this.run.campaign!.region;
     const a = this.pos(r, -1, 0, 1);
     const b = this.pos(r, BOSS_STAGE, 0, 1);
-    const cx = W / 2, cy = (MAP_TOP + MAP_BOTTOM) / 2;
+    const cx = W / 2,
+      cy = (MAP_TOP + MAP_BOTTOM) / 2;
     const Z = 1.7;
     const set = (px: number, py: number, s: number) => this.layer.setScale(s).setPosition(cx - px * s, cy - py * s);
     set(a.x, a.y, Z);
     const f = { t: 0 };
     this.tweens.add({
-      targets: f, t: 1, duration: 3400, ease: 'Sine.InOut', delay: 300,
+      targets: f,
+      t: 1,
+      duration: 3400,
+      ease: 'Sine.InOut',
+      delay: 300,
       onUpdate: () => {
         const x = a.x + (b.x - a.x) * f.t;
         set(x, a.y + (b.y - a.y) * f.t, Z);
@@ -580,9 +852,16 @@ export class MapScene extends Phaser.Scene {
         this.drawRoads();
         const z = { t: 0 };
         this.tweens.add({
-          targets: z, t: 1, duration: 1300, ease: 'Sine.InOut', delay: 250,
+          targets: z,
+          t: 1,
+          duration: 1300,
+          ease: 'Sine.InOut',
+          delay: 250,
           onUpdate: () => set(b.x + (cx - b.x) * z.t, b.y + (cy - b.y) * z.t, Z + (1 - Z) * z.t),
-          onComplete: () => { set(cx, cy, 1); this.busy = false; },
+          onComplete: () => {
+            set(cx, cy, 1);
+            this.busy = false;
+          },
         });
       },
     });
@@ -599,7 +878,14 @@ export class MapScene extends Phaser.Scene {
     icon(this, 'gold', 28, T + 19, M ? 22 : 19);
     title(this, 42, T + 8, `${run.gold} Gold`, M ? 20 : 17, '#e0c27a');
     icon(this, 'fame', 27, T + 43, 17);
-    text(this, 40, T + 34, `Ruhm ${c.fame} · Schlachten ${c.battleNo} · ${run.squads.length}/12 Trupps${c.discount ? ' · Dorf-Rabatt' : ''}`, 14, COLOR.dim);
+    text(
+      this,
+      40,
+      T + 34,
+      `Ruhm ${c.fame} · Schlachten ${c.battleNo} · ${run.squads.length}/12 Trupps${c.discount ? ' · Dorf-Rabatt' : ''}`,
+      14,
+      COLOR.dim,
+    );
     button(this, 122, T + 76, 216, M ? 30 : 26, 'Held und Rivale ▸', () => this.heroInfo(), { size: M ? 15 : 13, font: 'body' });
     // Heer: Figuren mit Rang, Banner und Lebensbalken
     const x0 = 236;
@@ -610,16 +896,30 @@ export class MapScene extends Phaser.Scene {
       const x = x0 + i * step + 26;
       bar.fillStyle(0x000000, 0.4).fillEllipse(x, T + bh - 16, 40, 10);
       bar.lineStyle(1, q.leader ? 0xe0c27a : 0x5a4630, 0.9).strokeEllipse(x, T + bh - 16, 40, 10);
-      const img = this.add.image(x, T + bh - 15, ensureUnitTexture(this, run.faction, q.unit)).setOrigin(0.5, 1).setDepth(DEPTH_UI + 3);
+      const img = this.add
+        .image(x, T + bh - 15, ensureUnitTexture(this, run.faction, q.unit))
+        .setOrigin(0.5, 1)
+        .setDepth(DEPTH_UI + 3);
       img.setScale(Math.min(0.7, 60 / img.height, 52 / img.width));
       if (q.banner) drawFlag(bar, x + 14, T + bh - 22, BANNERS[q.banner].color, 30);
       const hp = Math.max(0, Math.min(1, (1000 - (q.hp ? missingPermille(q) : 0)) / 1000));
       bar.fillStyle(0x000000, 0.8).fillRect(x - 18, T + bh - 8, 36, 5);
       bar.fillStyle(hp > 0.6 ? 0x7fb04a : hp > 0.3 ? 0xd0a040 : 0xc0392b, 1).fillRect(x - 17, T + bh - 7, 34 * hp, 3);
-      squadMarks(this, x, T + 12, { leader: q.leader, rank: rankOf(q) }).forEach((o) => (o as Phaser.GameObjects.Graphics).setDepth(DEPTH_UI + 4));
+      squadMarks(this, x, T + 12, { leader: q.leader, rank: rankOf(q) }).forEach((o) =>
+        (o as Phaser.GameObjects.Graphics).setDepth(DEPTH_UI + 4),
+      );
     });
     const owned = c.banners ?? [];
-    const bb = button(this, W - 2 * (M ? 130 : 120) - 190, T + bh / 2, M ? 120 : 104, M ? 60 : 48, `Banner ${owned.length}`, () => this.bannerList(), { size: M ? 17 : 15 });
+    const bb = button(
+      this,
+      W - 2 * (M ? 130 : 120) - 190,
+      T + bh / 2,
+      M ? 120 : 104,
+      M ? 60 : 48,
+      `Banner ${owned.length}`,
+      () => this.bannerList(),
+      { size: M ? 17 : 15 },
+    );
     bb.setEnabled(owned.length > 0);
     // Knöpfe
     const yc = T + bh / 2;
@@ -628,12 +928,29 @@ export class MapScene extends Phaser.Scene {
     soundButton(this, W - 2 * bw - 90, yc, M ? 42 : 34);
     helpButton(this, W - 2 * bw - 44, yc, M ? 42 : 34);
     button(this, W - 1.5 * bw - 20, yc, bw, bhh, 'Hauptmenü', () => fadeTo(this, 'Menu'), { size: M ? 17 : 15 });
-    const quit = button(this, W - 0.5 * bw - 14, yc, bw, bhh, 'Aufgeben', () => {
-      if (!this.confirmQuit) { this.confirmQuit = true; quit.setLabel('Wirklich?'); return; }
-      bankFame(this.run);
-      clearRun();
-      fadeTo(this, 'End', { wave: 0, faction: this.run.faction, campaign: { won: false, gaveUp: true, fame: c.fame, battles: c.battleNo, region: c.region } });
-    }, { size: M ? 17 : 15 });
+    const quit = button(
+      this,
+      W - 0.5 * bw - 14,
+      yc,
+      bw,
+      bhh,
+      'Aufgeben',
+      () => {
+        if (!this.confirmQuit) {
+          this.confirmQuit = true;
+          quit.setLabel('Wirklich?');
+          return;
+        }
+        bankFame(this.run);
+        clearRun();
+        fadeTo(this, 'End', {
+          wave: 0,
+          faction: this.run.faction,
+          campaign: { won: false, gaveUp: true, fame: c.fame, battles: c.battleNo, region: c.region },
+        });
+      },
+      { size: M ? 17 : 15 },
+    );
     void quit;
   }
 
@@ -649,7 +966,11 @@ export class MapScene extends Phaser.Scene {
       { t: `Rivale: ${c.rival.name}`, title: true, color: '#e0a090' },
       { t: `Führt ${foe?.name[this.run.enemyFaction] ?? 'einen Trupp'}`, size: 15, color: COLOR.dim },
       ...rivalLines(c).map((t) => ({ t, size: 15, color: t.endsWith('?') ? COLOR.dim : '#e0a090' })),
-      { t: 'Jede gewonnene Schlacht verrät eine Angabe über ihn. Vor seiner Festung weißt du alles. Seine Boni gelten nur in seinen Festungen.', size: 13, color: COLOR.dim },
+      {
+        t: 'Jede gewonnene Schlacht verrät eine Angabe über ihn. Vor seiner Festung weißt du alles. Seine Boni gelten nur in seinen Festungen.',
+        size: 13,
+        color: COLOR.dim,
+      },
     ];
     this.popup(lines, []);
   }
@@ -661,7 +982,11 @@ export class MapScene extends Phaser.Scene {
     this.popBlocking = false;
   }
 
-  private popup(lines: { t: string; size?: number; color?: string; title?: boolean }[], buttons: { label: string; primary?: boolean; on: () => void }[], blocking = false) {
+  private popup(
+    lines: { t: string; size?: number; color?: string; title?: boolean }[],
+    buttons: { label: string; primary?: boolean; on: () => void }[],
+    blocking = false,
+  ) {
     this.closePop();
     this.popBlocking = blocking;
     const fresh = markObjects(this);
@@ -670,11 +995,18 @@ export class MapScene extends Phaser.Scene {
     const PH = 50 + lh + (buttons.length ? 64 : 10);
     const px = W / 2 - PW / 2;
     const py = Math.max(MAP_TOP + 60, (MAP_TOP + MAP_BOTTOM) / 2 - PH / 2);
-    if (blocking) this.add.rectangle(0, 0, W, H, 0x000000, 0.5).setOrigin(0).setDepth(DEPTH_UI + 9).setInteractive();
+    if (blocking)
+      this.add
+        .rectangle(0, 0, W, H, 0x000000, 0.5)
+        .setOrigin(0)
+        .setDepth(DEPTH_UI + 9)
+        .setInteractive();
     this.scroll(px, py, PW, PH);
     let y = py + 30;
     for (const l of lines) {
-      const o = l.title ? title(this, W / 2, y, l.t, 22, l.color ?? COLOR.gold) : text(this, W / 2, y, l.t, l.size ?? 16, l.color ?? COLOR.text, { align: 'center', wordWrap: { width: PW - 40 } });
+      const o = l.title
+        ? title(this, W / 2, y, l.t, 22, l.color ?? COLOR.gold)
+        : text(this, W / 2, y, l.t, l.size ?? 16, l.color ?? COLOR.text, { align: 'center', wordWrap: { width: PW - 40 } });
       o.setOrigin(0.5, 0).setDepth(DEPTH_UI + 11);
       y += o.height + 8;
     }
@@ -692,28 +1024,57 @@ export class MapScene extends Phaser.Scene {
     const r = this.view;
     if (r !== c.region) {
       const nd = c.map[r][stage][node];
-      this.popup([{ t: NODE_INFO[nd.t].name, title: true }, { t: r > c.region ? 'Noch im Nebel: erst nach der Festung der aktuellen Region erreichbar.' : 'Hier bist du schon gewesen.', color: COLOR.dim }], []);
+      this.popup(
+        [
+          { t: NODE_INFO[nd.t].name, title: true },
+          {
+            t: r > c.region ? 'Noch im Nebel: erst nach der Festung der aktuellen Region erreichbar.' : 'Hier bist du schon gewesen.',
+            color: COLOR.dim,
+          },
+        ],
+        [],
+      );
       return;
     }
     const nd = nodeAt(c, stage, node);
     const info = NODE_INFO[nd.t];
-    const lines: { t: string; size?: number; color?: string; title?: boolean }[] = [{ t: nd.t === 'boss' ? this.regions[r].boss : info.name, title: true, color: isBattle(nd.t) ? '#e0a090' : COLOR.gold }];
+    const lines: { t: string; size?: number; color?: string; title?: boolean }[] = [
+      { t: nd.t === 'boss' ? this.regions[r].boss : info.name, title: true, color: isBattle(nd.t) ? '#e0a090' : COLOR.gold },
+    ];
     lines.push({ t: info.desc });
-    if (nd.cond) lines.push({ t: `${CONDITIONS[nd.cond].icon} ${CONDITIONS[nd.cond].name}: ${CONDITIONS[nd.cond].text} (gilt für beide Seiten)`, color: '#a8d8f0', size: 15 });
+    if (nd.cond)
+      lines.push({
+        t: `${CONDITIONS[nd.cond].icon} ${CONDITIONS[nd.cond].name}: ${CONDITIONS[nd.cond].text} (gilt für beide Seiten)`,
+        color: '#a8d8f0',
+        size: 15,
+      });
     if (nd.t === 'boss') lines.push({ t: BOSS_RULE_TEXT[BOSS_RULES[r]], color: '#e0c27a', size: 15 });
     if (isBattle(nd.t)) {
       const prev = c.target;
       c.target = [stage, node];
       const w = campaignWave(this.run);
       c.target = prev;
-      lines.push({ t: `Stärke ${'☠'.repeat(skulls(nd.str ?? 100))} · Gegnergold etwa ${enemyGold(c, nd)} · ${w.squads.length} Trupps`, color: '#e0705f' });
+      lines.push({
+        t: `Stärke ${'☠'.repeat(skulls(nd.str ?? 100))} · Gegnergold etwa ${enemyGold(c, nd)} · ${w.squads.length} Trupps`,
+        color: '#e0705f',
+      });
       const task = taskOf(nd);
       if (task) lines.push({ t: `${task.icon} ${task.name}: ${task.text}`, color: '#f0b0a0', size: 15 });
       lines.push({ t: armyHint(w.squads.map((q) => q.unit)), color: COLOR.dim });
-      if (w.formation) lines.push({ t: `Schlachtordnung: ${FORMATIONS[w.formation].name} (${FORMATIONS[w.formation].text})`, color: COLOR.dim, size: 14 });
+      if (w.formation)
+        lines.push({ t: `Schlachtordnung: ${FORMATIONS[w.formation].name} (${FORMATIONS[w.formation].text})`, color: COLOR.dim, size: 14 });
       const eb = w.squads.find((q) => q.banner && q.id !== 999);
-      if (eb?.banner) lines.push({ t: `Der Feind trägt das ${BANNERS[eb.banner].name}: ${BANNERS[eb.banner].text}`, size: 14, color: '#e0a090' });
-      if (nd.t === 'boss') lines.push({ t: `${c.rival.name} führt selbst, mit einem Elite-Trupp vor sich. ${r < 2 ? 'Bei halbem Leben flieht er – dann ist die Schlacht gewonnen.' : 'Er kämpft bis zum Tod.'} Seine Boni gelten hier: ${heroBonuses(c.rival.bonuses).map((b) => b.text).join(', ')}. Er trägt das ${BANNERS[c.rival.banner].name}.`, size: 14 });
+      if (eb?.banner)
+        lines.push({ t: `Der Feind trägt das ${BANNERS[eb.banner].name}: ${BANNERS[eb.banner].text}`, size: 14, color: '#e0a090' });
+      if (nd.t === 'boss')
+        lines.push({
+          t: `${c.rival.name} führt selbst, mit einem Elite-Trupp vor sich. ${r < 2 ? 'Bei halbem Leben flieht er – dann ist die Schlacht gewonnen.' : 'Er kämpft bis zum Tod.'} Seine Boni gelten hier: ${heroBonuses(
+            c.rival.bonuses,
+          )
+            .map((b) => b.text)
+            .join(', ')}. Er trägt das ${BANNERS[c.rival.banner].name}.`,
+          size: 14,
+        });
     }
     const btns = open ? [{ label: isBattle(nd.t) ? 'Aufbrechen ⚔' : 'Hierhin ziehen', primary: true, on: () => this.go(stage, node) }] : [];
     if (!open) lines.push({ t: 'Von hier aus nicht erreichbar.', color: COLOR.dim, size: 14 });
@@ -736,12 +1097,18 @@ export class MapScene extends Phaser.Scene {
     const f = { t: 0 };
     let last = -1;
     this.tweens.add({
-      targets: f, t: 1, duration: 1600, ease: 'Sine.InOut',
+      targets: f,
+      t: 1,
+      duration: 1600,
+      ease: 'Sine.InOut',
       onUpdate: () => {
         const p = cv(f.t);
         this.token?.setPosition(p.x + TOK.x, p.y + TOK.y);
         const k = Math.floor(f.t * 7);
-        if (k !== last) { last = k; sfx.play('step', (p.x / W) * 2 - 1, 0.8); }
+        if (k !== last) {
+          last = k;
+          sfx.play('step', (p.x / W) * 2 - 1, 0.8);
+        }
       },
       onComplete: () => this.arrive(stage, node),
     });
@@ -754,9 +1121,20 @@ export class MapScene extends Phaser.Scene {
     const msg = enterNode(run, stage, node);
     saveRun(run);
     this.busy = false;
-    if (isBattle(nd.t)) { sfx.play('horn'); fadeTo(this, 'Deploy'); return; }
-    if (nd.t === 'schmiede') { this.forge(); return; }
-    this.popup([{ t: NODE_INFO[nd.t].name, title: true }, { t: msg }], [{ label: 'Weiter', primary: true, on: () => this.scene.restart() }], true);
+    if (isBattle(nd.t)) {
+      sfx.play('horn');
+      fadeTo(this, 'Deploy');
+      return;
+    }
+    if (nd.t === 'schmiede') {
+      this.forge();
+      return;
+    }
+    this.popup(
+      [{ t: NODE_INFO[nd.t].name, title: true }, { t: msg }],
+      [{ label: 'Weiter', primary: true, on: () => this.scene.restart() }],
+      true,
+    );
   }
 
   /** Fenster als Schriftrolle: Pergament mit zwei Holzstäben und Siegel. */
@@ -790,11 +1168,24 @@ export class MapScene extends Phaser.Scene {
   private bannerChoice() {
     const run = this.run;
     const ch = run.campaign!.bannerChoice!;
-    this.popup([
-      { t: 'Beute der Festung', title: true },
-      { t: 'Wähle ein Banner. Ein Trupp trägt es in der Schlacht (im Feldlager zuweisen); es wirkt im Umkreis von 2 Feldern.' },
-      ...ch.map((id) => ({ t: `${BANNERS[id].name}: ${BANNERS[id].text}`, size: 15, color: COLOR.gold })),
-    ], ch.map((id) => ({ label: BANNERS[id].name, primary: true, on: () => { chooseBanner(run, id); saveRun(run); sfx.play('pick'); this.scene.restart(); } })), true);
+    this.popup(
+      [
+        { t: 'Beute der Festung', title: true },
+        { t: 'Wähle ein Banner. Ein Trupp trägt es in der Schlacht (im Feldlager zuweisen); es wirkt im Umkreis von 2 Feldern.' },
+        ...ch.map((id) => ({ t: `${BANNERS[id].name}: ${BANNERS[id].text}`, size: 15, color: COLOR.gold })),
+      ],
+      ch.map((id) => ({
+        label: BANNERS[id].name,
+        primary: true,
+        on: () => {
+          chooseBanner(run, id);
+          saveRun(run);
+          sfx.play('pick');
+          this.scene.restart();
+        },
+      })),
+      true,
+    );
   }
 
   /** Banner im Besitz: wer trägt sie, verkaufen. */
@@ -809,10 +1200,25 @@ export class MapScene extends Phaser.Scene {
     const PH = 140 + owned.length * ROW;
     const px = W / 2 - PW / 2;
     const py = Math.max(8, H / 2 - PH / 2 - 40);
-    this.add.rectangle(0, 0, W, H, 0x000000, 0.5).setOrigin(0).setDepth(DEPTH_UI + 9).setInteractive();
+    this.add
+      .rectangle(0, 0, W, H, 0x000000, 0.5)
+      .setOrigin(0)
+      .setDepth(DEPTH_UI + 9)
+      .setInteractive();
     this.scroll(px, py, PW, PH);
-    title(this, W / 2, py + 22, 'Deine Banner', 22, COLOR.gold).setOrigin(0.5, 0).setDepth(DEPTH_UI + 11);
-    text(this, W / 2, py + 52, `Höchstens ${MAX_CARRIED} werden getragen (im Feldlager einem Trupp geben). Verkauf bringt die Hälfte: ${Math.floor(BANNER_VALUE / 2)} Gold.`, 14, COLOR.dim).setOrigin(0.5, 0).setDepth(DEPTH_UI + 11);
+    title(this, W / 2, py + 22, 'Deine Banner', 22, COLOR.gold)
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH_UI + 11);
+    text(
+      this,
+      W / 2,
+      py + 52,
+      `Höchstens ${MAX_CARRIED} werden getragen (im Feldlager einem Trupp geben). Verkauf bringt die Hälfte: ${Math.floor(BANNER_VALUE / 2)} Gold.`,
+      14,
+      COLOR.dim,
+    )
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH_UI + 11);
     owned.forEach((id, i) => {
       const y = py + 82 + i * ROW;
       const b = BANNERS[id];
@@ -820,13 +1226,30 @@ export class MapScene extends Phaser.Scene {
       drawFlag(g, px + 28, y + ROW - 12, b.color, 40);
       const holder = run.squads.find((q) => q.banner === id);
       title(this, px + 64, y + 4, b.name, 17, COLOR.gold).setDepth(DEPTH_UI + 11);
-      text(this, px + 64, y + 28, `${b.text}${holder ? ` · getragen von ${archetypeOf(holder.unit)?.name[run.faction] ?? 'Trupp'}` : ' · nicht getragen'}`, 14, COLOR.text, { wordWrap: { width: PW - 260 } }).setDepth(DEPTH_UI + 11);
-      button(this, px + PW - 90, y + ROW / 2, 150, 40, `Verkaufen +${Math.floor(BANNER_VALUE / 2)}`, () => {
-        sellBanner(run, id);
-        saveRun(run);
-        sfx.play('pick');
-        this.scene.restart();
-      }, { size: 14 }).container.setDepth(DEPTH_UI + 12);
+      text(
+        this,
+        px + 64,
+        y + 28,
+        `${b.text}${holder ? ` · getragen von ${archetypeOf(holder.unit)?.name[run.faction] ?? 'Trupp'}` : ' · nicht getragen'}`,
+        14,
+        COLOR.text,
+        { wordWrap: { width: PW - 260 } },
+      ).setDepth(DEPTH_UI + 11);
+      button(
+        this,
+        px + PW - 90,
+        y + ROW / 2,
+        150,
+        40,
+        `Verkaufen +${Math.floor(BANNER_VALUE / 2)}`,
+        () => {
+          sellBanner(run, id);
+          saveRun(run);
+          sfx.play('pick');
+          this.scene.restart();
+        },
+        { size: 14 },
+      ).container.setDepth(DEPTH_UI + 12);
     });
     button(this, W / 2, py + PH - 40, 200, 40, 'Schließen', () => this.closePop(), { size: 16 }).container.setDepth(DEPTH_UI + 12);
     this.popObjs = fresh();
@@ -836,7 +1259,11 @@ export class MapScene extends Phaser.Scene {
   private forge() {
     const run = this.run;
     if (!canPromote(run)) {
-      this.popup([{ t: 'Schmiede', title: true }, { t: 'Keiner deiner Trupps kann noch aufsteigen. Der Schmied schärft trotzdem eure Klingen.' }], [{ label: 'Weiter', primary: true, on: () => this.scene.restart() }], true);
+      this.popup(
+        [{ t: 'Schmiede', title: true }, { t: 'Keiner deiner Trupps kann noch aufsteigen. Der Schmied schärft trotzdem eure Klingen.' }],
+        [{ label: 'Weiter', primary: true, on: () => this.scene.restart() }],
+        true,
+      );
       return;
     }
     this.closePop();
@@ -848,19 +1275,34 @@ export class MapScene extends Phaser.Scene {
     const PH = 110 + list.length * ROW;
     const px = W / 2 - PW / 2;
     const py = Math.max(8, H / 2 - PH / 2 - 40);
-    this.add.rectangle(0, 0, W, H, 0x000000, 0.5).setOrigin(0).setDepth(DEPTH_UI + 9).setInteractive();
+    this.add
+      .rectangle(0, 0, W, H, 0x000000, 0.5)
+      .setOrigin(0)
+      .setDepth(DEPTH_UI + 9)
+      .setInteractive();
     this.scroll(px, py, PW, PH);
-    title(this, W / 2, py + 22, 'Schmiede: wer steigt auf?', 22, COLOR.gold).setOrigin(0.5, 0).setDepth(DEPTH_UI + 11);
+    title(this, W / 2, py + 22, 'Schmiede: wer steigt auf?', 22, COLOR.gold)
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH_UI + 11);
     list.forEach((q, i) => {
       const y = py + 70 + i * ROW;
       const a = archetypeOf(q.unit);
       const r = rankOf(q);
-      const b = button(this, W / 2, y + ROW / 2 - 2, PW - 30, ROW - 6, `${a?.name[run.faction] ?? 'Trupp'} · ${RANK_NAMES[r]} → ${RANK_NAMES[r + 1]}`, () => {
-        promote(q);
-        saveRun(run);
-        sfx.play('pick');
-        this.scene.restart();
-      }, { size: 15, font: 'body' });
+      const b = button(
+        this,
+        W / 2,
+        y + ROW / 2 - 2,
+        PW - 30,
+        ROW - 6,
+        `${a?.name[run.faction] ?? 'Trupp'} · ${RANK_NAMES[r]} → ${RANK_NAMES[r + 1]}`,
+        () => {
+          promote(q);
+          saveRun(run);
+          sfx.play('pick');
+          this.scene.restart();
+        },
+        { size: 15, font: 'body' },
+      );
       b.container.setDepth(DEPTH_UI + 12);
     });
     this.popObjs = fresh();
@@ -875,7 +1317,10 @@ function skulls(str: number): number {
 
 /** Grober Hinweis auf das Gegnerheer. */
 function armyHint(units: { base: string; ranged?: string }[]): string {
-  let foot = 0, shoot = 0, ride = 0, mach = 0;
+  let foot = 0,
+    shoot = 0,
+    ride = 0,
+    mach = 0;
   for (const u of units) {
     if (u.base === 'reiter') ride++;
     else if (u.base === 'geraet') mach++;

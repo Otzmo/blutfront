@@ -35,33 +35,92 @@ export interface TerrainDef {
 }
 
 export const TERRAIN: Record<TerrainId, TerrainDef> = {
-  0: { id: 0, name: 'Ebene', speedFoot: 100, speedMounted: 100, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: false, lines: ['Keine Besonderheiten.'] },
+  0: {
+    id: 0,
+    name: 'Ebene',
+    speedFoot: 100,
+    speedMounted: 100,
+    rangedTaken: 100,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: false,
+    lines: ['Keine Besonderheiten.'],
+  },
   1: {
-    id: 1, name: 'Toter Wald', speedFoot: 85, speedMounted: 50, rangedTaken: 60, meleeTaken: 100, rangePct: 100, noCharge: true,
+    id: 1,
+    name: 'Toter Wald',
+    speedFoot: 85,
+    speedMounted: 50,
+    rangedTaken: 60,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: true,
     lines: ['Deckung: −40 % Fernkampfschaden', 'Fußtruppen −15 % Tempo', 'Reiter und Gerät −50 % Tempo'],
   },
   2: {
-    id: 2, name: 'Sumpf', speedFoot: 55, speedMounted: 40, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: true,
+    id: 2,
+    name: 'Sumpf',
+    speedFoot: 55,
+    speedMounted: 40,
+    rangedTaken: 100,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: true,
     lines: ['Fußtruppen −45 % Tempo', 'Reiter und Gerät −60 % Tempo'],
   },
   3: {
-    id: 3, name: 'Hügel', speedFoot: 80, speedMounted: 75, rangedTaken: 100, meleeTaken: 85, rangePct: 125, noCharge: false,
+    id: 3,
+    name: 'Hügel',
+    speedFoot: 80,
+    speedMounted: 75,
+    rangedTaken: 100,
+    meleeTaken: 85,
+    rangePct: 125,
+    noCharge: false,
     lines: ['Schützen: +25 % Reichweite', 'Höhenvorteil: −15 % Nahkampfschaden', 'Alle −20 % Tempo'],
   },
   4: {
-    id: 4, name: 'Ruinen', speedFoot: 75, speedMounted: 35, rangedTaken: 50, meleeTaken: 100, rangePct: 100, noCharge: false,
+    id: 4,
+    name: 'Ruinen',
+    speedFoot: 75,
+    speedMounted: 35,
+    rangedTaken: 50,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: false,
     lines: ['Starke Deckung: −50 % Fernkampfschaden', 'Fußtruppen −25 % Tempo', 'Reiter und Gerät −65 % Tempo'],
   },
   5: {
-    id: 5, name: 'Fluss', speedFoot: 0, speedMounted: 0, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: true,
+    id: 5,
+    name: 'Fluss',
+    speedFoot: 0,
+    speedMounted: 0,
+    rangedTaken: 100,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: true,
     lines: ['Unpassierbar, nur über die Furten', 'Schützen schießen darüber hinweg'],
   },
   6: {
-    id: 6, name: 'Furt', speedFoot: 50, speedMounted: 45, rangedTaken: 100, meleeTaken: 110, rangePct: 100, noCharge: true,
+    id: 6,
+    name: 'Furt',
+    speedFoot: 50,
+    speedMounted: 45,
+    rangedTaken: 100,
+    meleeTaken: 110,
+    rangePct: 100,
+    noCharge: true,
     lines: ['Fußtruppen −50 % Tempo', 'Reiter und Gerät −55 % Tempo', 'Im Wasser: +10 % Nahkampfschaden erlitten'],
   },
   7: {
-    id: 7, name: 'Palisade', speedFoot: 0, speedMounted: 0, rangedTaken: 100, meleeTaken: 100, rangePct: 100, noCharge: true,
+    id: 7,
+    name: 'Palisade',
+    speedFoot: 0,
+    speedMounted: 0,
+    rangedTaken: 100,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: true,
     lines: ['Unpassierbar, nur durch die Lücken', 'Dahinter: −50 % Fernkampfschaden', 'Steinschleudern zerschlagen sie'],
   },
 };
@@ -77,7 +136,8 @@ export function addRiver(t: TerrainId[], seed: number): TerrainId[] {
   const b = GRID - 3 - rng.int(3);
   for (let x = 0; x < GRID; x++) out[row * GRID + x] = x === a || x === a + 1 || x === b || x === b + 1 ? T_FORD : T_RIVER;
   // Ufer frei von anderem Gelände halten, damit die Furten erreichbar bleiben.
-  for (const r of [row - 1, row + 1]) for (let x = 0; x < GRID; x++) if (out[r * GRID + x] === T_SWAMP || out[r * GRID + x] === T_RUINS) out[r * GRID + x] = T_PLAIN;
+  for (const r of [row - 1, row + 1])
+    for (let x = 0; x < GRID; x++) if (out[r * GRID + x] === T_SWAMP || out[r * GRID + x] === T_RUINS) out[r * GRID + x] = T_PLAIN;
   return out;
 }
 
@@ -121,9 +181,13 @@ export function generateTerrain(seed: number, wave: number, pieceKinds?: Terrain
       const free: [number, number][] = [];
       for (let y0 = 0; y0 < span; y0++) {
         for (let x0 = 0; x0 < span; x0++) {
-          const ok = pieces.every(([px, py]) =>
-            x0 >= px + PIECE_SIZE + PIECE_GAP || px >= x0 + PIECE_SIZE + PIECE_GAP
-            || y0 >= py + PIECE_SIZE + PIECE_GAP || py >= y0 + PIECE_SIZE + PIECE_GAP);
+          const ok = pieces.every(
+            ([px, py]) =>
+              x0 >= px + PIECE_SIZE + PIECE_GAP ||
+              px >= x0 + PIECE_SIZE + PIECE_GAP ||
+              y0 >= py + PIECE_SIZE + PIECE_GAP ||
+              py >= y0 + PIECE_SIZE + PIECE_GAP,
+          );
           if (ok) free.push([x0, y0]);
         }
       }

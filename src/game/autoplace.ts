@@ -26,7 +26,11 @@ function centerColumns(): number[] {
 
 /** Stellt nur noch nicht platzierte Trupps auf (oder alle, wenn all = true). */
 export function autoPlace(run: RunState, all = false) {
-  if (all) for (const s of run.squads) { s.cx = null; s.cy = null; }
+  if (all)
+    for (const s of run.squads) {
+      s.cx = null;
+      s.cy = null;
+    }
   const used = new Set(run.squads.filter((s) => s.cx !== null).map((s) => `${s.cx},${s.cy}`));
   const cols = centerColumns();
   const todo = run.squads

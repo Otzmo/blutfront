@@ -19,27 +19,36 @@ export const COLOR = {
 };
 
 export function text(
-  scene: Phaser.Scene, x: number, y: number, str: string,
-  size = 18, color = COLOR.text, opts: Partial<Phaser.Types.GameObjects.Text.TextStyle> = {},
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  str: string,
+  size = 18,
+  color = COLOR.text,
+  opts: Partial<Phaser.Types.GameObjects.Text.TextStyle> = {},
 ) {
-  return scene.add.text(x, y, str, {
-    fontFamily: FONT_BODY,
-    fontSize: `${size}px`,
-    color,
-    ...opts,
-  }).setDepth(DEPTH_UI + 2);
+  return scene.add
+    .text(x, y, str, {
+      fontFamily: FONT_BODY,
+      fontSize: `${size}px`,
+      color,
+      ...opts,
+    })
+    .setDepth(DEPTH_UI + 2);
 }
 
 export function title(scene: Phaser.Scene, x: number, y: number, str: string, size = 28, color = COLOR.gold) {
-  return scene.add.text(x, y, str, {
-    fontFamily: FONT_TITLE,
-    fontSize: `${size}px`,
-    fontStyle: '700',
-    color,
-    stroke: '#050303',
-    strokeThickness: Math.max(3, size / 8),
-    shadow: { offsetX: 0, offsetY: 2, color: '#000', blur: 8, fill: true },
-  }).setDepth(DEPTH_UI + 2);
+  return scene.add
+    .text(x, y, str, {
+      fontFamily: FONT_TITLE,
+      fontSize: `${size}px`,
+      fontStyle: '700',
+      color,
+      stroke: '#050303',
+      strokeThickness: Math.max(3, size / 8),
+      shadow: { offsetX: 0, offsetY: 2, color: '#000', blur: 8, fill: true },
+    })
+    .setDepth(DEPTH_UI + 2);
 }
 
 function hash3(a: number, b: number, c: number) {
@@ -111,21 +120,32 @@ export function disarm() {
 const LONG_PRESS = 420;
 
 export function button(
-  scene: Phaser.Scene, x: number, y: number, w: number, h: number, label: string,
-  onClick: () => void, opts: {
-    primary?: boolean; size?: number; onHover?: (on: boolean) => void; font?: 'title' | 'body';
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  label: string,
+  onClick: () => void,
+  opts: {
+    primary?: boolean;
+    size?: number;
+    onHover?: (on: boolean) => void;
+    font?: 'title' | 'body';
   } = {},
 ): Button {
   const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
   const g = scene.add.graphics();
-  const t = scene.add.text(0, 0, label, {
-    fontFamily: opts.font === 'body' ? FONT_BODY : FONT_TITLE,
-    fontSize: `${opts.size ?? 17}px`,
-    fontStyle: opts.font === 'body' ? '600' : '700',
-    color: opts.primary ? '#f0d9a8' : COLOR.text,
-    stroke: '#000',
-    strokeThickness: 3,
-  }).setOrigin(0.5);
+  const t = scene.add
+    .text(0, 0, label, {
+      fontFamily: opts.font === 'body' ? FONT_BODY : FONT_TITLE,
+      fontSize: `${opts.size ?? 17}px`,
+      fontStyle: opts.font === 'body' ? '600' : '700',
+      color: opts.primary ? '#f0d9a8' : COLOR.text,
+      stroke: '#000',
+      strokeThickness: 3,
+    })
+    .setOrigin(0.5);
   c.add([g, t]);
   let enabled = true;
   let hover = false;
@@ -133,9 +153,17 @@ export function button(
   const draw = () => {
     g.clear();
     // Holz (rot lackiert bei Hauptknöpfen) mit Eisenrand und Nieten
-    const [top, bot] = !enabled ? [0x1a1414, 0x100c0c]
-      : opts.primary ? (hover ? [0x9a2a1c, 0x5a120c] : [0x7a1c14, 0x420c08])
-        : active ? [0x4e3a22, 0x2a1e12] : hover ? [0x3e3024, 0x221a14] : [0x2c221a, 0x17110e];
+    const [top, bot] = !enabled
+      ? [0x1a1414, 0x100c0c]
+      : opts.primary
+        ? hover
+          ? [0x9a2a1c, 0x5a120c]
+          : [0x7a1c14, 0x420c08]
+        : active
+          ? [0x4e3a22, 0x2a1e12]
+          : hover
+            ? [0x3e3024, 0x221a14]
+            : [0x2c221a, 0x17110e];
     g.fillStyle(0x000000, 0.45).fillRect(-w / 2 + 1, -h / 2 + 3, w, h);
     g.fillGradientStyle(top, top, bot, bot, 0.97).fillRect(-w / 2, -h / 2, w, h);
     g.fillStyle(0xffffff, enabled ? 0.07 : 0.02).fillRect(-w / 2 + 2, -h / 2 + 2, w - 4, Math.min(3, h / 6));
@@ -143,10 +171,11 @@ export function button(
     const edge = !enabled ? 0x3a3028 : hover || active ? 0xd8b46a : opts.primary ? 0xa07840 : 0x6a625a;
     g.lineStyle(1.5, edge, 1).strokeRect(-w / 2 + 1.5, -h / 2 + 1.5, w - 3, h - 3);
     if (h >= 28 && w >= 60) {
-      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-        g.fillStyle(0x0a0808, 1).fillCircle(sx * (w / 2 - 5), sy * (h / 2 - 5), 1.9);
-        g.fillStyle(enabled ? 0xb0a898 : 0x5a5450, 1).fillCircle(sx * (w / 2 - 5) - 0.4, sy * (h / 2 - 5) - 0.4, 1.1);
-      }
+      for (const sx of [-1, 1])
+        for (const sy of [-1, 1]) {
+          g.fillStyle(0x0a0808, 1).fillCircle(sx * (w / 2 - 5), sy * (h / 2 - 5), 1.9);
+          g.fillStyle(enabled ? 0xb0a898 : 0x5a5450, 1).fillCircle(sx * (w / 2 - 5) - 0.4, sy * (h / 2 - 5) - 0.4, 1.1);
+        }
     }
     t.setAlpha(enabled ? 1 : 0.4);
   };
@@ -155,12 +184,17 @@ export function button(
   c.add(zone);
   zone.on('pointerover', (p: Phaser.Input.Pointer) => {
     if (p.wasTouch) return;
-    hover = true; draw(); opts.onHover?.(true);
+    hover = true;
+    draw();
+    opts.onHover?.(true);
   });
   // Touch: kurzes Antippen löst sofort aus, langes Drücken zeigt nur die Erklärung.
   let press: Phaser.Time.TimerEvent | null = null;
   let explained = false;
-  const cancelPress = () => { press?.remove(); press = null; };
+  const cancelPress = () => {
+    press?.remove();
+    press = null;
+  };
   zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
     explained = false;
     if (!p.wasTouch || !opts.onHover) return;
@@ -169,28 +203,55 @@ export function button(
       press = null;
       disarm();
       explained = true;
-      armed = { zone, off: () => { hover = false; draw(); opts.onHover?.(false); } };
-      hover = true; draw(); opts.onHover?.(true);
+      armed = {
+        zone,
+        off: () => {
+          hover = false;
+          draw();
+          opts.onHover?.(false);
+        },
+      };
+      hover = true;
+      draw();
+      opts.onHover?.(true);
       // Das nächste Antippen irgendwo blendet die Erklärung wieder aus.
-      scene.input.once('pointerdown', () => { if (armed?.zone === zone) disarm(); });
+      scene.input.once('pointerdown', () => {
+        if (armed?.zone === zone) disarm();
+      });
     });
   });
   zone.on('pointerout', (p: Phaser.Input.Pointer) => {
     cancelPress();
     if (p.wasTouch) return;
-    hover = false; draw(); opts.onHover?.(false);
+    hover = false;
+    draw();
+    opts.onHover?.(false);
   });
   zone.on('pointerup', (p: Phaser.Input.Pointer) => {
     cancelPress();
-    if (explained) { explained = false; return; } // Erklärung bleibt stehen bis zum nächsten Antippen
+    if (explained) {
+      explained = false;
+      return;
+    } // Erklärung bleibt stehen bis zum nächsten Antippen
     if (p.wasTouch) disarm();
-    if (enabled) { sfx.play('click'); onClick(); }
+    if (enabled) {
+      sfx.play('click');
+      onClick();
+    }
   });
   return {
     container: c,
-    setEnabled(v) { enabled = v; draw(); },
-    setLabel(s) { t.setText(s); },
-    setActive(v) { active = v; draw(); },
+    setEnabled(v) {
+      enabled = v;
+      draw();
+    },
+    setLabel(s) {
+      t.setText(s);
+    },
+    setActive(v) {
+      active = v;
+      draw();
+    },
   };
 }
 
@@ -203,19 +264,29 @@ function ensureCurtain(scene: Phaser.Scene) {
   const tex = scene.textures.createCanvas(key, cw, ch)!;
   const ctx = tex.getContext();
   let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // zerfranste Kante rechts
-  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
   const edge: [number, number][] = [];
   for (let y = 0; y <= ch; y += 18) edge.push([cw - 60 + rnd() * 40 + Math.sin(y / 70) * 14, y]);
   for (const [x, y] of edge) ctx.lineTo(x, y);
-  ctx.lineTo(0, ch); ctx.closePath();
+  ctx.lineTo(0, ch);
+  ctx.closePath();
   const g = ctx.createLinearGradient(0, 0, cw, 0);
-  g.addColorStop(0, '#050303'); g.addColorStop(0.85, '#0c0707'); g.addColorStop(1, '#1a0c08');
-  ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = 'rgba(255,110,40,0.75)'; ctx.lineWidth = 2.5;
-  ctx.beginPath(); edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,170,80,0.25)'; ctx.lineWidth = 9; ctx.stroke();
+  g.addColorStop(0, '#050303');
+  g.addColorStop(0.85, '#0c0707');
+  g.addColorStop(1, '#1a0c08');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,110,40,0.75)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,170,80,0.25)';
+  ctx.lineWidth = 9;
+  ctx.stroke();
   tex.refresh();
   return key;
 }
@@ -228,8 +299,19 @@ function closeCurtain(scene: Phaser.Scene, done: () => void) {
   const W = scene.scale.width;
   const H = scene.scale.height;
   const D = DEPTH_UI + 1000;
-  const l = scene.add.image(-W / 2 - 60, 0, key).setOrigin(0, 0).setDisplaySize(W / 2 + 60, H).setDepth(D).setScrollFactor(0);
-  const r = scene.add.image(W + W / 2 + 60, 0, key).setOrigin(0, 0).setDisplaySize(W / 2 + 60, H).setFlipX(true).setDepth(D).setScrollFactor(0);
+  const l = scene.add
+    .image(-W / 2 - 60, 0, key)
+    .setOrigin(0, 0)
+    .setDisplaySize(W / 2 + 60, H)
+    .setDepth(D)
+    .setScrollFactor(0);
+  const r = scene.add
+    .image(W + W / 2 + 60, 0, key)
+    .setOrigin(0, 0)
+    .setDisplaySize(W / 2 + 60, H)
+    .setFlipX(true)
+    .setDepth(D)
+    .setScrollFactor(0);
   r.setOrigin(1, 0);
   scene.tweens.add({ targets: l, x: 0, duration: CURTAIN_MS, ease: 'Cubic.easeIn' });
   scene.tweens.add({ targets: r, x: W, duration: CURTAIN_MS, ease: 'Cubic.easeIn', onComplete: done });
@@ -241,10 +323,35 @@ function openCurtain(scene: Phaser.Scene) {
   const W = scene.scale.width;
   const H = scene.scale.height;
   const D = DEPTH_UI + 1000;
-  const l = scene.add.image(0, 0, key).setOrigin(0, 0).setDisplaySize(W / 2 + 60, H).setDepth(D).setScrollFactor(0);
-  const r = scene.add.image(W, 0, key).setOrigin(1, 0).setDisplaySize(W / 2 + 60, H).setFlipX(true).setDepth(D).setScrollFactor(0);
-  scene.tweens.add({ targets: l, x: -W / 2 - 60, duration: CURTAIN_MS + 120, delay: 60, ease: 'Cubic.easeOut', onComplete: () => l.destroy() });
-  scene.tweens.add({ targets: r, x: W + W / 2 + 60, duration: CURTAIN_MS + 120, delay: 60, ease: 'Cubic.easeOut', onComplete: () => r.destroy() });
+  const l = scene.add
+    .image(0, 0, key)
+    .setOrigin(0, 0)
+    .setDisplaySize(W / 2 + 60, H)
+    .setDepth(D)
+    .setScrollFactor(0);
+  const r = scene.add
+    .image(W, 0, key)
+    .setOrigin(1, 0)
+    .setDisplaySize(W / 2 + 60, H)
+    .setFlipX(true)
+    .setDepth(D)
+    .setScrollFactor(0);
+  scene.tweens.add({
+    targets: l,
+    x: -W / 2 - 60,
+    duration: CURTAIN_MS + 120,
+    delay: 60,
+    ease: 'Cubic.easeOut',
+    onComplete: () => l.destroy(),
+  });
+  scene.tweens.add({
+    targets: r,
+    x: W + W / 2 + 60,
+    duration: CURTAIN_MS + 120,
+    delay: 60,
+    ease: 'Cubic.easeOut',
+    onComplete: () => r.destroy(),
+  });
 }
 
 let fading = false;
@@ -252,7 +359,9 @@ let fading = false;
 export function fadeTo(scene: Phaser.Scene, key: string, data?: object) {
   if (fading) return;
   fading = true;
-  scene.events.once('shutdown', () => { fading = false; });
+  scene.events.once('shutdown', () => {
+    fading = false;
+  });
   sfx.play('whoosh', 0, 0.35);
   closeCurtain(scene, () => {
     fading = false;
@@ -269,56 +378,151 @@ export function icon(scene: Phaser.Scene, name: IconName, x: number, y: number, 
   if (!scene.textures.exists(key)) {
     const tex = scene.textures.createCanvas(key, 48, 48)!;
     const c = tex.getContext();
-    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
     const OUT = '#0a0808';
     if (name === 'gold') {
       // Münzstapel
-      for (const [x, y] of [[20, 34], [20, 28], [28, 22]] as const) {
-        c.fillStyle = OUT; c.beginPath(); c.ellipse(x, y, 15, 7.5, 0, 0, 7); c.fill();
-        c.fillStyle = '#8a6420'; c.beginPath(); c.ellipse(x, y + 1, 13, 6, 0, 0, 7); c.fill();
-        c.fillStyle = '#e8c060'; c.beginPath(); c.ellipse(x, y - 1, 13, 6, 0, 0, 7); c.fill();
-        c.strokeStyle = '#a07a2a'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(x, y - 1, 8.5, 3.6, 0, 0, 7); c.stroke();
-        c.fillStyle = 'rgba(255,250,220,0.8)'; c.beginPath(); c.ellipse(x - 5, y - 3, 3, 1.2, -0.3, 0, 7); c.fill();
+      for (const [x, y] of [
+        [20, 34],
+        [20, 28],
+        [28, 22],
+      ] as const) {
+        c.fillStyle = OUT;
+        c.beginPath();
+        c.ellipse(x, y, 15, 7.5, 0, 0, 7);
+        c.fill();
+        c.fillStyle = '#8a6420';
+        c.beginPath();
+        c.ellipse(x, y + 1, 13, 6, 0, 0, 7);
+        c.fill();
+        c.fillStyle = '#e8c060';
+        c.beginPath();
+        c.ellipse(x, y - 1, 13, 6, 0, 0, 7);
+        c.fill();
+        c.strokeStyle = '#a07a2a';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.ellipse(x, y - 1, 8.5, 3.6, 0, 0, 7);
+        c.stroke();
+        c.fillStyle = 'rgba(255,250,220,0.8)';
+        c.beginPath();
+        c.ellipse(x - 5, y - 3, 3, 1.2, -0.3, 0, 7);
+        c.fill();
       }
     } else if (name === 'fame') {
       // Lorbeerkranz mit Stern
       for (const side of [-1, 1]) {
-        c.strokeStyle = OUT; c.lineWidth = 3.5; c.beginPath(); c.arc(24, 22, 16, side < 0 ? 1.9 : -0.4, side < 0 ? 3.9 + 0.5 : 1.25); c.stroke();
-        c.strokeStyle = '#7a8a3a'; c.lineWidth = 1.8; c.stroke();
+        c.strokeStyle = OUT;
+        c.lineWidth = 3.5;
+        c.beginPath();
+        c.arc(24, 22, 16, side < 0 ? 1.9 : -0.4, side < 0 ? 3.9 + 0.5 : 1.25);
+        c.stroke();
+        c.strokeStyle = '#7a8a3a';
+        c.lineWidth = 1.8;
+        c.stroke();
         for (let k = 0; k < 6; k++) {
           const a = side < 0 ? 2.0 + k * 0.38 : 1.15 - k * 0.38;
-          const x = 24 + Math.cos(a) * 16; const y = 22 + Math.sin(a) * 16;
-          c.save(); c.translate(x, y); c.rotate(a + (side < 0 ? 0.9 : -0.9));
-          c.fillStyle = OUT; c.beginPath(); c.ellipse(0, 0, 6, 3.2, 0, 0, 7); c.fill();
-          c.fillStyle = k % 2 ? '#a8b850' : '#8a9a3a'; c.beginPath(); c.ellipse(0, 0, 4.8, 2.2, 0, 0, 7); c.fill();
+          const x = 24 + Math.cos(a) * 16;
+          const y = 22 + Math.sin(a) * 16;
+          c.save();
+          c.translate(x, y);
+          c.rotate(a + (side < 0 ? 0.9 : -0.9));
+          c.fillStyle = OUT;
+          c.beginPath();
+          c.ellipse(0, 0, 6, 3.2, 0, 0, 7);
+          c.fill();
+          c.fillStyle = k % 2 ? '#a8b850' : '#8a9a3a';
+          c.beginPath();
+          c.ellipse(0, 0, 4.8, 2.2, 0, 0, 7);
+          c.fill();
           c.restore();
         }
       }
       c.beginPath();
-      for (let k = 0; k < 10; k++) { const r = k % 2 ? 4.5 : 10; const a = -Math.PI / 2 + (k * Math.PI) / 5; c.lineTo(24 + Math.cos(a) * r, 22 + Math.sin(a) * r); }
-      c.closePath(); c.fillStyle = '#f0d070'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke();
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 ? 4.5 : 10;
+        const a = -Math.PI / 2 + (k * Math.PI) / 5;
+        c.lineTo(24 + Math.cos(a) * r, 22 + Math.sin(a) * r);
+      }
+      c.closePath();
+      c.fillStyle = '#f0d070';
+      c.fill();
+      c.strokeStyle = OUT;
+      c.lineWidth = 2;
+      c.stroke();
     } else if (name === 'troops') {
       // Helm mit Nasenschutz
-      c.fillStyle = OUT; c.beginPath(); c.moveTo(8, 36); c.quadraticCurveTo(6, 6, 24, 6); c.quadraticCurveTo(42, 6, 40, 36); c.closePath(); c.fill();
+      c.fillStyle = OUT;
+      c.beginPath();
+      c.moveTo(8, 36);
+      c.quadraticCurveTo(6, 6, 24, 6);
+      c.quadraticCurveTo(42, 6, 40, 36);
+      c.closePath();
+      c.fill();
       const g = c.createLinearGradient(10, 0, 38, 0);
-      g.addColorStop(0, '#6a6e74'); g.addColorStop(0.4, '#d0d4d8'); g.addColorStop(1, '#4a4e54');
-      c.fillStyle = g; c.beginPath(); c.moveTo(11, 34); c.quadraticCurveTo(9, 9, 24, 9); c.quadraticCurveTo(39, 9, 37, 34); c.closePath(); c.fill();
-      c.fillStyle = OUT; c.fillRect(14, 20, 20, 5); c.fillRect(22, 20, 4, 16);
-      c.fillStyle = '#a3231a'; c.beginPath(); c.moveTo(24, 9); c.quadraticCurveTo(30, 0, 40, 3); c.quadraticCurveTo(32, 4, 26, 11); c.fill();
+      g.addColorStop(0, '#6a6e74');
+      g.addColorStop(0.4, '#d0d4d8');
+      g.addColorStop(1, '#4a4e54');
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(11, 34);
+      c.quadraticCurveTo(9, 9, 24, 9);
+      c.quadraticCurveTo(39, 9, 37, 34);
+      c.closePath();
+      c.fill();
+      c.fillStyle = OUT;
+      c.fillRect(14, 20, 20, 5);
+      c.fillRect(22, 20, 4, 16);
+      c.fillStyle = '#a3231a';
+      c.beginPath();
+      c.moveTo(24, 9);
+      c.quadraticCurveTo(30, 0, 40, 3);
+      c.quadraticCurveTo(32, 4, 26, 11);
+      c.fill();
     } else {
       // Befehl: Schriftrolle mit Siegel
-      c.fillStyle = OUT; c.fillRect(8, 8, 30, 32);
-      c.fillStyle = '#e0cc9a'; c.fillRect(10, 10, 26, 28);
-      c.strokeStyle = '#7a5a30'; c.lineWidth = 1.6;
-      for (const y of [16, 22, 28]) { c.beginPath(); c.moveTo(14, y); c.lineTo(32, y); c.stroke(); }
-      c.fillStyle = OUT; c.beginPath(); c.ellipse(23, 7, 17, 4.5, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(23, 40, 17, 4.5, 0, 0, 7); c.fill();
-      c.fillStyle = '#b09060'; c.beginPath(); c.ellipse(23, 7, 15.5, 3.2, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(23, 40, 15.5, 3.2, 0, 0, 7); c.fill();
-      c.fillStyle = OUT; c.beginPath(); c.arc(35, 34, 7.5, 0, 7); c.fill();
-      c.fillStyle = '#a3231a'; c.beginPath(); c.arc(35, 34, 6, 0, 7); c.fill();
+      c.fillStyle = OUT;
+      c.fillRect(8, 8, 30, 32);
+      c.fillStyle = '#e0cc9a';
+      c.fillRect(10, 10, 26, 28);
+      c.strokeStyle = '#7a5a30';
+      c.lineWidth = 1.6;
+      for (const y of [16, 22, 28]) {
+        c.beginPath();
+        c.moveTo(14, y);
+        c.lineTo(32, y);
+        c.stroke();
+      }
+      c.fillStyle = OUT;
+      c.beginPath();
+      c.ellipse(23, 7, 17, 4.5, 0, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.ellipse(23, 40, 17, 4.5, 0, 0, 7);
+      c.fill();
+      c.fillStyle = '#b09060';
+      c.beginPath();
+      c.ellipse(23, 7, 15.5, 3.2, 0, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.ellipse(23, 40, 15.5, 3.2, 0, 0, 7);
+      c.fill();
+      c.fillStyle = OUT;
+      c.beginPath();
+      c.arc(35, 34, 7.5, 0, 7);
+      c.fill();
+      c.fillStyle = '#a3231a';
+      c.beginPath();
+      c.arc(35, 34, 6, 0, 7);
+      c.fill();
     }
     tex.refresh();
   }
-  return scene.add.image(x, y, key).setDisplaySize(size, size).setDepth(DEPTH_UI + 3);
+  return scene.add
+    .image(x, y, key)
+    .setDisplaySize(size, size)
+    .setDepth(DEPTH_UI + 3);
 }
 
 /** Runder Knopf mit Lautsprecher-Symbol zum Stummschalten (Taste M wirkt ebenso). */
@@ -347,23 +551,49 @@ export function soundButton(scene: Phaser.Scene, x: number, y: number, size = 30
       g.lineBetween(4 * s, 4 * s, 10 * s, -4 * s);
     } else {
       g.lineStyle(1.8 * s, col, 1);
-      g.beginPath(); g.arc(1 * s, 0, 5 * s, -0.8, 0.8); g.strokePath();
-      g.beginPath(); g.arc(1 * s, 0, 9 * s, -0.8, 0.8); g.strokePath();
+      g.beginPath();
+      g.arc(1 * s, 0, 5 * s, -0.8, 0.8);
+      g.strokePath();
+      g.beginPath();
+      g.arc(1 * s, 0, 9 * s, -0.8, 0.8);
+      g.strokePath();
     }
   };
   draw();
-  const tip = scene.add.text(0, r + 6, '', {
-    fontFamily: FONT_BODY, fontSize: '13px', color: COLOR.text, backgroundColor: '#0c0909', padding: { x: 6, y: 3 },
-  }).setOrigin(x < 60 ? 0 : 0.5, 0).setVisible(false);
+  const tip = scene.add
+    .text(0, r + 6, '', {
+      fontFamily: FONT_BODY,
+      fontSize: '13px',
+      color: COLOR.text,
+      backgroundColor: '#0c0909',
+      padding: { x: 6, y: 3 },
+    })
+    .setOrigin(x < 60 ? 0 : 0.5, 0)
+    .setVisible(false);
   if (x < 60) tip.setX(-r);
   c.add(tip);
   const zone = scene.add.zone(0, 0, size, size).setInteractive({ useHandCursor: true });
   c.add(zone);
   const refreshTip = () => tip.setText(sfx.muted ? 'Ton an (M)' : 'Ton aus (M)');
-  zone.on('pointerover', () => { hover = true; refreshTip(); tip.setVisible(true); draw(); });
-  zone.on('pointerout', () => { hover = false; tip.setVisible(false); draw(); });
-  zone.on('pointerup', () => { sfx.toggleMute(); sfx.play('click'); });
-  const off = sfx.onMuteChange(() => { draw(); refreshTip(); });
+  zone.on('pointerover', () => {
+    hover = true;
+    refreshTip();
+    tip.setVisible(true);
+    draw();
+  });
+  zone.on('pointerout', () => {
+    hover = false;
+    tip.setVisible(false);
+    draw();
+  });
+  zone.on('pointerup', () => {
+    sfx.toggleMute();
+    sfx.play('click');
+  });
+  const off = sfx.onMuteChange(() => {
+    draw();
+    refreshTip();
+  });
   scene.events.once('shutdown', off);
   return c;
 }
@@ -372,19 +602,32 @@ export function soundButton(scene: Phaser.Scene, x: number, y: number, size = 30
  * Handy-Modus: fasst Bedienobjekte (alle ab Tiefe DEPTH_UI, in Bildschirmkoordinaten) in einen Container,
  * der sie um den Faktor `s` vergrößert. Der Punkt (ox, oy) der Objekte landet bei (tx, ty).
  */
-export interface Wrap { box: Phaser.GameObjects.Container; ox: number; oy: number }
+export interface Wrap {
+  box: Phaser.GameObjects.Container;
+  ox: number;
+  oy: number;
+}
 
 type Placed = Phaser.GameObjects.GameObject & { x: number; y: number; depth: number };
 
 export function wrapScaled(
-  scene: Phaser.Scene, objs: Phaser.GameObjects.GameObject[], ox: number, oy: number, s: number, tx: number, ty: number,
+  scene: Phaser.Scene,
+  objs: Phaser.GameObjects.GameObject[],
+  ox: number,
+  oy: number,
+  s: number,
+  tx: number,
+  ty: number,
 ): Wrap {
   const ui = (objs as Placed[])
     .filter((o) => o.depth >= DEPTH_UI && !o.parentContainer)
     .map((o, i) => ({ o, i }))
     .sort((a, b) => a.o.depth - b.o.depth || a.i - b.i)
     .map((e) => e.o);
-  const box = scene.add.container(tx, ty).setScale(s).setDepth(Math.max(DEPTH_UI, ...ui.map((o) => o.depth)));
+  const box = scene.add
+    .container(tx, ty)
+    .setScale(s)
+    .setDepth(Math.max(DEPTH_UI, ...ui.map((o) => o.depth)));
   const w = { box, ox, oy };
   for (const o of ui) wrapAdd(w, o);
   return w;
