@@ -685,7 +685,9 @@
         "Both sides have the same 9 unit types, only with different names (Humans / Orcs). Infantry squads have 9 warriors, cavalry 3, siege 1 machine.",
         ""
       ],
-      "entry": "{human} / {orc} ({cost} gold): {desc} Strong against {strong}, weak against {weak}."
+      "entry": "{human} / {orc} ({cost} gold): {desc} Strong against {strong}, weak against {weak}.",
+      "card": "Orcs: {orc} · {cost} gold",
+      "vs": "Strong vs {strong} · weak vs {weak}"
     },
     "terrain": {
       "name": "Terrain",

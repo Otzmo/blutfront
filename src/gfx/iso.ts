@@ -15,7 +15,8 @@ export const PY = 24;
 export const RX = PX;
 export const RY = PY;
 export const ORIGIN_X = (W - FIELD * PX) / 2;
-export const ORIGIN_Y = 24;
+/** Etwas Luft oben, damit Figuren in der hintersten Reihe nicht über den Bildrand ragen. */
+export const ORIGIN_Y = 32;
 /** Oberkante der Bedienleiste unten (Feldlager und Schlacht); auf dem Handy etwas höher. */
 export const PANEL_TOP = H - (MOBILE ? 80 : 68);
 /** Unterkante des Spielfelds (ohne Felswand). */

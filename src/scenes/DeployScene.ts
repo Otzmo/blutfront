@@ -14,7 +14,7 @@ import { battleWave, RIVAL_ID, BOSS_RULES, nodeAt } from '../core/campaign';
 import { BANNERS, CONDITIONS } from '../content/effects';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
-import { dashLine, orderBadge } from '../gfx/orderIcons';
+import { dashLine, moveIcon, orderBadge } from '../gfx/orderIcons';
 import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, PLAYER_ROWS, type Orders } from '../core/types';
 import { unitDef, type Loadout } from '../core/units';
 import { autoPlace } from '../core/autoplace';
@@ -257,8 +257,10 @@ export class DeployScene extends Phaser.Scene {
       add(text(this, px + M, yy, label, 15, COLOR.gold, { fontFamily: 'Cinzel, serif' }).setDepth(D + 1));
     const ROWH = 24;
     const BH = 20;
+    // Bewegungsknöpfe größer und mit Bildzeichen, damit das Fenster nicht leer wirkt
+    const MROWH = 38;
+    const MBH = 32;
     const cw = (IW - 6) / 2;
-    const cell = (i: number, yy: number) => ({ x: px + M + cw / 2 + (i % 2) * (cw + 6), y: yy + Math.floor(i / 2) * ROWH + BH / 2 });
     let y = y0;
 
     // Bewegung (Ziel ist immer der nächste Feind)
@@ -267,13 +269,13 @@ export class DeployScene extends Phaser.Scene {
     const ranged = members.some((q) => unitDef(q.unit).projectile !== 'none');
     const choices = MOVE_CHOICES.filter((m) => m !== 'abstand' || ranged || o.move === 'abstand');
     choices.forEach((m, i) => {
-      const c = cell(i, y);
+      const c = { x: px + M + cw / 2 + (i % 2) * (cw + 6), y: y + Math.floor(i / 2) * MROWH + MBH / 2 };
       const b = button(
         this,
         c.x,
         c.y,
         cw,
-        BH,
+        MBH,
         moveName(m),
         () => {
           if (o.move !== m) apply({ ...o, move: m });
@@ -285,9 +287,10 @@ export class DeployScene extends Phaser.Scene {
         },
       );
       b.setActive(o.move === m);
+      b.container.add(moveIcon(this, -cw / 2 + 16, 0, m, 1.3));
       add(b.container).setDepth(D + 2);
     });
-    y += Math.ceil(choices.length / 2) * ROWH + 2;
+    y += Math.ceil(choices.length / 2) * MROWH + 2;
     // Unterwahl nur, wo sie gilt
     const opt = (label: string, x: number, w: number, active: boolean, hint: string, f: () => void) => {
       const b = button(this, x + w / 2, y + BH / 2, w, BH, label, f, {

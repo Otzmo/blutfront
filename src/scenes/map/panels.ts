@@ -32,8 +32,21 @@ import { t } from '../../i18n';
 import { archName, bannerName, bannerText, bonusText, condName, condText, taskName, taskText } from '../../gfx/names';
 import { bossName, bossRuleText, formationName, formationText, nodeDesc, nodeName, rivalLines } from '../../gfx/campaignText';
 import { clearRun, saveRun } from '../../platform/save';
+import { maxSquads } from '../../core/run';
 import type { MapScene } from '../MapScene';
 import { MAP_BOTTOM, skulls, armyHint } from './shared';
+
+/** Grauer Text in Fenstern auf der Karte: heller als COLOR.dim, damit er auf dem Braun lesbar bleibt. */
+export const POP_DIM = '#bcae94';
+
+/** Zeile eines Kartenfensters; `locked` zeigt ein verschlossenes Kästchen. */
+export interface PopLine {
+  t: string;
+  size?: number;
+  color?: string;
+  title?: boolean;
+  locked?: boolean;
+}
 
 // ---------- Leiste unten: Gold, Ruhm, Heer, Knöpfe ----------
 export function buildBar(scene: MapScene) {
@@ -58,8 +71,15 @@ export function buildBar(scene: MapScene) {
   // Heer: Figuren mit Rang, Banner und Lebensbalken
   const x0 = 236;
   const n = run.squads.length;
-  const step = Math.min(64, (W - x0 - 480) / Math.max(1, n));
+  // Feste Plätze für das ganze Heer: freie Plätze als blasse Ringe, damit die Leiste nicht leer wirkt
+  const slots = Math.max(n, maxSquads(run));
+  const step = Math.min(64, (W - x0 - 480) / Math.max(1, slots));
   const bar = scene.add.graphics().setDepth(DEPTH_UI + 2);
+  for (let i = n; i < slots; i++) {
+    const x = x0 + i * step + 26;
+    bar.fillStyle(0x000000, 0.25).fillEllipse(x, T + bh - 16, 36, 9);
+    bar.lineStyle(1, 0x5a4630, 0.45).strokeEllipse(x, T + bh - 16, 36, 9);
+  }
   run.squads.forEach((q, i) => {
     const x = x0 + i * step + 26;
     bar.fillStyle(0x000000, 0.4).fillEllipse(x, T + bh - 16, 40, 10);
@@ -68,7 +88,7 @@ export function buildBar(scene: MapScene) {
       .image(x, T + bh - 15, ensureUnitTexture(scene, run.faction, q.unit))
       .setOrigin(0.5, 1)
       .setDepth(DEPTH_UI + 3);
-    img.setScale(Math.min(0.35, 60 / img.height, 52 / img.width));
+    img.setScale(Math.min(66 / img.height, (step + 6) / img.width));
     if (q.banner) drawFlag(bar, x + 14, T + bh - 22, BANNERS[q.banner].color, 30);
     const hp = Math.max(0, Math.min(1, (1000 - (q.hp ? missingPermille(q) : 0)) / 1000));
     bar.fillStyle(0x000000, 0.8).fillRect(x - 18, T + bh - 8, 36, 5);
@@ -140,17 +160,20 @@ export function heroInfo(scene: MapScene) {
   const c = scene.run.campaign!;
   const own = archetypeById(c.leader.arch);
   const foe = archetypeById(c.rival.arch);
-  const lines: { t: string; size?: number; color?: string; title?: boolean }[] = [
+  const lines: PopLine[] = [
     { t: c.leader.name, title: true },
-    { t: t('map.heroLeads', { arch: own ? archName(own.id, scene.run.faction) : t('map.aSquad') }), size: 15, color: COLOR.dim },
+    { t: t('map.heroLeads', { arch: own ? archName(own.id, scene.run.faction) : t('map.aSquad') }), size: 15, color: POP_DIM },
     ...heroBonuses(c.leader.bonuses).map((b) => ({ t: bonusText(b.id), size: 15, color: '#9fd27a' })),
     { t: t('map.rival', { name: c.rival.name }), title: true, color: '#e0a090' },
-    { t: t('map.rivalLeads', { arch: foe ? archName(foe.id, scene.run.enemyFaction) : t('map.aSquad') }), size: 15, color: COLOR.dim },
-    ...rivalLines(c).map((line) => ({ t: line, size: 15, color: line.endsWith('?') ? COLOR.dim : '#e0a090' })),
+    { t: t('map.rivalLeads', { arch: foe ? archName(foe.id, scene.run.enemyFaction) : t('map.aSquad') }), size: 15, color: POP_DIM },
+    // Noch Unbekanntes als verschlossenes Kästchen statt „?“
+    ...rivalLines(c).map((line) =>
+      line.endsWith('?') ? { t: line.replace(/[:：]?\s*\?$/, ''), size: 14, locked: true } : { t: line, size: 15, color: '#e0a090' },
+    ),
     {
       t: t('map.rivalHint'),
       size: 13,
-      color: COLOR.dim,
+      color: POP_DIM,
     },
   ];
   scene.popup(lines, []);
@@ -173,7 +196,7 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
         { t: nodeName(nd.t), title: true },
         {
           t: t(r > c.region ? 'map.nodeFog' : 'map.nodeVisited'),
-          color: COLOR.dim,
+          color: POP_DIM,
         },
       ],
       [],
@@ -203,11 +226,11 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
     });
     const task = taskOf(nd);
     if (task) lines.push({ t: `${task.icon} ${taskName(task.id)}: ${taskText(task.id)}`, color: '#f0b0a0', size: 15 });
-    lines.push({ t: armyHint(w.squads.map((q) => q.unit)), color: COLOR.dim });
+    lines.push({ t: armyHint(w.squads.map((q) => q.unit)), color: POP_DIM });
     if (w.formation)
       lines.push({
         t: t('map.formation', { name: formationName(w.formation), text: formationText(w.formation) }),
-        color: COLOR.dim,
+        color: POP_DIM,
         size: 14,
       });
     const eb = w.squads.find((q) => q.banner && q.id !== 999);
@@ -226,7 +249,7 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
       });
   }
   const btns = open ? [{ label: t(isBattle(nd.t) ? 'map.march' : 'map.moveHere'), primary: true, on: () => scene.go(stage, node) }] : [];
-  if (!open) lines.push({ t: t('map.unreachable'), color: COLOR.dim, size: 14 });
+  if (!open) lines.push({ t: t('map.unreachable'), color: POP_DIM, size: 14 });
   scene.popup(lines, btns);
 }
 
@@ -302,7 +325,7 @@ export function bannerList(scene: MapScene) {
   title(scene, W / 2, py + 22, t('map.yourBanners'), 22, COLOR.gold)
     .setOrigin(0.5, 0)
     .setDepth(DEPTH_UI + 11);
-  text(scene, W / 2, py + 52, t('map.bannerRules', { max: MAX_CARRIED, gold: Math.floor(BANNER_VALUE / 2) }), 14, COLOR.dim)
+  text(scene, W / 2, py + 52, t('map.bannerRules', { max: MAX_CARRIED, gold: Math.floor(BANNER_VALUE / 2) }), 14, POP_DIM)
     .setOrigin(0.5, 0)
     .setDepth(DEPTH_UI + 11);
   owned.forEach((id, i) => {

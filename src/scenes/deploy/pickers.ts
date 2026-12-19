@@ -57,30 +57,42 @@ export function showEnemyList(scene: DeployScene) {
   let y = head.y + head.height + 8;
   const maxY = ZONE_Y1 - 26;
   let shown = 0;
+  // Jede Truppart als Karte mit großem Bild; die Zeilenhöhe passt sich der Anzahl an
+  const rowH = Phaser.Math.Clamp(Math.floor((maxY - y) / Math.max(1, all.length)), 44, 76);
+  const pic = rowH - 8;
   for (const e of all) {
-    if (shown && y + 40 > maxY) break;
+    if (shown && y + rowH > maxY) break;
+    const card = add(scene.add.graphics().setDepth(D));
+    card.fillStyle(0x000000, 0.28).fillRoundedRect(px + M - 4, y, IW + 8, rowH - 4, 6);
+    card.lineStyle(1, 0x6a3a2a, 0.7).strokeRoundedRect(px + M - 4, y, IW + 8, rowH - 4, 6);
     const img = add(
       scene.add
-        .image(px + M + 14, y + 32, ensureUnitTexture(scene, scene.run.enemyFaction, e.l))
+        .image(px + M + pic / 2, y + rowH - 6, ensureUnitTexture(scene, scene.run.enemyFaction, e.l))
         .setOrigin(0.5, 1)
         .setFlipX(true)
         .setDepth(D + 1),
     );
-    img.setScale(Math.min(0.6, 28 / img.height, 28 / img.width));
+    img.setScale(Math.min(pic / img.height, pic / img.width));
+    const tx = px + M + pic + 10;
     const t1 = add(
-      text(scene, px + M + 34, y, `${e.n}×  ${unitName(e.l, scene.run.enemyFaction)}`, 14, COLOR.text, {
-        wordWrap: { width: IW - 34 },
+      text(scene, tx, y + 4, unitName(e.l, scene.run.enemyFaction), 15, COLOR.text, {
+        wordWrap: { width: IW - pic - 50 },
         lineSpacing: -4,
       }).setDepth(D + 1),
     );
-    const t2 = add(
-      text(scene, px + M + 34, t1.y + t1.height, e.ord, 12, '#e0a090', {
+    add(
+      title(scene, px + PW - M - 4, y + (rowH - 4) / 2, `${e.n}×`, 20, '#e0a090')
+        .setOrigin(1, 0.5)
+        .setDepth(D + 1),
+    );
+    add(
+      text(scene, tx, t1.y + t1.height, e.ord, 12, '#e0a090', {
         fontStyle: 'italic',
-        wordWrap: { width: IW - 34 },
+        wordWrap: { width: IW - pic - 50 },
         lineSpacing: -3,
       }).setDepth(D + 1),
     );
-    y = Math.max(y + 38, t2.y + t2.height + 6);
+    y += rowH;
     shown++;
   }
   if (all.length > shown) {

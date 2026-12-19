@@ -15,7 +15,7 @@ import { nodeName } from '../gfx/campaignText';
 import { loadRun, saveRun } from '../platform/save';
 import { MAP_TOP, MAP_BOTTOM, MX, MW, MH, TOK, Link } from './map/shared';
 import { drawRegion, curve, pos } from './map/region';
-import { closePop, scroll, bannerChoice, buildBar } from './map/panels';
+import { closePop, scroll, bannerChoice, buildBar, POP_DIM, type PopLine } from './map/panels';
 import { intro, needsIntro } from './map/intro';
 
 export class MapScene extends Phaser.Scene {
@@ -107,7 +107,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   popup(
-    lines: { t: string; size?: number; color?: string; title?: boolean }[],
+    lines: PopLine[],
     buttons: { label: string; primary?: boolean; on: () => void }[],
     blocking = false,
   ) {
@@ -128,6 +128,18 @@ export class MapScene extends Phaser.Scene {
     scroll(this, px, py, PW, PH);
     let y = py + 30;
     for (const l of lines) {
+      if (l.locked) {
+        // verschlossenes Kästchen: Angabe noch unbekannt
+        const bw = 300;
+        const g = this.add.graphics().setDepth(DEPTH_UI + 11);
+        g.fillStyle(0x000000, 0.3).fillRoundedRect(W / 2 - bw / 2, y - 2, bw, 26, 6);
+        g.lineStyle(1, 0x8a7246, 0.6).strokeRoundedRect(W / 2 - bw / 2, y - 2, bw, 26, 6);
+        text(this, W / 2, y + 11, `🔒  ${l.t}`, l.size ?? 14, POP_DIM)
+          .setOrigin(0.5)
+          .setDepth(DEPTH_UI + 12);
+        y += 32;
+        continue;
+      }
       const o = l.title
         ? title(this, W / 2, y, l.t, 22, l.color ?? COLOR.gold)
         : text(this, W / 2, y, l.t, l.size ?? 16, l.color ?? COLOR.text, { align: 'center', wordWrap: { width: PW - 40 } });

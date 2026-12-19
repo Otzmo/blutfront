@@ -685,7 +685,9 @@
         "Beide Seiten haben dieselben 9 Trupparten, nur mit anderen Namen (Menschen / Orks). Fußtrupps haben 9 Krieger, Reiter 3, Kriegsgerät 1 Maschine.",
         ""
       ],
-      "entry": "{human} / {orc} ({cost} Gold): {desc} Stark gegen {strong}, schwach gegen {weak}."
+      "entry": "{human} / {orc} ({cost} Gold): {desc} Stark gegen {strong}, schwach gegen {weak}.",
+      "card": "Orks: {orc} · {cost} Gold",
+      "vs": "Stark gegen {strong} · schwach gegen {weak}"
     },
     "terrain": {
       "name": "Gelände",

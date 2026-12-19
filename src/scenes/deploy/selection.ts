@@ -136,7 +136,13 @@ export function renderSelectionInner(scene: DeployScene) {
       { size: 16 },
     ).container,
   ).setDepth(D + 3);
-  const sub = l.base === 'geraet' ? `${baseName('geraet')} · ${armorLabel(l.base, l.armor)}` : loadoutName(l);
+  // Untertitel: Rolle der Truppart in einem Satz statt der technischen Ausrüstung
+  const archSub = archetypeOf(l);
+  const sub = archSub
+    ? archDesc(archSub.id)
+    : l.base === 'geraet'
+      ? `${baseName('geraet')} · ${armorLabel(l.base, l.armor)}`
+      : loadoutName(l);
   const csq = !enemy && scene.run.campaign ? sel.squad! : null;
   let subText: string;
   let subColor: string;

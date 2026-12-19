@@ -65,6 +65,13 @@ export function orderBadge(scene: Phaser.Scene, x: number, y: number, o: Orders 
   return c;
 }
 
+/** Bildzeichen einer Bewegung (ohne Hintergrund), z. B. auf den Befehlsknöpfen im Feldlager. */
+export function moveIcon(scene: Phaser.Scene, x: number, y: number, move: Orders['move'], scale = 1): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics({ x, y }).setScale(scale);
+  drawMove(g, { ...DEFAULT_ORDERS, move });
+  return g;
+}
+
 /** Gestrichelte Linie. */
 export function dashLine(g: Phaser.GameObjects.Graphics, x0: number, y0: number, x1: number, y1: number, dash = 6) {
   const n = Math.max(2, Math.floor(Math.hypot(x1 - x0, y1 - y0) / dash));
