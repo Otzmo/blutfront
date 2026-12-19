@@ -512,7 +512,9 @@
     },
     "homeTip": "Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.",
     "footer": "Feldzüge: {n} · Version {version}",
-    "subtitle": "Feldzüge in Asche und Eisen"
+    "subtitle": "Feldzüge in Asche und Eisen",
+    "fullscreen": "Vollbild",
+    "window": "Fenster"
   },
   "lang": {
     "de": "Deutsch",

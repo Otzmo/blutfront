@@ -148,6 +148,8 @@ export const SettingsSchema = z.object({
   language: z.enum(['de', 'en']).optional(),
   /** Abweichende Tastenbelegung je Aktion (KeyboardEvent.code); fehlt sie, gilt die Standardbelegung. */
   keys: z.record(z.string(), z.array(z.string()).max(2)).optional(),
+  /** Vollbild beim Start der Desktop-App (im Browser nur per Knopf möglich). */
+  fullscreen: z.boolean().optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, muted: false, mode: 'wellen' };

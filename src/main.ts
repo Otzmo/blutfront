@@ -21,6 +21,8 @@ import { installErrorHandlers } from './ui/errorScreen';
 import { mergeBindings } from './input/actions';
 import { onAction, setBindings, startInput } from './input/hub';
 import { installFocus } from './gfx/focus';
+import { desktop } from './platform/desktop';
+import { setFullscreen } from './platform/display';
 
 logStart();
 setLanguage(getSettings().language ?? systemLanguage(navigator.language));
@@ -60,6 +62,8 @@ async function start() {
   (window as unknown as { __game: Phaser.Game }).__game = game;
   game.events.once(Phaser.Core.Events.READY, () => startInput(game.canvas));
   installFocus(game);
+  // Desktop-App: Vollbild aus den Einstellungen (im Browser verlangt das eine Spieleraktion).
+  if (desktop && getSettings().fullscreen) setFullscreen(true);
   onAction((a) => {
     if (a === 'mute') sfx.toggleMute();
   });

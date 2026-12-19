@@ -512,7 +512,9 @@
     },
     "homeTip": "Tip: In the browser, “Share” → “Add to Home Screen” – then Blutfront starts without browser bars.",
     "footer": "Runs: {n} · Version {version}",
-    "subtitle": "Campaigns of ash and iron"
+    "subtitle": "Campaigns of ash and iron",
+    "fullscreen": "Fullscreen",
+    "window": "Window"
   },
   "lang": {
     "de": "Deutsch",
