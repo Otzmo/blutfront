@@ -9,7 +9,7 @@ import { ensureMenuBackdrop } from '../gfx/menuArt';
 import { ensureMedallion, ensureMedallionBg, ensureParchment } from '../gfx/sceneArt';
 import { helpButton } from '../gfx/help';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, icon, soundButton, text, title, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, FONT_TITLE, icon, soundButton, text, title, fitBox, type Button } from '../gfx/ui';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import {
   archetypeById,
@@ -85,9 +85,13 @@ export class CampaignSetupScene extends Phaser.Scene {
       .setDepth(DEPTH_UI);
     const portrait = this.medallion(HX + 70, Y + 72, own, false);
     const nameT = text(this, HX + 150, Y + 22, '', 24, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
-    text(this, HX + 150, Y + 58, t('setup.heroInfo'), 14, INK, {
-      fontStyle: 'italic',
-    }).setDepth(DEPTH_UI + 3);
+    fitBox(
+      text(this, HX + 150, Y + 58, t('setup.heroInfo'), 14, INK, {
+        fontStyle: 'italic',
+      }).setDepth(DEPTH_UI + 3),
+      HW - 250 - 150 - 10,
+      24,
+    );
     button(
       this,
       HX + 150 + 80,
@@ -111,17 +115,25 @@ export class CampaignSetupScene extends Phaser.Scene {
       .setStrokeStyle(2, 0x6a4a20, 0.7)
       .setDepth(DEPTH_UI + 2);
     icon(this, 'gold', GX + 22, Y + 40, 22).setDepth(DEPTH_UI + 3);
-    text(this, GX + 40, Y + 30, t('setup.startGold', { n: CAMPAIGN_START_GOLD }), 18, '#4a2a0a', {
-      fontFamily: FONT_TITLE,
-      fontStyle: '700',
-    }).setDepth(DEPTH_UI + 3);
+    fitBox(
+      text(this, GX + 40, Y + 30, t('setup.startGold', { n: CAMPAIGN_START_GOLD }), 18, '#4a2a0a', {
+        fontFamily: FONT_TITLE,
+        fontStyle: '700',
+      }).setDepth(DEPTH_UI + 3),
+      226 - 46,
+      30,
+    );
     const goldCost = text(this, GX + 14, Y + 62, '', 15, INK).setDepth(DEPTH_UI + 3);
     const goldLeft = text(this, GX + 14, Y + 90, '', 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
 
-    text(this, HX + 24, Y + 150, t('setup.archLabel'), 17, '#4a2a0a', {
-      fontFamily: FONT_TITLE,
-      fontStyle: '700',
-    }).setDepth(DEPTH_UI + 3);
+    fitBox(
+      text(this, HX + 24, Y + 150, t('setup.archLabel'), 17, '#4a2a0a', {
+        fontFamily: FONT_TITLE,
+        fontStyle: '700',
+      }).setDepth(DEPTH_UI + 3),
+      HW - 48,
+      22,
+    );
     const archBtns: [string, Button][] = HERO_ARCHS.map((id, i) => {
       const a = archetypeById(id)!;
       const b = button(
@@ -230,8 +242,8 @@ export class CampaignSetupScene extends Phaser.Scene {
         .setScale(a.unit.base === 'fuss' ? 1.9 : 1.25)
         .setY(Y + 72 + (a.unit.base === 'fuss' ? 86 : a.unit.base === 'reiter' ? 52 : 34));
       archDesc.setText(archDescText(a.id));
-      goldCost.setText(t('setup.goldHero', { n: heroCost(this.hero.arch) }));
-      goldLeft.setText(t('setup.goldLeft', { n: CAMPAIGN_START_GOLD - heroCost(this.hero.arch) }));
+      fitBox(goldCost.setText(t('setup.goldHero', { n: heroCost(this.hero.arch) })), 226 - 24, 26);
+      fitBox(goldLeft.setText(t('setup.goldLeft', { n: CAMPAIGN_START_GOLD - heroCost(this.hero.arch) })), 226 - 24, 26);
       for (const [id, b] of archBtns) b.setActive(id === this.hero.arch);
       for (const [id, b] of bonusBtns) b.setActive(this.hero.bonuses.includes(id));
       start.setEnabled(this.hero.bonuses.length === HERO_BONUS_SLOTS);

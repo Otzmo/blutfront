@@ -1,4 +1,4 @@
-// Fenster „Einstellungen“: Lautstärken, Ton, Sprache, Vollbild, Kamerawackeln, Steuerung.
+// Fenster „Einstellungen“: Lautstärken, Ton, Sprache, Schriftgröße, Vollbild, Kamerawackeln, Steuerung, Hilfe.
 // Jede Änderung gilt sofort und wird gespeichert. Werte werden in den Zeilen aktualisiert (kein Neuaufbau),
 // damit der Fokus beim Controller auf dem Knopf bleibt.
 import Phaser from 'phaser';
@@ -7,11 +7,13 @@ import { getLanguage, LANGS, setLanguage, t } from '../i18n';
 import { isFullscreen, onFullscreenChange, setFullscreen } from '../platform/display';
 import { getSettings, updateSettings } from '../platform/save';
 import { openControls } from './controls';
+import { openHelp } from './help';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
-import { button, COLOR, panel, text, title } from './ui';
+import { button, COLOR, getTextSize, panel, setTextSize, text, TEXT_SIZES, title } from './ui';
 
-export function openSettings(scene: Phaser.Scene, opts: { onLanguage?: () => void } = {}) {
+/** `onRebuild`: Bildschirm neu aufbauen, wenn Sprache oder Schriftgröße geändert wurden (beim Schließen). */
+export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void } = {}) {
   const D = DEPTH_UI + 40;
   const objs: Phaser.GameObjects.GameObject[] = [];
   const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
@@ -19,14 +21,15 @@ export function openSettings(scene: Phaser.Scene, opts: { onLanguage?: () => voi
     return o;
   };
   const offs: (() => void)[] = [];
-  let langChanged = false;
-  const close = () => {
+  let rebuild = false;
+  /** `toSub`: es öffnet gleich ein anderes Fenster (Steuerung, Hilfe); dann nicht neu aufbauen, sonst verschwände es mit. */
+  const close = (toSub = false) => {
     offs.forEach((f) => f());
     objs.forEach((o) => o.destroy());
-    if (langChanged) opts.onLanguage?.();
+    if (rebuild && !toSub) opts.onRebuild?.();
   };
 
-  const ROWS = 8;
+  const ROWS = 10;
   const ROW = 44;
   const PW = 640;
   const PH = 110 + ROWS * ROW;
@@ -42,7 +45,7 @@ export function openSettings(scene: Phaser.Scene, opts: { onLanguage?: () => voi
       .setDepth(D + 1),
   );
   add(title(scene, x0 + 24, y0 + 14, t('settings.title'), 26)).setDepth(D + 2);
-  add(button(scene, x0 + PW - 26, y0 + 28, 30, 30, '×', close, { size: 18 }).container).setDepth(D + 3);
+  add(button(scene, x0 + PW - 26, y0 + 28, 30, 30, '×', () => close(), { size: 18 }).container).setDepth(D + 3);
   const note = add(
     text(scene, x0 + PW / 2, y0 + PH - 26, '', 14, COLOR.dim)
       .setOrigin(0.5)
@@ -102,13 +105,24 @@ export function openSettings(scene: Phaser.Scene, opts: { onLanguage?: () => voi
     setLanguage(next);
     updateSettings({ language: next });
     lang.setLabel(t(`lang.${next}`));
-    langChanged = true;
-    note.setText(t(opts.onLanguage ? 'settings.langOnClose' : 'settings.langLater'));
+    rebuild = true;
+    note.setText(t(opts.onRebuild ? 'settings.langOnClose' : 'settings.langLater'));
+  });
+
+  // Schriftgröße
+  label(5, 'settings.textSize');
+  const ts = btn(colCtl, rowY(5), 214, `${getTextSize()} %`, () => {
+    const next = TEXT_SIZES[(TEXT_SIZES.indexOf(getTextSize()) + 1) % TEXT_SIZES.length];
+    setTextSize(next);
+    updateSettings({ textSize: next });
+    ts.setLabel(`${next} %`);
+    rebuild = true;
+    note.setText(t(opts.onRebuild ? 'settings.textOnClose' : 'settings.langLater'));
   });
 
   // Vollbild
-  label(5, 'settings.fullscreen');
-  const fs = btn(colCtl, rowY(5), 214, onOff(isFullscreen()), () => {
+  label(6, 'settings.fullscreen');
+  const fs = btn(colCtl, rowY(6), 214, onOff(isFullscreen()), () => {
     const on = !isFullscreen();
     setFullscreen(on);
     updateSettings({ fullscreen: on });
@@ -117,17 +131,27 @@ export function openSettings(scene: Phaser.Scene, opts: { onLanguage?: () => voi
   offs.push(onFullscreenChange(() => fs.setLabel(onOff(isFullscreen()))));
 
   // Kamerawackeln
-  label(6, 'settings.shake');
-  const shake = btn(colCtl, rowY(6), 214, onOff(getSettings().shake !== false), () => {
+  label(7, 'settings.shake');
+  const shake = btn(colCtl, rowY(7), 214, onOff(getSettings().shake !== false), () => {
     const on = getSettings().shake === false;
     updateSettings({ shake: on });
     shake.setLabel(onOff(on));
   });
 
   // Steuerung
-  label(7, 'settings.controls');
-  btn(colCtl, rowY(7), 214, t('settings.customize'), () => {
-    close();
+  label(8, 'settings.controls');
+  btn(colCtl, rowY(8), 214, t('settings.customize'), () => {
+    close(true);
     openControls(scene);
+  });
+
+  // Hilfe: Kriegshandbuch
+  label(9, 'settings.help');
+  btn(colCtl, rowY(9), 214, t('settings.openHelp'), () => {
+    close(true);
+    // Mit der Maus erst nach dem Loslassen öffnen, sonst schließt das Loslassen das Handbuch gleich wieder
+    const open = () => scene.time.delayedCall(0, () => openHelp(scene));
+    if (scene.input.activePointer.isDown) scene.input.once(Phaser.Input.Events.POINTER_UP, open);
+    else open();
   });
 }

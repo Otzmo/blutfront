@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio/sfx';
 import { DEPTH_UI } from '../../gfx/field';
-import { button, COLOR, text, title } from '../../gfx/ui';
+import { button, COLOR, text, title, fpx } from '../../gfx/ui';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { DEFAULT_ORDERS } from '../../core/types';
 import { loadoutCost, type Loadout } from '../../core/units';
@@ -151,7 +151,7 @@ export function showArchetypePicker(scene: DeployScene) {
     const t3 = scene.add
       .text(IW / 2 - 8, -ROW / 2 + 6, t('map.gold', { n: cost }), {
         fontFamily: '"Cinzel", serif',
-        fontSize: '13px',
+        fontSize: `${fpx(13)}px`,
         fontStyle: '700',
         color: ok ? '#e0c27a' : COLOR.bad,
       })
@@ -159,7 +159,7 @@ export function showArchetypePicker(scene: DeployScene) {
     const t1 = fitW(
       scene.add.text(L + 42, -ROW / 2 + 5, archName(a.id, f), {
         fontFamily: '"Cinzel", serif',
-        fontSize: '14px',
+        fontSize: `${fpx(14)}px`,
         fontStyle: '700',
         color: ok ? COLOR.gold : COLOR.dim,
       }),
@@ -168,7 +168,7 @@ export function showArchetypePicker(scene: DeployScene) {
     const t2 = fitW(
       scene.add.text(L + 42, 2, `▲ ${archStrong(a.id)}  ▼ ${archWeak(a.id)}`, {
         fontFamily: '"EB Garamond", serif',
-        fontSize: '12px',
+        fontSize: `${fpx(12)}px`,
         color: COLOR.text,
       }),
       IW - 50,

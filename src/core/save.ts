@@ -154,6 +154,8 @@ export const SettingsSchema = z.object({
   volume: z.object({ master: z.int().min(0).max(10), music: z.int().min(0).max(10), sfx: z.int().min(0).max(10) }).optional(),
   /** Kamerawackeln in der Schlacht (fehlt es, ist es an). */
   shake: z.boolean().optional(),
+  /** Schriftgröße in Prozent (100, 115, 130). */
+  textSize: z.union([z.literal(100), z.literal(115), z.literal(130)]).optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, muted: false, mode: 'wellen' };

@@ -10,7 +10,7 @@ import { ensureWarBanner } from '../gfx/battleFx';
 import { drawCrown, drawFlag } from '../gfx/campaignMarks';
 import { menuCrows } from '../gfx/atmosphere';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, soundButton } from '../gfx/ui';
+import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, soundButton, fitBox } from '../gfx/ui';
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../core/units';
@@ -236,11 +236,16 @@ export class MenuScene extends Phaser.Scene {
     const card = (x: number, name: string, desc: string, stats: string) => {
       panel(this, x, CY, CW, CH, 0.94);
       title(this, x + CW / 2, CY + 28, name, 26, COLOR.gold).setOrigin(0.5);
-      text(this, x + CW / 2, CY + 116, desc, M ? 18 : 16, COLOR.text, {
-        fontStyle: 'italic',
-        align: 'center',
-        wordWrap: { width: CW - 30 },
-      }).setOrigin(0.5);
+      // höchstens zwei Zeilen zwischen Bild und Zahlen; große Schrift wird hier eingepasst
+      fitBox(
+        text(this, x + CW / 2, CY + 116, desc, M ? 18 : 16, COLOR.text, {
+          fontStyle: 'italic',
+          align: 'center',
+          wordWrap: { width: CW - 30 },
+        }).setOrigin(0.5),
+        CW - 30,
+        M ? 50 : 46,
+      );
       text(this, x + CW / 2, CY + (M ? 156 : 150), stats, M ? 19 : 16, COLOR.gold, { fontFamily: FONT_TITLE }).setOrigin(0.5);
     };
 
@@ -404,7 +409,7 @@ export class MenuScene extends Phaser.Scene {
       },
       { size: 13 },
     );
-    button(this, 285, H - 20, 180, 28, t('settings.button'), () => openSettings(this, { onLanguage: () => this.scene.restart() }), {
+    button(this, 285, H - 20, 180, 28, t('settings.button'), () => openSettings(this, { onRebuild: () => this.scene.restart() }), {
       size: 13,
     });
     // Desktop-App: Beenden (im Browser schließt man den Tab).

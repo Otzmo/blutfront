@@ -7,6 +7,34 @@ import { registerFocus } from './focus';
 export const FONT_TITLE = 'Cinzel, Georgia, serif';
 export const FONT_BODY = '"EB Garamond", Georgia, serif';
 
+/** Schriftgrößen der Einstellung „Schriftgröße“ in Prozent. */
+export const TEXT_SIZES = [100, 115, 130] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+let textPct: TextSize = 100;
+/** Schriftgröße für alle neu gezeichneten Texte setzen (gilt ab dem nächsten Aufbau eines Bildschirms). */
+export function setTextSize(p: TextSize) {
+  textPct = p;
+}
+export function getTextSize(): TextSize {
+  return textPct;
+}
+/**
+ * Text in einen Kasten einpassen, wenn die Schrift größer eingestellt ist: verkleinert ihn schrittweise (Umbruch
+ * passend), aber nie unter die normale Größe. In Normalgröße bleibt alles wie gebaut.
+ */
+export function fitBox<T extends Phaser.GameObjects.Text>(t: T, w: number, h: number): T {
+  const floor = 100 / textPct;
+  const wrap = t.style.wordWrapWidth;
+  for (let s = 1; ; s = Math.max(floor, s - 0.05)) {
+    if (wrap) t.setWordWrapWidth(w / s);
+    if ((t.width * s <= w + 0.5 && t.height * s <= h + 0.5) || s <= floor) return t.setScale(s);
+  }
+}
+/** Schriftgröße in Bildpunkten nach der Einstellung. */
+export function fpx(size: number): number {
+  return Math.round((size * textPct) / 100);
+}
+
 export const COLOR = {
   gold: '#c9a45c',
   goldHex: 0xc9a45c,
@@ -32,7 +60,7 @@ export function text(
   return scene.add
     .text(x, y, str, {
       fontFamily: FONT_BODY,
-      fontSize: `${size}px`,
+      fontSize: `${fpx(size)}px`,
       color,
       ...opts,
     })
@@ -43,7 +71,7 @@ export function title(scene: Phaser.Scene, x: number, y: number, str: string, si
   return scene.add
     .text(x, y, str, {
       fontFamily: FONT_TITLE,
-      fontSize: `${size}px`,
+      fontSize: `${fpx(size)}px`,
       fontStyle: '700',
       color,
       stroke: '#050303',
@@ -141,13 +169,16 @@ export function button(
   const t = scene.add
     .text(0, 0, label, {
       fontFamily: opts.font === 'body' ? FONT_BODY : FONT_TITLE,
-      fontSize: `${opts.size ?? 17}px`,
+      fontSize: `${fpx(opts.size ?? 17)}px`,
       fontStyle: opts.font === 'body' ? '600' : '700',
       color: opts.primary ? '#f0d9a8' : COLOR.text,
       stroke: '#000',
       strokeThickness: 3,
     })
     .setOrigin(0.5);
+  // Beschriftung nie breiter als der Knopf (größere Schrift, lange Übersetzungen)
+  const fit = () => t.setScale(Math.min(1, (w - 10) / Math.max(1, t.width)));
+  fit();
   c.add([g, t]);
   let enabled = true;
   let hover = false;
@@ -266,6 +297,7 @@ export function button(
     },
     setLabel(s) {
       t.setText(s);
+      fit();
     },
     setActive(v) {
       active = v;

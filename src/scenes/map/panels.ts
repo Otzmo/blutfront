@@ -93,10 +93,19 @@ export function buildBar(scene: MapScene) {
   const yc = T + bh / 2;
   const bw = M ? 130 : 120;
   const bhh = M ? 60 : 48;
-  button(scene, W - 2 * bw - 136, yc, M ? 42 : 34, M ? 42 : 34, '⚙', () => openSettings(scene), {
-    size: M ? 22 : 18,
-    font: 'body',
-  });
+  button(
+    scene,
+    W - 2 * bw - 136,
+    yc,
+    M ? 42 : 34,
+    M ? 42 : 34,
+    '⚙',
+    () => openSettings(scene, { onRebuild: () => scene.scene.restart() }),
+    {
+      size: M ? 22 : 18,
+      font: 'body',
+    },
+  );
   soundButton(scene, W - 2 * bw - 90, yc, M ? 42 : 34);
   helpButton(scene, W - 2 * bw - 44, yc, M ? 42 : 34);
   button(scene, W - 1.5 * bw - 20, yc, bw, bhh, t('map.mainMenu'), () => fadeTo(scene, 'Menu'), { size: M ? 17 : 15 });

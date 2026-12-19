@@ -15,6 +15,7 @@ import { FameScene } from './scenes/FameScene';
 import { sfx } from './audio/sfx';
 import { logError, logStart, logWarn } from './platform/logging';
 import { getSettings } from './platform/save';
+import { setTextSize } from './gfx/ui';
 import { setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
 import { setNoticeText } from './platform/storage';
 import { installErrorHandlers } from './ui/errorScreen';
@@ -36,6 +37,7 @@ installErrorHandlers(() => ({
 }));
 setNoticeText((n) => t(`notice.${n}`));
 setBindings(mergeBindings(getSettings().keys));
+setTextSize(getSettings().textSize ?? 100);
 
 async function start() {
   try {

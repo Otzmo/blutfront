@@ -1020,6 +1020,10 @@
     "on": "An",
     "off": "Aus",
     "langOnClose": "Die Sprache wechselt beim Schließen.",
-    "langLater": "Die neue Sprache gilt ab dem nächsten Bildschirm."
+    "langLater": "Die neue Sprache gilt ab dem nächsten Bildschirm.",
+    "textSize": "Schriftgröße",
+    "textOnClose": "Die Schriftgröße wechselt beim Schließen.",
+    "help": "Hilfe",
+    "openHelp": "Kriegshandbuch ▸"
   }
 }

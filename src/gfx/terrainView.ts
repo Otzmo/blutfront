@@ -5,6 +5,7 @@ import { CELL, GRID } from '../core/types';
 import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, type TerrainId } from '../core/terrain';
 import { cellCorners, toScreen } from './iso';
 import { DEPTH_GROUND } from './field';
+import { fpx } from './ui';
 import { treeKeys, type GroundStyle } from './groundArt';
 import { terrainLines, terrainName } from './campaignText';
 
@@ -155,8 +156,13 @@ export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefine
     .setDepth(depth + 1)
     .setVisible(false);
   const bg = scene.add.graphics();
-  const title = scene.add.text(10, 8, '', { fontFamily: 'Cinzel, serif', fontSize: '15px', color: '#e8d6a8', fontStyle: 'bold' });
-  const body = scene.add.text(10, 30, '', { fontFamily: '"EB Garamond", serif', fontSize: '14px', color: '#cfc2a8', lineSpacing: 2 });
+  const title = scene.add.text(10, 8, '', { fontFamily: 'Cinzel, serif', fontSize: `${fpx(15)}px`, color: '#e8d6a8', fontStyle: 'bold' });
+  const body = scene.add.text(10, 30, '', {
+    fontFamily: '"EB Garamond", serif',
+    fontSize: `${fpx(14)}px`,
+    color: '#cfc2a8',
+    lineSpacing: 2,
+  });
   box.add([bg, title, body]);
   return {
     outline: g,

@@ -4,7 +4,7 @@ import { openHelp } from '../../gfx/help';
 import { sfx } from '../../audio/sfx';
 import { DEPTH_UI } from '../../gfx/field';
 import { FIELD_BOTTOM, H, PANEL_TOP, W } from '../../gfx/iso';
-import { icon as uiIcon, button, COLOR, fadeTo, panel, text, title } from '../../gfx/ui';
+import { icon as uiIcon, button, COLOR, fadeTo, panel, text, title, fpx } from '../../gfx/ui';
 import { MOBILE } from '../../gfx/mobile';
 import { healAll, healCost } from '../../core/campaign';
 import { ARCHETYPES } from '../../core/archetypes';
@@ -49,7 +49,7 @@ export function buildCamp(scene: DeployScene) {
   const a1 = scene.add
     .text(0, -h / 4 + 1, t('deploy.recruitBtn'), {
       fontFamily: '"Cinzel", serif',
-      fontSize: M ? '19px' : '16px',
+      fontSize: `${fpx(M ? 19 : 16)}px`,
       fontStyle: '700',
       color: COLOR.gold,
       stroke: '#000',
@@ -59,7 +59,7 @@ export function buildCamp(scene: DeployScene) {
   const a2 = scene.add
     .text(0, h / 4, t('deploy.unitTypes', { n: ARCHETYPES.length }), {
       fontFamily: '"EB Garamond", serif',
-      fontSize: M ? '15px' : '12px',
+      fontSize: `${fpx(M ? 15 : 12)}px`,
       fontStyle: '600',
       color: COLOR.text,
     })
@@ -117,7 +117,7 @@ export function buildCamp(scene: DeployScene) {
   const t1 = scene.add
     .text(0, -h / 4 + 1, t('deploy.enemyBtn'), {
       fontFamily: '"Cinzel", serif',
-      fontSize: M ? '17px' : '14px',
+      fontSize: `${fpx(M ? 17 : 14)}px`,
       fontStyle: '700',
       color: '#e0a090',
       stroke: '#000',
@@ -127,7 +127,7 @@ export function buildCamp(scene: DeployScene) {
   const t2 = scene.add
     .text(0, h / 4, t('deploy.enemySummary', { gold: w.budget, n: w.squads.length }) + (vet ? ` · +${vet} %` : ''), {
       fontFamily: '"EB Garamond", serif',
-      fontSize: M ? '14px' : '12px',
+      fontSize: `${fpx(M ? 14 : 12)}px`,
       fontStyle: '600',
       color: vet ? COLOR.bad : COLOR.text,
     })
@@ -271,7 +271,12 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
     t('settings.button'),
     () => {
       close();
-      openSettings(scene);
+      openSettings(scene, {
+        onRebuild: () => {
+          saveRun(scene.run);
+          scene.scene.restart();
+        },
+      });
     },
     { size: fs },
   );

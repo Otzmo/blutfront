@@ -1020,6 +1020,10 @@
     "on": "On",
     "off": "Off",
     "langOnClose": "The language changes when you close this window.",
-    "langLater": "The new language applies from the next screen."
+    "langLater": "The new language applies from the next screen.",
+    "textSize": "Text size",
+    "textOnClose": "The text size changes when you close this window.",
+    "help": "Help",
+    "openHelp": "War Manual ▸"
   }
 }
