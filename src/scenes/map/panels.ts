@@ -22,12 +22,14 @@ import {
   archetypeById,
   BOSS_RULES,
   BANNER_VALUE,
+  bannerPool,
   chooseBanner,
   sellBanner,
   MAX_CARRIED,
   taskOf,
 } from '../../core/campaign';
-import { BANNERS, CONDITIONS } from '../../content/effects';
+import { BANNERS, CONDITIONS, type BannerId } from '../../content/effects';
+import { ensureHallBanner } from '../../gfx/sceneArt';
 import { t } from '../../i18n';
 import { archName, bannerName, bannerText, bonusText, condName, condText, taskName, taskText } from '../../gfx/names';
 import { bossName, bossRuleText, formationName, formationText, nodeDesc, nodeName, rivalLines } from '../../gfx/campaignText';
@@ -236,6 +238,14 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
     const eb = w.squads.find((q) => q.banner && q.id !== 999);
     if (eb?.banner)
       lines.push({ t: t('map.enemyBanner', { name: bannerName(eb.banner), text: bannerText(eb.banner) }), size: 14, color: '#e0a090' });
+    if (nd.t === 'schwer' || (nd.t === 'boss' && r < 2)) {
+      const pool = bannerPool(scene.run);
+      lines.push({
+        t: pool.length ? t('map.lootBanners', { list: pool.map(bannerName).join(', ') }) : t('map.lootNoBanner'),
+        size: 14,
+        color: '#e0c27a',
+      });
+    }
     if (nd.t === 'boss')
       lines.push({
         t: t(r < 2 ? 'map.bossFlees' : 'map.bossToDeath', {
@@ -280,42 +290,88 @@ export function barPanel(scene: MapScene, x: number, y: number, w: number, h: nu
   return panel(scene, x, y, w, h, 0.97);
 }
 
+/** Karte eines Banners: Bannerbild, Name, Wirkung und eine Zeile darunter. */
+function bannerCard(scene: MapScene, x: number, y: number, w: number, h: number, id: BannerId, note: string, dim: boolean, big = false) {
+  const D = DEPTH_UI + 11;
+  const g = scene.add.graphics().setDepth(D);
+  g.fillStyle(0x000000, dim ? 0.22 : 0.32).fillRoundedRect(x, y, w, h, 6);
+  g.lineStyle(1.5, BANNERS[id].color, dim ? 0.45 : 0.9).strokeRoundedRect(x, y, w, h, 6);
+  const sc = big ? 1.2 : 0.78;
+  scene.add
+    .image(x + 12 + 30 * sc, y + h / 2, ensureHallBanner(scene, id, BANNERS[id].color, false))
+    .setScale(sc)
+    .setAlpha(dim ? 0.75 : 1)
+    .setDepth(D);
+  const tx = x + 24 + 60 * sc;
+  const tw = w - (tx - x) - 10;
+  title(scene, tx, y + 8, bannerName(id), big ? 20 : 16, dim ? '#c8b080' : COLOR.gold).setDepth(D);
+  text(scene, tx, y + (big ? 38 : 30), bannerText(id), big ? 15 : 13, COLOR.text, { wordWrap: { width: tw }, lineSpacing: -2 }).setDepth(D);
+  if (note) text(scene, tx, y + h - (big ? 28 : 20), note, big ? 13 : 12, POP_DIM).setDepth(D);
+  return { tx, tw };
+}
+
 /** Nach dem Boss: eines von zwei Bannern wählen. */
 export function bannerChoice(scene: MapScene) {
   const run = scene.run;
   const ch = run.campaign!.bannerChoice!;
-  scene.popup(
-    [
-      { t: t('map.fortressLoot'), title: true },
-      { t: t('map.chooseBanner') },
-      ...ch.map((id) => ({ t: `${bannerName(id)}: ${bannerText(id)}`, size: 15, color: COLOR.gold })),
-    ],
-    ch.map((id) => ({
-      label: bannerName(id),
-      primary: true,
-      on: () => {
+  closePop(scene);
+  scene.popBlocking = true;
+  const fresh = markObjects(scene);
+  const PW = 960;
+  const PH = 330;
+  const px = W / 2 - PW / 2;
+  const py = Math.max(8, H / 2 - PH / 2 - 40);
+  scene.add
+    .rectangle(0, 0, W, H, 0x000000, 0.55)
+    .setOrigin(0)
+    .setDepth(DEPTH_UI + 9)
+    .setInteractive();
+  scroll(scene, px, py, PW, PH);
+  title(scene, W / 2, py + 22, t('map.fortressLoot'), 24, COLOR.gold)
+    .setOrigin(0.5, 0)
+    .setDepth(DEPTH_UI + 11);
+  text(scene, W / 2, py + 56, t('map.chooseBanner'), 14, POP_DIM, { wordWrap: { width: PW - 120 }, align: 'center' })
+    .setOrigin(0.5, 0)
+    .setDepth(DEPTH_UI + 11);
+  const cw = (PW - 100) / 2;
+  ch.forEach((id, i) => {
+    const x = px + 40 + i * (cw + 20);
+    bannerCard(scene, x, py + 96, cw, 136, id, '', false, true);
+    button(
+      scene,
+      x + cw / 2,
+      py + 262,
+      220,
+      42,
+      t('map.takeBanner', { name: bannerName(id) }),
+      () => {
         chooseBanner(run, id);
         saveRun(run);
         sfx.play('pick');
         scene.scene.restart();
       },
-    })),
-    true,
-  );
+      { size: 15, primary: true },
+    ).container.setDepth(DEPTH_UI + 12);
+  });
+  scene.popObjs = fresh();
 }
 
-/** Banner im Besitz: wer trägt sie, verkaufen. */
-export function bannerList(scene: MapScene) {
+/** Banner im Besitz (wer trägt sie, verkaufen) und Banner, die man noch erbeuten kann; je Seite 10 Karten. */
+export function bannerList(scene: MapScene, page = 0) {
   const run = scene.run;
   const owned = run.campaign!.banners ?? [];
+  const loot = bannerPool(run);
+  const items = [...owned.map((id) => ({ id, own: true })), ...loot.map((id) => ({ id, own: false }))];
   closePop(scene);
   scene.popBlocking = true;
   const fresh = markObjects(scene);
-  const PW = 760;
-  const ROW = 58;
-  const PH = 140 + owned.length * ROW;
+  const PW = 1100;
+  const PH = 610;
   const px = W / 2 - PW / 2;
-  const py = Math.max(8, H / 2 - PH / 2 - 40);
+  const py = Math.max(8, H / 2 - PH / 2 - 30);
+  const PER = 10;
+  const pages = Math.max(1, Math.ceil(items.length / PER));
+  page = Math.min(page, pages - 1);
   scene.add
     .rectangle(0, 0, W, H, 0x000000, 0.5)
     .setOrigin(0)
@@ -328,39 +384,51 @@ export function bannerList(scene: MapScene) {
   text(scene, W / 2, py + 52, t('map.bannerRules', { max: MAX_CARRIED, gold: Math.floor(BANNER_VALUE / 2) }), 14, POP_DIM)
     .setOrigin(0.5, 0)
     .setDepth(DEPTH_UI + 11);
-  owned.forEach((id, i) => {
-    const y = py + 82 + i * ROW;
-    const b = BANNERS[id];
-    const g = scene.add.graphics().setDepth(DEPTH_UI + 11);
-    drawFlag(g, px + 28, y + ROW - 12, b.color, 40);
-    const holder = run.squads.find((q) => q.banner === id);
-    title(scene, px + 64, y + 4, bannerName(id), 17, COLOR.gold).setDepth(DEPTH_UI + 11);
-    text(
-      scene,
-      px + 64,
-      y + 28,
-      bannerText(id) +
-        (holder ? t('map.carriedBy', { arch: archName(archetypeOf(holder.unit)?.id ?? '', run.faction) }) : t('map.notCarried')),
-      14,
-      COLOR.text,
-      { wordWrap: { width: PW - 260 } },
-    ).setDepth(DEPTH_UI + 11);
-    button(
-      scene,
-      px + PW - 90,
-      y + ROW / 2,
-      150,
-      40,
-      t('map.sell', { gold: Math.floor(BANNER_VALUE / 2) }),
-      () => {
-        sellBanner(run, id);
-        saveRun(run);
-        sfx.play('pick');
-        scene.scene.restart();
-      },
-      { size: 14 },
-    ).container.setDepth(DEPTH_UI + 12);
+  if (!items.length)
+    text(scene, W / 2, py + 200, t('map.bannersNone'), 16, COLOR.text, { wordWrap: { width: PW - 200 }, align: 'center' })
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH_UI + 11);
+  const cw = (PW - 100) / 2;
+  const ch = 86;
+  items.slice(page * PER, (page + 1) * PER).forEach(({ id, own }, k) => {
+    const x = px + 40 + (k % 2) * (cw + 20);
+    const y = py + 84 + Math.floor(k / 2) * (ch + 8);
+    const holder = own ? run.squads.find((q) => q.banner === id) : undefined;
+    const note = own
+      ? holder
+        ? t('map.carriedBy', { arch: archName(archetypeOf(holder.unit)?.id ?? '', run.faction) })
+        : t('map.notCarried')
+      : t('map.bannerLoot');
+    bannerCard(scene, x, y, cw, ch, id, note, !own);
+    if (own)
+      button(
+        scene,
+        x + cw - 70,
+        y + ch - 20,
+        124,
+        28,
+        t('map.sell', { gold: Math.floor(BANNER_VALUE / 2) }),
+        () => {
+          sellBanner(run, id);
+          saveRun(run);
+          sfx.play('pick');
+          scene.scene.restart();
+        },
+        { size: 12 },
+      ).container.setDepth(DEPTH_UI + 12);
   });
+  if (pages > 1) {
+    text(scene, W / 2 + 300, py + PH - 40, t('fame.page', { n: page + 1, m: pages }), 14, POP_DIM)
+      .setOrigin(0.5)
+      .setDepth(DEPTH_UI + 11);
+    const pb = (dx: number, label: string, to: number) => {
+      const b = button(scene, W / 2 + 300 + dx, py + PH - 40, 40, 34, label, () => bannerList(scene, to), { size: 16 });
+      b.setEnabled(to >= 0 && to < pages);
+      b.container.setDepth(DEPTH_UI + 12);
+    };
+    pb(-90, '◂', page - 1);
+    pb(90, '▸', page + 1);
+  }
   button(scene, W / 2, py + PH - 40, 200, 40, t('map.close'), () => closePop(scene), { size: 16 }).container.setDepth(DEPTH_UI + 12);
   scene.popObjs = fresh();
 }

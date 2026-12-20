@@ -100,7 +100,7 @@ export function squadValue(sq: Squad): number {
 }
 
 export interface RunState {
-  version: 2;
+  version: 3;
   faction: Faction;
   enemyFaction: Faction;
   seed: number;
@@ -137,7 +137,7 @@ export function strengthPermille(sq: Squad, size: number): number {
 /** Neuer Lauf im Wellen-Modus. `seed` bestimmt alle Zufälle des Laufs. */
 export function newRun(faction: Faction, seed: number): RunState {
   return {
-    version: 2,
+    version: 3,
     faction,
     enemyFaction: otherFaction(faction),
     seed,
@@ -283,7 +283,7 @@ export function isPlayerCell(cx: number, cy: number): boolean {
 export type GameMode = 'wellen' | 'kampagne';
 
 export interface Profile {
-  version: 1;
+  version: 2;
   /** Höchste erreichte Welle je Fraktion. */
   best: Record<Faction, number>;
   campaigns: number;

@@ -33,18 +33,12 @@ export const BannerIdSchema = z.enum([
   'wetterfahne',
   'kriegstrommel',
   'schreckensbanner',
-  'ahnenbanner',
-  'ansturmstandarte',
   'rache',
   'feldscher',
-  'pfeilregen',
-  'baerenbanner',
-  'schattenbanner',
   'rostbanner',
   'wolfsbanner',
   'mauerbanner',
   'fluchbanner',
-  'glutbanner',
   'bollwerk',
   'hackbeil',
   'speerwald',
@@ -107,16 +101,6 @@ export const BANNERS: Record<BannerId, BannerDef> = z.record(BannerIdSchema, Ban
     fame: 12,
     color: 0x502060,
   },
-  ahnenbanner: {
-    id: 'ahnenbanner',
-    fame: 12,
-    color: 0xe0c060,
-  },
-  ansturmstandarte: {
-    id: 'ansturmstandarte',
-    fame: 12,
-    color: 0xd08020,
-  },
   rache: {
     id: 'rache',
     fame: 12,
@@ -127,14 +111,10 @@ export const BANNERS: Record<BannerId, BannerDef> = z.record(BannerIdSchema, Ban
     fame: 12,
     color: 0xe8e8e0,
   },
-  pfeilregen: { id: 'pfeilregen', fame: 14, color: 0x4a7a30 },
-  baerenbanner: { id: 'baerenbanner', fame: 14, color: 0x6a4422 },
-  schattenbanner: { id: 'schattenbanner', fame: 14, color: 0x2c3444 },
   rostbanner: { id: 'rostbanner', fame: 14, color: 0x9a5020 },
   wolfsbanner: { id: 'wolfsbanner', fame: 14, color: 0x6a6a74 },
   mauerbanner: { id: 'mauerbanner', fame: 14, color: 0xa89a78 },
   fluchbanner: { id: 'fluchbanner', fame: 16, color: 0x8a2a5a },
-  glutbanner: { id: 'glutbanner', fame: 16, color: 0xe05a10 },
   bollwerk: { id: 'bollwerk', fame: 10, color: 0x7a8494, arch: 'schildwall' },
   hackbeil: { id: 'hackbeil', fame: 10, color: 0x8a1a1a, arch: 'schlaechter' },
   speerwald: { id: 'speerwald', fame: 10, color: 0x5a6a2a, arch: 'pikeniere' },
@@ -146,6 +126,12 @@ export const BANNERS: Record<BannerId, BannerDef> = z.record(BannerIdSchema, Ban
   belagerungsbanner: { id: 'belagerungsbanner', fame: 10, color: 0x5a3a2a, arch: 'belagerung' },
 });
 export const BANNER_IDS = Object.keys(BANNERS) as BannerId[];
+
+/** Passt das Banner zu einem Heer mit diesen Trupparten? Allgemeine Banner immer, Banner einer Truppart nur, wenn sie dabei ist. */
+export function bannerFits(id: BannerId, archs: Iterable<string>): boolean {
+  const a = BANNERS[id].arch;
+  return !a || [...archs].includes(a);
+}
 /** Umkreis eines Banners in Milli-Feldern: Trupps, die höchstens 2 Felder vom Träger entfernt stehen
  *  (gemessen von Truppmitte zu Truppmitte, plus die halbe Breite beider Trupps). */
 export const BANNER_RADIUS = 3500;

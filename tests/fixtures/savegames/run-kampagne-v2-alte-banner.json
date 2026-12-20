@@ -1,0 +1,440 @@
+{
+  "version": 2,
+  "faction": "menschen",
+  "enemyFaction": "orks",
+  "seed": 4321,
+  "wave": 1,
+  "gold": 320,
+  "squads": [
+    {
+      "id": 1,
+      "unit": {
+        "base": "reiter",
+        "weapon": "lanze",
+        "armor": "schwer",
+        "shield": true
+      },
+      "cx": null,
+      "cy": null,
+      "leader": true,
+      "xp": 2,
+      "orders": {
+        "move": "halten",
+        "wait": 10
+      },
+      "banner": "ahnenbanner",
+      "hp": [900, 800, 1000]
+    },
+    {
+      "id": 2,
+      "unit": {
+        "base": "fuss",
+        "weapon": "schwert",
+        "ranged": "armbrust",
+        "armor": "leicht"
+      },
+      "cx": null,
+      "cy": null
+    }
+  ],
+  "nextId": 3,
+  "battles": 0,
+  "campaign": {
+    "leader": {
+      "name": "Hauptfrau Mechthild",
+      "arch": "ritter",
+      "bonuses": ["ruestung", "schaden"]
+    },
+    "rival": {
+      "name": "Brogha Knochenbrecher",
+      "arch": "reiterschuetzen",
+      "bonuses": ["panzer", "tempo"],
+      "banner": "ansturmstandarte",
+      "weather": "glatteis",
+      "doctrine": "gemischt"
+    },
+    "rivalKnown": 0,
+    "map": [
+      [
+        [
+          {
+            "t": "schlacht",
+            "links": [0, 1],
+            "str": 90,
+            "cond": "glatteis",
+            "task": "posten"
+          },
+          {
+            "t": "schlacht",
+            "links": [2, 3],
+            "str": 110,
+            "task": "posten"
+          }
+        ],
+        [
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 100,
+            "task": "vorhut"
+          },
+          {
+            "t": "schlacht",
+            "links": [0, 1],
+            "str": 110,
+            "task": "tross"
+          },
+          {
+            "t": "schlacht",
+            "links": [1, 2],
+            "str": 100,
+            "task": "hauptheer"
+          },
+          {
+            "t": "dorf",
+            "links": [2]
+          }
+        ],
+        [
+          {
+            "t": "schmiede",
+            "links": [0, 1]
+          },
+          {
+            "t": "schlacht",
+            "links": [1, 2],
+            "str": 110,
+            "task": "tross"
+          },
+          {
+            "t": "schwer",
+            "links": [2, 3],
+            "str": 130,
+            "cond": "glatteis",
+            "task": "posten"
+          }
+        ],
+        [
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 90,
+            "cond": "frost",
+            "task": "tross"
+          },
+          {
+            "t": "schwer",
+            "links": [1],
+            "str": 130,
+            "cond": "frost",
+            "task": "vorhut"
+          },
+          {
+            "t": "dorf",
+            "links": [2]
+          },
+          {
+            "t": "schlacht",
+            "links": [3],
+            "str": 100,
+            "cond": "glatteis",
+            "task": "tross"
+          }
+        ],
+        [
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 90,
+            "cond": "regen",
+            "task": "posten"
+          },
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 100,
+            "task": "vorhut"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 110,
+            "task": "vorhut"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 100,
+            "cond": "nebel",
+            "task": "hauptheer"
+          }
+        ],
+        [
+          {
+            "t": "lager",
+            "links": [0]
+          },
+          {
+            "t": "lager",
+            "links": [0]
+          }
+        ],
+        [
+          {
+            "t": "boss",
+            "links": [],
+            "str": 130,
+            "cond": "glatteis"
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "t": "schlacht",
+            "links": [0, 1],
+            "str": 100,
+            "cond": "schlamm",
+            "task": "tross"
+          },
+          {
+            "t": "schlacht",
+            "links": [1, 2],
+            "str": 100,
+            "cond": "nebel",
+            "task": "hauptheer"
+          },
+          {
+            "t": "schlacht",
+            "links": [2, 3],
+            "str": 100,
+            "task": "vorhut"
+          }
+        ],
+        [
+          {
+            "t": "dorf",
+            "links": [0]
+          },
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 90,
+            "task": "tross"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 110,
+            "cond": "schlamm",
+            "task": "posten"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 100,
+            "cond": "schlamm",
+            "task": "posten"
+          }
+        ],
+        [
+          {
+            "t": "schwer",
+            "links": [0, 1],
+            "str": 130,
+            "cond": "schlamm",
+            "task": "posten"
+          },
+          {
+            "t": "dorf",
+            "links": [1, 2]
+          }
+        ],
+        [
+          {
+            "t": "lager",
+            "links": [0]
+          },
+          {
+            "t": "schwer",
+            "links": [0, 1],
+            "str": 130,
+            "cond": "regen",
+            "task": "posten"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 110,
+            "task": "hauptheer"
+          }
+        ],
+        [
+          {
+            "t": "schlacht",
+            "links": [0, 1],
+            "str": 100,
+            "cond": "regen",
+            "task": "posten"
+          },
+          {
+            "t": "schlacht",
+            "links": [2, 3],
+            "str": 110,
+            "cond": "regen",
+            "task": "vorhut"
+          }
+        ],
+        [
+          {
+            "t": "lager",
+            "links": [0]
+          },
+          {
+            "t": "lager",
+            "links": [0]
+          },
+          {
+            "t": "lager",
+            "links": [0]
+          },
+          {
+            "t": "schmiede",
+            "links": [0]
+          }
+        ],
+        [
+          {
+            "t": "boss",
+            "links": [],
+            "str": 140,
+            "cond": "glatteis"
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 90,
+            "cond": "frost",
+            "task": "posten"
+          },
+          {
+            "t": "schlacht",
+            "links": [0, 1],
+            "str": 100,
+            "task": "tross"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 100,
+            "task": "tross"
+          }
+        ],
+        [
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 90,
+            "cond": "nacht",
+            "task": "vorhut"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 90,
+            "cond": "nebel",
+            "task": "vorhut"
+          }
+        ],
+        [
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 100,
+            "task": "tross"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 90,
+            "cond": "nebel",
+            "task": "hauptheer"
+          }
+        ],
+        [
+          {
+            "t": "schwer",
+            "links": [0, 1],
+            "str": 130,
+            "cond": "nacht",
+            "task": "hauptheer"
+          },
+          {
+            "t": "schlacht",
+            "links": [1, 2],
+            "str": 100,
+            "cond": "nebel",
+            "task": "posten"
+          }
+        ],
+        [
+          {
+            "t": "schlacht",
+            "links": [0],
+            "str": 100,
+            "cond": "nebel",
+            "task": "vorhut"
+          },
+          {
+            "t": "schlacht",
+            "links": [1],
+            "str": 100,
+            "cond": "nacht",
+            "task": "hauptheer"
+          },
+          {
+            "t": "schlacht",
+            "links": [2],
+            "str": 90,
+            "cond": "nacht",
+            "task": "hauptheer"
+          }
+        ],
+        [
+          {
+            "t": "lager",
+            "links": [0]
+          },
+          {
+            "t": "lager",
+            "links": [0]
+          },
+          {
+            "t": "schmiede",
+            "links": [0]
+          }
+        ],
+        [
+          {
+            "t": "boss",
+            "links": [],
+            "str": 145,
+            "cond": "glatteis"
+          }
+        ]
+      ]
+    ],
+    "region": 0,
+    "stage": -1,
+    "node": 0,
+    "path": [],
+    "battleNo": 0,
+    "fame": 0,
+    "banners": ["ahnenbanner", "blutbanner"],
+    "bannerChoice": ["ansturmstandarte", "falkenauge"]
+  }
+}

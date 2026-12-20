@@ -106,11 +106,7 @@ export class MapScene extends Phaser.Scene {
     return o;
   }
 
-  popup(
-    lines: PopLine[],
-    buttons: { label: string; primary?: boolean; on: () => void }[],
-    blocking = false,
-  ) {
+  popup(lines: PopLine[], buttons: { label: string; primary?: boolean; on: () => void }[], blocking = false) {
     closePop(this);
     this.popBlocking = blocking;
     const fresh = markObjects(this);

@@ -4,8 +4,9 @@ import { DEPTH_UI } from '../../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../../gfx/iso';
 import { button, COLOR, icon, panel, text, title, wrapScaled } from '../../gfx/ui';
 import { ensureUnitTexture } from '../../gfx/unitArt';
-import { drawCrown, drawFlag } from '../../gfx/campaignMarks';
-import { BANNER_RADIUS, BANNERS } from '../../content/effects';
+import { drawCrown, drawFlag, glowColor } from '../../gfx/campaignMarks';
+import { BANNER_RADIUS, BANNERS, bannerFits } from '../../content/effects';
+import { archetypeOf } from '../../core/archetypes';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../../gfx/mobile';
 import { unitDef } from '../../core/units';
 import { factionName, unitName, weaponName } from '../../gfx/names';
@@ -196,6 +197,7 @@ export function drawSquadHp(scene: BattleScene) {
     top[q] = Math.min(top[q], s.y);
     cnt[q]++;
   }
+  drawBannerGlow(scene, f0);
   const fg = scene.flagG;
   fg.clear();
   for (let q = 0; q < nq; q++) {
@@ -239,6 +241,51 @@ export function drawSquadHp(scene: BattleScene) {
     const f = hp[q] / max[q];
     g.fillStyle(0x0a0808, 0.85).fillRect(x - 1, y - 1, 28, 5);
     g.fillStyle(r.squads[q].side === 0 ? 0xd8b45a : 0xc0392b, 1).fillRect(x, y, 26 * f, 3);
+  }
+}
+
+/**
+ * Nur Darstellung: Leuchten in Bannerfarbe unter jeder Figur, die gerade ein eigenes Banner stärkt
+ * (gleiche Regel wie in `computeMods`: Truppmitten im Umkreis `BANNER_RADIUS`, Banner einer Truppart nur für diese).
+ */
+function drawBannerGlow(scene: BattleScene, f0: number) {
+  const r = scene.res!;
+  const g = scene.buffG;
+  g.clear();
+  const nq = r.squads.length;
+  const n = r.units.length;
+  const wx = new Float64Array(nq);
+  const wy = new Float64Array(nq);
+  const k = new Int32Array(nq);
+  for (let i = 0; i < n; i++) {
+    if (scene.dead[i] || scene.hidden[i]) continue;
+    const q = r.units[i].squad;
+    wx[q] += r.frames[(f0 * n + i) * 3];
+    wy[q] += r.frames[(f0 * n + i) * 3 + 1];
+    k[q]++;
+  }
+  const glow = new Array<number>(nq).fill(-1);
+  const R2 = BANNER_RADIUS * BANNER_RADIUS;
+  for (let c = 0; c < nq; c++) {
+    const b = r.squads[c].banner;
+    if (!b || !k[c]) continue;
+    for (let q = 0; q < nq; q++) {
+      if (!k[q] || glow[q] >= 0 || r.squads[q].side !== r.squads[c].side) continue;
+      const dx = wx[q] / k[q] - wx[c] / k[c];
+      const dy = wy[q] / k[q] - wy[c] / k[c];
+      if (dx * dx + dy * dy > R2 || !bannerFits(b, [archetypeOf(r.squads[q].unit)?.id ?? ''])) continue;
+      glow[q] = glowColor(BANNERS[b].color);
+    }
+  }
+  const pulse = 0.75 + 0.25 * Math.sin(scene.time.now / 380);
+  for (let i = 0; i < n; i++) {
+    const col = glow[r.units[i].squad];
+    if (col < 0 || scene.dead[i] || scene.hidden[i]) continue;
+    const s = scene.sprites[i];
+    const w = r.units[i].unit.base === 'fuss' ? 26 : 36;
+    g.fillStyle(col, 0.3 * pulse).fillEllipse(s.x, s.y, w * 1.6, w * 0.68);
+    g.fillStyle(col, 0.5 * pulse).fillEllipse(s.x, s.y, w * 1.05, w * 0.44);
+    g.lineStyle(1.5, col, 0.85 * pulse).strokeEllipse(s.x, s.y, w * 1.6, w * 0.68);
   }
 }
 

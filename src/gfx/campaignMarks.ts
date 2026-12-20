@@ -113,3 +113,9 @@ export function drawCrown(g: Phaser.GameObjects.Graphics, x: number, y: number, 
     true,
   );
 }
+
+/** Leuchtfarbe eines Banners: das Tuch aufgehellt, damit auch dunkle Banner auf dem Boden zu sehen sind. */
+export function glowColor(color: number): number {
+  const mix = (c: number) => Math.round(c + (255 - c) * 0.45);
+  return (mix((color >> 16) & 255) << 16) | (mix((color >> 8) & 255) << 8) | mix(color & 255);
+}

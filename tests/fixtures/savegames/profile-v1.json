@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "best": {
+    "menschen": 9,
+    "orks": 0
+  },
+  "campaigns": 3,
+  "fame": {
+    "menschen": 5,
+    "orks": 0
+  },
+  "banners": {
+    "menschen": ["eiserne_linie", "ahnenbanner", "ansturmstandarte"],
+    "orks": []
+  }
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { parseProfile, parseRun, PROFILE_VERSION } from '../../src/core/save';
+import { parseProfile, parseRun, PROFILE_VERSION, RUN_VERSION } from '../../src/core/save';
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`../fixtures/savegames/${name}`, import.meta.url), 'utf8')) as unknown;
 
@@ -17,7 +17,7 @@ describe('Spielstände: alte Beispiele laden', () => {
     expect(run.squads[0]).toMatchObject({ leader: true, banner: 'blutbanner', xp: 2 });
     expect(run.campaign?.map.length).toBe(3);
   });
-  it('Profil Version 0 wird zu Version 1', () => {
+  it('Profil Version 0 wird zur aktuellen Version', () => {
     const p = parseProfile(fixture('profile-v0.json'));
     expect(p.version).toBe(PROFILE_VERSION);
     expect(p.best).toEqual({ menschen: 7, orks: 0 });
@@ -25,10 +25,24 @@ describe('Spielstände: alte Beispiele laden', () => {
     expect(p.banners).toEqual({ menschen: ['eiserne_linie'], orks: [] });
     expect(p.lastHero?.menschen?.name).toBe('Ritter Konrad');
   });
+  it('Kampagne Version 2 mit gestrichenen Bannern wird zu Version 3', () => {
+    const run = parseRun(fixture('run-kampagne-v2-alte-banner.json'));
+    expect(run.version).toBe(RUN_VERSION);
+    expect(run.squads[0].banner).toBeUndefined();
+    expect(run.campaign?.rival.banner).toBe('blutbanner');
+    expect(run.campaign?.banners).toEqual(['blutbanner']);
+    expect(run.campaign?.bannerChoice).toEqual(['falkenauge']);
+  });
+  it('Profil Version 1: gestrichene Banner fallen weg, Ruhm wird erstattet', () => {
+    const p = parseProfile(fixture('profile-v1.json'));
+    expect(p.version).toBe(PROFILE_VERSION);
+    expect(p.banners).toEqual({ menschen: ['eiserne_linie'], orks: [] });
+    expect(p.fame).toEqual({ menschen: 5 + 12 + 12, orks: 0 });
+  });
   it('kaputte Daten werden abgelehnt, nicht still verändert', () => {
     expect(() => parseRun({ version: 2, squads: 'x' })).toThrow();
     expect(() => parseRun({ ...(fixture('run-wellen-v2.json') as object), gold: 'viel' })).toThrow();
-    expect(() => parseProfile({ version: 1, best: { menschen: 'x', orks: 0 }, campaigns: 0 })).toThrow();
+    expect(() => parseProfile({ version: 2, best: { menschen: 'x', orks: 0 }, campaigns: 0 })).toThrow();
   });
 });
 

@@ -5,10 +5,12 @@ import { DEPTH_UI } from '../../gfx/field';
 import { cellCenter, cellCorners, FIELD_BOTTOM, RX, RY, toScreen, toWorld, W } from '../../gfx/iso';
 import { text } from '../../gfx/ui';
 import { MOBILE } from '../../gfx/mobile';
-import { squadImages } from '../../gfx/units';
+import { RING_DEPTH, squadImages } from '../../gfx/units';
+import { glowColor } from '../../gfx/campaignMarks';
 import { drawFlag, squadMarks } from '../../gfx/campaignMarks';
 import { missingPermille, rankOf } from '../../core/campaign';
-import { BANNERS } from '../../content/effects';
+import { BANNER_RADIUS, BANNERS, bannerFits } from '../../content/effects';
+import { archetypeOf } from '../../core/archetypes';
 import { orderBadge } from '../../gfx/orderIcons';
 import { FIELD, PATH_MAX_POINTS, GRID } from '../../core/types';
 import { type TerrainId } from '../../core/terrain';
@@ -118,6 +120,33 @@ export function renderSquads(scene: DeployScene) {
       imgs.push(fg);
     }
     scene.squadGfx.set(s.id, imgs);
+  }
+  drawBannerGlow(scene);
+}
+
+/**
+ * Leuchten in Bannerfarbe unter jedem eigenen Trupp, den ein getragenes Banner stärkt (gleiche Regel wie im Kampf:
+ * Truppmitten höchstens `BANNER_RADIUS` entfernt, Banner einer Truppart nur für diese). Zeigt schon vor der Schlacht,
+ * wen ein Banner erreicht.
+ */
+function drawBannerGlow(scene: DeployScene) {
+  const g = (scene.bannerG ??= scene.add.graphics().setDepth(RING_DEPTH - 40));
+  g.clear();
+  const placed = scene.run.squads.filter((q) => q.cx !== null && q.cy !== null);
+  const R = BANNER_RADIUS / 2000; // Felder: eine Zelle misst 2000 Milli-Felder
+  const done = new Set<Squad>();
+  for (const c of placed) {
+    if (!c.banner) continue;
+    for (const q of placed) {
+      if (done.has(q) || (q.cx! - c.cx!) ** 2 + (q.cy! - c.cy!) ** 2 > R * R) continue;
+      if (!bannerFits(c.banner, [archetypeOf(q.unit)?.id ?? ''])) continue;
+      done.add(q);
+      const p = cellCenter(q.cx!, q.cy!);
+      const col = glowColor(BANNERS[c.banner].color);
+      g.fillStyle(col, 0.22).fillEllipse(p.x, p.y + 4, 100, 46);
+      g.fillStyle(col, 0.32).fillEllipse(p.x, p.y + 4, 72, 30);
+      g.lineStyle(2, col, 0.8).strokeEllipse(p.x, p.y + 4, 100, 46);
+    }
   }
 }
 

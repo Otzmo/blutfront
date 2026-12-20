@@ -1,7 +1,7 @@
 // Kampagne: Weltkarte mit drei Regionen, Anführer und Rivale, bleibende Verluste, Veteranen.
 // Konzept: docs/kampagne-konzept.md
 import { hashInts, Rng } from './rng';
-import { BANNER_IDS, BANNERS, CONDITION_IDS, type BannerId, type ConditionId } from '../content/effects';
+import { BANNER_IDS, BANNERS, bannerFits, CONDITION_IDS, type BannerId, type ConditionId } from '../content/effects';
 import { addPalisade, addRiver, T_FOREST, T_HILL, T_RUINS, T_SWAMP, type TerrainId } from './terrain';
 import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from './types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
@@ -123,11 +123,15 @@ export function randomRival(names: string[], seed: number): RivalDef {
   const pool = HERO_BONUSES.map((b) => b.id);
   const bonuses: string[] = [];
   while (bonuses.length < HERO_BONUS_SLOTS) bonuses.push(pool.splice(rng.int(pool.length), 1)[0]);
+  const name = names[rng.int(names.length)];
+  const arch = HERO_ARCHS[rng.int(HERO_ARCHS.length)];
+  // Sein Banner: ein allgemeines oder das seiner eigenen Truppart.
+  const banners = BANNER_IDS.filter((b) => bannerFits(b, [arch]));
   return {
-    name: names[rng.int(names.length)],
-    arch: HERO_ARCHS[rng.int(HERO_ARCHS.length)],
+    name,
+    arch,
     bonuses,
-    banner: BANNER_IDS[rng.int(BANNER_IDS.length)],
+    banner: banners[rng.int(banners.length)],
     weather: CONDITION_IDS[rng.int(CONDITION_IDS.length)],
     doctrine: DOCTRINES[rng.int(DOCTRINES.length)].id,
   };
@@ -276,7 +280,7 @@ export function newCampaign(faction: Faction, hero: HeroDef, seed: number, rival
   const cheap = heroBonuses(leader.bonuses).find((b) => b.pricePct);
   if (cheap) c.cheap = { arch: '*', pct: cheap.pricePct! };
   const run: RunState = {
-    version: 2,
+    version: 3,
     faction,
     enemyFaction: otherFaction(faction),
     seed,
@@ -475,9 +479,12 @@ export function campaignWave(run: RunState): Wave {
   } else if (nd.t === 'schwer') {
     // Schwere Schlacht: der Feind trägt ein Banner im vordersten, mittleren Trupp.
     const rng = new Rng(hashInts(salt, 0xba));
-    const id = BANNER_IDS[rng.int(BANNER_IDS.length)];
     const front = [...w.squads].sort((p, q) => q.cy - p.cy || Math.abs(p.cx * 2 + 1 - GRID) - Math.abs(q.cx * 2 + 1 - GRID))[0];
-    if (front) front.banner = id;
+    if (front) {
+      // allgemeines Banner oder eines für die Truppart des Trägers
+      const ids = BANNER_IDS.filter((b) => bannerFits(b, [archetypeOf(front.unit)?.id ?? '']));
+      front.banner = ids[rng.int(ids.length)];
+    }
   }
   return w;
 }
@@ -700,10 +707,11 @@ export function unlockedBanners(f: Faction): BannerId[] {
   return loadProfile().banners?.[f] ?? [];
 }
 
-/** Banner, die man in diesem Lauf noch erbeuten kann. */
+/** Banner, die man in diesem Lauf noch erbeuten kann: freigeschaltet, noch nicht im Besitz, und Banner einer Truppart nur, wenn sie im Heer ist. */
 export function bannerPool(run: RunState): BannerId[] {
   const own = new Set(run.campaign?.banners ?? []);
-  return unlockedBanners(run.faction).filter((b) => !own.has(b));
+  const archs = new Set(run.squads.map((q) => archetypeOf(q.unit)?.id ?? ''));
+  return unlockedBanners(run.faction).filter((b) => !own.has(b) && bannerFits(b, archs));
 }
 
 export function carriedCount(run: RunState): number {

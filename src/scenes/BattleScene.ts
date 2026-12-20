@@ -41,6 +41,8 @@ export class BattleScene extends Phaser.Scene {
   rings: Phaser.GameObjects.Image[] = [];
   hpG!: Phaser.GameObjects.Graphics;
   flagG!: Phaser.GameObjects.Graphics;
+  /** Leuchten unter Trupps, die ein eigenes Banner stärkt. */
+  buffG!: Phaser.GameObjects.Graphics;
   /** Verstärkung: Einheit noch nicht auf dem Feld. */
   hidden!: Uint8Array;
   leaderId = -1;
@@ -183,6 +185,7 @@ export class BattleScene extends Phaser.Scene {
     this.selG = this.add.graphics().setDepth(-200); // über den Ringen, unter den Figuren
     this.hpG = this.add.graphics().setDepth(9500);
     this.flagG = this.add.graphics().setDepth(9400);
+    this.buffG = this.add.graphics().setDepth(RING_DEPTH - 40);
     this.leaderId = run.squads.find((q) => q.leader)?.id ?? -1;
     if (wave.condition) showCondition(this, wave.condition);
     this.cond = wave.condition ?? null;

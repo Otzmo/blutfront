@@ -127,14 +127,6 @@
       "name": "Schreckensbanner",
       "text": "Feinde im Umkreis −30 % Tempo und greifen 15 % langsamer an."
     },
-    "ahnenbanner": {
-      "name": "Ahnenbanner",
-      "text": "Eigene Trupps im Umkreis kämpfen wie ein Rang höher (+10 % Schaden, −10 % Schaden erlitten); Elite +15 % Schaden."
-    },
-    "ansturmstandarte": {
-      "name": "Ansturmstandarte",
-      "text": "Eigene Trupps im Umkreis +15 % Schaden und +10 % Tempo."
-    },
     "rache": {
       "name": "Banner der Rache",
       "text": "Fällt ein eigener Trupp im Umkreis, machen alle im Umkreis bis zum Ende +35 % Schaden."
@@ -142,18 +134,6 @@
     "feldscher": {
       "name": "Feldscherbanner",
       "text": "Eigene Trupps im Umkreis heilen 5 % ihres Lebens je Sekunde."
-    },
-    "pfeilregen": {
-      "name": "Pfeilregen",
-      "text": "Eigene Trupps im Umkreis +25 % Fernkampfschaden."
-    },
-    "baerenbanner": {
-      "name": "Bärenbanner",
-      "text": "Eigene Trupps im Umkreis erleiden 20 % weniger Schaden."
-    },
-    "schattenbanner": {
-      "name": "Schattenbanner",
-      "text": "Eigene Trupps im Umkreis −20 % Fernkampfschaden und +15 % Tempo: Vorrücken im Schatten."
     },
     "rostbanner": {
       "name": "Rostbanner",
@@ -170,10 +150,6 @@
     "fluchbanner": {
       "name": "Fluchbanner",
       "text": "Feinde im Umkreis erleiden 20 % mehr Schaden."
-    },
-    "glutbanner": {
-      "name": "Glutbanner",
-      "text": "Eigene Trupps im Umkreis +15 % Schaden, Feinde im Umkreis −15 % Tempo."
     },
     "bollwerk": {
       "name": "Bollwerk",
@@ -901,8 +877,8 @@
     "chooseBanner": "Wähle ein Banner. Ein Trupp trägt es in der Schlacht (im Feldlager zuweisen); es wirkt im Umkreis von 2 Feldern.",
     "yourBanners": "Deine Banner",
     "bannerRules": "Höchstens {max} werden getragen (im Feldlager einem Trupp geben). Verkauf bringt die Hälfte: {gold} Gold.",
-    "carriedBy": " · getragen von {arch}",
-    "notCarried": " · nicht getragen",
+    "carriedBy": "Getragen von: {arch}",
+    "notCarried": "Nicht getragen (im Feldlager einem Trupp geben)",
     "sell": "Verkaufen +{gold}",
     "close": "Schließen",
     "forgeNone": "Keiner deiner Trupps kann noch aufsteigen. Der Schmied schärft trotzdem eure Klingen.",
@@ -914,7 +890,12 @@
       "mach": "Kriegsgerät",
       "mixed": "ein gemischter Haufen",
       "report": "Kundschafter melden: {list}."
-    }
+    },
+    "takeBanner": "{name} nehmen",
+    "bannersNone": "Noch keine Banner. Schalte sie in der Ruhmeshalle mit Ruhm frei: Dann bringen schwere Schlachten und Festungen sie als Beute.",
+    "bannerLoot": "Mögliche Beute (schwere Schlacht, Festung)",
+    "lootBanners": "Mögliche Banner als Beute: {list}",
+    "lootNoBanner": "Alle freien Banner sind schon erbeutet: statt dessen mehr Gold."
   },
   "deploy": {
     "basePlural": {

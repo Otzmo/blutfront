@@ -80,18 +80,12 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 | Wetterfahne | Bedingungen wirken nicht im Umkreis |
 | Kriegstrommel | greifen 20 % schneller an |
 | Schreckensbanner | Feinde im Umkreis −30 % Tempo, greifen 15 % langsamer an |
-| Ahnenbanner | wie ein Rang höher (+10 % Schaden, −10 % erlittener Schaden); Elite +15 % Schaden |
-| Ansturmstandarte | +75 % Ansturmschaden, +10 % Tempo |
 | Banner der Rache | fällt ein Trupp im Umkreis: +35 % Schaden für alle im Umkreis bis Schlachtende |
 | Feldscherbanner | heilt 5 % Leben je Sekunde |
-| Pfeilregen | +25 % Fernkampfschaden |
-| Bärenbanner | −20 % erlittener Schaden |
-| Schattenbanner | −20 % erlittener Fernkampfschaden, +15 % Tempo |
 | Rostbanner | Feinde im Umkreis −2 Rüstung (nicht unter 0) |
 | Wolfsbanner | nur Reiter: +25 % Tempo, +15 % Schaden |
 | Mauerbanner | nur Fußtruppen: +3 Rüstung, −10 % Tempo |
 | Fluchbanner | Feinde im Umkreis erleiden +20 % Schaden |
-| Glutbanner | +15 % Schaden; Feinde im Umkreis −15 % Tempo |
 
 Banner einzelner Trupparten (wirken nur auf diese Truppart im Umkreis, je 10 Ruhm; Feld `arch` in `effects.ts`):
 
@@ -107,15 +101,15 @@ Banner einzelner Trupparten (wirken nur auf diese Truppart im Umkreis, je 10 Ruh
 | Steppenbanner | Reiterschützen | +20 % Tempo, +1,5 Felder Reichweite |
 | Belagerungsbanner | Steinschleuder | +25 % Schaden, laden 20 % schneller nach |
 
-Pfeilregen bis Glutbanner und die Banner einzelner Trupparten kamen später dazu (14 Ruhm, Fluch- und Glutbanner 16) und sind nicht nachgemessen. Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
+Rost-, Wolfs-, Mauer- und Fluchbanner sowie die Banner einzelner Trupparten kamen später dazu (14 Ruhm, Fluchbanner 16) und sind nicht nachgemessen. Im Dezember 2026 gestrichen (zu ähnlich zu anderen Bannern): Ansturmstandarte, Glutbanner, Schattenbanner, Bärenbanner, Ahnenbanner, Pfeilregen; alte Spielstände verlieren sie, der Ruhm fürs Freischalten wird erstattet (`migrateProfile_v1_to_v2`, `migrateRun_v2_to_v3`). Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
 
 ## Ruhm und Freischaltungen
 - Ruhm nach jedem Lauf, auch bei Niederlage: für Schlachten, schwere Schlachten, Bosse, Feldzugssieg (Mengen erst beim Balancing).
 - **Keine Härtegrade.** Anführer, Rivalen und Archetypen sind von Anfang an offen.
-- **Freigeschaltet werden nur neue Banner** (Ruhmeshalle im Hauptmenü). Freigeschaltete Banner kommen in den Beutepool und können in Läufen als Belohnung auftauchen.
+- **Freigeschaltet werden nur neue Banner** (Ruhmeshalle im Hauptmenü). Freigeschaltete Banner kommen in den Beutepool und können in Läufen als Belohnung auftauchen. Banner einer Truppart nur, wenn diese Truppart im Heer ist (`bannerPool`, `bannerFits`). Der Rivale und Feinde in schweren Schlachten tragen ein allgemeines Banner oder eines ihrer eigenen Truppart.
 - **Am Anfang kein Banner** im Beutepool; alle Banner werden mit Ruhm freigeschaltet. Solange der Pool leer ist, geben schwere Schlachten statt eines Banners mehr Gold.
 - **Ruhm und Freischaltungen getrennt** für Menschen und Orks.
-- Freischaltbar: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild, Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Ahnenbanner (+1 Veteranenrang im Umkreis; bei Elite stattdessen Schadensbonus), Ansturmstandarte (+25 % Anlaufschaden), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
+- Freischaltbar: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild, Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
 
 ## Bossschlachten
 Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Kombinationen).

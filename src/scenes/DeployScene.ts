@@ -37,6 +37,8 @@ export class DeployScene extends Phaser.Scene {
   squadGfx = new Map<number, Phaser.GameObjects.GameObject[]>();
   hoverG!: Phaser.GameObjects.Graphics;
   selG!: Phaser.GameObjects.Graphics;
+  /** Leuchten unter Trupps, die ein eigenes Banner stärkt (`drawBannerGlow`). */
+  bannerG?: Phaser.GameObjects.Graphics;
   pending: { squad: Squad; x: number; y: number } | null = null;
   drag: { squad: Squad; ghost: Phaser.GameObjects.Image } | null = null;
   sel: Sel | null = null;
@@ -87,6 +89,7 @@ export class DeployScene extends Phaser.Scene {
   }
 
   create() {
+    this.bannerG = undefined; // alte Szene ist abgeräumt
     sfx.music('march');
     const run = loadRun();
     if (!run) {

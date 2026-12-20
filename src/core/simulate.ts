@@ -113,18 +113,12 @@ const BN_STURM = B('sturmbanner'),
   BN_WETTER = B('wetterfahne');
 const BN_TROMMEL = B('kriegstrommel'),
   BN_SCHRECK = B('schreckensbanner'),
-  BN_AHNEN = B('ahnenbanner');
-const BN_ANSTURM = B('ansturmstandarte'),
   BN_RACHE = B('rache'),
   BN_FELDSCHER = B('feldscher');
-const BN_PFEILREGEN = B('pfeilregen'),
-  BN_BAER = B('baerenbanner'),
-  BN_SCHATTEN = B('schattenbanner'),
-  BN_ROST = B('rostbanner');
-const BN_WOLF = B('wolfsbanner'),
+const BN_ROST = B('rostbanner'),
+  BN_WOLF = B('wolfsbanner'),
   BN_MAUER = B('mauerbanner'),
-  BN_FLUCH = B('fluchbanner'),
-  BN_GLUT = B('glutbanner');
+  BN_FLUCH = B('fluchbanner');
 const BN_BOLLWERK = B('bollwerk'),
   BN_HACKBEIL = B('hackbeil'),
   BN_SPEERWALD = B('speerwald'),
@@ -170,7 +164,6 @@ export function simulate(setup: BattleSetup): BattleResult {
   const sqDef: UnitDef[] = [];
   /** Archetyp-Kennung je Trupp (für Banner einzelner Trupparten). */
   const sqArch: string[] = [];
-  const sqVet: number[] = [];
   const sqHeavy: number[] = [];
   const arriveT: number[] = [];
 
@@ -213,7 +206,6 @@ export function simulate(setup: BattleSetup): BattleResult {
       sqBanner.push(sq.banner ? BANNER_IDS.indexOf(sq.banner) : -1);
       sqDef.push(def);
       sqArch.push(archetypeOf(sq.unit)?.id ?? '');
-      sqVet.push(sq.vet ?? 0);
       sqHeavy.push(sq.unit.armor === 'schwer' ? 1 : 0);
       const o = sq.orders;
       const oM = o ? Math.max(0, MOVE_ORDERS.indexOf(o.move)) : MO_ADVANCE;
@@ -405,7 +397,6 @@ export function simulate(setup: BattleSetup): BattleResult {
             mCd[q] += 15;
           } else if (b === BN_ROST) mArmor[q] -= 2;
           else if (b === BN_FLUCH) mTaken[q] += 20;
-          else if (b === BN_GLUT) mSpeed[q] -= 15;
           continue;
         }
         if (BANNER_ARCH[b] && BANNER_ARCH[b] !== sqArch[q]) continue;
@@ -436,29 +427,8 @@ export function simulate(setup: BattleSetup): BattleResult {
           case BN_TROMMEL:
             mCd[q] -= 20;
             break;
-          case BN_AHNEN:
-            if (sqVet[q] >= 20) mDmg[q] += 15;
-            else {
-              mDmg[q] += 10;
-              mTaken[q] -= 9;
-            }
-            break;
-          case BN_ANSTURM:
-            mDmg[q] += 15;
-            mSpeed[q] += 10;
-            break;
           case BN_FELDSCHER:
             mHeal[q] = 1;
-            break;
-          case BN_PFEILREGEN:
-            mDmgR[q] += 25;
-            break;
-          case BN_SCHATTEN:
-            mRTaken[q] -= 20;
-            mSpeed[q] += 15;
-            break;
-          case BN_BAER:
-            mTaken[q] -= 20;
             break;
           case BN_WOLF:
             if (sqDef[q].base === 'reiter') {
@@ -471,9 +441,6 @@ export function simulate(setup: BattleSetup): BattleResult {
               mArmor[q] += 3;
               mSpeed[q] -= 10;
             }
-            break;
-          case BN_GLUT:
-            mDmg[q] += 15;
             break;
           // Banner einzelner Trupparten (Prüfung der Truppart oben)
           case BN_BOLLWERK:

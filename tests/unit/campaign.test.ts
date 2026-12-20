@@ -6,9 +6,14 @@ import {
   campaignWave,
   enterNode,
   generateRegion,
+  bannerPool,
   newCampaign,
+  randomRival,
   reachable,
 } from '../../src/core/campaign';
+import { saveProfile } from '../../src/core/profile';
+import { emptyProfile } from '../../src/core/save';
+import { BANNERS } from '../../src/content/effects';
 import { autoPlace } from '../../src/core/autoplace';
 import { EV_STRIDE, EV_WALL, GRID, type BattleSetup, type SquadPlacement } from '../../src/core/types';
 import { addPalisade, addRiver, emptyTerrain, isBlocked } from '../../src/core/terrain';
@@ -218,16 +223,7 @@ describe('Kampagne', () => {
       { unit: A('bogen'), cx: 4, cy: 1 },
     ];
     const base = simulate({ seed: 7, sides: [own, foe] }).checksum;
-    const fresh = [
-      'pfeilregen',
-      'baerenbanner',
-      'schattenbanner',
-      'rostbanner',
-      'wolfsbanner',
-      'mauerbanner',
-      'fluchbanner',
-      'glutbanner',
-    ] as const;
+    const fresh = ['rostbanner', 'wolfsbanner', 'mauerbanner', 'fluchbanner'] as const;
     for (const id of fresh) {
       const r = simulate({ seed: 7, sides: [[{ ...own[0], banner: id }, own[1], own[2]], foe] });
       expect(r.checksum, id).not.toBe(base);
@@ -246,5 +242,19 @@ describe('Kampagne', () => {
     const rival = w.squads.find((q) => q.id === 999)!;
     expect(rival.banner).toBe(c.rival.banner);
     expect(w.squads.some((q) => q.arrive)).toBe(true);
+  });
+
+  it('Banner einer Truppart gibt es nur als Beute, wenn sie im Heer ist', () => {
+    saveProfile({ ...emptyProfile(), banners: { menschen: ['blutbanner', 'bollwerk', 'langbogen'], orks: [] } });
+    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] }, 7, NAMES);
+    expect(bannerPool(run).sort()).toEqual(['blutbanner', 'bollwerk']);
+    saveProfile(emptyProfile());
+  });
+  it('der Rivale trägt ein allgemeines Banner oder das seiner Truppart', () => {
+    for (let seed = 1; seed < 200; seed++) {
+      const r = randomRival(NAMES, seed);
+      const a = BANNERS[r.banner].arch;
+      expect(!a || a === r.arch, `${seed}: ${r.banner} bei ${r.arch}`).toBe(true);
+    }
   });
 });

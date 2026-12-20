@@ -58,7 +58,33 @@ const CampaignSchema = z.object({
   cheap: z.object({ arch: z.string(), pct: int }).optional(),
 });
 
-export const RUN_VERSION = 2;
+export const RUN_VERSION = 3;
+
+/** Im Dezember 2026 gestrichene Banner mit ihrem Ruhmpreis (für die Erstattung beim Laden alter Profile). */
+export const REMOVED_BANNERS: Record<string, number> = {
+  ahnenbanner: 12,
+  ansturmstandarte: 12,
+  pfeilregen: 14,
+  baerenbanner: 14,
+  schattenbanner: 14,
+  glutbanner: 16,
+};
+const isRemoved = (id: unknown) => typeof id === 'string' && id in REMOVED_BANNERS;
+
+/** Version 2 → 3: gestrichene Banner fallen aus Trupps, Besitz und Auswahl; der Rivale trägt statt dessen das Blutbanner. */
+export function migrateRun_v2_to_v3(raw: Record<string, unknown>): Record<string, unknown> {
+  const out = structuredClone(raw);
+  out.version = 3;
+  if (Array.isArray(out.squads)) for (const q of out.squads as Record<string, unknown>[]) if (isRemoved(q.banner)) delete q.banner;
+  const c = out.campaign as Record<string, unknown> | undefined;
+  if (c && typeof c === 'object') {
+    for (const k of ['banners', 'bannerChoice'] as const)
+      if (Array.isArray(c[k])) c[k] = (c[k] as unknown[]).filter((id) => !isRemoved(id));
+    const rival = c.rival as Record<string, unknown> | undefined;
+    if (rival && isRemoved(rival.banner)) rival.banner = 'blutbanner';
+  }
+  return out;
+}
 export const RunStateSchema: z.ZodType<RunState> = z.object({
   version: z.literal(RUN_VERSION),
   faction: FactionSchema,
@@ -76,7 +102,9 @@ export const RunStateSchema: z.ZodType<RunState> = z.object({
 /** Spielstand prüfen und auf die aktuelle Version bringen. Wirft bei unlesbaren Daten (die Plattform lädt dann die Sicherung). */
 export function parseRun(raw: unknown): RunState {
   // Stufe 1: grobe Form, damit die Umstellung alter Trupps darauf arbeiten kann.
-  const loose = z.looseObject({ version: z.literal(RUN_VERSION), squads: z.array(z.looseObject({ unit: z.looseObject({}) })) }).parse(raw);
+  let obj = z.looseObject({}).parse(raw) as Record<string, unknown>;
+  if (obj.version === 2) obj = migrateRun_v2_to_v3(obj);
+  const loose = z.looseObject({ version: z.literal(RUN_VERSION), squads: z.array(z.looseObject({ unit: z.looseObject({}) })) }).parse(obj);
   const run = structuredClone(loose) as unknown as RunState & { gold: number; scouted?: Loadout[] };
   for (const q of run.squads) {
     run.gold += removedRefund(q.unit);
@@ -98,7 +126,7 @@ export function parseRun(raw: unknown): RunState {
   return RunStateSchema.parse(run);
 }
 
-export const PROFILE_VERSION = 1;
+export const PROFILE_VERSION = 2;
 const perFaction = <T extends z.ZodType>(t: T) => z.object({ menschen: t, orks: t });
 export const ProfileSchema: z.ZodType<Profile> = z.object({
   version: z.literal(PROFILE_VERSION),
@@ -130,9 +158,28 @@ export function migrateProfile_v0_to_v1(raw: Record<string, unknown>): Record<st
   return out;
 }
 
+/** Version 1 → 2: gestrichene Banner fallen aus den freigeschalteten; ihr Ruhm wird erstattet. */
+export function migrateProfile_v1_to_v2(raw: Record<string, unknown>): Record<string, unknown> {
+  const out = structuredClone(raw);
+  out.version = 2;
+  const banners = out.banners as Record<string, unknown> | undefined;
+  if (banners && typeof banners === 'object') {
+    const fame = (out.fame ?? { menschen: 0, orks: 0 }) as Record<string, number>;
+    for (const [f, list] of Object.entries(banners)) {
+      if (!Array.isArray(list)) continue;
+      const refund = list.filter(isRemoved).reduce((sum: number, id) => sum + REMOVED_BANNERS[id as string], 0);
+      banners[f] = list.filter((id) => !isRemoved(id));
+      if (refund) fame[f] = (typeof fame[f] === 'number' ? fame[f] : 0) + refund;
+    }
+    if (out.fame || Object.values(fame).some((v) => v)) out.fame = fame;
+  }
+  return out;
+}
+
 export function parseProfile(raw: unknown): Profile {
   let p = z.looseObject({}).parse(raw) as Record<string, unknown>;
   if (p.version === undefined) p = migrateProfile_v0_to_v1(p);
+  if (p.version === 1) p = migrateProfile_v1_to_v2(p);
   return ProfileSchema.parse(p);
 }
 

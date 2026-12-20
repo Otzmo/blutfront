@@ -127,14 +127,6 @@
       "name": "Banner of Dread",
       "text": "Enemies in range −30 % speed and attack 15 % slower."
     },
-    "ahnenbanner": {
-      "name": "Ancestor Banner",
-      "text": "Own squads in range fight one rank higher (+10 % damage, −10 % damage taken); elite +15 % damage."
-    },
-    "ansturmstandarte": {
-      "name": "Charge Standard",
-      "text": "Own squads in range +15 % damage and +10 % speed."
-    },
     "rache": {
       "name": "Banner of Vengeance",
       "text": "If an own squad in range falls, all in range deal +35 % damage until the end."
@@ -142,18 +134,6 @@
     "feldscher": {
       "name": "Field Surgeon's Banner",
       "text": "Own squads in range heal 5 % of their health per second."
-    },
-    "pfeilregen": {
-      "name": "Arrow Storm",
-      "text": "Own squads in range +25 % ranged damage."
-    },
-    "baerenbanner": {
-      "name": "Bear Banner",
-      "text": "Own squads in range take 20 % less damage."
-    },
-    "schattenbanner": {
-      "name": "Shadow Banner",
-      "text": "Own squads in range −20 % ranged damage taken and +15 % speed: advance in the shadows."
     },
     "rostbanner": {
       "name": "Rust Banner",
@@ -170,10 +150,6 @@
     "fluchbanner": {
       "name": "Curse Banner",
       "text": "Enemies in range take 20 % more damage."
-    },
-    "glutbanner": {
-      "name": "Ember Banner",
-      "text": "Own squads in range +15 % damage, enemies in range −15 % speed."
     },
     "bollwerk": {
       "name": "Bulwark",
@@ -901,8 +877,8 @@
     "chooseBanner": "Choose a banner. A squad carries it in battle (assign it in camp); it works within 2 fields.",
     "yourBanners": "Your banners",
     "bannerRules": "At most {max} are carried (give them to a squad in camp). Selling brings half: {gold} gold.",
-    "carriedBy": " · carried by {arch}",
-    "notCarried": " · not carried",
+    "carriedBy": "Carried by: {arch}",
+    "notCarried": "Not carried (give it to a squad in camp)",
     "sell": "Sell +{gold}",
     "close": "Close",
     "forgeNone": "None of your squads can rise any further. The smith sharpens your blades anyway.",
@@ -914,7 +890,12 @@
       "mach": "siege engines",
       "mixed": "a mixed bunch",
       "report": "Scouts report: {list}."
-    }
+    },
+    "takeBanner": "Take {name}",
+    "bannersNone": "No banners yet. Unlock them with fame in the Hall of Fame: then hard battles and fortresses drop them as loot.",
+    "bannerLoot": "Possible loot (hard battle, fortress)",
+    "lootBanners": "Possible banner loot: {list}",
+    "lootNoBanner": "All available banners are already taken: more gold instead."
   },
   "deploy": {
     "basePlural": {
