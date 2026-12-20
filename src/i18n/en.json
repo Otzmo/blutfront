@@ -174,6 +174,42 @@
     "glutbanner": {
       "name": "Ember Banner",
       "text": "Own squads in range +15 % damage, enemies in range −15 % speed."
+    },
+    "bollwerk": {
+      "name": "Bulwark",
+      "text": "Only {arch} in range: +3 armor, −25 % ranged damage taken."
+    },
+    "hackbeil": {
+      "name": "Cleaver",
+      "text": "Only {arch} in range: +30 % damage, +10 % speed."
+    },
+    "speerwald": {
+      "name": "Spear Forest",
+      "text": "Only {arch} in range: +100 % damage against cavalry, +1 armor."
+    },
+    "langbogen": {
+      "name": "Longbow Banner",
+      "text": "Only {arch} in range: +2 fields range, +15 % damage."
+    },
+    "bolzenbanner": {
+      "name": "Bolt Banner",
+      "text": "Only {arch} in range: reload 30 % faster."
+    },
+    "jagdbanner": {
+      "name": "Hunt Banner",
+      "text": "Only {arch} in range: +30 % speed, +20 % damage."
+    },
+    "lanzenbanner": {
+      "name": "Lance Banner",
+      "text": "Only {arch} in range: +25 % damage, +2 armor."
+    },
+    "steppenbanner": {
+      "name": "Steppe Banner",
+      "text": "Only {arch} in range: +20 % speed, +1.5 fields range."
+    },
+    "belagerungsbanner": {
+      "name": "Siege Banner",
+      "text": "Only {arch} in range: +25 % damage, reload 20 % faster."
     }
   },
   "cond": {

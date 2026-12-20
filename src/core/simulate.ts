@@ -4,7 +4,8 @@
 
 import { formation } from './formation';
 import { Rng } from './rng';
-import { BANNER_IDS, BANNER_RADIUS, type BannerId } from '../content/effects';
+import { BANNER_IDS, BANNER_RADIUS, BANNERS, type BannerId } from '../content/effects';
+import { archetypeOf } from './archetypes';
 import { isBlocked, PALISADE_HP, speedPctOn, TERRAIN, T_PALISADE, T_PLAIN, type TerrainId } from './terrain';
 import {
   CELL,
@@ -124,6 +125,17 @@ const BN_WOLF = B('wolfsbanner'),
   BN_MAUER = B('mauerbanner'),
   BN_FLUCH = B('fluchbanner'),
   BN_GLUT = B('glutbanner');
+const BN_BOLLWERK = B('bollwerk'),
+  BN_HACKBEIL = B('hackbeil'),
+  BN_SPEERWALD = B('speerwald'),
+  BN_LANGBOGEN = B('langbogen'),
+  BN_BOLZEN = B('bolzenbanner');
+const BN_JAGD = B('jagdbanner'),
+  BN_LANZE = B('lanzenbanner'),
+  BN_STEPPE = B('steppenbanner'),
+  BN_BELAGERUNG = B('belagerungsbanner');
+/** Truppart, für die ein Banner gilt (Index in BANNER_IDS → Archetyp-Kennung oder leer). */
+const BANNER_ARCH = BANNER_IDS.map((id) => BANNERS[id].arch ?? '');
 
 export function simulate(setup: BattleSetup): BattleResult {
   const rng = new Rng(setup.seed);
@@ -156,6 +168,8 @@ export function simulate(setup: BattleSetup): BattleResult {
   /** Getragenes Banner je Trupp (Index in BANNER_IDS, -1 = keins). */
   const sqBanner: number[] = [];
   const sqDef: UnitDef[] = [];
+  /** Archetyp-Kennung je Trupp (für Banner einzelner Trupparten). */
+  const sqArch: string[] = [];
   const sqVet: number[] = [];
   const sqHeavy: number[] = [];
   const arriveT: number[] = [];
@@ -198,6 +212,7 @@ export function simulate(setup: BattleSetup): BattleResult {
       sqLeader.push(sq.leader === 'hold' ? 1 : sq.leader === 'flee' ? 2 : 0);
       sqBanner.push(sq.banner ? BANNER_IDS.indexOf(sq.banner) : -1);
       sqDef.push(def);
+      sqArch.push(archetypeOf(sq.unit)?.id ?? '');
       sqVet.push(sq.vet ?? 0);
       sqHeavy.push(sq.unit.armor === 'schwer' ? 1 : 0);
       const o = sq.orders;
@@ -393,6 +408,7 @@ export function simulate(setup: BattleSetup): BattleResult {
           else if (b === BN_GLUT) mSpeed[q] -= 15;
           continue;
         }
+        if (BANNER_ARCH[b] && BANNER_ARCH[b] !== sqArch[q]) continue;
         switch (b) {
           case BN_WOLKE:
             mRTaken[q] -= 35;
@@ -458,6 +474,42 @@ export function simulate(setup: BattleSetup): BattleResult {
             break;
           case BN_GLUT:
             mDmg[q] += 15;
+            break;
+          // Banner einzelner Trupparten (Prüfung der Truppart oben)
+          case BN_BOLLWERK:
+            mArmor[q] += 3;
+            mRTaken[q] -= 25;
+            break;
+          case BN_HACKBEIL:
+            mDmg[q] += 30;
+            mSpeed[q] += 10;
+            break;
+          case BN_SPEERWALD:
+            mVsR[q] += 100;
+            mArmor[q] += 1;
+            break;
+          case BN_LANGBOGEN:
+            mRange[q] += 2000;
+            mDmg[q] += 15;
+            break;
+          case BN_BOLZEN:
+            mCd[q] -= 30;
+            break;
+          case BN_JAGD:
+            mSpeed[q] += 30;
+            mDmg[q] += 20;
+            break;
+          case BN_LANZE:
+            mDmg[q] += 25;
+            mArmor[q] += 2;
+            break;
+          case BN_STEPPE:
+            mSpeed[q] += 20;
+            mRange[q] += 1500;
+            break;
+          case BN_BELAGERUNG:
+            mDmg[q] += 25;
+            mCd[q] -= 20;
             break;
           default:
             break;

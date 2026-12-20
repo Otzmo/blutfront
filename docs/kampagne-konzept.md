@@ -93,7 +93,21 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 | Fluchbanner | Feinde im Umkreis erleiden +20 % Schaden |
 | Glutbanner | +15 % Schaden; Feinde im Umkreis −15 % Tempo |
 
-Die letzten acht (Pfeilregen bis Glutbanner) kamen später dazu (14 Ruhm, Fluch- und Glutbanner 16) und sind nicht nachgemessen. Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
+Banner einzelner Trupparten (wirken nur auf diese Truppart im Umkreis, je 10 Ruhm; Feld `arch` in `effects.ts`):
+
+| Banner | Truppart | Wirkung |
+|---|---|---|
+| Bollwerk | Schildwall | +3 Rüstung, −25 % erlittener Fernkampfschaden |
+| Hackbeil | Schlächter | +30 % Schaden, +10 % Tempo |
+| Speerwald | Speerträger | +100 % Schaden gegen Reiter, +1 Rüstung |
+| Langbogenbanner | Bogenschützen | +2 Felder Reichweite, +15 % Schaden |
+| Bolzenbanner | Armbrustschützen | laden 30 % schneller nach |
+| Jagdbanner | Jäger | +30 % Tempo, +20 % Schaden |
+| Lanzenbanner | Ritter | +25 % Schaden, +2 Rüstung |
+| Steppenbanner | Reiterschützen | +20 % Tempo, +1,5 Felder Reichweite |
+| Belagerungsbanner | Steinschleuder | +25 % Schaden, laden 20 % schneller nach |
+
+Pfeilregen bis Glutbanner und die Banner einzelner Trupparten kamen später dazu (14 Ruhm, Fluch- und Glutbanner 16) und sind nicht nachgemessen. Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
 
 ## Ruhm und Freischaltungen
 - Ruhm nach jedem Lauf, auch bei Niederlage: für Schlachten, schwere Schlachten, Bosse, Feldzugssieg (Mengen erst beim Balancing).

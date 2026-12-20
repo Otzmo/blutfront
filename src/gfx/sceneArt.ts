@@ -501,6 +501,73 @@ function emblem(ctx: Ctx, id: BannerId, c: string) {
       ctx.ellipse(0, 2, 4.5, 2.6, 0, 0, 7);
       ctx.fill();
       break;
+    case 'bollwerk':
+      // Turmschild mit Buckel
+      ctx.fillRect(-8, -10, 16, 20);
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, 7);
+      ctx.fill();
+      break;
+    case 'hackbeil':
+      // Beil
+      L([-6, 10, 4, -8]);
+      P([1, -11, 10, -6, 7, 2, 2, -4]);
+      break;
+    case 'speerwald':
+      // drei Speerspitzen nebeneinander
+      for (const x of [-7, 0, 7]) {
+        L([x, 10, x, -4]);
+        P([x, -11, x - 3, -4, x + 3, -4]);
+      }
+      break;
+    case 'langbogen':
+      // Bogen mit Sehne und Pfeil
+      ctx.beginPath();
+      ctx.arc(-4, 0, 11, -1.1, 1.1);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      L([1, -10, 1, 10]);
+      ctx.lineWidth = 2;
+      L([-8, 0, 10, 0]);
+      P([10, 0, 6, -3, 6, 3]);
+      break;
+    case 'bolzenbanner':
+      // Armbrust von vorn
+      L([-10, -4, 0, -8, 10, -4]);
+      L([0, -8, 0, 10]);
+      P([0, -12, -3, -7, 3, -7]);
+      break;
+    case 'jagdbanner':
+      // Jagdhorn
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 2, 7, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      P([7, 2, 11, -6, 11, 6]);
+      break;
+    case 'lanzenbanner':
+      // gekreuzte Lanzen
+      L([-9, 10, 9, -10]);
+      L([9, 10, -9, -10]);
+      P([9, -10, 4, -9, 8, -5]);
+      P([-9, -10, -4, -9, -8, -5]);
+      break;
+    case 'steppenbanner':
+      // Hufeisen
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.arc(0, -1, 7, 0.4, Math.PI - 0.4, true);
+      ctx.stroke();
+      break;
+    case 'belagerungsbanner':
+      // Felsbrocken über einer Schleuder
+      ctx.beginPath();
+      ctx.arc(0, -5, 5, 0, 7);
+      ctx.fill();
+      L([-10, 10, 10, 10]);
+      L([-6, 10, 6, 2]);
+      break;
     case 'glutbanner':
       // Flamme
       ctx.beginPath();

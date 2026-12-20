@@ -45,6 +45,15 @@ export const BannerIdSchema = z.enum([
   'mauerbanner',
   'fluchbanner',
   'glutbanner',
+  'bollwerk',
+  'hackbeil',
+  'speerwald',
+  'langbogen',
+  'bolzenbanner',
+  'jagdbanner',
+  'lanzenbanner',
+  'steppenbanner',
+  'belagerungsbanner',
 ]);
 export type BannerId = z.infer<typeof BannerIdSchema>;
 
@@ -54,6 +63,8 @@ const BannerDefSchema = z.object({
   fame: z.number().int().nonnegative(),
   /** Farbe des Tuchs. */
   color: z.number().int().nonnegative(),
+  /** Nur für diese Truppart (Archetyp-Kennung); sonst für alle. */
+  arch: z.string().optional(),
 });
 export type BannerDef = z.infer<typeof BannerDefSchema>;
 
@@ -124,6 +135,15 @@ export const BANNERS: Record<BannerId, BannerDef> = z.record(BannerIdSchema, Ban
   mauerbanner: { id: 'mauerbanner', fame: 14, color: 0xa89a78 },
   fluchbanner: { id: 'fluchbanner', fame: 16, color: 0x8a2a5a },
   glutbanner: { id: 'glutbanner', fame: 16, color: 0xe05a10 },
+  bollwerk: { id: 'bollwerk', fame: 10, color: 0x7a8494, arch: 'schildwall' },
+  hackbeil: { id: 'hackbeil', fame: 10, color: 0x8a1a1a, arch: 'schlaechter' },
+  speerwald: { id: 'speerwald', fame: 10, color: 0x5a6a2a, arch: 'pikeniere' },
+  langbogen: { id: 'langbogen', fame: 10, color: 0x2e6a3a, arch: 'bogen' },
+  bolzenbanner: { id: 'bolzenbanner', fame: 10, color: 0x4a4a5a, arch: 'armbrust' },
+  jagdbanner: { id: 'jagdbanner', fame: 10, color: 0x8a6a2a, arch: 'jaeger' },
+  lanzenbanner: { id: 'lanzenbanner', fame: 10, color: 0xc8c0a0, arch: 'ritter' },
+  steppenbanner: { id: 'steppenbanner', fame: 10, color: 0xc09040, arch: 'reiterschuetzen' },
+  belagerungsbanner: { id: 'belagerungsbanner', fame: 10, color: 0x5a3a2a, arch: 'belagerung' },
 });
 export const BANNER_IDS = Object.keys(BANNERS) as BannerId[];
 /** Umkreis eines Banners in Milli-Feldern: Trupps, die höchstens 2 Felder vom Träger entfernt stehen

@@ -174,6 +174,42 @@
     "glutbanner": {
       "name": "Glutbanner",
       "text": "Eigene Trupps im Umkreis +15 % Schaden, Feinde im Umkreis −15 % Tempo."
+    },
+    "bollwerk": {
+      "name": "Bollwerk",
+      "text": "Nur {arch} im Umkreis: +3 Rüstung, −25 % Fernkampfschaden."
+    },
+    "hackbeil": {
+      "name": "Hackbeil",
+      "text": "Nur {arch} im Umkreis: +30 % Schaden, +10 % Tempo."
+    },
+    "speerwald": {
+      "name": "Speerwald",
+      "text": "Nur {arch} im Umkreis: +100 % Schaden gegen Reiter, +1 Rüstung."
+    },
+    "langbogen": {
+      "name": "Langbogenbanner",
+      "text": "Nur {arch} im Umkreis: +2 Felder Reichweite, +15 % Schaden."
+    },
+    "bolzenbanner": {
+      "name": "Bolzenbanner",
+      "text": "Nur {arch} im Umkreis: laden 30 % schneller nach."
+    },
+    "jagdbanner": {
+      "name": "Jagdbanner",
+      "text": "Nur {arch} im Umkreis: +30 % Tempo, +20 % Schaden."
+    },
+    "lanzenbanner": {
+      "name": "Lanzenbanner",
+      "text": "Nur {arch} im Umkreis: +25 % Schaden, +2 Rüstung."
+    },
+    "steppenbanner": {
+      "name": "Steppenbanner",
+      "text": "Nur {arch} im Umkreis: +20 % Tempo, +1,5 Felder Reichweite."
+    },
+    "belagerungsbanner": {
+      "name": "Belagerungsbanner",
+      "text": "Nur {arch} im Umkreis: +25 % Schaden, laden 20 % schneller nach."
     }
   },
   "cond": {

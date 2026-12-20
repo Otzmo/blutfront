@@ -178,6 +178,34 @@ describe('Kampagne', () => {
     expect(simulate({ seed: 4, sides, condition: 'regen' }).checksum).toBe(rain.checksum);
   });
 
+  it('Banner einer Truppart wirken nur auf diese Truppart', () => {
+    const foe = [
+      { unit: A('ritter'), cx: 5, cy: 2 },
+      { unit: A('armbrust'), cx: 6, cy: 1 },
+      { unit: A('schildwall'), cx: 4, cy: 2 },
+    ];
+    const pairs = [
+      ['bollwerk', 'schildwall'],
+      ['hackbeil', 'schlaechter'],
+      ['speerwald', 'pikeniere'],
+      ['langbogen', 'bogen'],
+      ['bolzenbanner', 'armbrust'],
+      ['jagdbanner', 'jaeger'],
+      ['lanzenbanner', 'ritter'],
+      ['steppenbanner', 'reiterschuetzen'],
+      ['belagerungsbanner', 'belagerung'],
+    ] as const;
+    for (const [id, arch] of pairs) {
+      const own = [{ unit: A(arch), cx: 5, cy: 9 }];
+      const base = simulate({ seed: 3, sides: [own, foe] }).checksum;
+      expect(simulate({ seed: 3, sides: [[{ ...own[0], banner: id }], foe] }).checksum, id).not.toBe(base);
+      // Eine andere Truppart mit demselben Banner bleibt unverändert
+      const other = [{ unit: A(arch === 'schlaechter' ? 'schildwall' : 'schlaechter'), cx: 5, cy: 9 }];
+      const otherBase = simulate({ seed: 3, sides: [other, foe] }).checksum;
+      expect(simulate({ seed: 3, sides: [[{ ...other[0], banner: id }], foe] }).checksum, `${id} fremd`).toBe(otherBase);
+    }
+  });
+
   it('jedes neue Banner wirkt im Kampf', () => {
     const own = [
       { unit: A('schildwall'), cx: 5, cy: 9 },

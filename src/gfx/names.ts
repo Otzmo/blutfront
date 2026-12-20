@@ -1,5 +1,5 @@
 // Sichtbare Namen und Texte zu Kennungen der Spieldaten (aus den Sprachdateien).
-import type { BannerId, ConditionId } from '../content/effects';
+import { BANNERS, type BannerId, type ConditionId } from '../content/effects';
 import type { ArmorId, BaseType, Faction, Loadout, WeaponId } from '../content/ids';
 import type { UnitDef } from '../core/units';
 import { archetypeOf } from '../core/archetypes';
@@ -16,7 +16,11 @@ export const archDesc = (id: string) => t(`arch.${id}.desc`);
 export const archStrong = (id: string) => t(`arch.${id}.strong`);
 export const archWeak = (id: string) => t(`arch.${id}.weak`);
 export const bannerName = (id: BannerId) => t(`banner.${id}.name`);
-export const bannerText = (id: BannerId) => t(`banner.${id}.text`);
+/** Wirkung eines Banners; bei Bannern einer Truppart steht ihr Name beider Fraktionen darin. */
+export const bannerText = (id: BannerId) => {
+  const a = BANNERS[id].arch;
+  return t(`banner.${id}.text`, a ? { arch: `${archName(a, 'menschen')}/${archName(a, 'orks')}` } : {});
+};
 export const condName = (id: ConditionId) => t(`cond.${id}.name`);
 export const condText = (id: ConditionId) => t(`cond.${id}.text`);
 export const doctrineName = (id: string) => t(`doctrine.${id}.name`);
