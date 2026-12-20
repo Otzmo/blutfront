@@ -68,6 +68,8 @@ export class FameScene extends Phaser.Scene {
   }
 
   private objs: Phaser.GameObjects.GameObject[] = [];
+  /** Aufgeschlagene Seite im Reiter Banner. */
+  private bannerPage = 0;
 
   private draw() {
     for (const o of this.objs) o.destroy();
@@ -149,8 +151,22 @@ export class FameScene extends Phaser.Scene {
           add(btn.container);
         }
       });
-    } else
-      BANNER_IDS.forEach((id, k) => {
+    } else {
+      // Banner seitenweise: 7 Reihen zu 2 je Seite
+      const per = cols * 7;
+      const pages = Math.ceil(BANNER_IDS.length / per);
+      this.bannerPage = Math.min(this.bannerPage, pages - 1);
+      if (pages > 1) {
+        const turn = (d: number) => () => {
+          this.bannerPage = (this.bannerPage + d + pages) % pages;
+          sfx.play('click');
+          this.draw();
+        };
+        add(button(this, W / 2 - 190, H - 40, 56, 50, '◂', turn(-1), { size: 22 }).container);
+        add(button(this, W / 2 + 190, H - 40, 56, 50, '▸', turn(1), { size: 22 }).container);
+        add(text(this, W / 2 - 236, H - 40, t('fame.page', { n: this.bannerPage + 1, m: pages }), 16, COLOR.text).setOrigin(1, 0.5));
+      }
+      BANNER_IDS.slice(this.bannerPage * per, (this.bannerPage + 1) * per).forEach((id, k) => {
         const b = BANNERS[id];
         const x = x0 + (k % cols) * (CW + 20);
         const y = y0 + Math.floor(k / cols) * (CH + 6);
@@ -187,6 +203,7 @@ export class FameScene extends Phaser.Scene {
           add(btn.container);
         }
       });
+    }
     const back = button(this, W / 2, H - 40, 240, 50, t('common.back'), () => fadeTo(this, 'Menu'), { size: 18 });
     add(back.container);
   }

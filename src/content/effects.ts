@@ -37,6 +37,14 @@ export const BannerIdSchema = z.enum([
   'ansturmstandarte',
   'rache',
   'feldscher',
+  'pfeilregen',
+  'baerenbanner',
+  'schattenbanner',
+  'rostbanner',
+  'wolfsbanner',
+  'mauerbanner',
+  'fluchbanner',
+  'glutbanner',
 ]);
 export type BannerId = z.infer<typeof BannerIdSchema>;
 
@@ -108,6 +116,14 @@ export const BANNERS: Record<BannerId, BannerDef> = z.record(BannerIdSchema, Ban
     fame: 12,
     color: 0xe8e8e0,
   },
+  pfeilregen: { id: 'pfeilregen', fame: 14, color: 0x4a7a30 },
+  baerenbanner: { id: 'baerenbanner', fame: 14, color: 0x6a4422 },
+  schattenbanner: { id: 'schattenbanner', fame: 14, color: 0x2c3444 },
+  rostbanner: { id: 'rostbanner', fame: 14, color: 0x9a5020 },
+  wolfsbanner: { id: 'wolfsbanner', fame: 14, color: 0x6a6a74 },
+  mauerbanner: { id: 'mauerbanner', fame: 14, color: 0xa89a78 },
+  fluchbanner: { id: 'fluchbanner', fame: 16, color: 0x8a2a5a },
+  glutbanner: { id: 'glutbanner', fame: 16, color: 0xe05a10 },
 });
 export const BANNER_IDS = Object.keys(BANNERS) as BannerId[];
 /** Umkreis eines Banners in Milli-Feldern: Trupps, die höchstens 2 Felder vom Träger entfernt stehen

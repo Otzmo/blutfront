@@ -142,6 +142,38 @@
     "feldscher": {
       "name": "Feldscherbanner",
       "text": "Eigene Trupps im Umkreis heilen 5 % ihres Lebens je Sekunde."
+    },
+    "pfeilregen": {
+      "name": "Pfeilregen",
+      "text": "Eigene Trupps im Umkreis +25 % Fernkampfschaden."
+    },
+    "baerenbanner": {
+      "name": "Bärenbanner",
+      "text": "Eigene Trupps im Umkreis erleiden 20 % weniger Schaden."
+    },
+    "schattenbanner": {
+      "name": "Schattenbanner",
+      "text": "Eigene Trupps im Umkreis −20 % Fernkampfschaden und +15 % Tempo: Vorrücken im Schatten."
+    },
+    "rostbanner": {
+      "name": "Rostbanner",
+      "text": "Feinde im Umkreis −2 Rüstung (nicht unter 0)."
+    },
+    "wolfsbanner": {
+      "name": "Wolfsbanner",
+      "text": "Eigene Reiter im Umkreis +25 % Tempo und +15 % Schaden."
+    },
+    "mauerbanner": {
+      "name": "Mauerbanner",
+      "text": "Eigene Fußtruppen im Umkreis +3 Rüstung, aber −10 % Tempo."
+    },
+    "fluchbanner": {
+      "name": "Fluchbanner",
+      "text": "Feinde im Umkreis erleiden 20 % mehr Schaden."
+    },
+    "glutbanner": {
+      "name": "Glutbanner",
+      "text": "Eigene Trupps im Umkreis +15 % Schaden, Feinde im Umkreis −15 % Tempo."
     }
   },
   "cond": {
@@ -558,7 +590,8 @@
     "tabBonus": "Heldenboni",
     "freeFromStart": "von Anfang an frei",
     "unlocked": "freigeschaltet",
-    "cost": "{n} Ruhm"
+    "cost": "{n} Ruhm",
+    "page": "Seite {n}/{m}"
   },
   "common": {
     "toMenu": "Zum Hauptmenü",

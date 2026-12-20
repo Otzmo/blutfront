@@ -84,8 +84,16 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 | Ansturmstandarte | +75 % Ansturmschaden, +10 % Tempo |
 | Banner der Rache | fällt ein Trupp im Umkreis: +35 % Schaden für alle im Umkreis bis Schlachtende |
 | Feldscherbanner | heilt 5 % Leben je Sekunde |
+| Pfeilregen | +25 % Fernkampfschaden |
+| Bärenbanner | −20 % erlittener Schaden |
+| Schattenbanner | −20 % erlittener Fernkampfschaden, +15 % Tempo |
+| Rostbanner | Feinde im Umkreis −2 Rüstung (nicht unter 0) |
+| Wolfsbanner | nur Reiter: +25 % Tempo, +15 % Schaden |
+| Mauerbanner | nur Fußtruppen: +3 Rüstung, −10 % Tempo |
+| Fluchbanner | Feinde im Umkreis erleiden +20 % Schaden |
+| Glutbanner | +15 % Schaden; Feinde im Umkreis −15 % Tempo |
 
-Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
+Die letzten acht (Pfeilregen bis Glutbanner) kamen später dazu (14 Ruhm, Fluch- und Glutbanner 16) und sind nicht nachgemessen. Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
 
 ## Ruhm und Freischaltungen
 - Ruhm nach jedem Lauf, auch bei Niederlage: für Schlachten, schwere Schlachten, Bosse, Feldzugssieg (Mengen erst beim Balancing).

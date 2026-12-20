@@ -116,6 +116,14 @@ const BN_TROMMEL = B('kriegstrommel'),
 const BN_ANSTURM = B('ansturmstandarte'),
   BN_RACHE = B('rache'),
   BN_FELDSCHER = B('feldscher');
+const BN_PFEILREGEN = B('pfeilregen'),
+  BN_BAER = B('baerenbanner'),
+  BN_SCHATTEN = B('schattenbanner'),
+  BN_ROST = B('rostbanner');
+const BN_WOLF = B('wolfsbanner'),
+  BN_MAUER = B('mauerbanner'),
+  BN_FLUCH = B('fluchbanner'),
+  BN_GLUT = B('glutbanner');
 
 export function simulate(setup: BattleSetup): BattleResult {
   const rng = new Rng(setup.seed);
@@ -380,7 +388,9 @@ export function simulate(setup: BattleSetup): BattleResult {
           else if (b === BN_SCHRECK) {
             mSpeed[q] -= 30;
             mCd[q] += 15;
-          }
+          } else if (b === BN_ROST) mArmor[q] -= 2;
+          else if (b === BN_FLUCH) mTaken[q] += 20;
+          else if (b === BN_GLUT) mSpeed[q] -= 15;
           continue;
         }
         switch (b) {
@@ -423,6 +433,31 @@ export function simulate(setup: BattleSetup): BattleResult {
             break;
           case BN_FELDSCHER:
             mHeal[q] = 1;
+            break;
+          case BN_PFEILREGEN:
+            mDmgR[q] += 25;
+            break;
+          case BN_SCHATTEN:
+            mRTaken[q] -= 20;
+            mSpeed[q] += 15;
+            break;
+          case BN_BAER:
+            mTaken[q] -= 20;
+            break;
+          case BN_WOLF:
+            if (sqDef[q].base === 'reiter') {
+              mSpeed[q] += 25;
+              mDmg[q] += 15;
+            }
+            break;
+          case BN_MAUER:
+            if (sqDef[q].base === 'fuss') {
+              mArmor[q] += 3;
+              mSpeed[q] -= 10;
+            }
+            break;
+          case BN_GLUT:
+            mDmg[q] += 15;
             break;
           default:
             break;
@@ -519,7 +554,7 @@ export function simulate(setup: BattleSetup): BattleResult {
     if (vdef.base === 'reiter') bonus += mVsR[aq];
     const variance = 90 + rng.int(21);
     const raw = idiv(idiv(base * bonus, 100) * variance, 100);
-    let dmg = Math.max(idiv(raw, 5) + 1, raw - (vdef.armor + mArmor[vq]) * (adef.base === 'reiter' ? 3 : 2));
+    let dmg = Math.max(idiv(raw, 5) + 1, raw - Math.max(0, vdef.armor + mArmor[vq]) * (adef.base === 'reiter' ? 3 : 2));
     const tv = TERRAIN[terrainAt(xs[victim], ys[victim])];
     if (ranged) {
       dmg = idiv(idiv(idiv(dmg * tv.rangedTaken, 100) * vdef.rangedTakenPct, 100) * mRTaken[vq], 100);

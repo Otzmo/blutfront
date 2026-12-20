@@ -444,6 +444,72 @@ function emblem(ctx: Ctx, id: BannerId, c: string) {
       ctx.fillRect(-3, -10, 6, 20);
       ctx.fillRect(-10, -3, 20, 6);
       break;
+    case 'pfeilregen':
+      // drei fallende Pfeile
+      for (const x of [-7, 0, 7]) {
+        L([x, -10, x, 6]);
+        P([x - 3, 4, x + 3, 4, x, 10]);
+      }
+      break;
+    case 'baerenbanner':
+      // Bärentatze: Ballen und vier Zehen
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 7, 5.5, 0, 0, 7);
+      ctx.fill();
+      for (const [x, y] of [
+        [-8, -3],
+        [-3, -7],
+        [3, -7],
+        [8, -3],
+      ] as const) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2.6, 0, 7);
+        ctx.fill();
+      }
+      break;
+    case 'schattenbanner':
+      // Mondsichel
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(-20, -20, 40, 40);
+      ctx.arc(5, -3, 8.5, 0, Math.PI * 2);
+      ctx.clip('evenodd');
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, 7);
+      ctx.fill();
+      ctx.restore();
+      break;
+    case 'rostbanner':
+      // gesprungener Schild
+      P([-9, -9, 9, -9, 9, 2, 0, 10, -9, 2]);
+      ctx.strokeStyle = '#000';
+      L([-2, -9, 2, -3, -2, 2, 1, 9]);
+      break;
+    case 'wolfsbanner':
+      // Wolfskopf im Profil
+      P([-10, 8, -8, -2, -4, -10, -1, -4, 4, -5, 10, 0, 4, 3, 2, 8]);
+      break;
+    case 'mauerbanner':
+      // Zinnen
+      P([-10, 10, -10, -8, -6, -8, -6, -3, -2, -3, -2, -8, 2, -8, 2, -3, 6, -3, 6, -8, 10, -8, 10, 10]);
+      break;
+    case 'fluchbanner':
+      // Auge im Dreieck
+      ctx.lineWidth = 2;
+      L([0, -10, 10, 8, -10, 8, 0, -10]);
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 4.5, 2.6, 0, 0, 7);
+      ctx.fill();
+      break;
+    case 'glutbanner':
+      // Flamme
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.quadraticCurveTo(10, 0, 4, 10);
+      ctx.quadraticCurveTo(0, 4, -4, 10);
+      ctx.quadraticCurveTo(-10, 0, 0, -11);
+      ctx.fill();
+      break;
   }
 }
 

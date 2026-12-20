@@ -142,6 +142,38 @@
     "feldscher": {
       "name": "Field Surgeon's Banner",
       "text": "Own squads in range heal 5 % of their health per second."
+    },
+    "pfeilregen": {
+      "name": "Arrow Storm",
+      "text": "Own squads in range +25 % ranged damage."
+    },
+    "baerenbanner": {
+      "name": "Bear Banner",
+      "text": "Own squads in range take 20 % less damage."
+    },
+    "schattenbanner": {
+      "name": "Shadow Banner",
+      "text": "Own squads in range −20 % ranged damage taken and +15 % speed: advance in the shadows."
+    },
+    "rostbanner": {
+      "name": "Rust Banner",
+      "text": "Enemies in range −2 armor (not below 0)."
+    },
+    "wolfsbanner": {
+      "name": "Wolf Banner",
+      "text": "Own cavalry in range +25 % speed and +15 % damage."
+    },
+    "mauerbanner": {
+      "name": "Wall Banner",
+      "text": "Own infantry in range +3 armor, but −10 % speed."
+    },
+    "fluchbanner": {
+      "name": "Curse Banner",
+      "text": "Enemies in range take 20 % more damage."
+    },
+    "glutbanner": {
+      "name": "Ember Banner",
+      "text": "Own squads in range +15 % damage, enemies in range −15 % speed."
     }
   },
   "cond": {
@@ -558,7 +590,8 @@
     "tabBonus": "Hero bonuses",
     "freeFromStart": "free from the start",
     "unlocked": "unlocked",
-    "cost": "{n} fame"
+    "cost": "{n} fame",
+    "page": "Page {n}/{m}"
   },
   "common": {
     "toMenu": "Main menu",

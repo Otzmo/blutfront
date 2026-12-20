@@ -178,6 +178,34 @@ describe('Kampagne', () => {
     expect(simulate({ seed: 4, sides, condition: 'regen' }).checksum).toBe(rain.checksum);
   });
 
+  it('jedes neue Banner wirkt im Kampf', () => {
+    const own = [
+      { unit: A('schildwall'), cx: 5, cy: 9 },
+      { unit: A('bogen'), cx: 5, cy: 10 },
+      { unit: A('jaeger'), cx: 6, cy: 9 },
+    ];
+    const foe = [
+      { unit: A('schildwall'), cx: 5, cy: 2 },
+      { unit: A('armbrust'), cx: 6, cy: 1 },
+      { unit: A('bogen'), cx: 4, cy: 1 },
+    ];
+    const base = simulate({ seed: 7, sides: [own, foe] }).checksum;
+    const fresh = [
+      'pfeilregen',
+      'baerenbanner',
+      'schattenbanner',
+      'rostbanner',
+      'wolfsbanner',
+      'mauerbanner',
+      'fluchbanner',
+      'glutbanner',
+    ] as const;
+    for (const id of fresh) {
+      const r = simulate({ seed: 7, sides: [[{ ...own[0], banner: id }, own[1], own[2]], foe] });
+      expect(r.checksum, id).not.toBe(base);
+    }
+  });
+
   it('Ork-Kampagne: Ork-Held, zufälliger Menschen-Rivale, Bossschlacht mit Rivalenbanner', () => {
     const run = newCampaign('orks', { name: 'Test', arch: 'pikeniere', bonuses: ['tempo', 'leben'] }, 42, NAMES);
     expect(run.faction).toBe('orks');
