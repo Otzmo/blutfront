@@ -24,6 +24,7 @@ import {
 } from '../src/core/campaign';
 import { battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/core/run';
 import { autoPlace } from '../src/core/autoplace';
+import { placeAsPlayer } from '../src/core/waves';
 import { Rng, hashInts } from '../src/core/rng';
 import { ARCHETYPES } from '../src/core/archetypes';
 import { ARCH_STATS } from '../src/content/archetypes';
@@ -58,7 +59,34 @@ function shop(run: RunState, rng: Rng) {
     if (!avail.length || run.squads.length >= maxSquads(run)) break;
     recruitArchetype(run, avail[rng.int(avail.length)]);
   }
-  autoPlace(run, true);
+  placeBot(run, rng);
+}
+
+/**
+ * Aufstellung wie ein guter Spieler: dieselbe Aufstellungs- und Befehls-KI wie die Gegner
+ * (`placeAsPlayer`). Der Held steht hinten in der Mitte (einfache Automatik), wie beim Rivalen.
+ */
+function placeBot(run: RunState, rng: Rng) {
+  const w = campaignWave(run);
+  const wave = Math.min(12, 2 + run.campaign!.battleNo);
+  const army = run.squads.filter((q) => !q.leader);
+  const spots = placeAsPlayer(
+    rng,
+    army.map((q) => q.unit),
+    w.terrain,
+    wave,
+  );
+  for (const q of run.squads) {
+    q.cx = null;
+    q.cy = null;
+    delete q.orders;
+  }
+  army.forEach((q, i) => {
+    q.cx = spots[i].cx;
+    q.cy = spots[i].cy;
+    if (spots[i].orders) q.orders = spots[i].orders;
+  });
+  autoPlace(run); // nur noch der Held: hinten, möglichst mittig
 }
 
 function fight(run: RunState) {

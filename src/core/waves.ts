@@ -353,6 +353,29 @@ function placeEnemy(
   return out;
 }
 
+/**
+ * Aufstellung und Befehle der Gegner-KI für die Spielerseite (Test-Bot): das Feld wird
+ * gespiegelt, damit die KI wie gewohnt „nach vorn“ plant, danach zurückgespiegelt.
+ * Ergebnis in der Reihenfolge von `units`.
+ */
+export function placeAsPlayer(
+  rng: Rng,
+  units: Loadout[],
+  terrain: TerrainId[],
+  wave: number,
+): { cx: number; cy: number; orders?: Orders }[] {
+  const flip = (cy: number) => GRID - 1 - cy;
+  const mirrored = terrain.map((_, i) => terrain[flip(Math.floor(i / GRID)) * GRID + (i % GRID)]);
+  const placed = placeEnemy(rng, units, mirrored, null, wave);
+  const free = placed.map((p) => ({ p, orders: enemyOrders(rng, p, wave, mirrored) }));
+  return units.map((l) => {
+    const k = free.findIndex((f) => f.p.unit === l);
+    if (k < 0) throw new Error('placeAsPlayer: kein Platz für einen Trupp');
+    const { p, orders } = free.splice(k, 1)[0];
+    return { cx: p.cx, cy: flip(p.cy), ...(orders ? { orders } : {}) };
+  });
+}
+
 /** Die Welle, gegen die der Feldzug als Nächstes kämpft. */
 export function currentWave(run: RunState): Wave {
   return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted);
