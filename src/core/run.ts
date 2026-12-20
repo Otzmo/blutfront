@@ -1,5 +1,6 @@
 import type { BannerId, ConditionId } from '../content/effects';
 // Spielstand eines Feldzugs: Gold, Trupps (Archetypen), aktuelle Welle.
+import { HERO_BONUSES } from '../content/campaign';
 import { hashInts } from './rng';
 import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
@@ -100,7 +101,7 @@ export function squadValue(sq: Squad): number {
 }
 
 export interface RunState {
-  version: 3;
+  version: 4;
   faction: Faction;
   enemyFaction: Faction;
   seed: number;
@@ -117,7 +118,10 @@ export interface RunState {
 
 /** Höchstzahl der Trupps im Heer. */
 export function maxSquads(run: RunState): number {
-  return run.campaign ? CAMPAIGN_MAX_SQUADS : MAX_SQUADS;
+  if (!run.campaign) return MAX_SQUADS;
+  // Heldenbonus „Feldherr“: mehr Trupps
+  const extra = run.campaign.leader.bonuses.reduce((n, id) => n + (HERO_BONUSES.find((b) => b.id === id)?.squadsAdd ?? 0), 0);
+  return CAMPAIGN_MAX_SQUADS + extra;
 }
 
 /** Anwerbepreis eines Archetyps (Kampagne: Dorf-Rabatt). */
@@ -137,7 +141,7 @@ export function strengthPermille(sq: Squad, size: number): number {
 /** Neuer Lauf im Wellen-Modus. `seed` bestimmt alle Zufälle des Laufs. */
 export function newRun(faction: Faction, seed: number): RunState {
   return {
-    version: 3,
+    version: 4,
     faction,
     enemyFaction: otherFaction(faction),
     seed,
@@ -283,7 +287,7 @@ export function isPlayerCell(cx: number, cy: number): boolean {
 export type GameMode = 'wellen' | 'kampagne';
 
 export interface Profile {
-  version: 2;
+  version: 3;
   /** Höchste erreichte Welle je Fraktion. */
   best: Record<Faction, number>;
   campaigns: number;

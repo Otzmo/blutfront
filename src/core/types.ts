@@ -41,6 +41,8 @@ export interface SquadPlacement {
   rangeAdd?: number;
   /** Getragenes Banner (Wirkung im Umkreis, verloren, wenn der Trupp fällt). */
   banner?: BannerId;
+  /** Heldentrupp: eigene Trupps im Banner-Umkreis machen so viel Prozent mehr Schaden, solange er lebt. */
+  auraDmgPct?: number;
   /** Verstärkung: erscheint erst in diesem Tick. */
   arrive?: number;
 }

@@ -49,10 +49,12 @@ export const FAME = { schlacht: 1, schwer: 2, boss: 5, sieg: 10 };
 export const RANK_PCT = [0, 10, 20];
 export const RANK_XP = [0, 2, 5];
 
-/** Ein Heldenbonus: gilt für alle eigenen Trupps. Freigeschaltet mit Ruhm (0 = von Anfang an frei). */
+/** Ein Heldenbonus. Freigeschaltet mit Ruhm (0 = von Anfang an frei). Werte ohne Zusatz gelten für alle eigenen Trupps. */
 const BonusSchema = z.object({
   id: z.string().min(1),
   fame: int.nonnegative(),
+  /** Boni derselben Gruppe kann ein Held nicht zusammen wählen (kein Wert doppelt). */
+  group: z.string().optional(),
   armorAdd: int.optional(),
   dmgPct: int.optional(),
   hpPct: int.optional(),
@@ -60,21 +62,40 @@ const BonusSchema = z.object({
   cdPct: int.optional(),
   /** Preisnachlass in Prozent. */
   pricePct: int.optional(),
+  /** Nur die Truppart des Helden: mehr Schaden in Prozent und Rüstung. */
+  archDmgPct: int.optional(),
+  archArmor: int.optional(),
+  /** Eigene Trupps im Umkreis des Heldentrupps: mehr Schaden in Prozent. */
+  auraDmgPct: int.optional(),
+  /** Feldzug: mehr Gold aus Schlachten, billigeres Heilen (Prozent), mehr Trupps im Heer. */
+  goldPct: int.optional(),
+  healOffPct: int.optional(),
+  squadsAdd: int.optional(),
 });
 export type Bonus = z.infer<typeof BonusSchema>;
 
 /** Vorrat der Heldenboni (eigener Held und Rivale ziehen daraus). */
 export const HERO_BONUSES: Bonus[] = z.array(BonusSchema).parse([
-  { id: 'ruestung', fame: 0, armorAdd: 1 },
-  { id: 'leben', fame: 0, hpPct: 15 },
-  { id: 'schaden', fame: 0, dmgPct: 15 },
+  { id: 'ruestung', fame: 0, group: 'ruestung', armorAdd: 1 },
+  { id: 'leben', fame: 0, group: 'leben', hpPct: 15 },
+  { id: 'schaden', fame: 0, group: 'schaden', dmgPct: 15 },
   { id: 'tempo', fame: 6, speedPct: 15 },
   { id: 'eifer', fame: 8, cdPct: 15 },
+  { id: 'berserker', fame: 10, group: 'schaden', dmgPct: 25, hpPct: -10 },
+  { id: 'heldenart', fame: 10, archDmgPct: 20, archArmor: 1 },
+  { id: 'heldennah', fame: 12, auraDmgPct: 10 },
   { id: 'sold', fame: 8, pricePct: 15 },
-  { id: 'zaeh', fame: 10, hpPct: 25 },
-  { id: 'wut', fame: 10, dmgPct: 20 },
-  { id: 'panzer', fame: 12, armorAdd: 2 },
+  { id: 'beute', fame: 8, goldPct: 20 },
+  { id: 'wundarzt', fame: 6, healOffPct: 30 },
+  { id: 'feldherr', fame: 12, squadsAdd: 1 },
 ]);
+
+/** Im Dezember 2026 gestrichene Heldenboni mit Ruhmpreis und Ersatz (für alte Spielstände). */
+export const REMOVED_BONUSES: Record<string, { fame: number; replace: string }> = {
+  zaeh: { fame: 10, replace: 'leben' },
+  wut: { fame: 10, replace: 'schaden' },
+  panzer: { fame: 12, replace: 'ruestung' },
+};
 
 /** Höchstzahl der Boni eines Helden. */
 export const HERO_BONUS_SLOTS = 2;

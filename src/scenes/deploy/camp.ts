@@ -287,7 +287,7 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
 }
 
 export function healAllCost(scene: DeployScene): number {
-  return scene.run.squads.reduce((sum, q) => sum + healCost(q), 0);
+  return scene.run.squads.reduce((sum, q) => sum + healCost(q, scene.run.campaign?.leader), 0);
 }
 
 export function toggleMore(scene: DeployScene) {

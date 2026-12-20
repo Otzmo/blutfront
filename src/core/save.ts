@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { BannerIdSchema, ConditionIdSchema } from '../content/effects';
 import { FactionSchema, LoadoutSchema } from '../content/ids';
+import { HERO_BONUSES, REMOVED_BONUSES } from '../content/campaign';
 import { isArchetype } from './archetypes';
 import { isPlayerCell, type Profile, type RunState } from './run';
 import { MOVE_ORDERS, type Orders } from './types';
@@ -58,7 +59,7 @@ const CampaignSchema = z.object({
   cheap: z.object({ arch: z.string(), pct: int }).optional(),
 });
 
-export const RUN_VERSION = 3;
+export const RUN_VERSION = 4;
 
 /** Im Dezember 2026 gestrichene Banner mit ihrem Ruhmpreis (für die Erstattung beim Laden alter Profile). */
 export const REMOVED_BANNERS: Record<string, number> = {
@@ -100,10 +101,38 @@ export const RunStateSchema: z.ZodType<RunState> = z.object({
 });
 
 /** Spielstand prüfen und auf die aktuelle Version bringen. Wirft bei unlesbaren Daten (die Plattform lädt dann die Sicherung). */
+/** Heldenboni aus einer alten Liste: gestrichene durch ihren Ersatz, kein Wert doppelt (sonst ein freier Ersatzbonus). */
+export function migrateBonusList(list: unknown): string[] {
+  const out: string[] = [];
+  const groupOf = (id: string) => HERO_BONUSES.find((b) => b.id === id)?.group;
+  const fits = (id: string) => !out.includes(id) && (!groupOf(id) || !out.some((o) => groupOf(o) === groupOf(id)));
+  for (const raw of Array.isArray(list) ? list : []) {
+    if (typeof raw !== 'string') continue;
+    const id = REMOVED_BONUSES[raw]?.replace ?? raw;
+    const pick = fits(id) ? id : ['ruestung', 'leben', 'schaden', 'tempo'].find(fits);
+    if (pick) out.push(pick);
+  }
+  return out;
+}
+
+/** Version 3 → 4: gestrichene Heldenboni (Zäh, Wut, Panzer) bei Held und Rivale durch Leben, Schaden, Rüstung ersetzen. */
+export function migrateRun_v3_to_v4(raw: Record<string, unknown>): Record<string, unknown> {
+  const out = structuredClone(raw);
+  out.version = 4;
+  const c = out.campaign as Record<string, unknown> | undefined;
+  if (c && typeof c === 'object')
+    for (const k of ['leader', 'rival'] as const) {
+      const h = c[k] as Record<string, unknown> | undefined;
+      if (h && typeof h === 'object' && Array.isArray(h.bonuses)) h.bonuses = migrateBonusList(h.bonuses);
+    }
+  return out;
+}
+
 export function parseRun(raw: unknown): RunState {
   // Stufe 1: grobe Form, damit die Umstellung alter Trupps darauf arbeiten kann.
   let obj = z.looseObject({}).parse(raw) as Record<string, unknown>;
   if (obj.version === 2) obj = migrateRun_v2_to_v3(obj);
+  if (obj.version === 3) obj = migrateRun_v3_to_v4(obj);
   const loose = z.looseObject({ version: z.literal(RUN_VERSION), squads: z.array(z.looseObject({ unit: z.looseObject({}) })) }).parse(obj);
   const run = structuredClone(loose) as unknown as RunState & { gold: number; scouted?: Loadout[] };
   for (const q of run.squads) {
@@ -126,7 +155,7 @@ export function parseRun(raw: unknown): RunState {
   return RunStateSchema.parse(run);
 }
 
-export const PROFILE_VERSION = 2;
+export const PROFILE_VERSION = 3;
 const perFaction = <T extends z.ZodType>(t: T) => z.object({ menschen: t, orks: t });
 export const ProfileSchema: z.ZodType<Profile> = z.object({
   version: z.literal(PROFILE_VERSION),
@@ -176,10 +205,33 @@ export function migrateProfile_v1_to_v2(raw: Record<string, unknown>): Record<st
   return out;
 }
 
+/** Version 2 → 3: gestrichene Heldenboni fallen aus den freigeschalteten (Ruhm wird erstattet) und aus der letzten Heldenwahl. */
+export function migrateProfile_v2_to_v3(raw: Record<string, unknown>): Record<string, unknown> {
+  const out = structuredClone(raw);
+  out.version = 3;
+  const hb = out.heroBonuses as Record<string, unknown> | undefined;
+  if (hb && typeof hb === 'object') {
+    const fame = (out.fame ?? { menschen: 0, orks: 0 }) as Record<string, number>;
+    for (const [f, list] of Object.entries(hb)) {
+      if (!Array.isArray(list)) continue;
+      const refund = list.reduce((sum: number, id) => sum + (REMOVED_BONUSES[id as string]?.fame ?? 0), 0);
+      hb[f] = list.filter((id) => !(typeof id === 'string' && id in REMOVED_BONUSES));
+      if (refund) fame[f] = (typeof fame[f] === 'number' ? fame[f] : 0) + refund;
+    }
+    if (out.fame || Object.values(fame).some((v) => v)) out.fame = fame;
+  }
+  const last = out.lastHero as Record<string, Record<string, unknown>> | undefined;
+  if (last && typeof last === 'object')
+    for (const h of Object.values(last))
+      if (h && typeof h === 'object' && Array.isArray(h.bonuses)) h.bonuses = migrateBonusList(h.bonuses);
+  return out;
+}
+
 export function parseProfile(raw: unknown): Profile {
   let p = z.looseObject({}).parse(raw) as Record<string, unknown>;
   if (p.version === undefined) p = migrateProfile_v0_to_v1(p);
   if (p.version === 1) p = migrateProfile_v1_to_v2(p);
+  if (p.version === 2) p = migrateProfile_v2_to_v3(p);
   return ProfileSchema.parse(p);
 }
 

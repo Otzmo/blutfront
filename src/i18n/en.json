@@ -264,10 +264,13 @@
     "schaden": "All squads +15 % damage",
     "tempo": "All squads +15 % speed",
     "eifer": "All squads attack 15 % faster",
+    "berserker": "All squads +25% damage, −10% health",
+    "heldenart": "Hero's unit type +20% damage, +1 armor",
+    "heldennah": "Squads near the hero +10% damage",
     "sold": "All squads cost 15 % less",
-    "zaeh": "All squads +25 % health",
-    "wut": "All squads +20 % damage",
-    "panzer": "All squads +2 armour"
+    "beute": "+20% gold from every battle",
+    "wundarzt": "Healing costs 30% less",
+    "feldherr": "1 more squad in the army"
   },
   "heroNames": {
     "menschen": [
@@ -617,10 +620,13 @@
     "schaden": "+15 % damage",
     "tempo": "+15 % speed",
     "eifer": "attack 15 % faster",
+    "berserker": "+25% damage, −10% health",
+    "heldenart": "Hero unit type stronger",
+    "heldennah": "+10% damage near hero",
     "sold": "cost 15 % less",
-    "zaeh": "+25 % health",
-    "wut": "+20 % damage",
-    "panzer": "+2 armour"
+    "beute": "+20% gold",
+    "wundarzt": "Healing 30% cheaper",
+    "feldherr": "+1 squad"
   },
   "setup": {
     "title": {
@@ -636,7 +642,7 @@
     "startGold": "Starting gold: {n}",
     "archLabel": "Troop type (price is taken from the starting gold)",
     "archButton": "{name} · {n} gold",
-    "bonusLabel": "Bonuses (choose {n}, apply to all squads)",
+    "bonusLabel": "Bonuses (choose {n})",
     "lockedInfo": "Unlock locked bonuses in the Hall of Fame (main menu). Fame of the {faction}: {n}",
     "rivalTitle": "Your rival",
     "rivalSub": "An unknown warlord of the {faction}.",

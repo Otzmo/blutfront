@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "best": {
+    "menschen": 9,
+    "orks": 0
+  },
+  "campaigns": 3,
+  "fame": {
+    "menschen": 4,
+    "orks": 0
+  },
+  "banners": {
+    "menschen": ["eiserne_linie"],
+    "orks": []
+  },
+  "heroBonuses": {
+    "menschen": ["tempo", "zaeh", "panzer"],
+    "orks": []
+  },
+  "lastHero": {
+    "menschen": {
+      "name": "Ritter Konrad",
+      "arch": "ritter",
+      "bonuses": ["panzer", "wut"]
+    }
+  }
+}

@@ -120,9 +120,13 @@ export function rivalArmy(
 /** Zufälliger Rivale: Truppart, zwei Boni, Banner und Wetter seiner Festungen. */
 export function randomRival(names: string[], seed: number): RivalDef {
   const rng = new Rng(hashInts(seed, 0x51a1));
-  const pool = HERO_BONUSES.map((b) => b.id);
+  // Nur Boni, die in der Schlacht oder beim Anwerben wirken (Gold, Heilen und Truppzahl betreffen nur den Spieler).
+  const pool = HERO_BONUSES.filter((b) => !b.goldPct && !b.healOffPct && !b.squadsAdd).map((b) => b.id);
   const bonuses: string[] = [];
-  while (bonuses.length < HERO_BONUS_SLOTS) bonuses.push(pool.splice(rng.int(pool.length), 1)[0]);
+  while (bonuses.length < HERO_BONUS_SLOTS && pool.length) {
+    const id = pool.splice(rng.int(pool.length), 1)[0];
+    if (bonusAllowed(bonuses, id)) bonuses.push(id);
+  }
   const name = names[rng.int(names.length)];
   const arch = HERO_ARCHS[rng.int(HERO_ARCHS.length)];
   // Sein Banner: ein allgemeines oder das seiner eigenen Truppart.
@@ -142,6 +146,15 @@ export const RIVAL_FACTS = 3 + HERO_BONUS_SLOTS;
 export function rivalKnown(c: CampaignState): number {
   if (c.region > 0 || c.stage >= BOSS_STAGE - 1) return RIVAL_FACTS;
   return Math.min(RIVAL_FACTS, c.rivalKnown ?? 0);
+}
+/** Darf `id` zu den gewählten Boni? Nicht zwei Boni derselben Gruppe (kein Wert doppelt). */
+export function bonusAllowed(chosen: string[], id: string): boolean {
+  const g = BONUS_BY_ID.get(id)?.group;
+  return !chosen.includes(id) && (!g || !chosen.some((c) => BONUS_BY_ID.get(c)?.group === g));
+}
+/** Summe eines Zahlenfelds über die Boni eines Helden. */
+export function bonusSum(h: HeroDef, key: 'goldPct' | 'healOffPct' | 'squadsAdd'): number {
+  return heroBonuses(h.bonuses).reduce((sum, b) => sum + (b[key] ?? 0), 0);
 }
 /** Heldenboni als Liste. */
 export function heroBonuses(ids: string[]): Bonus[] {
@@ -280,7 +293,7 @@ export function newCampaign(faction: Faction, hero: HeroDef, seed: number, rival
   const cheap = heroBonuses(leader.bonuses).find((b) => b.pricePct);
   if (cheap) c.cheap = { arch: '*', pct: cheap.pricePct! };
   const run: RunState = {
-    version: 3,
+    version: 4,
     faction,
     enemyFaction: otherFaction(faction),
     seed,
@@ -338,10 +351,11 @@ export function missingPermille(sq: Squad): number {
 }
 
 /** Preis, um einen Trupp aufzufüllen und zu heilen. */
-export function healCost(sq: Squad): number {
+export function healCost(sq: Squad, leader?: HeroDef): number {
   const miss = missingPermille(sq);
   if (miss <= 0) return 0;
-  return Math.max(1, Math.ceil((squadValueFull(sq) * BAL.healPct * miss) / 100000));
+  const off = leader ? bonusSum(leader, 'healOffPct') : 0;
+  return Math.max(1, Math.ceil((squadValueFull(sq) * BAL.healPct * miss * (100 - off)) / 10000000));
 }
 
 /** Voller Preis eines Trupps (der Anführer zählt wie ein angeworbener Trupp). */
@@ -376,6 +390,18 @@ export function commanderBonus(h: HeroDef): StatBonus {
   return out;
 }
 
+/** Boni eines Helden für einen bestimmten Trupp: allgemeine Werte, dazu die eigene Truppart des Helden und der Nähe-Bonus am Heldentrupp. */
+export function heroSquadBonus(h: HeroDef, unit: Loadout, heroSquad: boolean): StatBonus & { auraDmgPct?: number } {
+  const out: StatBonus & { auraDmgPct?: number } = commanderBonus(h);
+  const own = archetypeOf(unit)?.id === h.arch;
+  for (const b of heroBonuses(h.bonuses)) {
+    if (own && b.archDmgPct) out.dmgPct = (out.dmgPct ?? 0) + b.archDmgPct;
+    if (own && b.archArmor) out.armorAdd = (out.armorAdd ?? 0) + b.archArmor;
+    if (heroSquad && b.auraDmgPct) out.auraDmgPct = (out.auraDmgPct ?? 0) + b.auraDmgPct;
+  }
+  return out;
+}
+
 /** Aufstellung des Spielers mit Verwundungen, Veteranenrängen, Anführer und Boni. */
 export function campaignPlacements(run: RunState): SquadPlacement[] {
   const c = run.campaign!;
@@ -387,7 +413,7 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
       ...p,
       ...(sq.hp ? { hp: sq.hp } : {}),
       ...(RANK_PCT[rank] ? { vet: RANK_PCT[rank] } : {}),
-      ...commanderBonus(c.leader),
+      ...heroSquadBonus(c.leader, sq.unit, !!sq.leader),
       ...(sq.leader ? { leader: 'hold' as const, hpPct: (commanderBonus(c.leader).hpPct ?? 0) + BAL.leaderHp } : {}),
       ...(sq.banner ? { banner: sq.banner } : {}),
     };
@@ -474,7 +500,7 @@ export function campaignWave(run: RunState): Wave {
   if (nd.cond) w.condition = nd.cond;
   if (boss) {
     // Rivalen-Boni gelten nur in der Bossschlacht.
-    for (const q of w.squads) Object.assign(q, commanderBonus(c.rival));
+    for (const q of w.squads) Object.assign(q, heroSquadBonus(c.rival, q.unit, false));
     addRival(w, c, rivalArch);
   } else if (nd.t === 'schwer') {
     // Schwere Schlacht: der Feind trägt ein Banner im vordersten, mittleren Trupp.
@@ -511,9 +537,10 @@ function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
   };
   move(cx, back);
   move(cx, front);
-  const base = { unit: { ...a.unit }, vet: RANK_PCT[2], ...commanderBonus(c.rival) };
+  const base = { unit: { ...a.unit }, vet: RANK_PCT[2], ...heroSquadBonus(c.rival, a.unit, false) };
   w.squads.push({
     ...base,
+    ...heroSquadBonus(c.rival, a.unit, true),
     cx,
     cy: back,
     id: RIVAL_ID,
@@ -646,6 +673,7 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
     }
     out.fame = nd.t === 'schwer' ? FAME.schwer : FAME.schlacht;
   }
+  out.gold = Math.floor((out.gold * (100 + bonusSum(c.leader, 'goldPct'))) / 100);
   run.gold += out.gold;
   c.fame += out.fame;
   return out;

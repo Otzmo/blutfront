@@ -24,7 +24,27 @@ Der Rivale ist Boss jedes Kapitels, flieht zweimal, fällt im Finale. Er kauft b
 ## Kapitelwechsel
 - Nach jedem Boss gibt es eine **Rast** vor der nächsten Region (wirkt wie ein Feldlager: kostenlos auffüllen und heilen).
 
-## Anführer (nur Boni, je zwei, gelten nur für den genannten Archetyp)
+## Heldenboni (aktueller Stand, Dezember 2026)
+Der Held wählt 2 von 12 Boni (`HERO_BONUSES` in `src/content/campaign.ts`); 3 sind frei, 9 werden in der Ruhmeshalle mit Ruhm freigeschaltet. Boni derselben Gruppe (`group`) gehen nicht zusammen, damit kein Wert doppelt zählt (Schaden und Berserker).
+
+| Bonus | Wirkung | Ruhm |
+|---|---|---|
+| Rüstung | alle Trupps +1 Rüstung | frei |
+| Leben | alle Trupps +15 % Leben | frei |
+| Schaden | alle Trupps +15 % Schaden | frei |
+| Tempo | alle Trupps +15 % Tempo | 6 |
+| Eifer | alle Trupps greifen 15 % schneller an | 8 |
+| Berserker | alle Trupps +25 % Schaden, −10 % Leben | 10 |
+| Heldentruppart | Truppart des Helden +20 % Schaden, +1 Rüstung | 10 |
+| Nähe des Helden | eigene Trupps im Umkreis des Heldentrupps (wie ein Banner) +10 % Schaden, solange er lebt | 12 |
+| Sold | Anwerben 15 % billiger | 8 |
+| Beutejäger | +20 % Gold aus jeder Schlacht | 8 |
+| Wundarzt | Heilen 30 % billiger | 6 |
+| Feldherr | 1 Trupp mehr im Heer | 12 |
+
+Der Rivale zieht nur Boni, die in der Schlacht oder beim Anwerben wirken (nicht Beutejäger, Wundarzt, Feldherr). Gestrichen im Dezember 2026: Zäh, Wut, Panzer (nur größere Fassungen von Leben, Schaden, Rüstung); alte Spielstände bekommen den Ruhm zurück (`migrateProfile_v2_to_v3`), Held und Rivale laufender Kampagnen den einfachen Bonus (`migrateRun_v3_to_v4`). Die Zahlen sind nicht nachgemessen.
+
+## Anführer (früheres Konzept: nur Boni, je zwei, gelten nur für den genannten Archetyp)
 | Anführer | Bonus 1 | Bonus 2 |
 |---|---|---|
 | Markgraf Ulrich Eisenhand | Ritter +15 % Leben | Jäger +25 % Anlaufschaden |

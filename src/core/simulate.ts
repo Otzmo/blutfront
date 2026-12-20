@@ -161,6 +161,7 @@ export function simulate(setup: BattleSetup): BattleResult {
   const sqLeader: number[] = [];
   /** Getragenes Banner je Trupp (Index in BANNER_IDS, -1 = keins). */
   const sqBanner: number[] = [];
+  const sqAura: number[] = [];
   const sqDef: UnitDef[] = [];
   /** Archetyp-Kennung je Trupp (für Banner einzelner Trupparten). */
   const sqArch: string[] = [];
@@ -204,6 +205,7 @@ export function simulate(setup: BattleSetup): BattleResult {
       }
       sqLeader.push(sq.leader === 'hold' ? 1 : sq.leader === 'flee' ? 2 : 0);
       sqBanner.push(sq.banner ? BANNER_IDS.indexOf(sq.banner) : -1);
+      sqAura.push(Math.max(0, Math.trunc(sq.auraDmgPct ?? 0)));
       sqDef.push(def);
       sqArch.push(archetypeOf(sq.unit)?.id ?? '');
       sqHeavy.push(sq.unit.armor === 'schwer' ? 1 : 0);
@@ -282,6 +284,8 @@ export function simulate(setup: BattleSetup): BattleResult {
   const racheOn = new Uint8Array(nSq);
   const carriers: number[] = [];
   for (let q = 0; q < nSq; q++) if (sqBanner[q] >= 0) carriers.push(q);
+  const auraSq: number[] = [];
+  for (let q = 0; q < nSq; q++) if (sqAura[q] > 0) auraSq.push(q);
   const sqAliveN = new Int32Array(nSq);
   for (let i = 0; i < n; i++) sqAliveN[squadOf[i]]++;
   const anyArrive = arriveT.some((v) => v > 0);
@@ -384,6 +388,11 @@ export function simulate(setup: BattleSetup): BattleResult {
       mNoCharge[q] = 0;
       mHeal[q] = 0;
       noCond[q] = 0;
+    }
+    // Heldentrupp mit Nähe-Bonus: eigene Trupps im Umkreis machen mehr Schaden
+    for (const c of auraSq) {
+      if (!sqCnt[c]) continue;
+      for (let q = 0; q < nSq; q++) if (sqCnt[q] && sqSide[q] === sqSide[c] && near(q, c)) mDmg[q] += sqAura[c];
     }
     for (const c of carriers) {
       if (!sqCnt[c]) continue;

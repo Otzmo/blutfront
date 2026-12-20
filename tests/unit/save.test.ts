@@ -39,10 +39,25 @@ describe('Spielstände: alte Beispiele laden', () => {
     expect(p.banners).toEqual({ menschen: ['eiserne_linie'], orks: [] });
     expect(p.fame).toEqual({ menschen: 5 + 12 + 12, orks: 0 });
   });
+  it('Kampagne Version 3 mit gestrichenen Heldenboni wird zu Version 4', () => {
+    const run = parseRun(fixture('run-kampagne-v3-alte-boni.json'));
+    expect(run.version).toBe(RUN_VERSION);
+    // Zäh wird Leben; Leben ist dann doppelt und weicht der Rüstung
+    expect(run.campaign?.leader.bonuses).toEqual(['leben', 'ruestung']);
+    // Wut wird Schaden; Schaden doppelt wird Rüstung
+    expect(run.campaign?.rival.bonuses).toEqual(['schaden', 'ruestung']);
+  });
+  it('Profil Version 2: gestrichene Heldenboni fallen weg, Ruhm wird erstattet', () => {
+    const p = parseProfile(fixture('profile-v2.json'));
+    expect(p.version).toBe(PROFILE_VERSION);
+    expect(p.heroBonuses).toEqual({ menschen: ['tempo'], orks: [] });
+    expect(p.fame).toEqual({ menschen: 4 + 10 + 12, orks: 0 });
+    expect(p.lastHero?.menschen?.bonuses).toEqual(['ruestung', 'schaden']);
+  });
   it('kaputte Daten werden abgelehnt, nicht still verändert', () => {
     expect(() => parseRun({ version: 2, squads: 'x' })).toThrow();
     expect(() => parseRun({ ...(fixture('run-wellen-v2.json') as object), gold: 'viel' })).toThrow();
-    expect(() => parseProfile({ version: 2, best: { menschen: 'x', orks: 0 }, campaigns: 0 })).toThrow();
+    expect(() => parseProfile({ version: 3, best: { menschen: 'x', orks: 0 }, campaigns: 0 })).toThrow();
   });
 });
 

@@ -18,6 +18,7 @@ import {
   HERO_ARCHS,
   HERO_BONUS_SLOTS,
   HERO_BONUSES,
+  bonusAllowed,
   heroName,
   newCampaign,
   unlockedBonuses,
@@ -42,8 +43,8 @@ export class CampaignSetupScene extends Phaser.Scene {
     this.faction = data?.faction ?? 'menschen';
     const open = new Set(unlockedBonuses(this.faction));
     const last = loadProfile().lastHero?.[this.faction];
-    const bonuses = (last?.bonuses ?? []).filter((b) => open.has(b));
-    for (const b of ['ruestung', 'schaden', 'leben']) if (bonuses.length < HERO_BONUS_SLOTS && !bonuses.includes(b)) bonuses.push(b);
+    const bonuses = (last?.bonuses ?? []).filter((b, i, all) => open.has(b) && bonusAllowed(all.slice(0, i), b));
+    for (const b of ['ruestung', 'schaden', 'leben']) if (bonuses.length < HERO_BONUS_SLOTS && bonusAllowed(bonuses, b)) bonuses.push(b);
     this.hero = {
       name: last?.name ?? heroName(heroNames(this.faction), randomSeed()),
       arch: last && HERO_ARCHS.includes(last.arch) ? last.arch : HERO_ARCHS[0],
@@ -158,7 +159,7 @@ export class CampaignSetupScene extends Phaser.Scene {
     const archDesc = text(this, HX + 24, Y + 274, '', 14, INK, { wordWrap: { width: HW - 48 } }).setDepth(DEPTH_UI + 3);
 
     const fame = loadProfile().fame?.[own] ?? 0;
-    text(this, HX + 24, Y + 318, t('setup.bonusLabel', { n: HERO_BONUS_SLOTS }), 17, '#4a2a0a', {
+    text(this, HX + 24, Y + 306, t('setup.bonusLabel', { n: HERO_BONUS_SLOTS }), 17, '#4a2a0a', {
       fontFamily: FONT_TITLE,
       fontStyle: '700',
     }).setDepth(DEPTH_UI + 3);
@@ -169,27 +170,29 @@ export class CampaignSetupScene extends Phaser.Scene {
       const btn = button(
         this,
         HX + 24 + 112 + (i % 3) * 232,
-        Y + 364 + Math.floor(i / 3) * 46,
+        Y + 344 + Math.floor(i / 3) * 38,
         224,
-        42,
+        34,
         label,
         () => {
           const k = this.hero.bonuses.indexOf(b.id);
           if (k >= 0) this.hero.bonuses.splice(k, 1);
           else {
+            // kein Wert doppelt: ein gewählter Bonus derselben Gruppe weicht
+            this.hero.bonuses = this.hero.bonuses.filter((id) => bonusAllowed([id], b.id));
             if (this.hero.bonuses.length >= HERO_BONUS_SLOTS) this.hero.bonuses.shift();
             this.hero.bonuses.push(b.id);
           }
           sfx.play('click');
           refresh();
         },
-        { size: 13, font: 'body' },
+        { size: unlocked ? 13 : 12, font: 'body' },
       );
       btn.setEnabled(unlocked);
       btn.container.setDepth(DEPTH_UI + 4);
       return [b.id, btn];
     });
-    text(this, HX + 24, Y + CH - 30, t('setup.lockedInfo', { faction: factionName(own), n: fame }), 14, INK, {
+    text(this, HX + 24, Y + CH - 26, t('setup.lockedInfo', { faction: factionName(own), n: fame }), 14, INK, {
       fontStyle: 'italic',
     }).setDepth(DEPTH_UI + 3);
 

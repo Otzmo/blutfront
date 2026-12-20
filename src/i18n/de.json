@@ -264,10 +264,13 @@
     "schaden": "Alle Trupps +15 % Schaden",
     "tempo": "Alle Trupps +15 % Tempo",
     "eifer": "Alle Trupps greifen 15 % schneller an",
+    "berserker": "Alle Trupps +25 % Schaden, −10 % Leben",
+    "heldenart": "Heldentruppart +20 % Schaden, +1 Rüstung",
+    "heldennah": "Trupps nahe beim Helden +10 % Schaden",
     "sold": "Alle Trupps kosten 15 % weniger",
-    "zaeh": "Alle Trupps +25 % Leben",
-    "wut": "Alle Trupps +20 % Schaden",
-    "panzer": "Alle Trupps +2 Rüstung"
+    "beute": "+20 % Gold aus jeder Schlacht",
+    "wundarzt": "Heilen kostet 30 % weniger",
+    "feldherr": "1 Trupp mehr im Heer"
   },
   "heroNames": {
     "menschen": [
@@ -617,10 +620,13 @@
     "schaden": "+15 % Schaden",
     "tempo": "+15 % Tempo",
     "eifer": "greifen 15 % schneller an",
+    "berserker": "+25 % Schaden, −10 % Leben",
+    "heldenart": "Heldentruppart stärker",
+    "heldennah": "+10 % Schaden nahe Held",
     "sold": "kosten 15 % weniger",
-    "zaeh": "+25 % Leben",
-    "wut": "+20 % Schaden",
-    "panzer": "+2 Rüstung"
+    "beute": "+20 % Gold",
+    "wundarzt": "Heilen 30 % billiger",
+    "feldherr": "+1 Trupp"
   },
   "setup": {
     "title": {
@@ -636,7 +642,7 @@
     "startGold": "Startgold: {n}",
     "archLabel": "Truppart (Preis geht vom Startgold ab)",
     "archButton": "{name} · {n} Gold",
-    "bonusLabel": "Boni ({n} wählen, gelten für alle Trupps)",
+    "bonusLabel": "Boni ({n} wählen)",
     "lockedInfo": "Gesperrte Boni schaltest du in der Ruhmeshalle frei (Hauptmenü). Ruhm der {faction}: {n}",
     "rivalTitle": "Dein Rivale",
     "rivalSub": "Ein unbekannter Heerführer der {faction}.",

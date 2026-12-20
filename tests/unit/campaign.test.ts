@@ -7,11 +7,15 @@ import {
   enterNode,
   generateRegion,
   bannerPool,
+  bonusAllowed,
+  healCost,
+  heroSquadBonus,
   newCampaign,
   randomRival,
   reachable,
 } from '../../src/core/campaign';
 import { saveProfile } from '../../src/core/profile';
+import { CAMPAIGN_MAX_SQUADS, maxSquads } from '../../src/core/run';
 import { emptyProfile } from '../../src/core/save';
 import { BANNERS } from '../../src/content/effects';
 import { autoPlace } from '../../src/core/autoplace';
@@ -256,5 +260,35 @@ describe('Kampagne', () => {
       const a = BANNERS[r.banner].arch;
       expect(!a || a === r.arch, `${seed}: ${r.banner} bei ${r.arch}`).toBe(true);
     }
+  });
+
+  it('Heldenboni: kein Wert doppelt, Rivale ohne Feldzug-Boni', () => {
+    expect(bonusAllowed(['schaden'], 'berserker')).toBe(false);
+    expect(bonusAllowed(['leben'], 'berserker')).toBe(true);
+    for (let seed = 1; seed < 100; seed++) {
+      const r = randomRival(NAMES, seed);
+      expect(r.bonuses.length).toBe(2);
+      expect(bonusAllowed([r.bonuses[0]], r.bonuses[1])).toBe(true);
+      for (const id of r.bonuses) expect(['beute', 'wundarzt', 'feldherr']).not.toContain(id);
+    }
+  });
+  it('Heldenboni wirken: Truppart des Helden, Nähe, Gold, Heilen, Truppzahl', () => {
+    const hero = { name: 'Test', arch: 'schildwall', bonuses: ['heldenart', 'heldennah'] };
+    expect(heroSquadBonus(hero, A('schildwall'), false)).toMatchObject({ dmgPct: 20, armorAdd: 1 });
+    expect(heroSquadBonus(hero, A('bogen'), false)).toEqual({});
+    expect(heroSquadBonus(hero, A('schildwall'), true).auraDmgPct).toBe(10);
+    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['feldherr', 'wundarzt'] }, 7, NAMES);
+    expect(maxSquads(run)).toBe(CAMPAIGN_MAX_SQUADS + 1);
+    const sq = { ...run.squads[0], hp: [500, 500, 500, 500, 500, 500, 500, 500, 500] };
+    expect(healCost(sq, run.campaign!.leader)).toBeLessThan(healCost(sq));
+    // Nähe-Bonus verändert die Schlacht
+    const own: SquadPlacement[] = [
+      { unit: A('schildwall'), cx: 5, cy: 10, orders: hold },
+      { unit: A('schlaechter'), cx: 6, cy: 10, orders: hold },
+    ];
+    const foe: SquadPlacement[] = [{ unit: A('schlaechter'), cx: 5, cy: 1 }];
+    const base = simulate({ seed: 3, sides: [own, foe] }).checksum;
+    const aura = simulate({ seed: 3, sides: [[{ ...own[0], auraDmgPct: 10 }, own[1]], foe] }).checksum;
+    expect(aura).not.toBe(base);
   });
 });

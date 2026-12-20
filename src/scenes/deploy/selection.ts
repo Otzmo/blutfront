@@ -5,7 +5,7 @@ import { DEPTH_UI } from '../../gfx/field';
 import { cellCorners, PANEL_TOP } from '../../gfx/iso';
 import { icon as uiIcon, button, COLOR, panel, text, title, wrapScaled } from '../../gfx/ui';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../../gfx/mobile';
-import { healCost, heal, missingPermille, rankOf, RIVAL_ID, carryBanner, MAX_CARRIED, commanderBonus, BAL } from '../../core/campaign';
+import { healCost, heal, missingPermille, rankOf, RIVAL_ID, carryBanner, MAX_CARRIED, heroSquadBonus, BAL } from '../../core/campaign';
 import { type BannerId } from '../../content/effects';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { DEFAULT_ORDERS, GRID } from '../../core/types';
@@ -186,7 +186,7 @@ export function renderSelectionInner(scene: DeployScene) {
     if (ordersTab) stats?.setText(on ? msg : scene.ordersBase);
   };
   if (csq) {
-    const cost = healCost(csq);
+    const cost = healCost(csq, scene.run.campaign?.leader);
     // Banner tragen: durchschalten (keins → eigene Banner), höchstens drei werden getragen.
     const owned = scene.run.campaign!.banners ?? [];
     if (owned.length) {
@@ -246,7 +246,7 @@ export function renderSelectionInner(scene: DeployScene) {
   stats = add(text(scene, px + M, y, '', 13, COLOR.text, { wordWrap: { width: IW }, lineSpacing: -2 }).setDepth(D + 1));
   // Ausführliches Profil (Reiter „Profil“ bzw. beim Feind)
   const detail = (yy: number): number => {
-    const mods: StatMods = enemy ? sel.enemy! : scene.run.campaign ? commanderBonus(scene.run.campaign.leader) : {};
+    const mods: StatMods = enemy ? sel.enemy! : scene.run.campaign ? heroSquadBonus(scene.run.campaign.leader, l, !!csq?.leader) : {};
     const extra: DetailLine[] = [];
     if (csq?.leader) extra.push({ t: t('deploy.leaderNote', { pct: BAL.leaderHp }), color: '#9fd27a' });
     if (sel.enemy?.leader)
