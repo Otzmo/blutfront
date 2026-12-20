@@ -7,6 +7,8 @@ import {
   enterNode,
   generateRegion,
   bannerPool,
+  difficultyOf,
+  enemyGold,
   bonusAllowed,
   healCost,
   heroSquadBonus,
@@ -290,5 +292,20 @@ describe('Kampagne', () => {
     const base = simulate({ seed: 3, sides: [own, foe] }).checksum;
     const aura = simulate({ seed: 3, sides: [[{ ...own[0], auraDmgPct: 10 }, own[1]], foe] }).checksum;
     expect(aura).not.toBe(base);
+  });
+
+  it('Schwierigkeit: nur das Gegnergold ändert sich, alte Kampagnen sind Knappe', () => {
+    const hero = { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] };
+    const easy = newCampaign('menschen', hero, 7, NAMES).campaign!;
+    const hard = newCampaign('menschen', hero, 7, NAMES, 'blutfront').campaign!;
+    expect(easy.difficulty).toBe('knappe');
+    const nd = easy.map[0][0][0];
+    expect(enemyGold(hard, nd)).toBe(Math.floor((enemyGold(easy, nd) * 130) / 100));
+    const old = { ...easy };
+    delete old.difficulty;
+    expect(difficultyOf(old).id).toBe('knappe');
+    expect(enemyGold(old, nd)).toBe(enemyGold(easy, nd));
+    // die Karte ist dieselbe, nur die Gegner sind reicher
+    expect(hard.map).toEqual(easy.map);
   });
 });

@@ -31,6 +31,9 @@ import {
   DOCTRINES,
   FAME,
   HERO_BONUS_SLOTS,
+  DEFAULT_DIFFICULTY,
+  DIFFICULTIES,
+  type Difficulty,
   HERO_BONUSES,
   MAX_CARRIED,
   RANK_XP,
@@ -272,12 +275,24 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
 }
 
 /** Neue Kampagne. `rivalNames`: mögliche Namen des Rivalen (aus der Sprachdatei seiner Fraktion). */
-export function newCampaign(faction: Faction, hero: HeroDef, seed: number, rivalNames: string[]): RunState {
+/** Stufe einer Kampagne (alte Spielstände ohne Angabe: Knappe). */
+export function difficultyOf(c: CampaignState): Difficulty {
+  return DIFFICULTIES.find((d) => d.id === c.difficulty) ?? DIFFICULTIES[0];
+}
+
+export function newCampaign(
+  faction: Faction,
+  hero: HeroDef,
+  seed: number,
+  rivalNames: string[],
+  difficulty: string = DEFAULT_DIFFICULTY,
+): RunState {
   const leader: HeroDef = { name: hero.name, arch: hero.arch, bonuses: hero.bonuses.slice(0, HERO_BONUS_SLOTS) };
   const rival = randomRival(rivalNames, seed);
   const map = [0, 1, 2].map((r) => generateRegion(seed, r, faction));
   for (const reg of map) reg[BOSS_STAGE][0].cond = rival.weather;
   const c: CampaignState = {
+    difficulty: DIFFICULTIES.some((d) => d.id === difficulty) ? difficulty : DEFAULT_DIFFICULTY,
     leader,
     rival,
     rivalKnown: 0,
@@ -431,7 +446,7 @@ export const RIVAL_ID = 999;
 /** Gegnergold einer Schlacht: (Grundwert + Zuwachs × Nummer der Schlacht) × Stärke. */
 export function enemyGold(c: CampaignState, nd: MapNode): number {
   const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : (nd.str ?? 100);
-  return Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f) / 100);
+  return Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f * difficultyOf(c).enemyPct) / 10000);
 }
 
 export function campaignWave(run: RunState): Wave {
@@ -690,6 +705,9 @@ export function bankFame(run: RunState) {
   if (c.won) {
     p.wins = { menschen: 0, orks: 0, ...(p.wins ?? {}) };
     p.wins[f]++;
+    const d = difficultyOf(c).id;
+    p.wonDifficulty = { menschen: [], orks: [], ...(p.wonDifficulty ?? {}) };
+    if (!p.wonDifficulty[f].includes(d)) p.wonDifficulty[f] = [...p.wonDifficulty[f], d];
   }
   saveProfile(p);
 }

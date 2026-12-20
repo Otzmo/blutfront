@@ -5,11 +5,12 @@
 
 import { simulate } from '../src/core/simulate';
 import {
+  chooseBanner,
+  sellBanner,
   applyCampaignResult,
   BAL,
   campaignPlacements,
   campaignWave,
-  chooseBanner,
   enterNode,
   healAll,
   healCost,
@@ -26,10 +27,16 @@ import { autoPlace } from '../src/core/autoplace';
 import { Rng, hashInts } from '../src/core/rng';
 import { ARCHETYPES } from '../src/core/archetypes';
 import { ARCH_STATS } from '../src/content/archetypes';
+import { DEFAULT_DIFFICULTY, DIFFICULTIES } from '../src/content/campaign';
 
-const args = process.argv.slice(2).filter((a) => a !== '--');
+const argv = process.argv.slice(2).filter((a) => a !== '--');
+const args = argv.filter((a) => !a.startsWith('--stufe='));
 const RUNS = Number(args[0] ?? 40);
 const TRIES = Number(args[1] ?? 4);
+// Stufe mit --stufe=knappe|kriegsherr|blutfront. Der Bot spielt immer ohne Heldenboni
+// und ohne Banner, damit die Messung nur die Stufe zeigt (Wunsch des Nutzers).
+const LEVEL = argv.find((a) => a.startsWith('--stufe='))?.slice(8) ?? DEFAULT_DIFFICULTY;
+if (!DIFFICULTIES.some((d) => d.id === LEVEL)) throw new Error(`Unbekannte Stufe: ${LEVEL}`);
 if (args[2])
   for (const kv of args[2].split(',')) {
     const [k, v] = kv.split('=');
@@ -71,12 +78,7 @@ const battles: number[] = [];
 const firstLoss: number[] = [];
 for (let r = 0; r < RUNS; r++) {
   const rng = new Rng(hashInts(9001, r));
-  let run = newCampaign(
-    'menschen',
-    { name: 'Bot', arch: HERO_ARCHS[r % HERO_ARCHS.length], bonuses: ['ruestung', 'schaden'] },
-    5000 + r,
-    RIVAL_NAMES,
-  );
+  let run = newCampaign('menschen', { name: 'Bot', arch: HERO_ARCHS[r % HERO_ARCHS.length], bonuses: [] }, 5000 + r, RIVAL_NAMES, LEVEL);
   const c0 = run.campaign!;
   let alive = true;
   while (alive && !run.campaign!.won) {
@@ -120,7 +122,9 @@ for (let r = 0; r < RUNS; r++) {
     }
     const cc = run.campaign!;
     if (out.regionDone) wonAt[cc.region - (cc.won ? 0 : 1)]++;
+    // Ohne Banner: Beute sofort verkaufen, wie ein Spieler, der keine Banner trägt.
     if (out.bannerChoice) chooseBanner(run, out.bannerChoice[0]);
+    for (const b of [...(run.campaign!.banners ?? [])]) sellBanner(run, b);
     if (out.regionDone) healAll(run);
   }
   battles.push(run.campaign!.battleNo);
@@ -131,6 +135,6 @@ console.log(
   `BAL ${JSON.stringify({ startGold: BAL.startGold, enemyBase: BAL.enemyBase, enemyPer: BAL.enemyPer, hardStr: BAL.hardStr, bossStr: BAL.bossStr })}`,
 );
 console.log(
-  `${RUNS} Kampagnen: Siege ${wins} (${Math.round((wins * 100) / RUNS)} %), Festungen genommen R1 ${wonAt[0]} R2 ${wonAt[1]} R3 ${wonAt[2]}, Ø Schlachten ${(battles.reduce((a, b) => a + b, 0) / RUNS).toFixed(1)}`,
+  `Stufe ${LEVEL}, ${RUNS} Kampagnen: Siege ${wins} (${Math.round((wins * 100) / RUNS)} %), Festungen genommen R1 ${wonAt[0]} R2 ${wonAt[1]} R3 ${wonAt[2]}, Ø Schlachten ${(battles.reduce((a, b) => a + b, 0) / RUNS).toFixed(1)}`,
 );
 console.log('Niederlagen:', JSON.stringify(lostAt));

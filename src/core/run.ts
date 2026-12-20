@@ -61,6 +61,8 @@ export interface MapNode {
   task?: string;
 }
 export interface CampaignState {
+  /** Schwierigkeitsstufe (`DIFFICULTIES`); fehlt in alten Spielständen = Knappe. */
+  difficulty?: string;
   leader: HeroDef;
   rival: RivalDef;
   /** Wie viele Angaben über den Rivalen schon bekannt sind (Wetter, Banner, Boni). */
@@ -295,6 +297,10 @@ export interface Profile {
   fame?: Record<Faction, number>;
   /** Gewonnene Kampagnen je Fraktion. */
   wins?: Record<Faction, number>;
+  /** Schwierigkeitsstufen, auf denen je Fraktion schon eine Kampagne gewonnen wurde. */
+  wonDifficulty?: Record<Faction, string[]>;
+  /** Zuletzt gewählte Schwierigkeitsstufe. */
+  lastDifficulty?: string;
   /** In der Ruhmeshalle freigeschaltete Banner je Fraktion. */
   banners?: Record<Faction, BannerId[]>;
   /** In der Ruhmeshalle freigeschaltete Heldenboni je Fraktion. */

@@ -97,6 +97,16 @@ export const REMOVED_BONUSES: Record<string, { fame: number; replace: string }> 
   panzer: { fame: 12, replace: 'ruestung' },
 };
 
+/** Schwierigkeitsstufen der Kampagne: nur das Gold der Gegner ändert sich (Prozent). Knappe = Stand vor Dezember 2026. */
+const DifficultySchema = z.object({ id: z.string().min(1), enemyPct: int.positive() });
+export type Difficulty = z.infer<typeof DifficultySchema>;
+export const DIFFICULTIES: Difficulty[] = z.array(DifficultySchema).parse([
+  { id: 'knappe', enemyPct: 100 },
+  { id: 'kriegsherr', enemyPct: 115 },
+  { id: 'blutfront', enemyPct: 130 },
+]);
+export const DEFAULT_DIFFICULTY = 'knappe';
+
 /** Höchstzahl der Boni eines Helden. */
 export const HERO_BONUS_SLOTS = 2;
 /** Anzahl Heldennamen je Fraktion (Namen: Sprachdateien `heroNames.<fraktion>`). */

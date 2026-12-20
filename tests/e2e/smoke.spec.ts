@@ -41,3 +41,20 @@ test('Spielstand bleibt nach Neuladen erhalten', async ({ page }) => {
   await waitForScene(page, 'Map');
   expect(errors).toEqual([]);
 });
+
+test('Kampagne mit Schwierigkeit Blutfront starten', async ({ page }) => {
+  const errors = await freshStart(page);
+  await page.waitForTimeout(1500);
+  await clickText(page, 'Neue Kampagne');
+  await waitForScene(page, 'CampaignSetup');
+  await page.waitForTimeout(1200);
+  await clickText(page, 'Blutfront');
+  await clickText(page, 'Feldzug beginnen');
+  await waitForScene(page, 'Map');
+  const level = await page.evaluate(() => {
+    const g = (window as unknown as { __game: { scene: { getScene(k: string): { run: { campaign: { difficulty: string } } } } } }).__game;
+    return g.scene.getScene('Map').run.campaign.difficulty;
+  });
+  expect(level).toBe('blutfront');
+  expect(errors).toEqual([]);
+});

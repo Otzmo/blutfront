@@ -649,7 +649,8 @@
     "rivalText": "Er wartet am Ende jeder Region in seiner Festung.\n\nSein Trupp, seine Kriegsordnung, seine zwei Boni, sein Banner und das Wetter seiner Festungen werden zufällig bestimmt.\n\nJede gewonnene Schlacht verrät dir eine Angabe über ihn. Vor seiner Festung weißt du alles.\n\nSeine Boni gelten nur in seinen Festungen.",
     "start": "Feldzug beginnen",
     "goldHero": "− Heldentrupp: {n}",
-    "goldLeft": "= {n} zum Anwerben"
+    "goldLeft": "= {n} zum Anwerben",
+    "difficulty": "Schwierigkeit"
   },
   "order": {
     "vorruecken": {
@@ -855,7 +856,7 @@
     "tapContinue": "Antippen zum Fortfahren",
     "clickContinue": "Klicken zum Fortfahren",
     "gold": "{n} Gold",
-    "status": "Ruhm {fame} · Schlachten {battles} · {n}/12 Trupps",
+    "status": "Ruhm {fame} · Schlachten {battles} · {n}/{max} Trupps",
     "discount": " · Dorf-Rabatt",
     "heroRival": "Held und Rivale ▸",
     "banners": "Banner {n}",
@@ -1083,5 +1084,19 @@
     "textOnClose": "Die Schriftgröße wechselt beim Schließen.",
     "help": "Hilfe",
     "openHelp": "Kriegshandbuch ▸"
+  },
+  "difficulty": {
+    "knappe": {
+      "name": "Knappe",
+      "desc": "Gegner mit normalem Gold ({pct} %). Der Einstieg."
+    },
+    "kriegsherr": {
+      "name": "Kriegsherr",
+      "desc": "Gegner haben {pct} % Gold: mehr und bessere Trupps."
+    },
+    "blutfront": {
+      "name": "Blutfront",
+      "desc": "Gegner haben {pct} % Gold. Nur für erfahrene Heerführer."
+    }
   }
 }

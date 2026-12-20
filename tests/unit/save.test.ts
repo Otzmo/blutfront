@@ -16,6 +16,8 @@ describe('Spielstände: alte Beispiele laden', () => {
     expect(run.campaign?.leader.name).toBe('Hauptfrau Mechthild');
     expect(run.squads[0]).toMatchObject({ leader: true, banner: 'blutbanner', xp: 2 });
     expect(run.campaign?.map.length).toBe(3);
+    // ältere Kampagnen haben keine Schwierigkeit und laufen als Knappe weiter
+    expect(run.campaign?.difficulty).toBeUndefined();
   });
   it('Profil Version 0 wird zur aktuellen Version', () => {
     const p = parseProfile(fixture('profile-v0.json'));
