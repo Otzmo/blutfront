@@ -41,6 +41,7 @@ const MapNodeSchema = z.object({
   task: z.string().optional(),
 });
 const CampaignSchema = z.object({
+  difficulty: z.string().optional(),
   leader: HeroSchema,
   rival: RivalSchema,
   rivalKnown: int.optional(),
@@ -163,6 +164,8 @@ export const ProfileSchema: z.ZodType<Profile> = z.object({
   campaigns: int,
   fame: perFaction(int).optional(),
   wins: perFaction(int).optional(),
+  wonDifficulty: perFaction(z.array(z.string())).optional(),
+  lastDifficulty: z.string().optional(),
   banners: perFaction(z.array(BannerIdSchema)).optional(),
   heroBonuses: perFaction(z.array(z.string())).optional(),
   lastHero: z.partialRecord(FactionSchema, HeroSchema).optional(),

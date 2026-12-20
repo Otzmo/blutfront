@@ -16,7 +16,7 @@ import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../core/units';
 import { newRun } from '../core/run';
 import { clearRun, loadProfile, peekRun, saveRun, setMode } from '../platform/save';
-import { archetypeById } from '../core/campaign';
+import { archetypeById, DIFFICULTIES } from '../core/campaign';
 import { regionName } from '../gfx/campaignText';
 import { getLanguage, LANGS, setLanguage, t } from '../i18n';
 import { openSettings } from '../gfx/settings';
@@ -262,11 +262,14 @@ export class MenuScene extends Phaser.Scene {
     // Kampagne: Banner und Krone des Rivalen
     const fame = profile.fame?.[f] ?? 0;
     const wins = profile.wins?.[f] ?? 0;
+    const wonLevels = DIFFICULTIES.filter((d) => profile.wonDifficulty?.[f]?.includes(d.id)).map((d) => t(`difficulty.${d.id}.name`));
     card(
       RX,
       t('menu.campaign.title'),
       t('menu.campaign.desc'),
-      t('menu.campaign.fame', { n: fame }) + (wins ? ` · ${t(wins > 1 ? 'menu.campaign.winsN' : 'menu.campaign.wins1', { n: wins })}` : ''),
+      t('menu.campaign.fame', { n: fame }) +
+        (wins ? ` · ${t(wins > 1 ? 'menu.campaign.winsN' : 'menu.campaign.wins1', { n: wins })}` : '') +
+        (wonLevels.length ? ` (${wonLevels.join(', ')})` : ''),
     );
     // Dein Held gegen den Rivalen (mit Krone), dazwischen ein Banner
     const duel: [Faction, number, boolean][] = [

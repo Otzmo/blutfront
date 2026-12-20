@@ -649,7 +649,8 @@
     "rivalText": "He waits in his fortress at the end of every region.\n\nHis squad, his doctrine, his two bonuses, his banner and the weather of his fortresses are chosen at random.\n\nEvery battle you win reveals one fact about him. Before his fortress you know everything.\n\nHis bonuses only apply in his fortresses.",
     "start": "Begin campaign",
     "goldHero": "− Hero squad: {n}",
-    "goldLeft": "= {n} for recruiting"
+    "goldLeft": "= {n} for recruiting",
+    "difficulty": "Difficulty"
   },
   "order": {
     "vorruecken": {
@@ -855,7 +856,7 @@
     "tapContinue": "Tap to continue",
     "clickContinue": "Click to continue",
     "gold": "{n} gold",
-    "status": "Fame {fame} · Battles {battles} · {n}/12 squads",
+    "status": "Fame {fame} · Battles {battles} · {n}/{max} squads",
     "discount": " · Village discount",
     "heroRival": "Hero and rival ▸",
     "banners": "Banners {n}",
@@ -1083,5 +1084,19 @@
     "textOnClose": "The text size changes when you close this window.",
     "help": "Help",
     "openHelp": "War Manual ▸"
+  },
+  "difficulty": {
+    "knappe": {
+      "name": "Squire",
+      "desc": "Enemies with normal gold ({pct}%). The way in."
+    },
+    "kriegsherr": {
+      "name": "Warlord",
+      "desc": "Enemies have {pct}% gold: more and better squads."
+    },
+    "blutfront": {
+      "name": "Blood Front",
+      "desc": "Enemies have {pct}% gold. For seasoned commanders only."
+    }
   }
 }

@@ -27,6 +27,7 @@ import {
   sellBanner,
   MAX_CARRIED,
   taskOf,
+  difficultyOf,
 } from '../../core/campaign';
 import { BANNERS, CONDITIONS, type BannerId } from '../../content/effects';
 import { ensureHallBanner } from '../../gfx/sceneArt';
@@ -59,13 +60,19 @@ export function buildBar(scene: MapScene) {
   barPanel(scene, 6, T, W - 12, bh);
   const M = MOBILE;
   icon(scene, 'gold', 28, T + 19, M ? 22 : 19);
-  title(scene, 42, T + 8, t('map.gold', { n: run.gold }), M ? 20 : 17, '#e0c27a');
+  const gold = title(scene, 42, T + 8, t('map.gold', { n: run.gold }), M ? 20 : 17, '#e0c27a');
+  text(scene, 42 + gold.displayWidth + 10, T + 11, t(`difficulty.${difficultyOf(c).id}.name`), 14, COLOR.dim);
   icon(scene, 'fame', 27, T + 43, 17);
   text(
     scene,
     40,
     T + 34,
-    t('map.status', { fame: c.fame, battles: c.battleNo, n: run.squads.length }) + (c.discount ? t('map.discount') : ''),
+    t('map.status', {
+      fame: c.fame,
+      battles: c.battleNo,
+      n: run.squads.length,
+      max: maxSquads(run),
+    }) + (c.discount ? t('map.discount') : ''),
     14,
     COLOR.dim,
   );

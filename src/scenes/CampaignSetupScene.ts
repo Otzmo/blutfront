@@ -18,6 +18,8 @@ import {
   HERO_ARCHS,
   HERO_BONUS_SLOTS,
   HERO_BONUSES,
+  DIFFICULTIES,
+  DEFAULT_DIFFICULTY,
   bonusAllowed,
   heroName,
   newCampaign,
@@ -34,6 +36,7 @@ const MED_K = 1.25;
 export class CampaignSetupScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
   private hero!: HeroDef;
+  private difficulty = DEFAULT_DIFFICULTY;
 
   constructor() {
     super('CampaignSetup');
@@ -42,7 +45,9 @@ export class CampaignSetupScene extends Phaser.Scene {
   init(data: { faction?: Faction }) {
     this.faction = data?.faction ?? 'menschen';
     const open = new Set(unlockedBonuses(this.faction));
-    const last = loadProfile().lastHero?.[this.faction];
+    const prof = loadProfile();
+    const last = prof.lastHero?.[this.faction];
+    this.difficulty = DIFFICULTIES.some((d) => d.id === prof.lastDifficulty) ? prof.lastDifficulty! : DEFAULT_DIFFICULTY;
     const bonuses = (last?.bonuses ?? []).filter((b, i, all) => open.has(b) && bonusAllowed(all.slice(0, i), b));
     for (const b of ['ruestung', 'schaden', 'leben']) if (bonuses.length < HERO_BONUS_SLOTS && bonusAllowed(bonuses, b)) bonuses.push(b);
     this.hero = {
@@ -218,6 +223,29 @@ export class CampaignSetupScene extends Phaser.Scene {
     }).setDepth(DEPTH_UI + 3);
     text(this, RX + 24, Y + 160, t('setup.rivalText'), 16, INK, { wordWrap: { width: RW - 48 } }).setDepth(DEPTH_UI + 3);
 
+    // ---- Schwierigkeit: nur das Gold der Gegner ändert sich ----
+    text(this, RX + 24, Y + 376, t('setup.difficulty'), 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);
+    const diffDesc = text(this, RX + 24, Y + 452, '', 14, INK, { wordWrap: { width: RW - 48 } }).setDepth(DEPTH_UI + 3);
+    const won = new Set(loadProfile().wonDifficulty?.[own] ?? []);
+    const diffBtns: [string, Button][] = DIFFICULTIES.map((d, i) => {
+      const b = button(
+        this,
+        RX + 24 + 60 + i * 128,
+        Y + 422,
+        122,
+        38,
+        (won.has(d.id) ? '✓ ' : '') + t(`difficulty.${d.id}.name`),
+        () => {
+          this.difficulty = d.id;
+          sfx.play('click');
+          refresh();
+        },
+        { size: 14, font: 'body' },
+      );
+      b.container.setDepth(DEPTH_UI + 4);
+      return [d.id, b];
+    });
+
     const start = button(
       this,
       W / 2 + 130,
@@ -229,10 +257,11 @@ export class CampaignSetupScene extends Phaser.Scene {
         if (this.hero.bonuses.length < HERO_BONUS_SLOTS) return;
         const p = loadProfile();
         p.lastHero = { ...(p.lastHero ?? {}), [own]: { ...this.hero, bonuses: [...this.hero.bonuses] } };
+        p.lastDifficulty = this.difficulty;
         saveProfile(p);
         setMode('kampagne');
         clearRun();
-        saveRun(newCampaign(own, this.hero, randomSeed(), heroNames(foe)));
+        saveRun(newCampaign(own, this.hero, randomSeed(), heroNames(foe), this.difficulty));
         fadeTo(this, 'Map');
       },
       { primary: true, size: 20 },
@@ -251,6 +280,9 @@ export class CampaignSetupScene extends Phaser.Scene {
       fitBox(goldLeft.setText(t('setup.goldLeft', { n: CAMPAIGN_START_GOLD - heroCost(this.hero.arch) })), 226 - 24, 26);
       for (const [id, b] of archBtns) b.setActive(id === this.hero.arch);
       for (const [id, b] of bonusBtns) b.setActive(this.hero.bonuses.includes(id));
+      for (const [id, b] of diffBtns) b.setActive(this.difficulty === id);
+      const diff = DIFFICULTIES.find((d) => d.id === this.difficulty)!;
+      diffDesc.setText(t(`difficulty.${diff.id}.desc`, { pct: diff.enemyPct }));
       start.setEnabled(this.hero.bonuses.length === HERO_BONUS_SLOTS);
     };
     refresh();
