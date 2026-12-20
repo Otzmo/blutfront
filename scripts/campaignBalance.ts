@@ -31,12 +31,15 @@ import { ARCH_STATS } from '../src/content/archetypes';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES } from '../src/content/campaign';
 
 const argv = process.argv.slice(2).filter((a) => a !== '--');
-const args = argv.filter((a) => !a.startsWith('--stufe='));
+const args = argv.filter((a) => !a.startsWith('--stufe=') && !a.startsWith('--prozent='));
 const RUNS = Number(args[0] ?? 100);
 // Stufe mit --stufe=knappe|kriegsherr|blutfront. Der Bot spielt immer ohne Heldenboni
 // und ohne Banner, damit die Messung nur die Stufe zeigt (Wunsch des Nutzers).
 const LEVEL = argv.find((a) => a.startsWith('--stufe='))?.slice(8) ?? DEFAULT_DIFFICULTY;
 if (!DIFFICULTIES.some((d) => d.id === LEVEL)) throw new Error(`Unbekannte Stufe: ${LEVEL}`);
+// Gegnergold der Stufe zum Messen überschreiben: --prozent=120
+const PCT = argv.find((a) => a.startsWith('--prozent='));
+if (PCT) DIFFICULTIES.find((d) => d.id === LEVEL)!.enemyPct = Number(PCT.slice(10));
 if (args[1])
   for (const kv of args[1].split(',')) {
     const [k, v] = kv.split('=');
@@ -153,6 +156,6 @@ console.log(
   `BAL ${JSON.stringify({ startGold: BAL.startGold, enemyBase: BAL.enemyBase, enemyPer: BAL.enemyPer, hardStr: BAL.hardStr, bossStr: BAL.bossStr })}`,
 );
 console.log(
-  `Stufe ${LEVEL}, ${RUNS} Kampagnen: Siege ${wins} (${Math.round((wins * 100) / RUNS)} %), Festungen genommen R1 ${wonAt[0]} R2 ${wonAt[1]} R3 ${wonAt[2]}, Ø Schlachten ${(battles.reduce((a, b) => a + b, 0) / RUNS).toFixed(1)}`,
+  `Stufe ${LEVEL} (${DIFFICULTIES.find((d) => d.id === LEVEL)!.enemyPct} %), ${RUNS} Kampagnen: Siege ${wins} (${Math.round((wins * 100) / RUNS)} %), Festungen genommen R1 ${wonAt[0]} R2 ${wonAt[1]} R3 ${wonAt[2]}, Ø Schlachten ${(battles.reduce((a, b) => a + b, 0) / RUNS).toFixed(1)}`,
 );
 console.log('Niederlagen:', JSON.stringify(lostAt));

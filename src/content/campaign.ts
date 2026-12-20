@@ -23,14 +23,14 @@ export const BAL = z
     bossMax: z.array(int).length(3),
   })
   .parse({
-    startGold: 700,
+    startGold: 850,
     goldBattle: 250,
     goldHard: 400,
     goldHardBanner: 250,
     goldBoss: 450,
     healPct: 40,
     enemyBase: 350,
-    enemyPer: 80,
+    enemyPer: 30,
     hardStr: 130,
     bossStr: [130, 140, 145],
     /** Zusätzliches Leben des Anführer-Trupps in Prozent (seine Garde). */
@@ -102,8 +102,8 @@ const DifficultySchema = z.object({ id: z.string().min(1), enemyPct: int.positiv
 export type Difficulty = z.infer<typeof DifficultySchema>;
 export const DIFFICULTIES: Difficulty[] = z.array(DifficultySchema).parse([
   { id: 'knappe', enemyPct: 100 },
-  { id: 'kriegsherr', enemyPct: 115 },
-  { id: 'blutfront', enemyPct: 130 },
+  { id: 'kriegsherr', enemyPct: 120 },
+  { id: 'blutfront', enemyPct: 135 },
 ]);
 export const DEFAULT_DIFFICULTY = 'knappe';
 

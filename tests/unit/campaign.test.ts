@@ -300,7 +300,7 @@ describe('Kampagne', () => {
     const hard = newCampaign('menschen', hero, 7, NAMES, 'blutfront').campaign!;
     expect(easy.difficulty).toBe('knappe');
     const nd = easy.map[0][0][0];
-    expect(enemyGold(hard, nd)).toBe(Math.floor((enemyGold(easy, nd) * 130) / 100));
+    expect(enemyGold(hard, nd)).toBe(Math.floor((enemyGold(easy, nd) * difficultyOf(hard).enemyPct) / 100));
     const old = { ...easy };
     delete old.difficulty;
     expect(difficultyOf(old).id).toBe('knappe');

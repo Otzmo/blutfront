@@ -125,7 +125,7 @@ Rost-, Wolfs-, Mauer- und Fluchbanner sowie die Banner einzelner Trupparten kame
 
 ## Ruhm und Freischaltungen
 - Ruhm nach jedem Lauf, auch bei Niederlage: für Schlachten, schwere Schlachten, Bosse, Feldzugssieg (Mengen erst beim Balancing).
-- **Drei Schwierigkeitsstufen** (Dezember 2026, löst die frühere Regel „keine Härtegrade“ ab): Knappe (das bisherige Spiel), Kriegsherr, Blutfront. Es ändert sich nur das Gold der Gegner: 100 / 115 / 130 % (`DIFFICULTIES` in `src/content/campaign.ts`, angewandt in `enemyGold`). Gewählt vor der Kampagne, fest für die ganze Kampagne; alte Spielstände ohne Angabe laufen als Knappe. Ruhm ist auf allen Stufen gleich. Die Werte für Kriegsherr und Blutfront sind noch nicht nachgemessen. Regel fürs Messen (Wunsch des Nutzers): Der Kampagnen-Bot (`scripts/campaignBalance.ts`, Stufe mit `--stufe=…`) spielt immer ohne Heldenboni und ohne Banner (Beute verkauft er sofort), damit die Zahlen nur die Stufe zeigen. Er stellt mit derselben Aufstellungs- und Befehls-KI auf wie die Gegner (`placeAsPlayer` in `waves.ts`, Feld gespiegelt; der Held hinten in der Mitte), kauft zufällig dazu und kämpft ohne Ausprobieren (kein Vorwissen über den Ausgang; Wunsch des Nutzers). Aufruf `npx vite-node scripts/campaignBalance.ts -- <Läufe> [BAL] [Preise] --stufe=…`, Standard 100 Läufe. Anführer, Rivalen und Archetypen sind von Anfang an offen.
+- **Drei Schwierigkeitsstufen** (Dezember 2026, löst die frühere Regel „keine Härtegrade“ ab): Knappe (das bisherige Spiel), Kriegsherr, Blutfront. Es ändert sich nur das Gold der Gegner: 100 / 120 / 135 % (`DIFFICULTIES` in `src/content/campaign.ts`, angewandt in `enemyGold`). Gewählt vor der Kampagne, fest für die ganze Kampagne; alte Spielstände ohne Angabe laufen als Knappe. Ruhm ist auf allen Stufen gleich. Balancing Dezember 2026 (Auftrag des Nutzers, Stellschrauben nur Startgold, Gegnergold-Zuwachs, Gold je Schlacht und Stufenaufschlag; Ziel für den Bot Knappe 50–60 %, Kriegsherr 25–35 %, Blutfront 10–15 %): Startgold 700 → 850, Zuwachs 80 → 30, Gold je Schlacht bleibt 250, Aufschlag 120 / 135 %. Bot mit 400 Kampagnen je Stufe: Knappe 55 %, Kriegsherr 28 %, Blutfront 12 % (vorher 0 / 0 / 0 %). Startgold und Gold je Schlacht wirken beim Bot kaum, weil er nach 12 Trupps kein Gold mehr sinnvoll ausgeben kann; der Zuwachs des Gegnergolds entscheidet. Regel fürs Messen (Wunsch des Nutzers): Der Kampagnen-Bot (`scripts/campaignBalance.ts`, Stufe mit `--stufe=…`) spielt immer ohne Heldenboni und ohne Banner (Beute verkauft er sofort), damit die Zahlen nur die Stufe zeigen. Er stellt mit derselben Aufstellungs- und Befehls-KI auf wie die Gegner (`placeAsPlayer` in `waves.ts`, Feld gespiegelt; der Held hinten in der Mitte), kauft zufällig dazu und kämpft ohne Ausprobieren (kein Vorwissen über den Ausgang; Wunsch des Nutzers). Aufruf `npx vite-node scripts/campaignBalance.ts -- <Läufe> [BAL] [Preise] --stufe=…`, Standard 100 Läufe. Anführer, Rivalen und Archetypen sind von Anfang an offen.
 - **Freigeschaltet werden nur neue Banner** (Ruhmeshalle im Hauptmenü). Freigeschaltete Banner kommen in den Beutepool und können in Läufen als Belohnung auftauchen. Banner einer Truppart nur, wenn diese Truppart im Heer ist (`bannerPool`, `bannerFits`). Der Rivale und Feinde in schweren Schlachten tragen ein allgemeines Banner oder eines ihrer eigenen Truppart.
 - **Am Anfang kein Banner** im Beutepool; alle Banner werden mit Ruhm freigeschaltet. Solange der Pool leer ist, geben schwere Schlachten statt eines Banners mehr Gold.
 - **Ruhm und Freischaltungen getrennt** für Menschen und Orks.
@@ -171,7 +171,7 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 **Heer und Gold**
 | Wert | Startwert |
 |---|---|
-| Startgold | 700 (der Heldentrupp kostet seinen Preis davon) |
+| Startgold | 850 (der Heldentrupp kostet seinen Preis davon) |
 | Höchstzahl Trupps | 12 (inkl. Anführer) |
 | Gold: Schlacht | 250 |
 | Gold: schwere Schlacht | 250 + Banner (Pool leer: 400) |
@@ -189,7 +189,7 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 **Veteranen**: Veteran nach 2 überlebten Schlachten (+10 % Leben/Schaden), Elite nach 5 (+20 %).
 
 **Gegner**
-- Gegnergold = (350 + 80 × Nummer der Schlacht im Lauf) × Faktor.
+- Gegnergold = (350 + 30 × Nummer der Schlacht im Lauf) × Faktor × Stufe (Knappe 100 %, Kriegsherr 120 %, Blutfront 135 %).
 - Faktor: Schlacht 0,9 / 1,0 / 1,1 (1 / 1 / 2 Totenköpfe), schwere Schlacht 1,3 (3 Totenköpfe), Boss 1,3 / 1,4 / 1,45 (Kap. 1/2/3).
 - Höchstens 12 Trupps (Boss Kap. 1/2: 10, Kap. 3: 12).
 - Boss Kap. 1: 30 % des Gegnergolds kommen als Verstärkung nach 20 s.
