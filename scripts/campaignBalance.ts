@@ -1,7 +1,7 @@
 // Spielt viele Kampagnen mit einem einfachen Bot (Menschen), um Startgold und Gegnergold zu prüfen.
-// Bot: heilt vor jeder Schlacht, kauft mehrere zufällige Heere gegen die sichtbare Gegnerarmee und nimmt das beste,
+// Bot: heilt vor jeder Schlacht, kauft mit dem übrigen Gold zufällig dazu (ohne die Schlacht vorher auszuprobieren),
 // wählt den Weg zufällig (Feldlager bevorzugt, wenn verwundet), steigert in der Schmiede einen Trupp.
-// Aufruf: npx vite-node scripts/campaignBalance.ts -- <Läufe> <Versuche> [BAL-Werte als key=wert,...] [Preise id=preis,...]
+// Aufruf: npx vite-node scripts/campaignBalance.ts -- <Läufe> [BAL-Werte als key=wert,...] [Preise id=preis,...] [--stufe=…]
 
 import { simulate } from '../src/core/simulate';
 import {
@@ -32,24 +32,21 @@ import { DEFAULT_DIFFICULTY, DIFFICULTIES } from '../src/content/campaign';
 
 const argv = process.argv.slice(2).filter((a) => a !== '--');
 const args = argv.filter((a) => !a.startsWith('--stufe='));
-const RUNS = Number(args[0] ?? 40);
-const TRIES = Number(args[1] ?? 4);
+const RUNS = Number(args[0] ?? 100);
 // Stufe mit --stufe=knappe|kriegsherr|blutfront. Der Bot spielt immer ohne Heldenboni
 // und ohne Banner, damit die Messung nur die Stufe zeigt (Wunsch des Nutzers).
 const LEVEL = argv.find((a) => a.startsWith('--stufe='))?.slice(8) ?? DEFAULT_DIFFICULTY;
 if (!DIFFICULTIES.some((d) => d.id === LEVEL)) throw new Error(`Unbekannte Stufe: ${LEVEL}`);
-if (args[2])
-  for (const kv of args[2].split(',')) {
+if (args[1])
+  for (const kv of args[1].split(',')) {
     const [k, v] = kv.split('=');
     (BAL as unknown as Record<string, unknown>)[k] = v.includes('/') ? v.split('/').map(Number) : Number(v);
   }
-if (args[3])
-  for (const kv of args[3].split(',')) {
+if (args[2])
+  for (const kv of args[2].split(',')) {
     const [id, p] = kv.split('=');
     ARCH_STATS.find((a) => a.id === id)!.price = Number(p);
   }
-
-const clone = (r: RunState): RunState => JSON.parse(JSON.stringify(r));
 
 const RIVAL_NAMES = ['Rivale A', 'Rivale B', 'Rivale C'];
 
@@ -106,7 +103,7 @@ const battles: number[] = [];
 const firstLoss: number[] = [];
 for (let r = 0; r < RUNS; r++) {
   const rng = new Rng(hashInts(9001, r));
-  let run = newCampaign('menschen', { name: 'Bot', arch: HERO_ARCHS[r % HERO_ARCHS.length], bonuses: [] }, 5000 + r, RIVAL_NAMES, LEVEL);
+  const run = newCampaign('menschen', { name: 'Bot', arch: HERO_ARCHS[r % HERO_ARCHS.length], bonuses: [] }, 5000 + r, RIVAL_NAMES, LEVEL);
   const c0 = run.campaign!;
   let alive = true;
   while (alive && !run.campaign!.won) {
@@ -130,15 +127,8 @@ for (let r = 0; r < RUNS; r++) {
         delete q.hp;
       }
     }
-    let best: { run: RunState; score: number } | null = null;
-    for (let k = 0; k < TRIES; k++) {
-      const t = clone(run);
-      shop(t, rng);
-      const res = fight({ ...t, battles: t.battles + 1000 + k });
-      const score = (res.winner === 0 ? 100000 : 0) + res.survivors[0] * 10 - res.survivors[1] * 10;
-      if (!best || score > best.score) best = { run: t, score };
-    }
-    run = best!.run;
+    // Einmal kaufen und aufstellen, dann kämpfen: kein Vorwissen über den Ausgang.
+    shop(run, rng);
     const res = fight(run);
     const out = applyCampaignResult(run, res);
     if (!out.win) {
