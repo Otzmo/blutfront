@@ -1,6 +1,6 @@
-// Relikte: dauerhafte Wirkungen für das ganze Heer eines Laufs (Kampagne und Wellen-Modus).
-// Freischalten mit Ruhm in der Ruhmeshalle, erhalten nach einer Schlacht an einem Relikt-Ort (Kampagne)
-// bzw. nach jeder fünften Welle (Wellen-Modus). Namen und Texte: Sprachdateien (`relic.<id>.name/text`).
+// Relikte: dauerhafte Wirkungen für das ganze Heer eines Kampagnen-Laufs (im Wellen-Modus keine Relikte,
+// Wunsch des Nutzers Dezember 2026). Freischalten mit Ruhm in der Ruhmeshalle, erhalten nach einer Schlacht
+// an einem Relikt-Ort. Namen und Texte: Sprachdateien (`relic.<id>.name/text`).
 import { z } from 'zod';
 import { RoleSchema } from './ids';
 
@@ -46,8 +46,6 @@ export const RELICS: RelicDef[] = z
   ]);
 export const RELIC_BY_ID = new Map(RELICS.map((r) => [r.id, r]));
 
-/** Wellen-Modus: nach jeder so vielten gewonnenen Welle ein Relikt zur Wahl. */
-export const RELIC_WAVE_EVERY = 5;
 /** So viele Relikte stehen nach der Schlacht zur Wahl. */
 export const RELIC_CHOICES = 2;
 /** Stärke eines Relikt-Orts der Kampagne (Prozent, wie `str` einer Schlacht). */

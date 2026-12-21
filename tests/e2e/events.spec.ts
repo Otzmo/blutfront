@@ -37,22 +37,17 @@ async function setEvent(page: Page, doc: string, scene: string, id: string, gold
 const saved = (page: Page, doc: string) =>
   page.evaluate((doc) => JSON.parse(localStorage.getItem(`blutfront.${doc}`)!) as { event?: string; gold: number }, doc);
 
-test('Wellen-Modus: Ereignis im Feldlager entscheiden', async ({ page }) => {
+test('Wellen-Modus: keine Ereignisse und keine Relikte', async ({ page }) => {
   const errors = await freshStart(page);
   await page.waitForTimeout(1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
   await page.waitForTimeout(1000);
+  // Alter Spielstand mit offenem Ereignis: im Wellen-Modus erscheint nichts
   await setEvent(page, 'run.v2', 'Deploy', 'bruecke', 500);
-  expect(await texts(page, 'Deploy')).toContain('Eingestürzte Brücke');
-  await clickText(page, 'Reparieren');
-  await page.waitForTimeout(400);
-  expect(await texts(page, 'Deploy')).toContain('Nächste Schlacht: −10 % Gegnergold.');
-  await clickText(page, 'Weiter');
-  await page.waitForTimeout(1200);
-  const run = await saved(page, 'run.v2');
-  expect(run.event).toBeUndefined();
-  expect(run.gold).toBe(400);
+  const all = await texts(page, 'Deploy');
+  expect(all).not.toContain('Eingestürzte Brücke');
+  expect(all.some((x) => x.startsWith('Relikte'))).toBe(false);
   expect(errors).toEqual([]);
 });
 

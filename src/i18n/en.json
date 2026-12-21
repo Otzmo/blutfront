@@ -620,7 +620,7 @@
       "dealt": "Damage dealt",
       "favorite": "Strongest squad type"
     },
-    "relicInfo": "Fame: {n} · Unlocked relics can be found at relic sites in the campaign and every five waves in wave mode.",
+    "relicInfo": "Fame: {n} · Unlocked relics can be found at relic sites in the campaign.",
     "tabRelic": "Relics",
     "tabSpec": "Paths",
     "specInfo": "Fame: {n} · Unlocked paths can be chosen by veterans in the campaign. In wave mode all are available at once."
@@ -833,8 +833,7 @@
       "draw": "Both armies have fallen. Your war march ends in ashes.",
       "waveLost": "Your army was destroyed in wave {n}. The war march is lost.",
       "relic": "Relic received: {name} – {text}",
-      "relicChoice": "A relic awaits you: choose one of two.",
-      "event": "An event awaits in camp."
+      "relicChoice": "A relic awaits you: choose one of two."
     },
     "table": {
       "squad": "Squad",
@@ -1242,7 +1241,6 @@
     "listTitle": "Relics ({n})",
     "menu": "Relics {n}",
     "noneCampaign": "No relics yet. Win at a relic site (✦ on the map) to receive one. Unlock more relics in the Hall of Fame.",
-    "noneWaves": "No relics yet. After every fifth wave you win you may choose one. Unlock more relics in the Hall of Fame.",
     "blutkelch": {
       "name": "Blood Chalice",
       "text": "All squads deal 6 % more damage."

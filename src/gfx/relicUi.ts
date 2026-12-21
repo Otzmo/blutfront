@@ -112,7 +112,7 @@ export function showRelicList(scene: Phaser.Scene, run: RunState) {
     .setOrigin(0.5, 0)
     .setDepth(D + 2);
   if (!own.length)
-    text(scene, W / 2, py + 70, t(run.campaign ? 'relic.noneCampaign' : 'relic.noneWaves'), 16, COLOR.text, {
+    text(scene, W / 2, py + 70, t('relic.noneCampaign'), 16, COLOR.text, {
       align: 'center',
       wordWrap: { width: PW - 120 },
     })

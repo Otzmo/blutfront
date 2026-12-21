@@ -8,10 +8,7 @@ import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
 import { armyValue, GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 import { BAL, MAX_SAME_ARCH } from '../content/campaign';
 import { archetypeOf } from './archetypes';
-import { offerRelics, relicSum } from './relics';
-import { RELIC_WAVE_EVERY } from '../content/relics';
-import { EVENT_WAVE_EVERY } from '../content/events';
-import { pickEvent, withEventPct } from './events';
+import { withEventPct } from './events';
 
 /** Art des Gegnerheers im Wellen-Modus (Name: Sprachdatei `waveKind.<art>`). */
 export type WaveKind = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
@@ -395,17 +392,14 @@ export function currentWave(run: RunState): Wave {
   return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, { budget });
 }
 
-/** Ausgang einer gewonnenen Welle im Wellen-Modus: Gold (mit Relikt-Bonus), nächste Welle,
- *  nach jeder `RELIC_WAVE_EVERY`-ten Welle Relikte zur Wahl, sonst nach jeder `EVENT_WAVE_EVERY`-ten ein Ereignis. */
-export function applyWaveWin(run: RunState): { gold: number; relic?: string; relicChoice?: string[]; event?: string } {
-  const won = run.wave;
+/** Ausgang einer gewonnenen Welle im Wellen-Modus: Gold und nächste Welle.
+ *  Keine Relikte, Ereignisse oder Banner im Wellen-Modus (Wunsch des Nutzers Dezember 2026). */
+export function applyWaveWin(run: RunState): { gold: number } {
   delete run.nextEnemyPct;
   run.scouted = run.squads.filter((q) => q.cx !== null).map((q) => q.unit);
   run.wave++;
   run.battles++;
-  const gold = Math.floor((GOLD_PER_WIN * (100 + relicSum(run, 'goldPct'))) / 100);
+  const gold = GOLD_PER_WIN;
   run.gold += gold;
-  if (won % RELIC_WAVE_EVERY === 0) return { gold, ...offerRelics(run, won) };
-  if (won % EVENT_WAVE_EVERY === 0) return { gold, event: pickEvent(run, won) };
   return { gold };
 }
