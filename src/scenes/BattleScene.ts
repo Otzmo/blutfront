@@ -148,7 +148,7 @@ export class BattleScene extends Phaser.Scene {
     this.decals = 0;
     this.stuck = 0;
     this.cameras.main.fadeIn(300, 0, 0, 0);
-    sfx.music('battle');
+    sfx.music('main');
 
     if (run.campaign && !run.campaign.target) {
       this.scene.start('Map');

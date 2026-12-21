@@ -91,7 +91,7 @@ export class DeployScene extends Phaser.Scene {
 
   create() {
     this.bannerG = undefined; // alte Szene ist abgeräumt
-    sfx.music('march');
+    sfx.music('main');
     const run = loadRun();
     if (!run) {
       this.scene.start('Menu');

@@ -153,7 +153,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create() {
-    sfx.music('menu');
+    sfx.music('main');
     soundButton(this, 32, 32);
     helpButton(this, 72, 32, 30);
     this.cameras.main.fadeIn(400, 0, 0, 0);

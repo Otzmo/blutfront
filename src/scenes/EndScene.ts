@@ -25,7 +25,7 @@ export class EndScene extends Phaser.Scene {
     faction: Faction;
     campaign?: { won: boolean; gaveUp?: boolean; fame: number; battles: number; region: number };
   }) {
-    sfx.music('menu');
+    sfx.music('main');
     soundButton(this, 32, 32);
     this.cameras.main.fadeIn(500, 0, 0, 0);
     const won = !!data.campaign?.won;

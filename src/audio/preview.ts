@@ -1,5 +1,5 @@
 // Hörproben ohne Lautsprecher: rendert Geräusche und Musik offline. Für Tests (Pegel prüfen) und zum Anhören als WAV.
-import { barSeconds, scheduleBar, THEMES, type MusicKind } from './music';
+import { barSeconds, musicChain, scheduleBar, THEMES, type MusicKind } from './music';
 import { playSound, SOUND_WET, type SoundName } from './sounds';
 import { Synth } from './synth';
 
@@ -16,7 +16,7 @@ export async function renderPreview(what: string, bars = 4, wav = false): Promis
   const rate = 44100;
   const music = kind === 'music';
   if (music && !(name in THEMES)) throw new Error(`Unbekanntes Stück: ${name}`);
-  const secs = music ? bars * barSeconds(name as MusicKind) + 3 : 4;
+  const secs = music ? bars * barSeconds(name as MusicKind) + 3 : 6;
   const ctx = new OfflineAudioContext(2, Math.ceil(secs * rate), rate);
   const limiter = ctx.createDynamicsCompressor();
   limiter.threshold.value = -12;
@@ -28,12 +28,8 @@ export async function renderPreview(what: string, bars = 4, wav = false): Promis
   bus.connect(limiter);
   const s = new Synth(ctx, bus, bus);
   if (music) {
-    const hall = ctx.createGain();
-    hall.gain.value = name === 'battle' ? 0.35 : 0.55;
-    const dry = ctx.createGain();
-    dry.connect(bus);
-    dry.connect(hall).connect(s.hallIn);
-    for (let b = 0; b < bars; b++) scheduleBar(s, dry, name as MusicKind, b, 0.05 + b * barSeconds(name as MusicKind));
+    const input = musicChain(s, name as MusicKind, bus);
+    for (let b = 0; b < bars; b++) scheduleBar(s, input, name as MusicKind, b, 0.05 + b * barSeconds(name as MusicKind));
   } else {
     const out = ctx.createGain();
     out.connect(bus);
