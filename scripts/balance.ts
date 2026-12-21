@@ -1,7 +1,7 @@
 // Spielt viele Feldzüge mit einem einfachen Bot durch, um die Balance grob zu prüfen.
 // Der Bot kauft mit seinem Gold zufällige Ausrüstungen (wie die Gegner-KI) und stellt automatisch auf.
 import { simulate } from '../src/core/simulate';
-import { currentWave } from '../src/core/waves';
+import { currentWave, placeAsPlayer } from '../src/core/waves';
 import { battleSeed, GOLD_PER_WIN, newRun, placements } from '../src/core/run';
 import { autoPlace } from '../src/core/autoplace';
 import { Rng } from '../src/core/rng';
@@ -9,9 +9,12 @@ import { MAX_SQUADS } from '../src/core/types';
 import { loadoutCost, type Faction } from '../src/core/units';
 import { ARCHETYPE_LOADOUTS } from '../src/core/archetypes';
 
-const RUNS = Number(process.argv[2] ?? 30);
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const RUNS = Number(args[0] ?? 30);
 /** Wie viele Einkaufsvarianten der Bot gegen die sichtbare Welle ausprobiert (1 = rein zufällig). */
-const TRIES = Number(process.argv[3] ?? 6);
+const TRIES = Number(args[1] ?? 6);
+/** --ki: Aufstellung und Befehle mit derselben KI wie die Gegner (`placeAsPlayer`), sonst die einfache Automatik. */
+const SMART = process.argv.includes('--ki');
 const MAX_WAVE = 60;
 const ALL = ARCHETYPE_LOADOUTS;
 
@@ -40,7 +43,20 @@ for (const faction of ['menschen', 'orks'] as Faction[]) {
           trial.gold -= loadoutCost(l);
           trial.squads.push({ id: trial.nextId++, unit: l, cx: null, cy: null });
         }
-        autoPlace(trial, true);
+        if (SMART) {
+          const spots = placeAsPlayer(
+            pick,
+            trial.squads.map((q) => q.unit),
+            w.terrain,
+            Math.min(12, trial.wave),
+          );
+          trial.squads.forEach((q, i) => {
+            q.cx = spots[i].cx;
+            q.cy = spots[i].cy;
+            delete q.orders;
+            if (spots[i].orders) q.orders = spots[i].orders;
+          });
+        } else autoPlace(trial, true);
         if (TRIES === 1) {
           best = { squads: trial.squads, gold: trial.gold, score: 0 };
           break;
