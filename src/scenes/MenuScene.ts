@@ -98,7 +98,62 @@ export class MenuScene extends Phaser.Scene {
         blendMode: 'ADD',
       })
       .setDepth(DEPTH_UI - 0.5);
+    // Funken steigen aus dem Feld zwischen den Heeren
+    this.add
+      .particles(0, 0, 'ember', {
+        x: { min: 380, max: W - 380 },
+        y: { min: 560, max: 700 },
+        lifespan: { min: 1800, max: 3200 },
+        speedY: { min: -60, max: -25 },
+        speedX: { min: -12, max: 12 },
+        scale: { start: 0.9, end: 0 },
+        alpha: { start: 0.9, end: 0 },
+        tint: 0xffa050,
+        frequency: 90,
+        blendMode: 'ADD',
+      })
+      .setDepth(DEPTH_UI - 0.9);
+    // Bodennebel, der langsam über die Ebene zieht
+    for (let i = 0; i < 4; i++) {
+      const f = this.add
+        .image(-300 + i * 480, Phaser.Math.Between(600, 690), 'fog')
+        .setScale(5, 1.1)
+        .setAlpha(0.35)
+        .setTint(0xc08060)
+        .setDepth(DEPTH_UI - 0.95);
+      this.tweens.add({ targets: f, x: f.x + 480, duration: 30000, repeat: -1, onRepeat: () => f.setX(f.x - 480) });
+    }
+    this.volcanoLightning();
     menuCrows(this);
+  }
+
+  /** Ab und zu zuckt ein Blitz in der Aschewolke über dem Vulkan. */
+  private volcanoLightning() {
+    const g = this.add.graphics().setDepth(-38500).setBlendMode(Phaser.BlendModes.ADD);
+    const flash = this.add
+      .image(1060, 120, 'fx_glow')
+      .setTint(0xffb070)
+      .setScale(6, 4)
+      .setAlpha(0)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setDepth(-38600);
+    const strike = () => {
+      g.clear();
+      let x = 1060 + Phaser.Math.Between(-30, 30);
+      let y = 140;
+      g.lineStyle(2, 0xffe0b0, 1).beginPath().moveTo(x, y);
+      while (y > 40) {
+        x += Phaser.Math.Between(-14, 14);
+        y -= Phaser.Math.Between(10, 18);
+        g.lineTo(x, y);
+      }
+      g.strokePath();
+      g.setAlpha(1);
+      flash.setAlpha(0.5);
+      this.tweens.add({ targets: [g, flash], alpha: 0, duration: 260, ease: 'Quad.easeOut' });
+      this.time.delayedCall(Phaser.Math.Between(4000, 9000), strike);
+    };
+    this.time.delayedCall(2500, strike);
   }
 
   /** Titel aus Eisen mit glühendem Rand und Blut, das herabläuft. */
@@ -131,13 +186,13 @@ export class MenuScene extends Phaser.Scene {
     const x0 = W / 2 - tt.width / 2 + 30;
     [0.08, 0.21, 0.37, 0.52, 0.66, 0.83, 0.94].forEach((f, i) => {
       const d = this.add
-        .image(x0 + f * (tt.width - 60), 102, drip)
+        .image(x0 + f * (tt.width - 60), 100, drip)
         .setOrigin(0.5, 0)
-        .setScale(0.8, 0)
+        .setScale(1.3, 0)
         .setDepth(DEPTH_UI + 1.5);
       this.tweens.add({
         targets: d,
-        scaleY: 0.5 + (i % 3) * 0.3,
+        scaleY: 0.9 + (i % 3) * 0.45,
         duration: 2600 + i * 400,
         delay: 600 + i * 350,
         ease: 'Sine.easeIn',
@@ -231,7 +286,11 @@ export class MenuScene extends Phaser.Scene {
     const LX = W / 2 - CW - 15;
     const RX = W / 2 + 15;
     const card = (x: number, name: string, desc: string, stats: string) => {
-      panel(this, x, CY, CW, CH, 0.94);
+      // weicher Schatten, damit die Karte über dem Bild schwebt
+      const sh = this.add.graphics().setDepth(DEPTH_UI - 0.2);
+      for (let k = 0; k < 6; k++)
+        sh.fillStyle(0x000000, 0.1).fillRoundedRect(x + 8 - k * 3, CY + 12 - k * 3, CW + k * 6, CH + k * 6, 6 + k * 3);
+      panel(this, x, CY, CW, CH, 0.9);
       title(this, x + CW / 2, CY + 28, name, 26, COLOR.gold).setOrigin(0.5);
       // höchstens zwei Zeilen zwischen Bild und Zahlen; große Schrift wird hier eingepasst
       fitBox(
@@ -296,14 +355,16 @@ export class MenuScene extends Phaser.Scene {
       fresh: () => void,
       newLabel: string,
       extra?: [string, () => void],
+      hint?: string,
     ) => {
       const cx = x + CW / 2;
       if (hasSave) {
         button(this, cx, PY, CW - 40, 48, t('menu.continue'), cont, { primary: true, size: 21 });
         text(this, cx, CY + 228, status, M ? 16 : 14, '#b8a890').setOrigin(0.5);
       } else {
-        // ohne Spielstand und ohne Nebenknopf rutscht der Hauptknopf etwas tiefer
-        button(this, cx, extra ? PY : PY + 22, CW - 40, 48, newLabel, fresh, { primary: true, size: 21 });
+        button(this, cx, PY, CW - 40, 48, newLabel, fresh, { primary: true, size: 21 });
+        // ohne Nebenknopf füllt ein Hinweis die Zeile, damit beide Karten gleich voll sind
+        if (!extra && hint) text(this, cx, SY, hint, M ? 16 : 14, '#b8a890', { fontStyle: 'italic' }).setOrigin(0.5);
       }
       const sec: [string, () => void][] = [];
       if (hasSave) {
@@ -346,6 +407,8 @@ export class MenuScene extends Phaser.Scene {
         fadeTo(this, 'Deploy');
       },
       t('menu.waves.new'),
+      undefined,
+      t('menu.waves.hint'),
     );
 
     const camp = peekRun('kampagne');

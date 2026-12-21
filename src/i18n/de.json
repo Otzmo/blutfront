@@ -537,7 +537,8 @@
       "best": "Beste Welle: {n}",
       "none": "Noch kein Feldzug",
       "status": "Welle {wave} · {gold} Gold · {n} Trupps",
-      "new": "Neuer Feldzug"
+      "new": "Neuer Feldzug",
+      "hint": "Gegner wachsen mit jeder Welle."
     },
     "campaign": {
       "title": "Kampagne",

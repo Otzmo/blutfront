@@ -26,7 +26,8 @@ async function padPress(page: Page, b: number) {
 test('Menü und Kampagnenstart nur mit der Tastatur', async ({ page }) => {
   const errors = await freshStart(page);
   await page.waitForTimeout(1500);
-  await page.keyboard.press('ArrowUp'); // zeigt den Fokus auf dem obersten Hauptknopf („Neue Kampagne“)
+  await page.keyboard.press('ArrowUp'); // zeigt den Fokus auf dem ersten Hauptknopf („Neuer Feldzug“)
+  await page.keyboard.press('ArrowRight'); // weiter zu „Neue Kampagne“
   await page.keyboard.press('Enter');
   await waitForScene(page, 'CampaignSetup');
   await page.waitForTimeout(1200);
@@ -51,7 +52,8 @@ test('Controller: Knopf startet, Zurück schließt die Hilfe, Stick zeigt den Ze
   expect(await helpOpen()).toBe(true);
   await padPress(page, 1); // B = Zurück
   expect(await helpOpen()).toBe(false);
-  await padPress(page, 0); // A: erster Druck zeigt nur den Fokus
+  // Nach dem Schließen der Hilfe ist der Fokus schon sichtbar („Neuer Feldzug“); rechts daneben „Neue Kampagne“
+  await padPress(page, 15);
   await padPress(page, 0); // A: „Neue Kampagne“
   await waitForScene(page, 'CampaignSetup');
   await page.evaluate(() => ((window as unknown as { __pad: { axes: number[] } }).__pad.axes = [0.9, 0, 0, 0]));
