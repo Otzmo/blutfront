@@ -77,6 +77,9 @@ export function startPlayback(scene: BattleScene, r: BattleResult) {
     const p = milliToScreen(r.frames[i * 3], r.frames[i * 3 + 1]);
     p.x += scene.shiftX[i];
     const key = ensureUnitTexture(scene, scene.factionOf(u.side), u.unit, i);
+    // Nahkampfbild der Schützen schon jetzt malen, sonst stockt die Schlacht beim ersten Waffenwechsel
+    if (u.unit.ranged && unitDef(u.unit).melee)
+      ensureUnitTexture(scene, scene.factionOf(u.side), { base: u.unit.base, weapon: u.unit.weapon, armor: u.unit.armor }, i);
     scene.rings.push(teamRing(scene, u.unit, p.x, p.y, u.side));
     scene.sprites.push(unitImage(scene, scene.factionOf(u.side), u.unit, p.x, p.y, u.side, 1, i).setTexture(`${key}_anim`, 'idle'));
     scene.lastHp[i] = r.frames[i * 3 + 2];

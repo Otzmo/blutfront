@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setUnitLight } from './units';
 import { CELL, ENEMY_ROWS, FIELD, PLAYER_ROWS } from '../core/types';
 import type { TerrainId } from '../core/terrain';
 import { drawTerrain } from './terrainView';
@@ -25,6 +26,7 @@ function hash(x: number, y: number): number {
 
 export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: number; terrain?: TerrainId[]; style?: GroundStyle } = {}) {
   const style = opts.style ?? 3;
+  setUnitLight(scene, style);
   ensureTrees(scene);
   scene.add.image(0, 0, 'bg').setOrigin(0).setDepth(DEPTH_BG).setScrollFactor(0);
   scene.add

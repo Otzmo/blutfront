@@ -5,7 +5,7 @@ import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
-import { RING_DEPTH } from '../gfx/units';
+import { RING_DEPTH, unitLight } from '../gfx/units';
 import { ATTACK_FRAMES, ensureUnitTexture, WALK_FRAMES } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
 import { terrainInfo } from '../gfx/terrainView';
@@ -470,7 +470,7 @@ export class BattleScene extends Phaser.Scene {
         continue;
       }
       if (this.flashUntil[i] && this.flashUntil[i] < time) {
-        s.clearTint();
+        s.setTint(unitLight(this));
         this.flashUntil[i] = 0;
       }
       alive[r.units[i].side]++;

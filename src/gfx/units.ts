@@ -5,6 +5,17 @@ import { CELL, type Side } from '../core/types';
 import { milliToScreen, PX } from './iso';
 import { ensureUnitTexture, UNIT_ORIGIN_Y, UNIT_SCALE } from './unitArt';
 
+/**
+ * Licht der Region auf den Figuren (Farbton, multipliziert): Grenzmark warmes Abendlicht, Schwarzmoor kühles Zwielicht,
+ * Aschberge rote Glut, Wellen-Modus neutral. Gesetzt von `drawField`, genutzt von `unitImage` und nach Trefferblitzen.
+ */
+const LIGHT = [0xfff0dc, 0xdce4f4, 0xffdccc, 0xffffff];
+const sceneLight = new WeakMap<Phaser.Scene, number>();
+export function setUnitLight(scene: Phaser.Scene, style: number) {
+  sceneLight.set(scene, LIGHT[style] ?? 0xffffff);
+}
+export const unitLight = (scene: Phaser.Scene) => sceneLight.get(scene) ?? 0xffffff;
+
 export function unitImage(scene: Phaser.Scene, faction: Faction, l: Loadout, x: number, y: number, side: Side, scaleMul = 1, variant = 0) {
   const key = ensureUnitTexture(scene, faction, l, variant);
   return scene.add
@@ -12,6 +23,7 @@ export function unitImage(scene: Phaser.Scene, faction: Faction, l: Loadout, x: 
     .setOrigin(0.5, UNIT_ORIGIN_Y[l.base])
     .setScale(UNIT_SCALE[l.base] * scaleMul)
     .setFlipX(side === 1)
+    .setTint(unitLight(scene))
     .setDepth(y);
 }
 

@@ -1,13 +1,19 @@
 // Zusammengesetzte Einheitengrafik: Körper + Rüstung + Waffe, je Fraktion eigene Optik.
-// Texturen werden erst bei Bedarf gezeichnet (ensureUnitTexture): in dreifacher Größe gemalt (SS)
+// Texturen werden erst bei Bedarf gezeichnet (ensureUnitTexture): größer gemalt (SS)
 // und sauber auf Texturgröße heruntergerechnet, mit Lichtkante und Bodenschatten, in drei Varianten (Hautton, Haare, Bart, Kriegsbemalung).
 import Phaser from 'phaser';
 import type { ArmorId, Faction, Loadout, WeaponId } from '../core/units';
+import { MOBILE } from './mobile';
 
 type Ctx = CanvasRenderingContext2D;
 const OUT = '#0b090a';
-/** Überabtastung: Figuren werden SS-fach groß gemalt und dann auf Texturgröße verkleinert (glatte feine Linien). */
-const SS = 3;
+/**
+ * Texturauflösung: Figuren liegen dreifach (Handy: doppelt) so groß vor, damit sie beim Zoomen und auf großen Bildschirmen
+ * scharf bleiben (gemessen Dezember 2026: dreifach etwa 70 MB Figurenbilder in einer vollen Schlacht).
+ */
+export const UNIT_RES = MOBILE ? 2 : 3;
+/** Gemalt wird 1,5-mal größer als die Textur und dann verkleinert (glattere Kanten). */
+const SS = UNIT_RES * 1.5;
 export const UNIT_VARIANTS = 3;
 
 // ---------------- Zeichenhelfer ----------------
@@ -828,6 +834,14 @@ function shield(ctx: Ctx, P: Pal, x: number, y: number) {
       rect(ctx, x + 0.6, y - 1.6, 1, 1, '#111', 0);
     }
     ell(ctx, x, y, 1.8, 1.8, P.metalL, 0.7);
+    // Nieten im Eisenrand
+    for (let k = 0; k < 8; k++) {
+      const an = (k * Math.PI) / 4 + 0.3;
+      ell(ctx, x + Math.cos(an) * 7.9, y + Math.sin(an) * 8.9, 0.55, 0.55, P.metalL, 0);
+    }
+    // Hiebspuren
+    line(ctx, x + 3, y - 6, x + 5.5, y - 2.5, 'rgba(255,230,200,0.35)', 0.5, false);
+    line(ctx, x - 5, y + 4, x - 2.5, y + 6.5, 'rgba(10,6,2,0.6)', 0.6, false);
     return;
   }
   // Dreieckschild mit Wappenteilung und Goldrand
@@ -848,6 +862,20 @@ function shield(ctx: Ctx, P: Pal, x: number, y: number) {
   ctx.lineWidth = 0.9;
   ctx.strokeStyle = P.trim;
   ctx.stroke();
+  // Nieten am Rand, Kerben und abgeplatzte Farbe
+  for (const [nx, ny] of [
+    [x - 5.6, y - 7.6],
+    [x + 5.6, y - 7.6],
+    [x - 5.6, y + 0.8],
+    [x + 5.6, y + 0.8],
+    [x, y + 8.4],
+  ])
+    ell(ctx, nx, ny, 0.55, 0.55, P.metalL, 0);
+  within(ctx, S, () => {
+    line(ctx, x + 4.5, y - 6, x + 6.5, y - 3, 'rgba(30,18,10,0.55)', 0.5, false);
+    line(ctx, x - 6, y + 2.5, x - 3.5, y + 5.5, 'rgba(255,240,220,0.3)', 0.45, false);
+    ell(ctx, x + 3.5, y + 4.5, 1, 0.7, 'rgba(60,40,24,0.5)', 0);
+  });
 }
 
 /** Zweitwaffe in der freien Hand (links vor dem Körper). */
@@ -1168,6 +1196,15 @@ function horse(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
     '#1a1210',
     0.8,
   );
+  // Mähnensträhnen und Stirnschopf
+  for (let k = 0; k < 5; k++) {
+    const t = k / 4;
+    const mx = 51 + t * 8;
+    const my = 26 - t * 8 + nod * t;
+    line(ctx, mx, my, mx - 2.2 + s * 0.4, my + 3.2, '#0c0806', 0.7, false);
+  }
+  line(ctx, 61, 15.5 + nod, 63.5, 19 + nod, '#1a1210', 0.9, false);
+  line(ctx, 52.5, 24.5 + nod * 0.3, 55, 21.5 + nod * 0.6, 'rgba(255,220,180,0.18)', 0.5, false);
   // Zaumzeug
   line(ctx, 60, 18 + nod, 66, 27 + nod, '#2a1a10', 0.7, false);
   line(ctx, 61, 24 + nod, 69, 27.5 + nod, '#2a1a10', 0.7, false);
@@ -1214,6 +1251,9 @@ function horse(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
     grad(ctx, 29, 29, 43, 37, P.leatherL, P.leather),
     0.9,
   );
+  // Sattelgurt mit Schnalle
+  line(ctx, 38.5, 36.5, 39.5, 47.5, '#2a1a10', 1.3, false);
+  rect(ctx, 38.3, 42, 1.8, 1.6, P.metalL, 0);
 }
 
 function wolf(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
@@ -1775,8 +1815,6 @@ export function unitTextureKey(faction: Faction, l: Loadout, variant = 0): strin
 }
 
 const SIZE: Record<Loadout['base'], [number, number]> = { fuss: [48, 64], reiter: [76, 64], geraet: [84, 64] };
-/** Texturauflösung: Figuren liegen doppelt so groß vor, damit sie beim Zoomen und auf großen Bildschirmen scharf bleiben. */
-export const UNIT_RES = 2;
 export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.44 / UNIT_RES, reiter: 0.5 / UNIT_RES, geraet: 0.7 / UNIT_RES };
 export const UNIT_ORIGIN_Y: Record<Loadout['base'], number> = { fuss: 60 / 64, reiter: 60 / 64, geraet: 58 / 64 };
 
@@ -1833,11 +1871,18 @@ function paintFrame(dst: Ctx, ox: number, faction: Faction, l: Loadout, p: Pose,
   r.fillStyle = '#ffc47a';
   r.fillRect(0, 0, W, H);
   r.globalCompositeOperation = 'destination-out';
-  r.drawImage(work, 1.1 * SS, 1.1 * SS);
+  r.drawImage(work, Math.round(1.1 * SS), Math.round(1.1 * SS)); // ganze Bildpunkte, sonst bleibt ringsum ein Saum
   c.globalCompositeOperation = 'source-atop';
   c.globalAlpha = 0.5;
   c.drawImage(rim, 0, 0);
   c.globalAlpha = 1;
+  // Formschatten: die vom Licht abgewandte Seite (rechts unten) kühler und dunkler
+  const fs = c.createLinearGradient(0, 0, W, H);
+  fs.addColorStop(0, 'rgba(255,220,170,0.07)');
+  fs.addColorStop(0.5, 'rgba(0,0,0,0)');
+  fs.addColorStop(1, 'rgba(18,14,40,0.2)');
+  c.fillStyle = fs;
+  c.fillRect(0, 0, W, H);
   // Schattierung: oben etwas wärmer, unten dunkler
   const g = c.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, 'rgba(255,214,160,0.08)');
