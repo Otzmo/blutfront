@@ -648,7 +648,18 @@
     "gaveUp": "ABANDONADA",
     "fallen": "CAÍDO",
     "campaign": {
-      "won": "El rival ha muerto, su fortaleza arde. La tierra es tuya.",
+      "won": {
+        "menschen": [
+          "El caudillo orco ha muerto, su fortaleza arde. La tierra vuelve a pertenecer a los hombres.",
+          "La última fortaleza ha caído. Los clanes huyen a los cuatro vientos y las campanas suenan hasta bien entrada la noche.",
+          "Tu estandarte ondea sobre las ruinas de la fortaleza orca. Los muertos han sido vengados."
+        ],
+        "orks": [
+          "El comandante de los hombres ha muerto, su fortaleza arde. La tierra pertenece a los clanes.",
+          "La última fortaleza de los hombres ha caído. Los tambores de los clanes retumban hasta bien entrada la noche.",
+          "Tu estandarte ondea sobre las ruinas de la fortaleza humana. Los clanes rugen tu nombre."
+        ]
+      },
       "gaveUp": "Terminaste la campaña en {region}.",
       "fallen": "Tu campaña terminó en {region}.",
       "stats": "{n} batallas ganadas · Gloria +{fame}",

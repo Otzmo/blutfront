@@ -648,7 +648,18 @@
     "gaveUp": "ABANDON",
     "fallen": "TOMBÉ",
     "campaign": {
-      "won": "Le rival est mort, sa forteresse brûle. Le pays est à vous.",
+      "won": {
+        "menschen": [
+          "Le seigneur de guerre orque est mort, sa forteresse brûle. Le pays appartient de nouveau aux hommes.",
+          "La dernière forteresse est tombée. Les clans s'enfuient aux quatre vents et les cloches sonnent jusque tard dans la nuit.",
+          "Votre bannière flotte sur les ruines de la forteresse orque. Les morts sont vengés."
+        ],
+        "orks": [
+          "Le commandant des hommes est mort, sa forteresse brûle. Le pays appartient aux clans.",
+          "La dernière forteresse des hommes est tombée. Les tambours des clans grondent jusque tard dans la nuit.",
+          "Votre bannière flotte sur les ruines de la forteresse humaine. Les clans hurlent votre nom."
+        ]
+      },
       "gaveUp": "Vous avez mis fin à la campagne dans {region}.",
       "fallen": "Votre campagne a pris fin dans {region}.",
       "stats": "{n} batailles gagnées · Gloire +{fame}",

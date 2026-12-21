@@ -644,7 +644,18 @@
     "gaveUp": "ABANDONED",
     "fallen": "FALLEN",
     "campaign": {
-      "won": "The rival is dead, his fortress burns. The land is yours.",
+      "won": {
+        "menschen": [
+          "The orc warlord is dead, his fortress burns. The land belongs to men once more.",
+          "The last fortress has fallen. The clans scatter to the winds, and the bells ring deep into the night.",
+          "Your banner flies over the ruins of the orc stronghold. The dead are avenged."
+        ],
+        "orks": [
+          "The human commander is dead, his fortress burns. The land belongs to the clans.",
+          "The last fortress of men has fallen. The war drums of the clans thunder deep into the night.",
+          "Your banner flies over the ruins of the human stronghold. The clans roar your name."
+        ]
+      },
       "gaveUp": "You ended the campaign in {region}.",
       "fallen": "Your campaign ended in {region}.",
       "stats": "{n} battles won · Fame +{fame}",

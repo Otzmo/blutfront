@@ -644,7 +644,18 @@
     "gaveUp": "AUFGEGEBEN",
     "fallen": "GEFALLEN",
     "campaign": {
-      "won": "Der Rivale ist tot, seine Festung brennt. Das Land gehört dir.",
+      "won": {
+        "menschen": [
+          "Der Kriegsherr der Orks ist tot, seine Festung brennt. Das Land gehört wieder den Menschen.",
+          "Die letzte Festung ist gefallen. Die Clans fliehen in alle Winde, und die Glocken läuten bis tief in die Nacht.",
+          "Über den Trümmern der Orkfeste weht dein Banner. Die Toten sind gerächt."
+        ],
+        "orks": [
+          "Der Feldherr der Menschen ist tot, seine Festung brennt. Das Land gehört den Clans.",
+          "Die letzte Festung der Menschen ist gefallen. Die Trommeln der Clans dröhnen bis tief in die Nacht.",
+          "Über den Trümmern der Menschenfeste weht dein Banner. Die Clans brüllen deinen Namen."
+        ]
+      },
       "gaveUp": "Du hast den Feldzug in {region} beendet.",
       "fallen": "Dein Feldzug endete in {region}.",
       "stats": "{n} Schlachten gewonnen · Ruhm +{fame}",
