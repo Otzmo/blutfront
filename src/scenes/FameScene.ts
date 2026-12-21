@@ -10,12 +10,14 @@ import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
 import { loadProfile } from '../platform/save';
 import { BANNER_IDS, BANNERS } from '../content/effects';
 import { type Faction } from '../core/units';
-import { bannerName, bannerText, bonusText, factionName } from '../gfx/names';
+import { archName, bannerName, bannerText, bonusText, factionName } from '../gfx/names';
 import { t } from '../i18n';
+import { ACHIEVEMENTS } from '../content/achievements';
+import { emptyStats, favoriteArch } from '../core/achievements';
 
 export class FameScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
-  private tab: 'banner' | 'boni' = 'banner';
+  private tab: 'banner' | 'boni' | 'erfolge' = 'banner';
   constructor() {
     super('Fame');
   }
@@ -88,19 +90,23 @@ export class FameScene extends Phaser.Scene {
         this,
         W / 2,
         68,
-        this.tab === 'banner' ? t('fame.bannerInfo', { n: fame }) : t('fame.bonusInfo', { n: fame }),
+        this.tab === 'banner'
+          ? t('fame.bannerInfo', { n: fame })
+          : this.tab === 'boni'
+            ? t('fame.bonusInfo', { n: fame })
+            : t('fame.achInfo', { n: p.achievements?.length ?? 0, m: ACHIEVEMENTS.length }),
         MOBILE ? 18 : 16,
         COLOR.text,
       ).setOrigin(0.5),
     );
-    (['banner', 'boni'] as const).forEach((tb, i) => {
+    (['banner', 'boni', 'erfolge'] as const).forEach((tb, i) => {
       const b = button(
         this,
-        W / 2 + (i - 0.5) * 226,
+        W / 2 + (i - 1) * 226,
         106,
         214,
         MOBILE ? 40 : 34,
-        t(tb === 'banner' ? 'fame.tabBanner' : 'fame.tabBonus'),
+        t(tb === 'banner' ? 'fame.tabBanner' : tb === 'boni' ? 'fame.tabBonus' : 'fame.tabAch'),
         () => {
           if (this.tab === tb) return;
           this.tab = tb;
@@ -117,7 +123,43 @@ export class FameScene extends Phaser.Scene {
     const CH = MOBILE ? 66 : 62;
     const x0 = W / 2 - CW - 10;
     const y0 = 132;
-    if (this.tab === 'boni') {
+    if (this.tab === 'erfolge') {
+      // Erfolge links in zwei Spalten, Statistik rechts
+      const got = new Set(p.achievements ?? []);
+      const AW = 380;
+      const AH = 52;
+      ACHIEVEMENTS.forEach((a, k) => {
+        const x = x0 + (k % 2) * (AW + 12);
+        const y = y0 + Math.floor(k / 2) * (AH + 4);
+        const own = got.has(a.id);
+        add(panel(this, x, y, AW, AH, own ? 0.82 : 0.6));
+        add(text(this, x + 22, y + AH / 2, own ? '★' : '☆', 22, own ? COLOR.gold : COLOR.dim).setOrigin(0.5));
+        const nm = add(title(this, x + 42, y + 5, t(`achievement.${a.id}.name`), 16, own ? COLOR.gold : COLOR.text));
+        if (nm.width > AW - 52) nm.setScale((AW - 52) / nm.width);
+        const ds = add(text(this, x + 42, y + 27, t(`achievement.${a.id}.desc`, { n: a.n ?? 0 }), 13, own ? COLOR.text : COLOR.dim));
+        if (ds.width > AW - 52) ds.setScale((AW - 52) / ds.width);
+      });
+      const s = p.stats ?? emptyStats();
+      const sx = x0 + 2 * (AW + 12) + 8;
+      const SW = W - sx - (W / 2 - CW - 10);
+      add(panel(this, sx, y0, SW, 300, 0.85));
+      add(title(this, sx + SW / 2, y0 + 24, t('fame.stats'), 20, COLOR.gold).setOrigin(0.5));
+      const fav = favoriteArch(s);
+      const rows: [string, string][] = [
+        [t('fame.stat.battles'), String(s.battles)],
+        [t('fame.stat.wonLost'), `${s.won} / ${s.lost}`],
+        [t('fame.stat.kills'), String(s.kills)],
+        [t('fame.stat.fallen'), String(s.fallen)],
+        [t('fame.stat.dealt'), String(s.dealt)],
+        [t('fame.stat.favorite'), fav ? archName(fav, f) : '–'],
+      ];
+      rows.forEach(([k, v], i) => {
+        const y = y0 + 64 + i * 36;
+        add(text(this, sx + 20, y, k, 16, COLOR.text).setOrigin(0, 0.5));
+        const val = add(title(this, sx + SW - 20, y, v, 17, COLOR.gold).setOrigin(1, 0.5));
+        if (val.width > SW / 2) val.setScale(SW / 2 / val.width);
+      });
+    } else if (this.tab === 'boni') {
       const haveB = new Set(p.heroBonuses?.[f] ?? []);
       HERO_BONUSES.forEach((b, k) => {
         const x = x0 + (k % cols) * (CW + 20);

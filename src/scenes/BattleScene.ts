@@ -30,6 +30,7 @@ import { spawnEvent, kill, createEmitters } from './battle/effects';
 import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
 import { startPlayback, updateProjectiles, persistOutcome } from './battle/playback';
+import { showReport } from './battle/report';
 
 /** So lange nach eigenem Zoomen oder Verschieben folgt die Kamera nicht. */
 const FOLLOW_PAUSE_MS = 4000;
@@ -81,6 +82,7 @@ export class BattleScene extends Phaser.Scene {
   loading!: Phaser.GameObjects.Text;
   winGold = 0;
   outcome: CampaignOutcome | null = null;
+  newAchievements: string[] = [];
   /** Zeitlupe (nur Darstellung): bis wann und mit welchem Faktor. */
   slowUntil = 0;
   slowK = 1;
@@ -180,7 +182,7 @@ export class BattleScene extends Phaser.Scene {
     helpButton(this, M ? 218 : 204, yc, M ? 38 : 30);
 
     // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
-    const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);
+    const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8, true);
     info.outline.setDepth(RING_DEPTH - 50);
     this.selG = this.add.graphics().setDepth(-200); // über den Ringen, unter den Figuren
     this.hpG = this.add.graphics().setDepth(9500);
@@ -626,7 +628,7 @@ export class BattleScene extends Phaser.Scene {
     const notes: string[] = [];
     if (mine.length) {
       const best = [...mine].sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
-      notes.push(t('battle.hero', { name: unitName(best.unit, this.run.faction), n: best.kills }));
+      notes.push(t(win ? 'battle.hero' : 'battle.bravest', { name: unitName(best.unit, this.run.faction), n: best.kills }));
     }
     if (foes.length) {
       const worst = foes[0];
@@ -661,6 +663,20 @@ export class BattleScene extends Phaser.Scene {
       { primary: true, size: 19 },
     );
     b.container.setDepth(DEPTH_UI + 13);
+    const rb = button(
+      this,
+      W / 2 - PW / 2 + 110,
+      top + PH - 40,
+      170,
+      40,
+      t('report.open'),
+      () => {
+        sfx.play('pick');
+        showReport(this);
+      },
+      { size: 15 },
+    );
+    rb.container.setDepth(DEPTH_UI + 13);
     if (MOBILE) {
       const k = Math.min(MOBILE_PANEL_SCALE, (H - 12) / PH, (W - 12) / PW);
       wrapScaled(
@@ -673,5 +689,22 @@ export class BattleScene extends Phaser.Scene {
         H / 2,
       );
     }
+    this.showAchievements();
+  }
+
+  /** Neu freigeschaltete Erfolge als Schild oben am Bildrand. */
+  private showAchievements() {
+    this.newAchievements.forEach((id, i) => {
+      const y = 28 + i * 44;
+      const c = this.add
+        .container(W / 2, y)
+        .setDepth(DEPTH_UI + 14)
+        .setAlpha(0);
+      const label = text(this, 0, 0, t('achievement.unlocked', { name: t(`achievement.${id}.name`) }), 18, COLOR.gold).setOrigin(0.5);
+      const bg = this.add.rectangle(0, 0, label.width + 48, 38, 0x1a120a, 0.94).setStrokeStyle(2, 0xc9a45c);
+      c.add([bg, label]);
+      this.tweens.add({ targets: c, alpha: 1, y: y + 6, duration: 400, delay: 900 + i * 500 });
+      this.time.delayedCall(900 + i * 500, () => sfx.play('pick'));
+    });
   }
 }

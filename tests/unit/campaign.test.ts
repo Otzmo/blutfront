@@ -1,6 +1,9 @@
+import { generateWave } from '../../src/core/waves';
 import { describe, expect, it } from 'vitest';
 import { simulate } from '../../src/core/simulate';
 import {
+  buyPromotion,
+  promoteCost,
   applyCampaignResult,
   campaignPlacements,
   campaignWave,
@@ -13,11 +16,12 @@ import {
   healCost,
   heroSquadBonus,
   newCampaign,
+  rankOf,
   randomRival,
   reachable,
 } from '../../src/core/campaign';
 import { saveProfile } from '../../src/core/profile';
-import { CAMPAIGN_MAX_SQUADS, maxSquads } from '../../src/core/run';
+import { CAMPAIGN_MAX_SQUADS, duplicate, maxSquads, newRun, recruitArchetype } from '../../src/core/run';
 import { emptyProfile } from '../../src/core/save';
 import { BANNERS } from '../../src/content/effects';
 import { autoPlace } from '../../src/core/autoplace';
@@ -307,5 +311,42 @@ describe('Kampagne', () => {
     expect(enemyGold(old, nd)).toBe(enemyGold(easy, nd));
     // die Karte ist dieselbe, nur die Gegner sind reicher
     expect(hard.map).toEqual(easy.map);
+  });
+
+  it('Veteranenrang kaufen: kostet Gold, zwei Stufen bis Elite, nicht für den Helden', () => {
+    const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: [] }, 11, NAMES);
+    const hero = run.squads.find((q) => q.leader)!;
+    expect(promoteCost(hero)).toBe(0);
+    const sq = recruitArchetype(run, ARCHETYPES[0])!;
+    const price = promoteCost(sq);
+    expect(price).toBeGreaterThan(0);
+    run.gold = price - 1;
+    expect(buyPromotion(run, sq)).toBe(false);
+    expect(rankOf(sq)).toBe(0);
+    run.gold = 10000;
+    expect(buyPromotion(run, sq)).toBe(true);
+    expect(rankOf(sq)).toBe(1);
+    expect(run.gold).toBe(10000 - price);
+    expect(buyPromotion(run, sq)).toBe(true);
+    expect(rankOf(sq)).toBe(2);
+    expect(promoteCost(sq)).toBe(0);
+    expect(buyPromotion(run, sq)).toBe(false);
+  });
+});
+
+describe('Wellen-Modus', () => {
+  it('auch hier höchstens 12 eigene Trupps', () => {
+    const run = newRun('menschen', 3);
+    run.gold = 100000;
+    expect(maxSquads(run)).toBe(12);
+    for (let i = 0; i < 20; i++) recruitArchetype(run, ARCHETYPES[i % ARCHETYPES.length]);
+    expect(run.squads).toHaveLength(12);
+    expect(duplicate(run, run.squads[0])).toBeNull();
+  });
+  it('Gegner haben auch höchstens 12 Trupps, übriges Gold macht sie zu Veteranen', () => {
+    const w = generateWave(5, 30, 'orks');
+    expect(w.squads.length).toBeLessThanOrEqual(12);
+    expect(w.squads).toHaveLength(12);
+    expect(w.vet).toBeGreaterThan(0);
   });
 });

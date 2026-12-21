@@ -169,6 +169,18 @@ export const ProfileSchema: z.ZodType<Profile> = z.object({
   banners: perFaction(z.array(BannerIdSchema)).optional(),
   heroBonuses: perFaction(z.array(z.string())).optional(),
   lastHero: z.partialRecord(FactionSchema, HeroSchema).optional(),
+  stats: z
+    .object({
+      battles: int,
+      won: int,
+      lost: int,
+      kills: int,
+      fallen: int,
+      dealt: int,
+      byArch: z.record(z.string(), int),
+    })
+    .optional(),
+  achievements: z.array(z.string()).optional(),
 });
 
 export function emptyProfile(): Profile {

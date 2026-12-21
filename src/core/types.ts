@@ -65,7 +65,7 @@ export const MOVE_ORDERS: readonly MoveOrder[] = ['vorruecken', 'halten', 'warte
 export const DEFAULT_ORDERS: Orders = { move: 'vorruecken', wait: 10 };
 
 /** Höchstzahl an Trupps je Seite im Feld. */
-export const MAX_SQUADS = 36;
+export const MAX_SQUADS = 12;
 
 export interface BattleSetup {
   seed: number;

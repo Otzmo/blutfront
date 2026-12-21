@@ -743,6 +743,20 @@ export function promote(sq: Squad): boolean {
   return true;
 }
 
+/** Preis, um einen Trupp im Feldlager einen Rang aufsteigen zu lassen; 0 = nicht möglich. */
+export function promoteCost(sq: Squad): number {
+  if (sq.leader || rankOf(sq) >= 2) return 0;
+  return Math.max(1, Math.floor((squadValueFull(sq) * BAL.promotePct) / 100));
+}
+
+/** Veteranenrang gegen Gold kaufen. */
+export function buyPromotion(run: RunState, sq: Squad): boolean {
+  const cost = promoteCost(sq);
+  if (!cost || run.gold < cost) return false;
+  run.gold -= cost;
+  return promote(sq);
+}
+
 export function canPromote(run: RunState): boolean {
   return run.squads.some((q) => !q.leader && rankOf(q) < 2);
 }

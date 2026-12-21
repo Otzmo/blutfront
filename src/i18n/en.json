@@ -408,8 +408,16 @@
     }
   },
   "boss": {
-    "menschen": ["The Raid on Wolfsbridge", "The Crow's Ford", "The Rival's Stronghold"],
-    "orks": ["The Raid at Ash Pass", "The Crow's Ford", "The Rival's Castle"]
+    "menschen": [
+      "The Raid on Wolfsbridge",
+      "The Crow's Ford",
+      "The Rival's Stronghold"
+    ],
+    "orks": [
+      "The Raid at Ash Pass",
+      "The Crow's Ford",
+      "The Rival's Castle"
+    ]
   },
   "bossRule": {
     "verstaerkung": "After 20 seconds, reinforcements arrive at the edge.",
@@ -461,35 +469,63 @@
   "terrain": {
     "0": {
       "name": "Plain",
-      "lines": ["Nothing special."]
+      "lines": [
+        "Nothing special."
+      ]
     },
     "1": {
       "name": "Dead forest",
-      "lines": ["Cover: −40 % ranged damage", "Infantry −15 % speed", "Riders and machines −50 % speed"]
+      "lines": [
+        "Cover: −40 % ranged damage",
+        "Infantry −15 % speed",
+        "Riders and machines −50 % speed"
+      ]
     },
     "2": {
       "name": "Swamp",
-      "lines": ["Infantry −45 % speed", "Riders and machines −60 % speed"]
+      "lines": [
+        "Infantry −45 % speed",
+        "Riders and machines −60 % speed"
+      ]
     },
     "3": {
       "name": "Hill",
-      "lines": ["Shooters: +25 % range", "High ground: −15 % melee damage", "Everyone −20 % speed"]
+      "lines": [
+        "Shooters: +25 % range",
+        "High ground: −15 % melee damage",
+        "Everyone −20 % speed"
+      ]
     },
     "4": {
       "name": "Ruins",
-      "lines": ["Strong cover: −50 % ranged damage", "Infantry −25 % speed", "Riders and machines −65 % speed"]
+      "lines": [
+        "Strong cover: −50 % ranged damage",
+        "Infantry −25 % speed",
+        "Riders and machines −65 % speed"
+      ]
     },
     "5": {
       "name": "River",
-      "lines": ["Impassable, only across the fords", "Shooters fire across it"]
+      "lines": [
+        "Impassable, only across the fords",
+        "Shooters fire across it"
+      ]
     },
     "6": {
       "name": "Ford",
-      "lines": ["Infantry −50 % speed", "Riders and machines −55 % speed", "In the water: +10 % melee damage taken"]
+      "lines": [
+        "Infantry −50 % speed",
+        "Riders and machines −55 % speed",
+        "In the water: +10 % melee damage taken"
+      ]
     },
     "7": {
       "name": "Palisade",
-      "lines": ["Impassable, only through the gaps", "Behind it: −50 % ranged damage", "Catapults smash it"]
+      "lines": [
+        "Impassable, only through the gaps",
+        "Behind it: −50 % ranged damage",
+        "Catapults smash it"
+      ]
     }
   },
   "formation": {
@@ -606,7 +642,18 @@
     "freeFromStart": "free from the start",
     "unlocked": "unlocked",
     "cost": "{n} fame",
-    "page": "Page {n}/{m}"
+    "page": "Page {n}/{m}",
+    "tabAch": "Achievements",
+    "achInfo": "Achievements: {n} of {m}",
+    "stats": "Statistics",
+    "stat": {
+      "battles": "Battles",
+      "wonLost": "Victories / defeats",
+      "kills": "Enemies slain",
+      "fallen": "Own fallen",
+      "dealt": "Damage dealt",
+      "favorite": "Strongest squad type"
+    }
   },
   "common": {
     "toMenu": "Main menu",
@@ -826,6 +873,7 @@
       "kills": "Kills"
     },
     "hero": "Hero of the battle: {name} ({n} enemies slain)",
+    "bravest": "Bravest squad: {name} ({n} enemies slain)",
     "worst": "Deadliest enemy: {name} ({dealt} damage, {n} victims)",
     "toMap": "To the map",
     "next": "Continue",
@@ -948,6 +996,8 @@
     "bannerNext": "{name}: {text} Click: next banner (at most {max} carried).",
     "bannerGive": "Click: give this squad a banner (at most {max} carried). It works within 2 fields.",
     "heal": "Heal {gold}g",
+    "promote": "★ {rank} {gold}g",
+    "promoteHint": "Gold for experience: the squad becomes {rank} (+{pct} % health and damage). Highest rank: elite.",
     "leaderNote": "Leader: +{pct} % health (guard). If he falls, the battle is lost.",
     "rivalNoteFlee": "Rival: flees at half health",
     "rivalNoteDeath": "Rival: if he falls, the battle is won",
@@ -1097,6 +1147,118 @@
     "blutfront": {
       "name": "Blood Front",
       "desc": "Enemies have {pct}% gold. For seasoned commanders only."
+    }
+  },
+  "report": {
+    "title": "Battle report",
+    "tab": {
+      "overview": "Overview",
+      "mine": "Your army",
+      "foes": "Enemies"
+    },
+    "mine": "Your army",
+    "foes": "Enemies",
+    "row": {
+      "squads": "Squads",
+      "warriors": "Warriors",
+      "lost": "Fallen",
+      "dealt": "Damage dealt",
+      "kills": "Enemies killed",
+      "value": "Squad value (gold)"
+    },
+    "duration": "Duration: {s} s",
+    "turn": "Turning point: from second {s} the winner was ahead",
+    "turnMark": "Turn",
+    "chart": "Strength over time (health in %)",
+    "hints": "Notes",
+    "hint": {
+      "bestValue": "Best value for gold: {name} ({n} damage per 100 gold)",
+      "worstValue": "Weakest value for gold: {name} ({n} damage per 100 gold)",
+      "wiped": "{n} squad(s) wiped out",
+      "topFoe": "Most dangerous enemy: {name} ({n} damage)",
+      "ratio": "Your damage compared to the enemy: {pct} %"
+    },
+    "col": {
+      "squad": "Squad",
+      "lost": "Losses",
+      "dealt": "Damage",
+      "taken": "Taken",
+      "kills": "Kills",
+      "per100": "per 100 gold"
+    },
+    "per100Note": "“per 100 gold”: the squad's damage divided by its price. It shows which squad type was worth its gold.",
+    "open": "Report ▸",
+    "ledAll": "The winner was ahead for the whole battle"
+  },
+  "achievement": {
+    "unlocked": "Achievement unlocked: {name}",
+    "erster_sieg": {
+      "name": "First Blood",
+      "desc": "Win a battle."
+    },
+    "feinde_100": {
+      "name": "Slayer of a Hundred",
+      "desc": "Slay {n} enemies in total."
+    },
+    "feinde_1000": {
+      "name": "Mountain of the Dead",
+      "desc": "Slay {n} enemies in total."
+    },
+    "schlachten_50": {
+      "name": "Old Warhorse",
+      "desc": "Fight {n} battles."
+    },
+    "ohne_verluste": {
+      "name": "Unscathed",
+      "desc": "Win a battle without losing a single warrior."
+    },
+    "knapp": {
+      "name": "With the Last Breath",
+      "desc": "Win with {n} survivors or fewer."
+    },
+    "unterzahl": {
+      "name": "Against the Horde",
+      "desc": "Win against twice as many warriors."
+    },
+    "eine_art": {
+      "name": "One Kind",
+      "desc": "Win with at least {n} squads, all of the same kind."
+    },
+    "volles_heer": {
+      "name": "Full Host",
+      "desc": "Win with {n} squads on the field."
+    },
+    "elite": {
+      "name": "Forge of the Elite",
+      "desc": "Raise a squad to Elite rank in the campaign."
+    },
+    "welle_10": {
+      "name": "Steadfast",
+      "desc": "Win wave {n} in Wave mode."
+    },
+    "welle_20": {
+      "name": "Unbending",
+      "desc": "Win wave {n} in Wave mode."
+    },
+    "festung": {
+      "name": "Wallbreaker",
+      "desc": "Take a fortress in the campaign."
+    },
+    "rivale_faellt": {
+      "name": "Head of the Serpent",
+      "desc": "Slay the rival in battle."
+    },
+    "sieg_knappe": {
+      "name": "Campaign Won",
+      "desc": "Win the campaign on Squire."
+    },
+    "sieg_kriegsherr": {
+      "name": "Warlord",
+      "desc": "Win the campaign on Warlord."
+    },
+    "sieg_blutfront": {
+      "name": "Lord of the Blood Front",
+      "desc": "Win the campaign on Blood Front."
     }
   }
 }

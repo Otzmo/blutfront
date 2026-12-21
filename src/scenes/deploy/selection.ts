@@ -5,8 +5,21 @@ import { DEPTH_UI } from '../../gfx/field';
 import { cellCorners, PANEL_TOP } from '../../gfx/iso';
 import { icon as uiIcon, button, COLOR, panel, text, title, wrapScaled } from '../../gfx/ui';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../../gfx/mobile';
-import { healCost, heal, missingPermille, rankOf, RIVAL_ID, carryBanner, MAX_CARRIED, heroSquadBonus, BAL } from '../../core/campaign';
+import {
+  healCost,
+  heal,
+  missingPermille,
+  rankOf,
+  promoteCost,
+  buyPromotion,
+  RIVAL_ID,
+  carryBanner,
+  MAX_CARRIED,
+  heroSquadBonus,
+  BAL,
+} from '../../core/campaign';
 import { type BannerId } from '../../content/effects';
+import { RANK_PCT } from '../../content/campaign';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { DEFAULT_ORDERS, GRID } from '../../core/types';
 import { TERRAIN } from '../../core/terrain';
@@ -240,7 +253,34 @@ export function renderSelectionInner(scene: DeployScene) {
       hb.setEnabled(scene.run.gold >= cost);
       add(hb.container).setDepth(D + 3);
     }
-    if (owned.length || cost > 0) y += 30;
+    // Veteranenrang kaufen: in den freien Platz der Reihe, sonst in eine neue Reihe
+    const pc = promoteCost(csq);
+    let slot = owned.length ? (cost > 0 ? 2 : 1) : cost > 0 ? 1 : 0;
+    if (pc > 0) {
+      if (slot === 2) {
+        y += 30;
+        slot = 0;
+      }
+      const next = rankOf(csq) + 1;
+      const pb = button(
+        scene,
+        half(slot),
+        y + 12,
+        hw,
+        24,
+        t('deploy.promote', { rank: t(`rank.${next}`), gold: pc }),
+        () => {
+          if (!buyPromotion(scene.run, csq)) return;
+          sfx.play('pick');
+          scene.changed();
+        },
+        { size: 12, font: 'body', onHover: hover(t('deploy.promoteHint', { rank: t(`rank.${next}`), pct: RANK_PCT[next] })) },
+      );
+      pb.setEnabled(scene.run.gold >= pc);
+      add(pb.container).setDepth(D + 3);
+      slot++;
+    }
+    if (slot > 0) y += 30;
   }
 
   stats = add(text(scene, px + M, y, '', 13, COLOR.text, { wordWrap: { width: IW }, lineSpacing: -2 }).setDepth(D + 1));
