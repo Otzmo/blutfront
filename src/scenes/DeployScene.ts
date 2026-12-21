@@ -8,6 +8,7 @@ import { cellCenter, cellCorners, screenToCell, toScreen, W } from '../gfx/iso';
 import { button, COLOR, text, wrapAdd, type Button, type Wrap } from '../gfx/ui';
 import { MOBILE } from '../gfx/mobile';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
+import { setupDeployZoom } from './deploy/zoom';
 import { squadImages } from '../gfx/units';
 import { drawFlag, squadMarks } from '../gfx/campaignMarks';
 import { battleWave, RIVAL_ID, BOSS_RULES, nodeAt } from '../core/campaign';
@@ -178,11 +179,12 @@ export class DeployScene extends Phaser.Scene {
         .setDepth(DEPTH_FX + 12);
     this.info = terrainInfo(this, this.wave.terrain, DEPTH_UI + 18);
     this.info.outline.setDepth(-18850); // Umriss liegt auf dem Feld (zoomt mit)
-    this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: false, onGesture: () => this.cancelPointer() });
+    this.zc = setupZoom(this, { uiDepth: DEPTH_FX + 10, dragPan: false, enabled: true, onGesture: () => this.cancelPointer() });
     buildCamp(this);
     renderSquads(this);
     this.setupInput();
     setupPadField(this);
+    setupDeployZoom(this);
     renderPlans(this);
   }
 
