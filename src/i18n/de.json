@@ -551,14 +551,7 @@
     "continue": "Fortsetzen",
     "discardOld": "Alten verwerfen?",
     "hall": "Ruhmeshalle",
-    "log": {
-      "button": "Fehlerprotokoll",
-      "copied": "Kopiert",
-      "opened": "Geöffnet",
-      "failed": "Nicht möglich"
-    },
     "homeTip": "Tipp: Im Browser „Teilen“ → „Zum Home-Bildschirm“ – dann startet Blutfront ohne Browserleisten.",
-    "footer": "Feldzüge: {n} · Version {version}",
     "subtitle": "Feldzüge in Asche und Eisen",
     "quit": "Beenden"
   },
@@ -621,9 +614,7 @@
   },
   "common": {
     "toMenu": "Zum Hauptmenü",
-    "back": "Zurück",
-    "soundOn": "Ton an (M)",
-    "soundOff": "Ton aus (M)"
+    "back": "Zurück"
   },
   "bonusShort": {
     "ruestung": "+1 Rüstung",

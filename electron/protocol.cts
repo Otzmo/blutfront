@@ -6,7 +6,6 @@ export const IPC = {
   listFiles: 'bf:listFiles',
   appendLog: 'bf:appendLog',
   readLog: 'bf:readLog',
-  openLogFolder: 'bf:openLogFolder',
   setFullscreen: 'bf:setFullscreen',
   isFullscreen: 'bf:isFullscreen',
   quit: 'bf:quit',

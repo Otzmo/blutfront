@@ -7,7 +7,7 @@ const settings = (page: Page) =>
 test('Einstellungen: Lautstärke, Vollbild, Kamerawackeln, Sprache – gespeichert', async ({ page }) => {
   const errors = await freshStart(page);
   await page.waitForTimeout(1500);
-  await clickText(page, 'Einstellungen');
+  await clickText(page, '☰');
   await clickText(page, '−', 'Musik');
   await clickText(page, '−', 'Musik');
   await expect.poll(async () => (await settings(page)).volume).toEqual({ master: 10, music: 8, sfx: 10 });
@@ -27,13 +27,13 @@ test('Einstellungen: Lautstärke, Vollbild, Kamerawackeln, Sprache – gespeiche
   await page.waitForTimeout(400);
   await clickText(page, '×'); // Handbuch schließen
   await page.waitForTimeout(300);
-  await clickText(page, 'Einstellungen');
+  await clickText(page, '☰');
 
   await clickText(page, 'Deutsch', 'Sprache');
   await clickText(page, '×');
   await waitForScene(page, 'Menu');
   await page.waitForTimeout(800);
-  await clickText(page, 'Settings');
+  await clickText(page, '☰');
   await clickText(page, 'English', 'Language');
   await clickText(page, '×');
   await page.waitForTimeout(800);

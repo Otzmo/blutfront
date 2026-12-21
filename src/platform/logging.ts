@@ -49,13 +49,3 @@ export function readLog(): string {
   if (desktop) return desktop.readLog();
   return localStorage.getItem(LOG_KEY) ?? '';
 }
-
-/** Menüpunkt „Fehlerprotokoll“: Desktop öffnet den Logordner, im Browser wird das Protokoll kopiert. */
-export async function openOrCopyLog(): Promise<'opened' | 'copied'> {
-  if (desktop) {
-    desktop.openLogFolder();
-    return 'opened';
-  }
-  await navigator.clipboard.writeText(readLog());
-  return 'copied';
-}

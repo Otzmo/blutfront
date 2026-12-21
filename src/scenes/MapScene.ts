@@ -192,7 +192,6 @@ export class MapScene extends Phaser.Scene {
     saveRun(run);
     this.busy = false;
     if (isBattle(nd.t)) {
-      sfx.play('horn');
       fadeTo(this, 'Deploy');
       return;
     }

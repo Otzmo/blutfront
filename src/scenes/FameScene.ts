@@ -5,7 +5,8 @@ import { DEPTH_UI } from '../gfx/field';
 import { ensureHallBackdrop, ensureHallBanner } from '../gfx/sceneArt';
 import { H, W } from '../gfx/iso';
 import { MOBILE } from '../gfx/mobile';
-import { button, COLOR, fadeTo, panel, soundButton, text, title } from '../gfx/ui';
+import { button, COLOR, fadeTo, panel, text, title } from '../gfx/ui';
+import { menuButton } from '../gfx/settings';
 import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
 import { loadProfile } from '../platform/save';
 import { BANNER_IDS, BANNERS } from '../content/effects';
@@ -65,7 +66,7 @@ export class FameScene extends Phaser.Scene {
         tint: 0xffd0a0,
       })
       .setDepth(-38000);
-    soundButton(this, 32, 32);
+    menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
     this.draw();
   }
 

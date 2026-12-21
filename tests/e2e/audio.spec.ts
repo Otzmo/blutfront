@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { freshStart } from './helpers';
 
 type Preview = (what: string, bars?: number, wav?: boolean) => Promise<{ peak: number; rms: number; wav?: string }>;
-const SOUNDS = ['clash', 'bow', 'whoosh', 'boom', 'thud', 'fire', 'hex', 'death', 'horn', 'victory', 'defeat', 'click', 'pick', 'step'];
+const SOUNDS = ['clash', 'bow', 'whoosh', 'boom', 'thud', 'fire', 'hex', 'death', 'click', 'pick', 'step'];
 const MUSIC = ['main'];
 
 test('Ton: jedes Geräusch und jedes Stück klingt hörbar und übersteuert nicht', async ({ page }) => {

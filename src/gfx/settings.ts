@@ -155,3 +155,8 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
     else open();
   });
 }
+
+/** Knopf „☰“ (drei Striche): öffnet die Einstellungen mit Ton, Sprache, Hilfe und Steuerung. */
+export function menuButton(scene: Phaser.Scene, x: number, y: number, size = 34, onRebuild: () => void = () => scene.scene.restart()) {
+  return button(scene, x, y, size, size, '☰', () => openSettings(scene, { onRebuild }), { size: Math.round(size * 0.6), font: 'body' });
+}

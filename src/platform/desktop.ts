@@ -8,7 +8,6 @@ export interface DesktopBridge {
   listFiles(): string[];
   appendLog(text: string): void;
   readLog(): string;
-  openLogFolder(): void;
   setFullscreen(on: boolean): void;
   isFullscreen(): boolean;
   quit(): void;

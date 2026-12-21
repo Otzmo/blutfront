@@ -1,27 +1,11 @@
 // Geräusche des Spiels im Klang der 16-Bit-Konsolen: Rechteck- und Dreieckstöne, schnelle Tonhöhen-Sprünge,
 // kurzes Rauschen, alles über `crush` grob gestuft und in den Höhen gedämpft. Jeder Aufruf klingt etwas anders
 // (Zufall in Tonhöhe und Farbe), damit viele gleiche Treffer in der Schlacht nicht nach Maschine klingen.
-import { hz, type Synth } from './synth';
+import type { Synth } from './synth';
 
-export type SoundName =
-  'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'horn' | 'victory' | 'defeat' | 'click' | 'pick' | 'step';
+export type SoundName = 'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'click' | 'pick' | 'step';
 
-export const SOUND_NAMES: SoundName[] = [
-  'clash',
-  'bow',
-  'whoosh',
-  'boom',
-  'thud',
-  'fire',
-  'hex',
-  'death',
-  'horn',
-  'victory',
-  'defeat',
-  'click',
-  'pick',
-  'step',
-];
+export const SOUND_NAMES: SoundName[] = ['clash', 'bow', 'whoosh', 'boom', 'thud', 'fire', 'hex', 'death', 'click', 'pick', 'step'];
 
 /** Anteil im Hall je Geräusch (Raumgefühl): kurze Bedienklänge trocken, Hörner und Explosionen weit. */
 export const SOUND_WET: Record<SoundName, number> = {
@@ -33,9 +17,6 @@ export const SOUND_WET: Record<SoundName, number> = {
   fire: 0.35,
   hex: 0.5,
   death: 0.3,
-  horn: 0.7,
-  victory: 0.6,
-  defeat: 0.6,
   click: 0,
   pick: 0.12,
   step: 0.2,
@@ -94,47 +75,6 @@ export function playSound(s: Synth, name: SoundName, t: number, dest: AudioNode)
       s.tone(t, 'square', 420 * r(0.25), 90, 0.22 * r(), 0.13, out, 0.002);
       s.noiseBurst(t + 0.12, 0.12, 'lowpass', 500, 1, 0.4, out, 120);
       break;
-    case 'horn':
-      // Kriegshorn: zwei Töne in der Quinte, dazu ein Rechteck für den Konsolenklang
-      s.brass(t, 45, 1.5, 0.26, out);
-      s.brass(t + 0.05, 52, 1.4, 0.16, out);
-      s.held(t, 'square', 110, 0.08, 1.2, 0.05, 0.3, out, 8);
-      break;
-    case 'victory': {
-      // Sieges-Jingle in Dur: schnelles Arpeggio, dann ein gehaltener Schlusston mit Pauken und Glockenspiel
-      const notes: [number, number, number][] = [
-        [0, 67, 0.1],
-        [0.1, 72, 0.1],
-        [0.2, 76, 0.1],
-        [0.3, 79, 0.3],
-        [0.65, 77, 0.15],
-        [0.8, 81, 0.15],
-        [0.95, 84, 1.3],
-      ];
-      for (const [dt, m, len] of notes) {
-        s.flute(t + dt, m, len, 0.14, out);
-        s.held(t + dt, 'square', hz(m - 12), 0.01, len, 0.04, 0.15, out);
-      }
-      s.warm(t + 0.95, [60, 64, 67, 72], 1.6, 0.12, out);
-      s.timpani(t, 0.35, out);
-      s.timpani(t + 0.95, 0.45, out);
-      s.glock(t + 0.95, 96, 0.08, out);
-      break;
-    }
-    case 'defeat': {
-      // Niederlage: langsam fallende Moll-Linie auf der Flöte über dunklen Flächen
-      const notes: [number, number, number][] = [
-        [0, 76, 0.55],
-        [0.6, 74, 0.55],
-        [1.2, 72, 0.55],
-        [1.8, 71, 1.6],
-      ];
-      for (const [dt, m, len] of notes) s.flute(t + dt, m, len, 0.12, out);
-      s.warm(t, [57, 60, 64], 1.8, 0.1, out);
-      s.warm(t + 1.8, [52, 56, 59], 2, 0.1, out);
-      [0, 1.8].forEach((dt) => s.timpani(t + dt, 0.3, out));
-      break;
-    }
     case 'click':
       // Knopf: kurzer Rechteck-Blip
       s.tone(t, 'square', 1250 * r(0.03), 1250, 0.03, 0.12, out, 0.001);
