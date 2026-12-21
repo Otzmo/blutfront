@@ -98,7 +98,62 @@ export class MenuScene extends Phaser.Scene {
         blendMode: 'ADD',
       })
       .setDepth(DEPTH_UI - 0.5);
+    // Funken steigen aus dem Feld zwischen den Heeren
+    this.add
+      .particles(0, 0, 'ember', {
+        x: { min: 380, max: W - 380 },
+        y: { min: 560, max: 700 },
+        lifespan: { min: 1800, max: 3200 },
+        speedY: { min: -60, max: -25 },
+        speedX: { min: -12, max: 12 },
+        scale: { start: 0.9, end: 0 },
+        alpha: { start: 0.9, end: 0 },
+        tint: 0xffa050,
+        frequency: 90,
+        blendMode: 'ADD',
+      })
+      .setDepth(DEPTH_UI - 0.9);
+    // Bodennebel, der langsam über die Ebene zieht
+    for (let i = 0; i < 4; i++) {
+      const f = this.add
+        .image(-300 + i * 480, Phaser.Math.Between(600, 690), 'fog')
+        .setScale(5, 1.1)
+        .setAlpha(0.35)
+        .setTint(0xc08060)
+        .setDepth(DEPTH_UI - 0.95);
+      this.tweens.add({ targets: f, x: f.x + 480, duration: 30000, repeat: -1, onRepeat: () => f.setX(f.x - 480) });
+    }
+    this.volcanoLightning();
     menuCrows(this);
+  }
+
+  /** Ab und zu zuckt ein Blitz in der Aschewolke über dem Vulkan. */
+  private volcanoLightning() {
+    const g = this.add.graphics().setDepth(-38500).setBlendMode(Phaser.BlendModes.ADD);
+    const flash = this.add
+      .image(1060, 120, 'fx_glow')
+      .setTint(0xffb070)
+      .setScale(6, 4)
+      .setAlpha(0)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setDepth(-38600);
+    const strike = () => {
+      g.clear();
+      let x = 1060 + Phaser.Math.Between(-30, 30);
+      let y = 140;
+      g.lineStyle(2, 0xffe0b0, 1).beginPath().moveTo(x, y);
+      while (y > 40) {
+        x += Phaser.Math.Between(-14, 14);
+        y -= Phaser.Math.Between(10, 18);
+        g.lineTo(x, y);
+      }
+      g.strokePath();
+      g.setAlpha(1);
+      flash.setAlpha(0.5);
+      this.tweens.add({ targets: [g, flash], alpha: 0, duration: 260, ease: 'Quad.easeOut' });
+      this.time.delayedCall(Phaser.Math.Between(4000, 9000), strike);
+    };
+    this.time.delayedCall(2500, strike);
   }
 
   /** Titel aus Eisen mit glühendem Rand und Blut, das herabläuft. */
@@ -131,13 +186,13 @@ export class MenuScene extends Phaser.Scene {
     const x0 = W / 2 - tt.width / 2 + 30;
     [0.08, 0.21, 0.37, 0.52, 0.66, 0.83, 0.94].forEach((f, i) => {
       const d = this.add
-        .image(x0 + f * (tt.width - 60), 102, drip)
+        .image(x0 + f * (tt.width - 60), 100, drip)
         .setOrigin(0.5, 0)
-        .setScale(0.8, 0)
+        .setScale(1.3, 0)
         .setDepth(DEPTH_UI + 1.5);
       this.tweens.add({
         targets: d,
-        scaleY: 0.5 + (i % 3) * 0.3,
+        scaleY: 0.9 + (i % 3) * 0.45,
         duration: 2600 + i * 400,
         delay: 600 + i * 350,
         ease: 'Sine.easeIn',
@@ -160,18 +215,19 @@ export class MenuScene extends Phaser.Scene {
         const px = side === 0 ? x : W - x;
         this.add
           .image(px, y, `teamring${side}`)
-          .setScale(RING_SCALE[l.base] * 1.6)
+          .setScale(RING_SCALE[l.base] * 2.2)
           .setDepth(DEPTH_UI - 1 + y / 1000);
-        unitImage(this, f, l, px, y, side, 1.6).setDepth(DEPTH_UI - 1 + y / 1000 + 0.0001);
+        unitImage(this, f, l, px, y, side, 2.2).setDepth(DEPTH_UI - 1 + y / 1000 + 0.0001);
       }
     };
     const army = (front: Loadout, mid: Loadout, back: Loadout, horse: Loadout, mach: Loadout): [Loadout, number, number][] => {
       // Schmal und weit außen, damit nichts unter den Karten in der Mitte steht.
-      const out: [Loadout, number, number][] = [[mach, 40, 606]];
-      for (let i = 0; i < 5; i++) out.push([back, 84 + i * 28, 624 - i * 3]);
-      for (let i = 0; i < 5; i++) out.push([mid, 68 + i * 28, 658 - i * 3]);
-      for (let i = 0; i < 5; i++) out.push([front, 52 + i * 28, 692 - i * 3]);
-      out.push([horse, 226, 642], [horse, 240, 680]);
+      // Größer und zur Mitte gerückt; unter den Karten ist Platz.
+      const out: [Loadout, number, number][] = [[mach, 56, 578]];
+      for (let i = 0; i < 5; i++) out.push([back, 118 + i * 38, 590 - i * 4]);
+      for (let i = 0; i < 5; i++) out.push([mid, 100 + i * 38, 636 - i * 4]);
+      for (let i = 0; i < 5; i++) out.push([front, 82 + i * 38, 684 - i * 4]);
+      out.push([horse, 340, 610], [horse, 364, 668]);
       return out;
     };
     // Beide Heere nur aus den 9 Trupparten (Orks haben dieselben Einheiten, Regel 8).
@@ -188,16 +244,16 @@ export class MenuScene extends Phaser.Scene {
       .setDepth(DEPTH_UI - 1);
     // Kriegsbanner hinter beiden Heeren
     for (const [f, x, flip] of [
-      ['menschen', 236, false],
-      ['orks', W - 236, true],
-      ['menschen', 30, false],
-      ['orks', W - 30, true],
+      ['menschen', 316, false],
+      ['orks', W - 316, true],
+      ['menschen', 40, false],
+      ['orks', W - 40, true],
     ] as const) {
       const g = this.add.graphics().setDepth(DEPTH_UI - 1 + 0.5);
-      g.lineStyle(4, 0x050303, 1).lineBetween(x, 520, x, 640);
-      g.lineStyle(2.5, f === 'menschen' ? 0x6a4a2a : 0x3a2a1c, 1).lineBetween(x, 520, x, 640);
+      g.lineStyle(4, 0x050303, 1).lineBetween(x, 490, x, 620);
+      g.lineStyle(2.5, f === 'menschen' ? 0x6a4a2a : 0x3a2a1c, 1).lineBetween(x, 490, x, 620);
       const b = this.add
-        .image(x, 522, ensureWarBanner(this, f))
+        .image(x, 492, ensureWarBanner(this, f))
         .setOrigin(0.5, 0.03)
         .setScale(0.42)
         .setFlipX(flip)
@@ -214,9 +270,9 @@ export class MenuScene extends Phaser.Scene {
     }
 
     this.drawTitle();
-    text(this, W / 2, 130, t('menu.subtitle'), 26, '#c8a890', { fontStyle: 'italic' })
+    text(this, W / 2, 130, t('menu.subtitle'), 30, '#e0c4a8', { fontStyle: 'italic' })
       .setOrigin(0.5)
-      .setShadow(0, 2, '#000', 6, true, true);
+      .setShadow(0, 2, '#000', 8, true, true);
 
     this.faction = PLAYABLE[0];
     const profile = loadProfile();
@@ -230,7 +286,11 @@ export class MenuScene extends Phaser.Scene {
     const LX = W / 2 - CW - 15;
     const RX = W / 2 + 15;
     const card = (x: number, name: string, desc: string, stats: string) => {
-      panel(this, x, CY, CW, CH, 0.94);
+      // weicher Schatten, damit die Karte über dem Bild schwebt
+      const sh = this.add.graphics().setDepth(DEPTH_UI - 0.2);
+      for (let k = 0; k < 6; k++)
+        sh.fillStyle(0x000000, 0.1).fillRoundedRect(x + 8 - k * 3, CY + 12 - k * 3, CW + k * 6, CH + k * 6, 6 + k * 3);
+      panel(this, x, CY, CW, CH, 0.9);
       title(this, x + CW / 2, CY + 28, name, 26, COLOR.gold).setOrigin(0.5);
       // höchstens zwei Zeilen zwischen Bild und Zahlen; große Schrift wird hier eingepasst
       fitBox(
@@ -295,14 +355,16 @@ export class MenuScene extends Phaser.Scene {
       fresh: () => void,
       newLabel: string,
       extra?: [string, () => void],
+      hint?: string,
     ) => {
       const cx = x + CW / 2;
       if (hasSave) {
         button(this, cx, PY, CW - 40, 48, t('menu.continue'), cont, { primary: true, size: 21 });
         text(this, cx, CY + 228, status, M ? 16 : 14, '#b8a890').setOrigin(0.5);
       } else {
-        // ohne Spielstand und ohne Nebenknopf rutscht der Hauptknopf etwas tiefer
-        button(this, cx, extra ? PY : PY + 22, CW - 40, 48, newLabel, fresh, { primary: true, size: 21 });
+        button(this, cx, PY, CW - 40, 48, newLabel, fresh, { primary: true, size: 21 });
+        // ohne Nebenknopf füllt ein Hinweis die Zeile, damit beide Karten gleich voll sind
+        if (!extra && hint) text(this, cx, SY, hint, M ? 16 : 14, '#b8a890', { fontStyle: 'italic' }).setOrigin(0.5);
       }
       const sec: [string, () => void][] = [];
       if (hasSave) {
@@ -345,6 +407,8 @@ export class MenuScene extends Phaser.Scene {
         fadeTo(this, 'Deploy');
       },
       t('menu.waves.new'),
+      undefined,
+      t('menu.waves.hint'),
     );
 
     const camp = peekRun('kampagne');

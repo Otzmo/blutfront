@@ -537,7 +537,8 @@
       "best": "Best wave: {n}",
       "none": "No campaign yet",
       "status": "Wave {wave} · {gold} gold · {n} squads",
-      "new": "New Run"
+      "new": "New Run",
+      "hint": "Enemies grow stronger every wave."
     },
     "campaign": {
       "title": "Campaign",

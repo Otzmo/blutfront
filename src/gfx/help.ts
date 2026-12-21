@@ -343,7 +343,9 @@ export function openHelp(scene: Phaser.Scene, start = 0) {
     objs.push(o);
     return o;
   };
-  const close = () => objs.forEach((o) => o.destroy());
+  // Seiteninhalt (`page`) liegt nicht in `objs` und muss mit weg
+  let page: Phaser.GameObjects.GameObject[] = [];
+  const close = () => [...objs, ...page].forEach((o) => o.destroy());
   const dim = add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setDepth(D).setInteractive());
   // Gilt auch, wenn die Szene wechselt und das Fenster mit ihr verschwindet
   dim.once(Phaser.GameObjects.Events.DESTROY, () => (openNow = false));
@@ -369,7 +371,6 @@ export function openHelp(scene: Phaser.Scene, start = 0) {
     button(scene, x0 + PW - (M ? 34 : 26), y0 + (M ? 34 : 28), M ? 48 : 30, M ? 48 : 30, '×', close, { size: M ? 26 : 18 }).container,
   ).setDepth(D + 3);
   // Inhalt der aktuellen Seite; wird beim Reiterwechsel neu aufgebaut
-  let page: Phaser.GameObjects.GameObject[] = [];
   const padd = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
     page.push(o);
     (o as unknown as { setDepth(d: number): void }).setDepth(D + 2);
