@@ -34,7 +34,7 @@ test('Einstellungen: Lautstärke, Vollbild, Kamerawackeln, Sprache – gespeiche
   await waitForScene(page, 'Menu');
   await page.waitForTimeout(800);
   await clickText(page, '☰');
-  await clickText(page, 'English', 'Language');
+  for (const name of ['English', 'Français', 'Español', 'Русский', '中文']) await clickText(page, name, 'Language');
   await clickText(page, '×');
   await page.waitForTimeout(800);
 

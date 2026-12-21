@@ -3,6 +3,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import de from '../../src/i18n/de.json';
 import en from '../../src/i18n/en.json';
+import fr from '../../src/i18n/fr.json';
+import es from '../../src/i18n/es.json';
+import ru from '../../src/i18n/ru.json';
+import zh from '../../src/i18n/zh.json';
 
 type Tree = string | string[] | { [k: string]: Tree };
 
@@ -13,7 +17,7 @@ function flatten(tree: Tree, prefix = '', out = new Map<string, string | string[
   return out;
 }
 const DE = flatten(de as Tree);
-const EN = flatten(en as Tree);
+const OTHERS = { en, fr, es, ru, zh };
 const params = (s: string | string[]) =>
   [
     ...[s]
@@ -33,13 +37,14 @@ function files(dir: string): string[] {
 const SRC = files(join(__dirname, '../../src'));
 
 describe('Sprachdateien', () => {
-  it('Deutsch und Englisch haben dieselben Schlüssel', () => {
-    expect([...EN.keys()].sort()).toEqual([...DE.keys()].sort());
+  it.each(Object.entries(OTHERS))('%s hat dieselben Schlüssel wie Deutsch', (_, table) => {
+    expect([...flatten(table as Tree).keys()].sort()).toEqual([...DE.keys()].sort());
   });
 
-  it('gleiche Platzhalter, gleiche Listenlänge, kein leerer Text', () => {
+  it.each(Object.entries(OTHERS))('%s: gleiche Platzhalter, gleiche Listenlänge, kein leerer Text', (_, table) => {
+    const L = flatten(table as Tree);
     for (const [k, v] of DE) {
-      const e = EN.get(k)!;
+      const e = L.get(k)!;
       expect(params(e), k).toEqual(params(v));
       expect(Array.isArray(e), k).toBe(Array.isArray(v));
       if (Array.isArray(v)) expect((e as string[]).length, k).toBe(v.length);

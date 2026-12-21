@@ -269,7 +269,7 @@ export const SettingsSchema = z.object({
   /** Zuletzt gezeigter Kapitelbeginn: `<seed>:<region>`. */
   chapterSeen: z.string().optional(),
   /** Sprache; fehlt sie, gilt die Sprache des Systems. */
-  language: z.enum(['de', 'en']).optional(),
+  language: z.enum(['de', 'en', 'fr', 'es', 'ru', 'zh']).optional(),
   /** Abweichende Tastenbelegung je Aktion (KeyboardEvent.code); fehlt sie, gilt die Standardbelegung. */
   keys: z.record(z.string(), z.array(z.string()).max(2)).optional(),
   /** Vollbild beim Start der Desktop-App (im Browser nur per Knopf möglich). */

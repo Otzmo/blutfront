@@ -1,0 +1,1587 @@
+{
+  "faction": {
+    "menschen": "Humanos",
+    "orks": "Orcos"
+  },
+  "arch": {
+    "schildwall": {
+      "name": {
+        "menschen": "Muro de escudos",
+        "orks": "Pieles de hierro"
+      },
+      "desc": "Armadura y escudo: mantiene la línea y aguanta las flechas.",
+      "strong": "Arqueros, caballería",
+      "weak": "Hachas, máquinas de guerra"
+    },
+    "schlaechter": {
+      "name": {
+        "menschen": "Carniceros",
+        "orks": "Partecráneos"
+      },
+      "desc": "Dos hachas, despedazan infantería, pero sin armadura.",
+      "strong": "Infantería",
+      "weak": "Arqueros, caballería"
+    },
+    "pikeniere": {
+      "name": {
+        "menschen": "Lanceros",
+        "orks": "Turba de picas"
+      },
+      "desc": "Lanza y escudo, detienen a la caballería.",
+      "strong": "Caballería",
+      "weak": "Arqueros, hachas"
+    },
+    "bogen": {
+      "name": {
+        "menschen": "Arqueros",
+        "orks": "Turba de flechas"
+      },
+      "desc": "El mayor alcance de todos los tiradores, lluvias de flechas contra la infantería.",
+      "strong": "Infantería",
+      "weak": "Caballería"
+    },
+    "armbrust": {
+      "name": {
+        "menschen": "Ballesteros",
+        "orks": "Lanzavirotes"
+      },
+      "desc": "Virotes pesados que atraviesan armaduras.",
+      "strong": "Caballería, tropas pesadas",
+      "weak": "Infantería cuerpo a cuerpo"
+    },
+    "jaeger": {
+      "name": {
+        "menschen": "Cazadores",
+        "orks": "Persiguelobos"
+      },
+      "desc": "Jinetes de sable rápidos y baratos.",
+      "strong": "Arqueros, máquinas de guerra",
+      "weak": "Lanzas, ballestas"
+    },
+    "ritter": {
+      "name": {
+        "menschen": "Caballeros",
+        "orks": "Lobos acorazados"
+      },
+      "desc": "Jinetes de lanza muy acorazados, difíciles de herir.",
+      "strong": "Infantería",
+      "weak": "Lanzas, ballestas"
+    },
+    "reiterschuetzen": {
+      "name": {
+        "menschen": "Arqueros montados",
+        "orks": "Arqueros lobo"
+      },
+      "desc": "Disparan desde la silla y esquivan a los combatientes cuerpo a cuerpo.",
+      "strong": "Infantería lenta",
+      "weak": "Ballestas, cazadores"
+    },
+    "belagerung": {
+      "name": {
+        "menschen": "Catapulta",
+        "orks": "Lanzarrocas"
+      },
+      "desc": "Rocas con gran daño de área, a 15 casillas de distancia.",
+      "strong": "Infantería en masa",
+      "weak": "Caballería por el flanco"
+    }
+  },
+  "banner": {
+    "wolkenschild": {
+      "name": "Escudo de nubes",
+      "text": "Los escuadrones propios en alcance reciben −35 % de daño a distancia."
+    },
+    "eiserne_linie": {
+      "name": "Línea de hierro",
+      "text": "Escuadrones propios en alcance +2 de armadura."
+    },
+    "pfahlwall": {
+      "name": "Muro de estacas",
+      "text": "Escuadrones propios en alcance +75 % de daño contra caballería."
+    },
+    "falkenauge": {
+      "name": "Ojo de halcón",
+      "text": "Escuadrones propios en alcance +10 % de daño, los tiradores además +1,5 casillas de alcance."
+    },
+    "sturmbanner": {
+      "name": "Estandarte de asalto",
+      "text": "Escuadrones propios en alcance +20 % de velocidad y +10 % de daño cuerpo a cuerpo."
+    },
+    "blutbanner": {
+      "name": "Estandarte de sangre",
+      "text": "Escuadrones propios en alcance +20 % de daño."
+    },
+    "rabenbanner": {
+      "name": "Estandarte del cuervo",
+      "text": "Enemigos en alcance −30 % de daño."
+    },
+    "wetterfahne": {
+      "name": "Veleta",
+      "text": "Las condiciones no afectan a los escuadrones propios en alcance."
+    },
+    "kriegstrommel": {
+      "name": "Tambor de guerra",
+      "text": "Los escuadrones propios en alcance atacan un 20 % más rápido."
+    },
+    "schreckensbanner": {
+      "name": "Estandarte del terror",
+      "text": "Enemigos en alcance −30 % de velocidad y atacan un 15 % más lento."
+    },
+    "rache": {
+      "name": "Estandarte de la venganza",
+      "text": "Si cae un escuadrón propio en alcance, todos los que estén en alcance hacen +35 % de daño hasta el final."
+    },
+    "feldscher": {
+      "name": "Estandarte del cirujano",
+      "text": "Los escuadrones propios en alcance recuperan el 5 % de su vida por segundo."
+    },
+    "rostbanner": {
+      "name": "Estandarte del óxido",
+      "text": "Enemigos en alcance −2 de armadura (no por debajo de 0)."
+    },
+    "wolfsbanner": {
+      "name": "Estandarte del lobo",
+      "text": "Caballería propia en alcance +25 % de velocidad y +15 % de daño."
+    },
+    "mauerbanner": {
+      "name": "Estandarte de la muralla",
+      "text": "Infantería propia en alcance +3 de armadura, pero −10 % de velocidad."
+    },
+    "fluchbanner": {
+      "name": "Estandarte maldito",
+      "text": "Los enemigos en alcance reciben un 20 % más de daño."
+    },
+    "bollwerk": {
+      "name": "Baluarte",
+      "text": "Solo {arch} en alcance: +3 de armadura, −25 % de daño a distancia recibido."
+    },
+    "hackbeil": {
+      "name": "Cuchilla",
+      "text": "Solo {arch} en alcance: +30 % de daño, +10 % de velocidad."
+    },
+    "speerwald": {
+      "name": "Bosque de lanzas",
+      "text": "Solo {arch} en alcance: +100 % de daño contra caballería, +1 de armadura."
+    },
+    "langbogen": {
+      "name": "Estandarte del arco largo",
+      "text": "Solo {arch} en alcance: +2 casillas de alcance, +15 % de daño."
+    },
+    "bolzenbanner": {
+      "name": "Estandarte del virote",
+      "text": "Solo {arch} en alcance: recargan un 30 % más rápido."
+    },
+    "jagdbanner": {
+      "name": "Estandarte de caza",
+      "text": "Solo {arch} en alcance: +30 % de velocidad, +20 % de daño."
+    },
+    "lanzenbanner": {
+      "name": "Estandarte de la lanza",
+      "text": "Solo {arch} en alcance: +25 % de daño, +2 de armadura."
+    },
+    "steppenbanner": {
+      "name": "Estandarte de la estepa",
+      "text": "Solo {arch} en alcance: +20 % de velocidad, +1,5 casillas de alcance."
+    },
+    "belagerungsbanner": {
+      "name": "Estandarte de asedio",
+      "text": "Solo {arch} en alcance: +25 % de daño, recargan un 20 % más rápido."
+    }
+  },
+  "cond": {
+    "regen": {
+      "name": "Lluvia",
+      "text": "Cuerdas mojadas: ataques a distancia −25 % de daño."
+    },
+    "nebel": {
+      "name": "Niebla",
+      "text": "Los tiradores solo ven a 4 casillas."
+    },
+    "nacht": {
+      "name": "Noche",
+      "text": "Tiradores −2 casillas de alcance."
+    },
+    "glutsommer": {
+      "name": "Verano abrasador",
+      "text": "Infantería −15 % de velocidad, con armadura pesada −25 %."
+    },
+    "frost": {
+      "name": "Helada",
+      "text": "Infantería −15 % de velocidad y −10 % de daño."
+    },
+    "schlamm": {
+      "name": "Barro",
+      "text": "Caballería −30 % de velocidad."
+    },
+    "glatteis": {
+      "name": "Hielo",
+      "text": "Caballería −15 % de daño cuerpo a cuerpo."
+    },
+    "staubsturm": {
+      "name": "Tormenta de polvo",
+      "text": "Unidades a distancia −15 % de daño y −1 casilla de alcance."
+    }
+  },
+  "doctrine": {
+    "schildmauer": {
+      "name": "Muro de escudos",
+      "text": "mucha infantería, pocos tiradores"
+    },
+    "schuetzenwall": {
+      "name": "Muro de arqueros",
+      "text": "muchos tiradores tras un frente fino"
+    },
+    "reiterei": {
+      "name": "Caballería",
+      "text": "muchos jinetes, poca infantería"
+    },
+    "belagerung": {
+      "name": "Asedio",
+      "text": "catapultas tras un frente fuerte"
+    },
+    "gemischt": {
+      "name": "Orden mixto",
+      "text": "un poco de todo"
+    }
+  },
+  "task": {
+    "hauptheer": {
+      "name": "Ejército principal",
+      "text": "exactamente según su doctrina"
+    },
+    "vorhut": {
+      "name": "Vanguardia",
+      "text": "muchos jinetes"
+    },
+    "posten": {
+      "name": "Puesto de arqueros",
+      "text": "muchos tiradores que mantienen su posición"
+    },
+    "tross": {
+      "name": "Convoy",
+      "text": "catapultas con escolta"
+    }
+  },
+  "bonus": {
+    "ruestung": "Todos los escuadrones +1 de armadura",
+    "leben": "Todos los escuadrones +15 % de vida",
+    "schaden": "Todos los escuadrones +15 % de daño",
+    "tempo": "Todos los escuadrones +15 % de velocidad",
+    "eifer": "Todos los escuadrones atacan un 15 % más rápido",
+    "berserker": "Todos los escuadrones +25 % de daño, −10 % de vida",
+    "heldenart": "Tipo de unidad del héroe +20 % de daño, +1 de armadura",
+    "heldennah": "Escuadrones cerca del héroe +10 % de daño",
+    "sold": "Todos los escuadrones cuestan un 15 % menos",
+    "beute": "+20 % de oro en cada batalla",
+    "wundarzt": "Curar cuesta un 30 % menos",
+    "feldherr": "1 escuadrón más en el ejército"
+  },
+  "heroNames": {
+    "menschen": [
+      "Hermano Anselm",
+      "Margrave Ulrich",
+      "Capitana Mechthild",
+      "Sir Konrad",
+      "Condesa Adelheid",
+      "Capitán Gerold",
+      "Alguacil Eberhard",
+      "Hermana Irmgard",
+      "Abanderado Wolfram",
+      "Barón Dietmar",
+      "Capitana Kunigunde",
+      "Sir Rupprecht"
+    ],
+    "orks": [
+      "Murgash Recogecráneos",
+      "Vrakka Madreloba",
+      "Dhurok Llamapiedras",
+      "Gorzak Dientehierro",
+      "Skarra Ojosangre",
+      "Uthrak el Gris",
+      "Brogha Rompehuesos",
+      "Nazgra Puñoceniza",
+      "Krull Partecráneos",
+      "Yrga Garracuervo",
+      "Thokk el Alto",
+      "Grishna Fauces de Fuego"
+    ]
+  },
+  "rank": {
+    "0": "Recluta",
+    "1": "Veterano",
+    "2": "Élite"
+  },
+  "base": {
+    "fuss": {
+      "name": "Escuadrón a pie",
+      "desc": "9 guerreros a pie. Baratos, versátiles, la columna de todo ejército."
+    },
+    "reiter": {
+      "name": "Jinetes",
+      "desc": "3 jinetes: rápidos y contundentes, pero caros."
+    },
+    "geraet": {
+      "name": "Máquina de guerra",
+      "desc": "Una máquina de guerra con su dotación."
+    }
+  },
+  "weapon": {
+    "axt": {
+      "name": "Hacha",
+      "desc": "Golpes pesados. Bonificación contra infantería.",
+      "plural": "Hachas"
+    },
+    "schwert": {
+      "name": "Espada",
+      "desc": "Arma estándar sin bonificación.",
+      "plural": "Espadas"
+    },
+    "speer": {
+      "name": "Lanza",
+      "desc": "Mantiene a raya a la caballería.",
+      "plural": "Lanzas"
+    },
+    "schleuder": {
+      "name": "Honda",
+      "desc": "Muy barata. Granizo de piedras contra objetivos con poca armadura."
+    },
+    "langbogen": {
+      "name": "Arco",
+      "desc": "El mayor alcance de todos los tiradores. Lluvias de flechas contra la infantería."
+    },
+    "armbrust": {
+      "name": "Ballesta",
+      "desc": "Disparos sueltos contundentes: la armadura los frena menos que muchos golpes ligeros."
+    },
+    "saebel": {
+      "name": "Sable",
+      "desc": "Carga ligera y rápida.",
+      "plural": "Sables"
+    },
+    "lanze": {
+      "name": "Lanza de caballería",
+      "desc": "Estocadas pesadas con mucho más daño que el sable.",
+      "plural": "Lanzas de caballería"
+    },
+    "reiterbogen": {
+      "name": "Arco de jinete",
+      "desc": "Dispara en movimiento y esquiva a los combatientes cuerpo a cuerpo.",
+      "move": "esquiva a los combatientes cuerpo a cuerpo y sigue disparando mientras retrocede"
+    },
+    "reiterarmbrust": {
+      "name": "Ballesta de jinete",
+      "desc": "Disparos contundentes desde la silla, se mantiene lejos del cuerpo a cuerpo.",
+      "move": "avanza hasta tener alcance y se detiene"
+    },
+    "steinschleuder": {
+      "name": "Catapulta",
+      "desc": "El mayor alcance. Rocas con gran daño de área, pero no puede alcanzar objetivos cercanos."
+    },
+    "speerschleuder": {
+      "name": "Balista",
+      "desc": "Virotes enormes que atraviesan toda una fila."
+    },
+    "kriegswagen": {
+      "name": "Carro de guerra",
+      "desc": "Fortaleza rodante con mucha vida. Los tiradores lanzan desde el parapeto descargas que alcanzan a varios enemigos."
+    },
+    "streitwagen": {
+      "name": "Carro de guadañas",
+      "desc": "Carro rápido con guadañas. Cada ataque alcanza a varios enemigos, la carga golpea a todos alrededor."
+    }
+  },
+  "armor": {
+    "leicht": "Ligera",
+    "mittel": "Media",
+    "schwer": "Pesada"
+  },
+  "region": {
+    "grenzmark": {
+      "name": "La Marca Fronteriza",
+      "land": "Aldeas y bosques",
+      "landOrks": "Tierra de los hombres"
+    },
+    "schwarzmoor": {
+      "name": "El Pantano Negro",
+      "land": "Llanuras inundables y ciénagas"
+    },
+    "aschberge": {
+      "name": "Los Montes de Ceniza",
+      "land": "Tierra de orcos",
+      "landOrks": "Hogar de los clanes"
+    },
+    "frosthang": {
+      "name": "Las Laderas Heladas",
+      "land": "Pasos y glaciares"
+    },
+    "totenfelder": {
+      "name": "Los Campos de los Muertos",
+      "land": "Antiguos campos de batalla"
+    },
+    "steppe": {
+      "name": "La Llanura Abrasada",
+      "land": "Estepa y sequía"
+    },
+    "flussland": {
+      "name": "La Tierra de los Ríos",
+      "land": "Prados y vados"
+    },
+    "brandforst": {
+      "name": "El Bosque en Llamas",
+      "land": "Bosques en llamas"
+    }
+  },
+  "boss": {
+    "final": {
+      "menschen": "La Fortaleza del rival",
+      "orks": "El Castillo del rival"
+    },
+    "grenzmark": "El asalto a Puentelobo",
+    "schwarzmoor": "El Vado del Cuervo",
+    "aschberge": "El asalto al Paso de Ceniza",
+    "frosthang": "El Desfiladero de Hielo",
+    "totenfelder": "El Túmulo de los Antiguos",
+    "steppe": "El Campamento de Carros de Arroyoseco",
+    "flussland": "Los Vados Gemelos",
+    "brandforst": "El Bosque de Ascuas"
+  },
+  "bossRule": {
+    "verstaerkung": "Tras 20 segundos llegan refuerzos por el borde.",
+    "fluss": "Un río divide el campo, solo dos vados lo cruzan.",
+    "palisade": "Una empalizada con dos huecos protege al enemigo; las catapultas la destrozan.",
+    "schlucht": "Paredes de roca cierran el campo, solo un desfiladero estrecho lo atraviesa.",
+    "grabhuegel": "Túmulos funerarios salpican la tierra de nadie y dan cobertura como ruinas.",
+    "wagenburg": "Un campamento de carros protege al enemigo, con aberturas solo en los extremos; las catapultas destrozan los carros.",
+    "zweifluss": "Dos ríos dividen el campo, cada uno con solo dos vados.",
+    "feuer": "Franjas en llamas en la tierra de nadie: quien las cruza pierde un {pct} % de vida cada segundo."
+  },
+  "node": {
+    "schlacht": {
+      "name": "Batalla",
+      "desc": "Combate contra una banda de guerra. Botín: {gold} de oro."
+    },
+    "schwer": {
+      "name": "Batalla difícil",
+      "desc": "Enemigo fuerte con un estandarte. Botín: {gold} de oro y un estandarte ({goldNoBanner} de oro si no hay estandartes desbloqueados).",
+      "short": "Batalla difícil"
+    },
+    "dorf": {
+      "name": "Aldea",
+      "desc": "Los aldeanos ayudan: todos los arquetipos un {pct} % más baratos en tu próximo reclutamiento.",
+      "enter": "Los aldeanos ofrecen refugio y armas: todos los arquetipos cuestan un {pct} % menos en tu próximo reclutamiento."
+    },
+    "lager": {
+      "name": "Campamento",
+      "desc": "Descanso: todas las bajas se reponen y se curan gratis.",
+      "enter": "Descanso en el campamento: todos los escuadrones se reponen y se curan."
+    },
+    "schmiede": {
+      "name": "Forja",
+      "desc": "Un escuadrón a tu elección sube un rango de veterano."
+    },
+    "boss": {
+      "name": "Fortaleza",
+      "desc": "El propio rival sale al campo. Botín: {gold} de oro y la elección entre dos estandartes."
+    },
+    "relikt": {
+      "name": "Lugar de reliquia",
+      "desc": "Un enemigo guarda una cripta antigua. Botín: {gold} de oro y la elección entre dos reliquias."
+    },
+    "ereignis": {
+      "name": "Evento",
+      "desc": "Algo ocurre en el camino. Solo sabrás qué es al llegar – tú decides cómo actuar."
+    }
+  },
+  "unit": {
+    "machineArmor": {
+      "leicht": "Madera",
+      "schwer": "Herrado"
+    },
+    "withShield": "{weapon} y escudo",
+    "twoOf": "Dos {weapons}",
+    "withOffhand": "{weapon} y {offhand}",
+    "machineShod": "{name} (herrado)",
+    "melee": "Cuerpo a cuerpo",
+    "fieldsRange": "{min}–{max} casillas",
+    "fields": "{n} casillas"
+  },
+  "terrain": {
+    "0": {
+      "name": "Llanura",
+      "lines": ["Nada especial."]
+    },
+    "1": {
+      "name": "Bosque muerto",
+      "lines": ["Cobertura: −40 % de daño a distancia", "Infantería −15 % de velocidad", "Jinetes y máquinas −50 % de velocidad"]
+    },
+    "2": {
+      "name": "Ciénaga",
+      "lines": ["Infantería −45 % de velocidad", "Jinetes y máquinas −60 % de velocidad"]
+    },
+    "3": {
+      "name": "Colina",
+      "lines": ["Tiradores: +25 % de alcance", "Terreno alto: −15 % de daño cuerpo a cuerpo", "Todos −20 % de velocidad"]
+    },
+    "4": {
+      "name": "Ruinas",
+      "lines": ["Cobertura fuerte: −50 % de daño a distancia", "Infantería −25 % de velocidad", "Jinetes y máquinas −65 % de velocidad"]
+    },
+    "5": {
+      "name": "Río",
+      "lines": ["Infranqueable, solo por los vados", "Los tiradores disparan por encima"]
+    },
+    "6": {
+      "name": "Vado",
+      "lines": [
+        "Infantería −50 % de velocidad",
+        "Jinetes y máquinas −55 % de velocidad",
+        "En el agua: +10 % de daño cuerpo a cuerpo recibido"
+      ]
+    },
+    "7": {
+      "name": "Empalizada",
+      "lines": ["Infranqueable, solo por los huecos", "Detrás: −50 % de daño a distancia", "Las catapultas la destrozan"]
+    },
+    "8": {
+      "name": "Pared de roca",
+      "lines": ["Infranqueable, solo por el desfiladero", "Las unidades a distancia disparan por encima"]
+    },
+    "9": {
+      "name": "Carro",
+      "lines": ["Infranqueable, solo por las aberturas", "Detrás: −50 % de daño a distancia", "Las catapultas lo destrozan"]
+    },
+    "10": {
+      "name": "Túmulo",
+      "lines": ["Cobertura fuerte: −50 % de daño a distancia", "Infantería −25 % de velocidad", "Caballería y máquinas −65 % de velocidad"]
+    },
+    "11": {
+      "name": "Fuego",
+      "lines": ["Cada segundo −{pct} % de vida para cada figura dentro"]
+    }
+  },
+  "formation": {
+    "keil": {
+      "name": "Cuña",
+      "text": "infantería y jinetes agrupados en el centro"
+    },
+    "flanken": {
+      "name": "Flancos fuertes",
+      "text": "infantería y jinetes en ambos bordes, tiradores en el centro"
+    },
+    "staffel": {
+      "name": "Filas profundas",
+      "text": "frente estrecho, varias filas una tras otra"
+    },
+    "linie": {
+      "name": "Línea ancha",
+      "text": "toda la infantería delante a lo largo de todo el ancho"
+    }
+  },
+  "waveKind": {
+    "horde": "Horda de asalto",
+    "schuetzen": "Línea de arqueros",
+    "sturm": "Carga de caballería",
+    "gemischt": "Banda de guerra",
+    "geschuetz": "Tren de asedio"
+  },
+  "wave": {
+    "veterans": "{name} (veteranos +{pct} %)",
+    "label": "Oleada {n}"
+  },
+  "rival": {
+    "doctrine": "Doctrina: {v}",
+    "weather": "Clima en su fortaleza: {v}",
+    "banner": "Estandarte: {v}",
+    "bonus": "Bonificación: {v}"
+  },
+  "game": {
+    "title": "BLUTFRONT"
+  },
+  "menu": {
+    "waves": {
+      "title": "Modo Oleadas",
+      "desc": "Oleadas sin fin. ¿Hasta dónde llegarás?",
+      "best": "Mejor oleada: {n}",
+      "none": "Aún no hay partida",
+      "status": "Oleada {wave} · {gold} de oro · {n} escuadrones",
+      "new": "Nueva partida",
+      "hint": "Los enemigos se hacen más fuertes en cada oleada."
+    },
+    "campaign": {
+      "title": "Campaña",
+      "desc": "Tu propio héroe contra un rival desconocido. Las bajas son permanentes.",
+      "fame": "Gloria {n}",
+      "wins1": "{n} campaña ganada",
+      "winsN": "{n} campañas ganadas",
+      "status": "{region} · {gold} de oro · {n} escuadrones",
+      "new": "Nueva campaña"
+    },
+    "continue": "Continuar",
+    "discardOld": "¿Descartar la anterior?",
+    "hall": "Salón de la Gloria",
+    "homeTip": "Consejo: en el navegador, «Compartir» → «Añadir a pantalla de inicio»; así Blutfront se abre sin barras del navegador.",
+    "subtitle": "Campañas de ceniza y hierro",
+    "quit": "Salir"
+  },
+  "lang": {
+    "de": "Deutsch",
+    "en": "English",
+    "fr": "Français",
+    "es": "Español",
+    "ru": "Русский",
+    "zh": "中文"
+  },
+  "error": {
+    "title": "Se produjo un error",
+    "body": "Hay que recargar el juego. Tu partida guardada no se ha sobrescrito. El registro nos ayuda a encontrar el problema.",
+    "reload": "Recargar",
+    "copy": "Copiar registro",
+    "copied": "Copiado"
+  },
+  "notice": {
+    "backup": "Una partida guardada estaba dañada. Se cargó la última copia de seguridad.",
+    "lost": "Una partida guardada estaba dañada y no se pudo cargar. Se conserva para buscar el fallo.",
+    "writeFailed": "No se pudo guardar. ¿Está lleno el almacenamiento?"
+  },
+  "end": {
+    "won": "VICTORIA",
+    "gaveUp": "ABANDONADA",
+    "fallen": "CAÍDO",
+    "campaign": {
+      "won": "El rival ha muerto, los Montes de Ceniza arden. La Marca Fronteriza es libre.",
+      "gaveUp": "Terminaste la campaña en {region}.",
+      "fallen": "Tu campaña terminó en {region}.",
+      "stats": "{n} batallas ganadas · Gloria +{fame}",
+      "fameTotal": "Gloria total de los {faction}: {n}. Gasta gloria en el Salón de la Gloria para desbloquear estandartes."
+    },
+    "waves": {
+      "fell": "Tu ejército de {faction} cayó en la oleada {n}.",
+      "record": "¡Nuevo récord!",
+      "best": "Tu mejor oleada con los {faction}: {n}",
+      "survived": "Sobreviviste a {n} oleadas.",
+      "crows": "Los cuervos se dan un festín. Te espera una nueva campaña."
+    }
+  },
+  "fame": {
+    "title": "Salón de la Gloria de los {faction}",
+    "bannerInfo": "Gloria: {n} · Los estandartes desbloqueados se pueden capturar en la campaña (batallas difíciles y fortalezas).",
+    "bonusInfo": "Gloria: {n} · Tu héroe puede elegir bonificaciones desbloqueadas al empezar una campaña (dos por héroe).",
+    "tabBanner": "Estandartes",
+    "tabBonus": "Bonificaciones del héroe",
+    "freeFromStart": "gratis desde el principio",
+    "unlocked": "desbloqueado",
+    "cost": "{n} de gloria",
+    "page": "Página {n}/{m}",
+    "tabAch": "Logros",
+    "achInfo": "Logros: {n} de {m}",
+    "stats": "Estadísticas",
+    "stat": {
+      "battles": "Batallas",
+      "wonLost": "Victorias / derrotas",
+      "kills": "Enemigos abatidos",
+      "fallen": "Bajas propias",
+      "dealt": "Daño infligido",
+      "favorite": "Tipo de escuadrón más fuerte"
+    },
+    "relicInfo": "Gloria: {n} · Las reliquias desbloqueadas se encuentran en lugares de reliquia de la campaña.",
+    "tabRelic": "Reliquias",
+    "tabSpec": "Caminos",
+    "specInfo": "Gloria: {n} · Los veteranos pueden elegir los caminos desbloqueados en la campaña. En el modo Oleadas todos están disponibles desde el principio."
+  },
+  "common": {
+    "toMenu": "Menú principal",
+    "back": "Volver"
+  },
+  "bonusShort": {
+    "ruestung": "+1 de armadura",
+    "leben": "+15 % de vida",
+    "schaden": "+15 % de daño",
+    "tempo": "+15 % de velocidad",
+    "eifer": "atacan un 15 % más rápido",
+    "berserker": "+25 % de daño, −10 % de vida",
+    "heldenart": "Tipo del héroe más fuerte",
+    "heldennah": "+10 % de daño cerca del héroe",
+    "sold": "cuestan un 15 % menos",
+    "beute": "+20 % de oro",
+    "wundarzt": "Curar un 30 % más barato",
+    "feldherr": "+1 escuadrón"
+  },
+  "setup": {
+    "title": {
+      "menschen": "Campaña de los Humanos",
+      "orks": "Campaña de los Orcos"
+    },
+    "intro": {
+      "menschen": "Los orcos invaden la Marca Fronteriza. Hazlos retroceder y lleva la guerra a los Montes de Ceniza.",
+      "orks": "Los clanes se reúnen en los Montes de Ceniza. Atraviesa el Pantano Negro y quema la Marca Fronteriza."
+    },
+    "heroInfo": "Tu héroe lucha en cada batalla y no debe caer.",
+    "otherName": "Otro nombre",
+    "startGold": "Oro inicial: {n}",
+    "archLabel": "Tipo de tropa (el precio se descuenta del oro inicial)",
+    "archButton": "{name} · {n} de oro",
+    "bonusLabel": "Bonificaciones (elige {n})",
+    "lockedInfo": "Desbloquea las bonificaciones bloqueadas en el Salón de la Gloria (menú principal). Gloria de los {faction}: {n}",
+    "rivalTitle": "Tu rival",
+    "rivalSub": "Un señor de la guerra desconocido de los {faction}.",
+    "rivalText": "Te espera en su fortaleza al final de cada región.\n\nSu escuadrón, su doctrina, sus dos bonificaciones, su estandarte y el clima de sus fortalezas se eligen al azar.\n\nCada batalla que ganes revela un dato sobre él. Ante su fortaleza lo sabrás todo.\n\nSus bonificaciones solo valen en sus fortalezas.",
+    "start": "Empezar campaña",
+    "goldHero": "− Escuadrón del héroe: {n}",
+    "goldLeft": "= {n} para reclutar",
+    "difficulty": "Dificultad"
+  },
+  "order": {
+    "vorruecken": {
+      "name": "Avanzar",
+      "text": "Avanzar: marcha directo hacia el enemigo más cercano y ataca en cuanto lo tiene a su alcance."
+    },
+    "halten": {
+      "name": "Mantener",
+      "text": "Mantener: se queda en su sitio toda la batalla y solo ataca lo que entra en su alcance."
+    },
+    "warten": {
+      "name": "Esperar",
+      "text": "Esperar y luego avanzar: se queda quieto durante {wait} (pero ataca lo que entre en su alcance) y después avanza."
+    },
+    "abstand": {
+      "name": "Mantener distancia",
+      "text": "Mantener distancia: solo avanza hasta tener enemigos a su alcance y retrocede ante los combatientes cuerpo a cuerpo. Solo escuadrones a distancia."
+    },
+    "flanke": {
+      "name": "Flanco",
+      "text": "Flanco: primero se abre hacia el borde del mapa más cercano, avanza por él y luego ataca por el lado. Si un enemigo se acerca antes, combate de inmediato. También puedes dibujar tú el camino y hacer que el escuadrón se mantenga al final."
+    },
+    "waitChosen": "los segundos elegidos",
+    "waitSeconds": "{n} segundos",
+    "waitShort": "Esperar {n} s",
+    "path": {
+      "draw": "Camino propio: haz clic en «Dibujar camino» y arrastra por el campo el camino que debe seguir el escuadrón (empieza en el escuadrón). Si el escuadrón se mueve, el camino se mueve con él.",
+      "attack": "Atacar al final: el escuadrón sigue el camino hasta que un enemigo esté a menos de unas 2 casillas, entre en su alcance o pasen 30 segundos, y entonces ataca.",
+      "hold": "Mantener al final: el escuadrón recorre todo el camino (combatiendo lo que esté a su alcance por el camino) y luego se queda en el punto final, atacando solo lo que entre en su alcance.",
+      "ownText": "Flanco por camino propio: sigue el camino dibujado hasta que un enemigo esté cerca y entonces ataca.",
+      "ownHoldText": "Flanco por camino propio, se mantiene al final: recorre el camino dibujado y se queda allí.",
+      "own": "Flanco (camino propio)",
+      "ownHold": "Camino propio, se mantiene"
+    }
+  },
+  "help": {
+    "flow": {
+      "name": "Desarrollo",
+      "lines": [
+        "Modo Oleadas: una campaña sin fin. Cada oleada transcurre igual (la campaña tiene su propia página):",
+        "",
+        "1. Campamento: ves de antemano la próxima oleada enemiga. Recluta escuadrones con oro («Reclutar ▸»), dales órdenes y colócalos en tus tres filas.",
+        "2. Batalla: las unidades luchan solas. Solo puedes mirar, cambiar la velocidad y hacer clic en escuadrones. Zoom: rueda del ratón, + / − o Q/E (mando LB/RB); arrastrar o las flechas mueven la vista. Con zoom, la cámara sigue el combate o el escuadrón elegido. Esc/Volver muestra todo de nuevo.",
+        "3. Victoria: +250 de oro, y todo tu ejército vuelve a estar listo para la siguiente oleada. Los caídos no se pierden.",
+        "4. Derrota: la campaña termina. Se guarda la oleada más alta por facción.",
+        "",
+        "Oro: despedir en el campamento siempre devuelve el precio completo. Así que prueba sin miedo.",
+        "El enemigo recibe más oro en cada oleada. Si tiene más del que puede gastar en 36 escuadrones, sus escuadrones se vuelven veteranos con más vida y daño."
+      ]
+    },
+    "campaign": {
+      "name": "Campaña",
+      "lines": [
+        "La campaña es una marcha de guerra por tres regiones, elegidas al azar entre ocho cada vez (Marca Fronteriza, Pantano Negro, Montes de Ceniza, Laderas Heladas, Campos de los Muertos, Llanura Abrasada, Tierra de los Ríos, Bosque en Llamas). Cada partida crea caminos nuevos. Quien pierde empieza de nuevo.",
+        "",
+        "Inicio: creas a tu héroe: nombre, tipo de tropa (uno de los 9 tipos; su precio se descuenta del oro inicial) y dos bonificaciones que valen para todos tus escuadrones. Más bonificaciones se desbloquean en el Salón de la Gloria con gloria. El rival se crea al azar: tipo de tropa, doctrina, dos bonificaciones, estandarte y clima de sus fortalezas. Cada batalla ganada revela un dato sobre él; ante su fortaleza lo sabes todo (mapa: «Héroe y rival ▸»). Sus bonificaciones solo valen en sus fortalezas. Todos sus ejércitos siguen su doctrina (proporción de infantería, tiradores, caballería y máquinas); su propio tipo de tropa forma más o menos una cuarta parte y ningún tipo aparece más de 3 veces. No se adapta a tu ejército. Cada batalla del mapa muestra la misión del ejército enemigo (⚔ ejército principal, 🐎 vanguardia con muchos jinetes, 🏹 puesto de arqueros, ⚙ convoy con catapultas), así que puedes elegir tu camino en consecuencia. Además, cada vez se despliega en un orden de batalla distinto (cuña, flancos fuertes, filas profundas, línea ancha).",
+        "Mapa: elige el siguiente lugar en uno de los caminos: batalla ⚔, batalla difícil ☠, aldea ⌂ (arquetipos un 25 % más baratos en el próximo reclutamiento), campamento ▲ (todo curado gratis), forja ⚒ (un escuadrón sube de rango). Al final de cada región te espera la fortaleza ♜ con el rival. En las regiones 1 y 2 huye a media vida, en la región 3 lucha a muerte. Tras la fortaleza viene un descanso.",
+        "Líder: lucha en cada batalla como escuadrón propio (corona), después vuelve a estar sano y no debe caer, o la campaña se pierde.",
+        "Ejército: solo arquetipos, 12 escuadrones como máximo. Las figuras caídas faltan, los heridos siguen heridos. Curar cuesta oro (clic en un escuadrón o ☰ → «Curar todo»), en el campamento es gratis. Despedir devuelve la mitad de la fuerza viva.",
+        "Veteranos: tras sobrevivir 2 batallas, un escuadrón se vuelve veterano (+10 % de vida y daño), tras 5 élite (+20 %). Los galones sobre el escuadrón muestran el rango.",
+        "Condiciones: muchas batallas tienen clima o terreno especial (símbolo en el lugar), las batallas difíciles y las fortalezas siempre. Valen para ambos bandos: lluvia (distancia −25 %), niebla (tiradores 4 casillas), noche (tiradores −2 casillas), verano abrasador, helada, barro, hielo, tormenta de polvo (tiradores −15 % de daño, −1 casilla).",
+        "Fortalezas: cada región tiene su propia fortaleza, la ventana del lugar indica la regla: refuerzos tras 20 s, río con dos vados, empalizada con dos huecos, desfiladero entre paredes de roca, túmulos como cobertura, campamento de carros, dos ríos o franjas en llamas. Tras la empalizada y los carros, los tiradores reciben −50 % de daño a distancia; las catapultas destrozan ambos.",
+        "Estandartes: las batallas difíciles dan un estandarte, las fortalezas uno a elegir entre dos. Un escuadrón lo lleva (clic en el escuadrón, «⚑»); actúa en un radio de 2 casillas. Se llevan tres como máximo, el resto se puede vender en el mapa por la mitad. Si cae el portador, el estandarte se pierde solo para esa batalla. El enemigo también lleva estandartes.",
+        "Gloria: las victorias dan gloria, aunque la partida se pierda después. En el Salón de la Gloria (menú principal) desbloqueas con ella estandartes y bonificaciones de héroe, por facción. Sin estandartes desbloqueados, las batallas difíciles dan más oro."
+      ]
+    },
+    "combat": {
+      "name": "Combate",
+      "lines": [
+        "Daño: cada golpe hace el daño del escuadrón (±10 % al azar), modificado por bonificaciones contra infantería, caballería o máquinas.",
+        "Armadura: cada punto de armadura quita 2 de daño, 3 contra golpes de caballería. Al menos una quinta parte del daño siempre pasa.",
+        "Escudo: 25 % menos de daño a distancia (Muro de escudos, Lanceros, Caballeros).",
+        "",
+        "Tiradores: un escuadrón de tiradores dispara hasta que parte de él es atacado cuerpo a cuerpo. Entonces todo el escuadrón saca su arma de cuerpo a cuerpo y lucha hasta que ningún enemigo esté a menos de 1 casilla.",
+        "Los arqueros montados esquivan a los combatientes cuerpo a cuerpo y siguen disparando mientras retroceden.",
+        "Catapulta: golpea con daño de área, pero nada a menos de 3 casillas. Su dotación se defiende cuerpo a cuerpo.",
+        "",
+        "En el campamento, la pestaña «Perfil» de un escuadrón muestra todos los valores: vida, armadura, velocidad, daño, recarga, alcance y bonificaciones."
+      ]
+    },
+    "units": {
+      "name": "Unidades",
+      "lines": [
+        "Ambos bandos tienen los mismos 9 tipos de tropa, solo con otros nombres (Humanos / Orcos). Los escuadrones de infantería tienen 9 guerreros, la caballería 3, las máquinas 1.",
+        ""
+      ],
+      "entry": "{human} / {orc} ({cost} de oro): {desc} Fuerte contra {strong}, débil contra {weak}.",
+      "card": "Orcos: {orc} · {cost} de oro",
+      "vs": "Fuerte contra {strong} · débil contra {weak}"
+    },
+    "terrain": {
+      "name": "Terreno",
+      "lines": [
+        "Cada oleada tiene una zona de 3×3 de bosque, ciénaga, colina y ruinas en un lugar al azar. Al hacer clic en una casilla se ve su efecto.",
+        ""
+      ]
+    },
+    "orders": {
+      "name": "Órdenes",
+      "lines": [
+        "Cada escuadrón ataca siempre al enemigo más cercano. Tú le das una orden de movimiento (campamento → clic en el escuadrón → «Órdenes»). Una insignia sobre el escuadrón muestra el movimiento, una flecha en el campo muestra lo que planea el escuadrón elegido. El enemigo también da órdenes a sus escuadrones – las ves antes de la batalla: como insignias, al tocar a un enemigo, en la lista de enemigos y con el botón «Planes enemigos» para todos a la vez. Así puedes contrarrestarlos a propósito.",
+        "",
+        "MOVIMIENTO"
+      ]
+    },
+    "controls": {
+      "name": "Controles",
+      "lines": [
+        "Campamento:",
+        "• Clic en un escuadrón: perfil con todos los valores, alcance y órdenes",
+        "• Arrastrar un escuadrón: colocarlo en una casilla libre o cambiarlo por otro escuadrón",
+        "• Mayús + clic o dibujar un marco: elegir varios escuadrones y moverlos juntos",
+        "• «Deshacer» (o Ctrl+Z) anula el último paso",
+        "• Clic en una casilla de terreno para ver su efecto, en un enemigo para ver sus valores",
+        "• ☰ abajo: despedir a todos, ayuda, sonido y menú principal",
+        "",
+        "Batalla:",
+        "• Velocidad 1×, 2×, 4× o «Saltar»",
+        "• Clic en una unidad para ver su escuadrón: figuras, vida, orden y arma actual",
+        "",
+        "La tecla M silencia el sonido. En pantallas táctiles, un toque corto actúa al instante y una pulsación larga solo muestra la explicación. Consejo para móviles: en el navegador «Compartir» → «Añadir a pantalla de inicio»; así Blutfront se abre como una app sin barras del navegador."
+      ],
+      "keyboard": "Teclado: las flechas eligen un botón, {confirm} confirma, {back} cierra ventanas, {undo} deshace, {help} abre esta ayuda. Cambia las teclas en el menú principal, en «Controles».",
+      "pad": "Mando: la cruceta elige, {confirm} confirma, {back} cierra, {tab} cambia de pestaña. El stick izquierdo mueve un puntero; {confirm} hace clic con él, mantenlo pulsado para arrastrar escuadrones."
+    },
+    "title": "Manual de guerra"
+  },
+  "battle": {
+    "enemyVet": "Enemigo +{pct} %",
+    "rivalLeads": "{name} dirige al enemigo en persona",
+    "foeArmy": "Enemigo: ejército de los {faction}",
+    "clearSky": "Cielo despejado",
+    "loading": "Los ejércitos se despliegan …",
+    "skip": "Saltar",
+    "charge": "¡A la carga!",
+    "reinforcements": "¡Llegan refuerzos!",
+    "enemy": "Enemigo",
+    "order": "Orden: {order}",
+    "meleeWith": "Cuerpo a cuerpo: {weapon}",
+    "rangedWith": "A distancia: {weapon}",
+    "meleeCrew": "Cuerpo a cuerpo: dotación",
+    "figures": "Figuras {alive} / {size} · Vida {hp} / {maxHp}",
+    "weapon": "Arma: {weapon}",
+    "ownLeaderFell": "¡Tu líder ha caído!",
+    "rivalFell": "¡{name} ha caído!",
+    "enemyLeaderFell": "¡El líder enemigo ha caído!",
+    "victory": "VICTORIA",
+    "defeat": "DERROTA",
+    "result": {
+      "campaignWon": "{name} ha caído. ¡La campaña está ganada!",
+      "rivalFled": "El rival huye a la siguiente región. Descanso: tu ejército se repone.",
+      "fortressFell": "La fortaleza ha caído. Descanso: tu ejército se repone.",
+      "survivors": "{n} de tus guerreros siguen en pie.",
+      "loot": "Botín: +{gold} de oro · Gloria +{fame}",
+      "lostOne": " · {n} escuadrón aniquilado",
+      "lostMany": " · {n} escuadrones aniquilados",
+      "banner": "Capturado: {name} – {text}",
+      "bannerChoice": "En el mapa eliges uno de dos estandartes.",
+      "promoted": "Ascendidos: {list}",
+      "leaderLost": "Tu líder ha caído. La campaña está perdida.",
+      "armyLost": "Tu ejército fue derrotado. La campaña está perdida.",
+      "fame": "Gloria de esta campaña: {n}",
+      "retreat": "El enemigo se retira.",
+      "waveLoot": "Botín: +{gold} de oro. Todo tu ejército se reúne de nuevo.",
+      "draw": "Ambos ejércitos han caído. Tu campaña termina en cenizas.",
+      "waveLost": "Tu ejército fue aniquilado en la oleada {n}. La campaña está perdida.",
+      "relic": "Reliquia obtenida: {name} – {text}",
+      "relicChoice": "Te espera una reliquia: elige una de dos."
+    },
+    "table": {
+      "squad": "Escuadrón",
+      "lost": "Bajas",
+      "dealt": "Daño",
+      "taken": "Recibido",
+      "kills": "Muertes"
+    },
+    "hero": "Héroe de la batalla: {name} ({n} enemigos abatidos)",
+    "bravest": "Escuadrón más valiente: {name} ({n} enemigos abatidos)",
+    "worst": "Enemigo más letal: {name} ({dealt} de daño, {n} víctimas)",
+    "toMap": "Al mapa",
+    "next": "Continuar",
+    "toCamp": "Al campamento"
+  },
+  "map": {
+    "story": {
+      "menschen": {
+        "start": "{leader} reúne a todos los que pueden empuñar una espada y marcha contra los orcos.",
+        "grenzmark": "Los orcos queman las aldeas de la Marca Fronteriza. El humo cubre los bosques.",
+        "schwarzmoor": "El Pantano Negro: niebla, ciénagas y bosques muertos. El único camino pasa por el Vado del Cuervo.",
+        "aschberge": "Los Montes de Ceniza, hogar de los clanes. De las grietas sale humo.",
+        "frosthang": "Un viento helado aúlla sobre las Laderas Heladas. El camino pasa por un desfiladero estrecho.",
+        "totenfelder": "En los Campos de los Muertos cayeron una vez ejércitos enteros. El enemigo aguarda entre los túmulos.",
+        "steppe": "La Llanura Abrasada se extiende llana y desnuda bajo el sol. Los jinetes se ven desde lejos.",
+        "flussland": "Ricos prados se extienden entre dos ríos en la Tierra de los Ríos. Quien domina los vados domina la tierra.",
+        "brandforst": "El bosque arde desde hace días. El ejército debe atravesar ascuas y humo.",
+        "final": "En algún lugar de aquí espera {rival}."
+      },
+      "orks": {
+        "start": "{leader} llama a los clanes. Quien no sigue, es devorado. Quien sigue, tiene botín.",
+        "grenzmark": "La tierra de los hombres: aldeas gordas, murallas altas.",
+        "schwarzmoor": "El Pantano Negro separa a los clanes de la tierra de los hombres. El Vado del Cuervo debe caer.",
+        "aschberge": "Los Montes de Ceniza, hogar de los clanes. De las grietas sale humo.",
+        "frosthang": "Un viento helado aúlla sobre las Laderas Heladas. El camino pasa por un desfiladero estrecho.",
+        "totenfelder": "Los huesos de antiguos ejércitos yacen en los Campos de los Muertos. Buen botín para los que aún viven.",
+        "steppe": "La Llanura Abrasada: llana, seca, interminable. Aquí cazan los jinetes de lobos.",
+        "flussland": "Los rebaños de los hombres pastan en la Tierra de los Ríos. Quien domina los vados domina la tierra.",
+        "brandforst": "El bosque arde. Bien. Se pasa entre ascuas y humo.",
+        "final": "Y más allá espera {rival}."
+      }
+    },
+    "start": "Partida",
+    "entry": "Entrada",
+    "regionInfo": "{land} · Terreno: {terrain} · Clima: {weather}",
+    "fogRegion": "Esta región aún está cubierta por la niebla.",
+    "chooseNext": "Elige el siguiente lugar: los contornos brillantes.",
+    "passed": "Ya has pasado por aquí.",
+    "chapter": "Capítulo {n}",
+    "areaWeather": "Clima de la zona:  {list}",
+    "bossAwaits": "Te espera al final: {name}",
+    "tapContinue": "Toca para continuar",
+    "clickContinue": "Haz clic para continuar",
+    "gold": "{n} de oro",
+    "status": "Gloria {fame} · Batallas {battles} · {n}/{max} escuadrones",
+    "discount": " · Descuento de la aldea",
+    "heroRival": "Héroe y rival ▸",
+    "banners": "Estandartes {n}",
+    "mainMenu": "Menú principal",
+    "giveUp": "Rendirse",
+    "really": "¿Seguro?",
+    "aSquad": "un escuadrón",
+    "heroLeads": "Dirige {arch} · bonificaciones para todos los escuadrones:",
+    "rival": "Rival: {name}",
+    "rivalLeads": "Dirige {arch}",
+    "rivalHint": "Cada batalla ganada revela un dato sobre él. Ante su fortaleza lo sabrás todo. Sus bonificaciones solo valen en sus fortalezas.",
+    "nodeFog": "Aún en la niebla: solo accesible tras la fortaleza de la región actual.",
+    "nodeVisited": "Ya has estado aquí.",
+    "condBoth": "{icon} {name}: {text} (vale para ambos bandos)",
+    "strength": "Fuerza {skulls} · oro enemigo aprox. {gold} · {n} escuadrones",
+    "formation": "Orden de batalla: {name} ({text})",
+    "enemyBanner": "El enemigo lleva el estandarte {name}: {text}",
+    "bossFlees": "{name} dirige en persona, con un escuadrón de élite delante. A media vida huye – entonces la batalla está ganada. Aquí valen sus bonificaciones: {bonuses}. Lleva el estandarte {banner}.",
+    "bossToDeath": "{name} dirige en persona, con un escuadrón de élite delante. Lucha a muerte. Aquí valen sus bonificaciones: {bonuses}. Lleva el estandarte {banner}.",
+    "march": "En marcha ⚔",
+    "moveHere": "Ir aquí",
+    "unreachable": "No accesible desde aquí.",
+    "next": "Continuar",
+    "fortressLoot": "Botín de la fortaleza",
+    "chooseBanner": "Elige un estandarte. Un escuadrón lo lleva en batalla (asígnalo en el campamento); actúa en un radio de 2 casillas.",
+    "yourBanners": "Tus estandartes",
+    "bannerRules": "Se llevan {max} como máximo (dáselos a un escuadrón en el campamento). Vender da la mitad: {gold} de oro.",
+    "carriedBy": "Lo lleva: {arch}",
+    "notCarried": "Nadie lo lleva (dáselo a un escuadrón en el campamento)",
+    "sell": "Vender +{gold}",
+    "close": "Cerrar",
+    "forgeNone": "Ninguno de tus escuadrones puede subir más. El herrero afila tus hojas de todos modos.",
+    "forgeTitle": "Forja: ¿quién sube de rango?",
+    "scout": {
+      "foot": "mucha infantería",
+      "shoot": "muchos arqueros",
+      "ride": "jinetes",
+      "mach": "máquinas de asedio",
+      "mixed": "una tropa variada",
+      "report": "Los exploradores informan: {list}."
+    },
+    "takeBanner": "Tomar {name}",
+    "bannersNone": "Aún no hay estandartes. Desbloquéalos con gloria en el Salón de la Gloria: entonces las batallas difíciles y las fortalezas los dan como botín.",
+    "bannerLoot": "Botín posible (batalla difícil, fortaleza)",
+    "lootBanners": "Estandartes posibles de botín: {list}",
+    "lootNoBanner": "Todos los estandartes disponibles ya son tuyos: a cambio, más oro.",
+    "lootRelics": "Reliquias posibles: {list}",
+    "lootNoRelic": "No quedan reliquias por encontrar: a cambio, {gold} de oro."
+  },
+  "deploy": {
+    "basePlural": {
+      "fuss": "infantería",
+      "reiter": "caballería",
+      "geraet": "máquinas"
+    },
+    "seconds": "{n} s",
+    "more": "+{n} más",
+    "recruitBtn": "Reclutar ▸",
+    "recruit": "Reclutar",
+    "unitTypes": "{n} tipos de tropa",
+    "autoplace": "Desplegar",
+    "undo": "Deshacer",
+    "enemyPlans": "Planes enemigos",
+    "enemyPlansHint": "Muestra los planes especiales del enemigo: flecha = esperar o mantener distancia, barra = mantiene la posición.\nInsignias de orden sobre los escuadrones: movimiento.",
+    "enemyBtn": "Enemigos ▸",
+    "enemySummary": "{gold} de oro · {n} escuadrones",
+    "veterans": " · veteranos +{pct} %",
+    "tapEnemy": "Toca un enemigo: valores y plan",
+    "healAll": "Curar todo",
+    "healAllCost": "Curar todo {gold} oro",
+    "allHealthy": "Todos sanos",
+    "toBattle": "¡A la batalla!",
+    "dismissAll": "Despedir a todos",
+    "reallyGold": "¿Seguro? +{gold} oro",
+    "help": "Ayuda",
+    "soundOn": "Sonido sí",
+    "soundOff": "Sonido no",
+    "army": "{n}/{max} escuadrones · valor {value}",
+    "enemies": "Enemigos",
+    "goldSquads": "{gold} de oro · {n}/{max} escuadrones",
+    "recruitNote": "Toca para reclutar un escuadrón. Pasa el cursor (pulsación larga) para ver qué sabe hacer.",
+    "leaderPrefix": "Líder · ",
+    "strength": "{alive}/{size} figuras · fuerza {pct} %",
+    "rivalFlees": "Rival · élite · huye a media vida",
+    "rivalToDeath": "Rival · élite · lucha a muerte",
+    "enemyPrefix": "Enemigo · {sub}",
+    "reinforcement": " · refuerzo",
+    "ownSub": "{sub} · valor {gold} de oro",
+    "standsIn": "Está en: {name}",
+    "noBanner": "⚑ sin estandarte",
+    "bannerNext": "{name}: {text} Clic: siguiente estandarte ({max} como máximo).",
+    "bannerGive": "Clic: dar un estandarte a este escuadrón ({max} como máximo). Actúa en un radio de 2 casillas.",
+    "heal": "Curar {gold} oro",
+    "promote": "★ {rank} {gold} oro",
+    "promoteHint": "Oro por experiencia: el escuadrón pasa a {rank} (+{pct} % de vida y daño). Rango máximo: élite.",
+    "leaderNote": "Líder: +{pct} % de vida (guardia). Si cae, la batalla está perdida.",
+    "rivalNoteFlee": "Rival: huye a media vida",
+    "rivalNoteDeath": "Rival: si cae, la batalla está ganada",
+    "bannerNote": "Estandarte {name}: {text}",
+    "terrainNote": "Terreno {name}: {lines}",
+    "archNote": "{desc} Fuerte contra {strong}, débil contra {weak}.",
+    "tabOrders": "Órdenes",
+    "tabProfile": "Perfil",
+    "again": "Otra vez {gold} oro",
+    "againHint": "Recluta otro escuadrón del mismo tipo con las mismas órdenes.",
+    "dismissHalf": "Despedir devuelve la mitad de la fuerza viva: +{gold} de oro.",
+    "dismissFull": "Despedir devuelve el valor completo: +{gold} de oro.",
+    "sure": "¿Seguro?",
+    "dismiss": "Despedir",
+    "groupSelected": "{n} escuadrones elegidos",
+    "groupValue": "Valor {gold} de oro · arrastra para moverlos todos juntos",
+    "reallyAll": "¿Despedir de verdad a todos?",
+    "dismissGroup": "Despedir selección (+{gold} de oro)",
+    "movement": "Movimiento",
+    "duration": "Tiempo:",
+    "path": "Camino:",
+    "dragOnField": "Arrastra en el campo",
+    "cancel": "Cancelar",
+    "auto": "Automático",
+    "redraw": "Volver a dibujar",
+    "draw": "Dibujar camino",
+    "atEnd": "Al final:",
+    "attack": "Atacar",
+    "hold": "Mantener",
+    "ordersShared": "Órdenes dadas a {n} escuadrones.",
+    "shareType": "Órdenes al mismo tipo",
+    "shareTypeHint": "Da a todos los escuadrones de tipo {name} las mismas órdenes de movimiento.",
+    "shareBase": "Mismas órdenes: {base}",
+    "shareBaseHint": "Da las mismas órdenes de movimiento a todos los escuadrones de {base}, sea cual sea su equipo.",
+    "plansPlain": "Planes enemigos: todos avanzan hacia el enemigo más cercano (las órdenes empiezan en la oleada 2)",
+    "plans": "Planes enemigos: {list}",
+    "after": "tras {n} s",
+    "keepsRange": "mantiene distancia",
+    "holdsHere": "se mantiene aquí",
+    "pathShort": "El camino era demasiado corto. Arrástralo desde el escuadrón por el campo.",
+    "pathDone": "Camino dibujado. El escuadrón lo sigue hasta que un enemigo esté cerca.",
+    "pad": {
+      "pick": "{a} Coger",
+      "place": "{a} Colocar",
+      "look": "{a} Examinar",
+      "terrain": "{a} Terreno",
+      "cancel": "{b} Cancelar movimiento",
+      "leave": "{b} Volver a los botones"
+    },
+    "archMax": "máx. {n}"
+  },
+  "profile": {
+    "base": "Valores base",
+    "figures": "{n} figuras · vida por figura {hp} (total {total})",
+    "armor": "Armadura {n}: golpes de infantería −{foot}, golpes de caballería −{ride} de daño por golpe (al menos una quinta parte pasa)",
+    "noArmor": "Armadura 0: sin reducción de daño",
+    "speed": "Velocidad {n} casillas/s",
+    "shield": "Escudo: −{pct} % de daño de ataques a distancia",
+    "value": "Valor {n} de oro",
+    "vs": "{pct} % contra {base}",
+    "damage": "Daño {dmg} por golpe, cada {cd} · {dps} por s y figura",
+    "range": "Alcance {n} casillas",
+    "rangeMin": "Alcance {min}–{max} casillas (no alcanza nada más cerca)",
+    "charge": "Carga: el primer golpe tras tomar impulso hace ×{n} de daño",
+    "breakthrough": "Arrollar: la carga golpea a todos en un radio de {n} casillas",
+    "splash": "Daño de área: radio {n} casillas",
+    "pierce": "Perforación: alcanza todo en una línea de {n} casillas",
+    "bonus": "Bonificación: {list}",
+    "noBonus": "Sin bonificación contra tipos base",
+    "move": "Movimiento: {text}",
+    "machine": "Máquina",
+    "melee": "Cuerpo a cuerpo",
+    "ranged": "A distancia",
+    "crew": "Dotación",
+    "switch": "Si un enemigo se acerca a menos de 1 casilla, el escuadrón cambia a su arma cuerpo a cuerpo.",
+    "mod": {
+      "vet": "Veteranos: +{n} % de vida y daño (incluido arriba)",
+      "armor": "+{n} de armadura (incluido arriba)",
+      "dmg": "+{n} % de daño",
+      "hp": "+{n} % de vida",
+      "speed": "+{n} % de velocidad",
+      "charge": "+{n} % de daño de carga",
+      "splash": "+{n} % de radio de área",
+      "cd": "ataca un {n} % más rápido",
+      "range": "+{n} casillas de alcance"
+    },
+    "bonuses": "Bonificaciones"
+  },
+  "controls": {
+    "title": "Controles",
+    "hint": "Haz clic en una tecla para cambiarla. El stick izquierdo mueve un puntero como un ratón.",
+    "pressHint": "Pulsa la nueva tecla (Esc cancela).",
+    "press": "Pulsa una tecla …",
+    "keyboard": "Teclado",
+    "controller": "Mando",
+    "reset": "Restablecer",
+    "action": {
+      "up": "Arriba",
+      "down": "Abajo",
+      "left": "Izquierda",
+      "right": "Derecha",
+      "confirm": "Confirmar",
+      "back": "Volver / cerrar",
+      "tabPrev": "Pestaña anterior",
+      "tabNext": "Pestaña siguiente",
+      "help": "Ayuda",
+      "mute": "Sonido sí/no",
+      "undo": "Deshacer"
+    }
+  },
+  "keys": {
+    "ctrl": "Ctrl",
+    "space": "Espacio",
+    "enter": "Intro",
+    "escape": "Esc",
+    "backspace": "Retroceso"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "button": "Ajustes",
+    "master": "Volumen general",
+    "music": "Música",
+    "sfx": "Efectos y ambiente",
+    "sound": "Sonido",
+    "language": "Idioma",
+    "fullscreen": "Pantalla completa",
+    "shake": "Temblor de cámara en batalla",
+    "controls": "Controles",
+    "customize": "Personalizar ▸",
+    "on": "Sí",
+    "off": "No",
+    "langOnClose": "El idioma cambia al cerrar esta ventana.",
+    "langLater": "El nuevo idioma se aplica desde la siguiente pantalla.",
+    "textSize": "Tamaño del texto",
+    "textOnClose": "El tamaño del texto cambia al cerrar esta ventana.",
+    "help": "Ayuda",
+    "openHelp": "Manual de guerra ▸"
+  },
+  "difficulty": {
+    "knappe": {
+      "name": "Escudero",
+      "desc": "Enemigos con oro normal ({pct}%). Para empezar."
+    },
+    "kriegsherr": {
+      "name": "Señor de la guerra",
+      "desc": "Los enemigos tienen un {pct}% de oro: más escuadrones y mejores."
+    },
+    "blutfront": {
+      "name": "Frente de sangre",
+      "desc": "Los enemigos tienen un {pct}% de oro. Solo para comandantes curtidos."
+    }
+  },
+  "report": {
+    "title": "Informe de batalla",
+    "tab": {
+      "overview": "Resumen",
+      "mine": "Tu ejército",
+      "foes": "Enemigos"
+    },
+    "mine": "Tu ejército",
+    "foes": "Enemigos",
+    "row": {
+      "squads": "Escuadrones",
+      "warriors": "Guerreros",
+      "lost": "Caídos",
+      "dealt": "Daño infligido",
+      "kills": "Enemigos abatidos",
+      "value": "Valor de los escuadrones (oro)"
+    },
+    "duration": "Duración: {s} s",
+    "turn": "Punto de inflexión: desde el segundo {s} el vencedor iba por delante",
+    "turnMark": "Giro",
+    "chart": "Fuerza a lo largo del tiempo (vida en %)",
+    "hints": "Notas",
+    "hint": {
+      "bestValue": "Mejor relación calidad-precio: {name} ({n} de daño por 100 de oro)",
+      "worstValue": "Peor relación calidad-precio: {name} ({n} de daño por 100 de oro)",
+      "wiped": "{n} escuadrón(es) aniquilado(s)",
+      "topFoe": "Enemigo más peligroso: {name} ({n} de daño)",
+      "ratio": "Tu daño comparado con el del enemigo: {pct} %"
+    },
+    "col": {
+      "squad": "Escuadrón",
+      "lost": "Bajas",
+      "dealt": "Daño",
+      "taken": "Recibido",
+      "kills": "Muertes",
+      "per100": "por 100 de oro"
+    },
+    "per100Note": "«por 100 de oro»: el daño del escuadrón dividido por su precio. Muestra qué tipo de tropa valió su oro.",
+    "open": "Informe ▸",
+    "ledAll": "El vencedor fue por delante toda la batalla"
+  },
+  "achievement": {
+    "unlocked": "Logro desbloqueado: {name}",
+    "erster_sieg": {
+      "name": "Primera sangre",
+      "desc": "Gana una batalla."
+    },
+    "feinde_100": {
+      "name": "Matador de cien",
+      "desc": "Abate {n} enemigos en total."
+    },
+    "feinde_1000": {
+      "name": "Montaña de muertos",
+      "desc": "Abate {n} enemigos en total."
+    },
+    "schlachten_50": {
+      "name": "Viejo caballo de guerra",
+      "desc": "Libra {n} batallas."
+    },
+    "ohne_verluste": {
+      "name": "Ileso",
+      "desc": "Gana una batalla sin perder ni un solo guerrero."
+    },
+    "knapp": {
+      "name": "Con el último aliento",
+      "desc": "Gana con {n} supervivientes o menos."
+    },
+    "unterzahl": {
+      "name": "Contra la horda",
+      "desc": "Gana contra el doble de guerreros."
+    },
+    "eine_art": {
+      "name": "De una sola clase",
+      "desc": "Gana con al menos {n} escuadrones, todos del mismo tipo."
+    },
+    "volles_heer": {
+      "name": "Ejército completo",
+      "desc": "Gana con {n} escuadrones en el campo."
+    },
+    "elite": {
+      "name": "Forja de la élite",
+      "desc": "Sube un escuadrón al rango de élite en la campaña."
+    },
+    "welle_10": {
+      "name": "Firme",
+      "desc": "Gana la oleada {n} en el modo Oleadas."
+    },
+    "welle_20": {
+      "name": "Inquebrantable",
+      "desc": "Gana la oleada {n} en el modo Oleadas."
+    },
+    "festung": {
+      "name": "Rompemuros",
+      "desc": "Toma una fortaleza en la campaña."
+    },
+    "rivale_faellt": {
+      "name": "La cabeza de la serpiente",
+      "desc": "Abate al rival en batalla."
+    },
+    "sieg_knappe": {
+      "name": "Campaña ganada",
+      "desc": "Gana la campaña en Escudero."
+    },
+    "sieg_kriegsherr": {
+      "name": "Señor de la guerra",
+      "desc": "Gana la campaña en Señor de la guerra."
+    },
+    "sieg_blutfront": {
+      "name": "Señor del Frente de sangre",
+      "desc": "Gana la campaña en Frente de sangre."
+    }
+  },
+  "relic": {
+    "chooseTitle": "Te espera una reliquia",
+    "chooseHint": "Elige una. Afecta a todos los escuadrones correspondientes durante el resto de esta partida.",
+    "take": "Tomar {name}",
+    "listTitle": "Reliquias ({n})",
+    "menu": "Reliquias {n}",
+    "noneCampaign": "Aún no hay reliquias. Gana en un lugar de reliquia (✦ en el mapa) para recibir una. Desbloquea más reliquias en el Salón de la Gloria.",
+    "blutkelch": {
+      "name": "Cáliz de sangre",
+      "text": "Todos los escuadrones hacen un 6 % más de daño."
+    },
+    "knochenamulett": {
+      "name": "Amuleto de hueso",
+      "text": "Todos los escuadrones tienen un 8 % más de vida."
+    },
+    "muenzbeutel": {
+      "name": "Bolsa sin fondo",
+      "text": "Un 15 % más de oro por las batallas ganadas."
+    },
+    "kettenhemd": {
+      "name": "Cota de malla bendita",
+      "text": "Escuadrones cuerpo a cuerpo: +1 de armadura."
+    },
+    "wolfszahn": {
+      "name": "Colmillo de lobo",
+      "text": "Los escuadrones cuerpo a cuerpo hacen un 12 % más de daño."
+    },
+    "himmelspfeil": {
+      "name": "Fragmento de flecha celeste",
+      "text": "Los escuadrones a distancia hacen un 15 % más de daño."
+    },
+    "ahnenschild": {
+      "name": "Escudo ancestral",
+      "text": "Los escuadrones a distancia tienen un 15 % más de vida."
+    },
+    "goldhufeisen": {
+      "name": "Herradura de oro",
+      "text": "Caballería: un 15 % más rápida y un 10 % más de daño."
+    },
+    "russzahnrad": {
+      "name": "Engranaje tiznado",
+      "text": "Las máquinas de guerra hacen un 20 % más de daño."
+    },
+    "pilgerstab": {
+      "name": "Bastón de peregrino",
+      "text": "Todos los escuadrones se mueven un 8 % más rápido."
+    },
+    "kriegssanduhr": {
+      "name": "Reloj de arena de guerra",
+      "text": "Todos los escuadrones atacan un 8 % más rápido."
+    },
+    "salbentopf": {
+      "name": "Tarro de ungüento",
+      "text": "Curar cuesta un 30 % menos (solo en la campaña)."
+    }
+  },
+  "spec": {
+    "bollwerk": {
+      "name": "Baluarte"
+    },
+    "sturmschild": {
+      "name": "Escudo de asalto"
+    },
+    "berserker": {
+      "name": "Berserker"
+    },
+    "henker": {
+      "name": "Verdugo"
+    },
+    "speerwall": {
+      "name": "Muro de lanzas"
+    },
+    "speerlaeufer": {
+      "name": "Corredores de lanza"
+    },
+    "weitschuetze": {
+      "name": "Tiradores lejanos"
+    },
+    "schnellschuetze": {
+      "name": "Tiradores rápidos"
+    },
+    "panzerbrecher": {
+      "name": "Rompecorazas"
+    },
+    "setzschild": {
+      "name": "Pavés"
+    },
+    "pluenderer": {
+      "name": "Saqueadores"
+    },
+    "leibreiter": {
+      "name": "Jinetes de la guardia"
+    },
+    "schwere_lanze": {
+      "name": "Lanza pesada"
+    },
+    "eisenreiter": {
+      "name": "Jinetes de hierro"
+    },
+    "steppenauge": {
+      "name": "Ojo de la estepa"
+    },
+    "sattelkrieger": {
+      "name": "Guerreros de silla"
+    },
+    "brandschleuder": {
+      "name": "Honda incendiaria"
+    },
+    "schnelllader": {
+      "name": "Cargadores rápidos"
+    },
+    "fx": {
+      "armorAdd": "{n} de armadura",
+      "dmgPct": "{n} % de daño",
+      "hpPct": "{n} % de vida",
+      "speedPct": "{n} % de velocidad",
+      "cdPct": "{n} % ataques más rápidos",
+      "rangeAdd": "{n} casillas de alcance",
+      "splashPct": "{n} % de daño de área"
+    },
+    "choose": "Elegir camino ▸",
+    "chooseHint": "Desde veterano, el escuadrón puede tomar un camino. Como élite, actúa el doble de fuerte. La elección es definitiva.",
+    "chooseTitle": "Camino para {name}",
+    "take": "Elegir",
+    "locked": "Desbloquear en el Salón de la Gloria",
+    "eliteNote": "doble como élite",
+    "note": "Camino {name}: {text}",
+    "cancel": "Más tarde"
+  },
+  "event": {
+    "title": "Evento",
+    "cost": "Coste: {n} de oro",
+    "or": " · ",
+    "chance": "{pct} %: {fx}",
+    "next": "Continuar",
+    "lucky": "¡La suerte sonríe!",
+    "unlucky": "¡Mala suerte!",
+    "done": "Y así fue",
+    "fx": {
+      "gold": "{n} de oro",
+      "fame": "{n} de gloria",
+      "heal": "todos los escuadrones curados",
+      "wound": "todos los escuadrones pierden un {n} % de vida",
+      "xp1": "un escuadrón sube un rango",
+      "xpN": "{n} escuadrones suben un rango",
+      "recruit": "se une un escuadrón al azar ({rank})",
+      "lose": "se pierde un escuadrón",
+      "relic": "una reliquia",
+      "banner": "un estandarte",
+      "enemy": "próxima batalla: {n} % de oro enemigo",
+      "nothing": "nada"
+    },
+    "res": {
+      "gold": "{n} de oro.",
+      "fame": "{n} de gloria.",
+      "heal": "Todos los escuadrones están curados.",
+      "wound": "Todos los escuadrones pierden un {n} % de vida.",
+      "xp": "{arch} sube: {rank}.",
+      "recruit": "{arch} ({rank}) se une a ti.",
+      "lose": "{arch} ({rank}) se ha perdido.",
+      "relic": "Reliquia obtenida: {name}.",
+      "banner": "Estandarte obtenido: {name}.",
+      "enemy": "Próxima batalla: {n} % de oro enemigo.",
+      "fallback": "No fue posible – a cambio, {n} de oro.",
+      "nothing": "No ocurre nada."
+    },
+    "deserteure": {
+      "name": "Desertores junto al camino",
+      "text": "Una banda de desertores se agazapa en la cuneta. Suplican clemencia y un sitio en tu ejército.",
+      "c0": "Acogerlos",
+      "c1": "Ahorcarlos",
+      "c2": "Dejarlos ir"
+    },
+    "schrein": {
+      "name": "Santuario maldito",
+      "text": "Una luz parpadea sobre un viejo santuario en un nicho de roca. Los hombres murmuran sobre maldiciones.",
+      "c0": "Ofrecer oro",
+      "c1": "Saquearlo",
+      "c2": "Evitarlo"
+    },
+    "soeldner": {
+      "name": "Capitán mercenario",
+      "text": "Un capitán lleno de cicatrices te ofrece sus curtidos combatientes – por buen oro.",
+      "c0": "Contratarlos",
+      "c1": "Rechazar"
+    },
+    "spaeher": {
+      "name": "Explorador capturado",
+      "text": "Tus guardias han atrapado a un explorador enemigo. Todavía calla.",
+      "c0": "Interrogarlo",
+      "c1": "Liberarlo",
+      "c2": "Pedir rescate"
+    },
+    "fieber": {
+      "name": "Fiebre en el campamento",
+      "text": "Una fiebre se extiende por las tiendas. Una curandera de la aldea cercana podría ayudar.",
+      "c0": "Pagar a una curandera",
+      "c1": "Esperar a que pase"
+    },
+    "schlachtfeld": {
+      "name": "Antiguo campo de batalla",
+      "text": "Hojas oxidadas y huesos cubren el campo. Puede que aún quede algo valioso.",
+      "c0": "Registrarlo",
+      "c1": "Seguir adelante"
+    },
+    "heilerin": {
+      "name": "Curandera errante",
+      "text": "Una vieja curandera pasa con su carro y ofrece sus servicios.",
+      "c0": "Hacer un donativo",
+      "c1": "Ofrecer protección"
+    },
+    "turnier": {
+      "name": "Torneo de la aldea",
+      "text": "La aldea celebra un torneo. El ganador se lleva gloria y una bolsa de oro.",
+      "c0": "Enviar un escuadrón",
+      "c1": "Mirar"
+    },
+    "schmuggler": {
+      "name": "Contrabandistas",
+      "text": "Unos contrabandistas ofrecen un extraño objeto. Su carro parece muy cargado.",
+      "c0": "Comprarlo",
+      "c1": "Robarles",
+      "c2": "Seguir adelante"
+    },
+    "woelfe": {
+      "name": "Manada de lobos",
+      "text": "De noche, los lobos rondan el convoy. Los caballos se inquietan.",
+      "c0": "Cazarlos",
+      "c1": "Dejarles carne"
+    },
+    "bruecke": {
+      "name": "Puente derrumbado",
+      "text": "El puente sobre el río se ha derrumbado. El rodeo es largo.",
+      "c0": "Dar el rodeo",
+      "c1": "Repararlo"
+    },
+    "pilger": {
+      "name": "Peregrinos",
+      "text": "Un grupo de peregrinos pide escolta a través de tierras peligrosas.",
+      "c0": "Escoltarlos",
+      "c1": "Pasar de largo"
+    },
+    "ruestkammer": {
+      "name": "Armería abandonada",
+      "text": "Tras un muro derrumbado hay una vieja armería. Algo tintinea suavemente dentro.",
+      "c0": "Saquearla",
+      "c1": "Dejarla"
+    },
+    "wuerfel": {
+      "name": "Partida de dados",
+      "text": "Unos comerciantes juegan a los dados junto al fuego con apuestas altas y te invitan.",
+      "c0": "Jugar",
+      "c1": "Rechazar"
+    },
+    "bote": {
+      "name": "Mensajero del rival",
+      "text": "Un mensajero de tu rival trae un cofre de oro – si lo dejas marchar y guardas silencio.",
+      "c0": "Aceptar el oro",
+      "c1": "Ejecutarlo"
+    },
+    "bannertraeger": {
+      "name": "Abanderado caído",
+      "text": "Un abanderado muerto yace en el lodazal, aún con el estandarte en la mano. El suelo es traicionero.",
+      "c0": "Recuperar el estandarte",
+      "c1": "Honrarlo"
+    },
+    "bauern": {
+      "name": "Campesinos hambrientos",
+      "text": "Unos campesinos están ante graneros vacíos. Algunos quieren marchar contigo a cambio de pan.",
+      "c0": "Compartir provisiones",
+      "c1": "Quitarles sus provisiones"
+    }
+  }
+}

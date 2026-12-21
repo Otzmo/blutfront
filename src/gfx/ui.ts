@@ -3,8 +3,10 @@ import { DEPTH_UI } from './field';
 import { sfx } from '../audio/sfx';
 import { registerFocus } from './focus';
 
-export const FONT_TITLE = 'Cinzel, Georgia, serif';
-export const FONT_BODY = '"EB Garamond", Georgia, serif';
+// Nach Cinzel/EB Garamond: Ersatz für Kyrillisch (Georgia) und Chinesisch (Schriften des Systems).
+export const FONT_TITLE = 'Cinzel, Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", SimSun, "Microsoft YaHei", serif';
+export const FONT_BODY =
+  '"EB Garamond", Georgia, "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", SimSun, "Microsoft YaHei", serif';
 
 /** Schriftgrößen der Einstellung „Schriftgröße“ in Prozent. */
 export const TEXT_SIZES = [100, 115, 130] as const;

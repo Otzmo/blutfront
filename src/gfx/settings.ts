@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { sfx, type Volume } from '../audio/sfx';
 import { getLanguage, LANGS, setLanguage, t } from '../i18n';
+import { loadLangFonts } from './langSupport';
 import { isFullscreen, onFullscreenChange, setFullscreen } from '../platform/display';
 import { getSettings, updateSettings } from '../platform/save';
 import { openControls } from './controls';
@@ -103,6 +104,7 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   const lang = btn(colCtl, rowY(4), 214, t(`lang.${getLanguage()}`), () => {
     const next = LANGS[(LANGS.indexOf(getLanguage()) + 1) % LANGS.length];
     setLanguage(next);
+    void loadLangFonts(next);
     updateSettings({ language: next });
     lang.setLabel(t(`lang.${next}`));
     rebuild = true;
