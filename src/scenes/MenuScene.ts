@@ -1,7 +1,5 @@
-import { logError, openOrCopyLog } from '../platform/logging';
 import { randomSeed } from '../platform/random';
 import Phaser from 'phaser';
-import { helpButton } from '../gfx/help';
 import { MOBILE, STANDALONE } from '../gfx/mobile';
 import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
@@ -10,7 +8,7 @@ import { ensureWarBanner } from '../gfx/battleFx';
 import { drawCrown, drawFlag } from '../gfx/campaignMarks';
 import { menuCrows } from '../gfx/atmosphere';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, soundButton, fitBox } from '../gfx/ui';
+import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, fitBox } from '../gfx/ui';
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../core/units';
@@ -18,9 +16,8 @@ import { newRun } from '../core/run';
 import { clearRun, loadProfile, peekRun, saveRun, setMode } from '../platform/save';
 import { archetypeById, DIFFICULTIES } from '../core/campaign';
 import { regionName } from '../gfx/campaignText';
-import { getLanguage, LANGS, setLanguage, t } from '../i18n';
-import { openSettings } from '../gfx/settings';
-import { updateSettings } from '../platform/save';
+import { t } from '../i18n';
+import { menuButton } from '../gfx/settings';
 import { takeNotices } from '../platform/storage';
 import { desktop } from '../platform/desktop';
 
@@ -154,8 +151,7 @@ export class MenuScene extends Phaser.Scene {
 
   create() {
     sfx.music('main');
-    soundButton(this, 32, 32);
-    helpButton(this, 72, 32, 30);
+    menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
     this.cameras.main.fadeIn(400, 0, 0, 0);
     this.drawBackdrop();
     // Zwei Heere stehen sich unten links und rechts gegenüber
@@ -230,7 +226,7 @@ export class MenuScene extends Phaser.Scene {
     // ---- Zwei gleich große Karten: Wellen-Modus und Kampagne ----
     const CW = 340;
     const CH = 278;
-    const CY = 372;
+    const CY = 205;
     const LX = W / 2 - CW - 15;
     const RX = W / 2 + 15;
     const card = (x: number, name: string, desc: string, stats: string) => {
@@ -378,47 +374,10 @@ export class MenuScene extends Phaser.Scene {
         .setDepth(DEPTH_UI + 2);
     }
     // Fußzeile
-    text(this, W / 2, H - 16, t('menu.footer', { n: profile.campaigns, version: __APP_VERSION__ }), M ? 15 : 13, COLOR.dim).setOrigin(0.5);
-    const logBtn = button(
-      this,
-      W - 100,
-      H - 20,
-      170,
-      28,
-      t('menu.log.button'),
-      () => {
-        openOrCopyLog().then(
-          (r) => logBtn.setLabel(t(r === 'copied' ? 'menu.log.copied' : 'menu.log.opened')),
-          (e) => {
-            logError('Fehlerprotokoll nicht kopierbar', e);
-            logBtn.setLabel(t('menu.log.failed'));
-          },
-        );
-      },
-      { size: 13 },
-    );
-    const next = LANGS[(LANGS.indexOf(getLanguage()) + 1) % LANGS.length];
-    button(
-      this,
-      100,
-      H - 20,
-      170,
-      28,
-      t(`lang.${next}`),
-      () => {
-        setLanguage(next);
-        updateSettings({ language: next });
-        this.scene.restart();
-      },
-      { size: 13 },
-    );
-    button(this, 285, H - 20, 180, 28, t('settings.button'), () => openSettings(this, { onRebuild: () => this.scene.restart() }), {
-      size: 13,
-    });
     // Desktop-App: Beenden (im Browser schließt man den Tab).
     if (desktop) {
       const d = desktop;
-      button(this, W - 290, H - 20, 170, 28, t('menu.quit'), () => d.quit(), { size: 13 });
+      button(this, W - 100, H - 20, 170, 28, t('menu.quit'), () => d.quit(), { size: 13 });
     }
     if (MOBILE && !STANDALONE) {
       this.add.rectangle(W / 2, CY - 22, 880, 30, 0x050404, 0.85).setDepth(DEPTH_UI + 1);

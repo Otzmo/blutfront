@@ -7,9 +7,8 @@ import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
 import { ensureMenuBackdrop } from '../gfx/menuArt';
 import { ensureMedallion, ensureMedallionBg, ensureParchment } from '../gfx/sceneArt';
-import { helpButton } from '../gfx/help';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, icon, soundButton, text, title, fitBox, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, FONT_TITLE, icon, text, title, fitBox, type Button } from '../gfx/ui';
 import { ensureUnitTexture, UNIT_RES } from '../gfx/unitArt';
 import {
   archetypeById,
@@ -28,6 +27,8 @@ import {
 import { type HeroDef } from '../core/run';
 import { clearRun, loadProfile, saveProfile, saveRun, setMode } from '../platform/save';
 import { otherFaction, type Faction } from '../core/units';
+import { menuButton } from '../gfx/settings';
+import { MOBILE } from '../gfx/mobile';
 
 const INK = '#2a1a0e';
 /** Größe der Medaillons mit Bildnis (Held und Rivale). */
@@ -77,8 +78,7 @@ export class CampaignSetupScene extends Phaser.Scene {
         blendMode: 'ADD',
       })
       .setDepth(-38000);
-    soundButton(this, 32, 32);
-    helpButton(this, 72, 32, 30);
+    menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
     title(this, W / 2, 34, t(`setup.title.${own}`), 34, COLOR.gold).setOrigin(0.5);
     text(this, W / 2, 66, t(`setup.intro.${own}`), 17, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
 

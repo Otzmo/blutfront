@@ -4,7 +4,9 @@ import { clickText, freshStart, waitForScene } from './helpers';
 test('Sprache lässt sich umschalten und bleibt gespeichert', async ({ page }) => {
   const errors = await freshStart(page);
   await page.waitForTimeout(1500);
-  await clickText(page, 'English');
+  await clickText(page, '☰');
+  await clickText(page, 'Deutsch', 'Sprache');
+  await clickText(page, '×');
   await waitForScene(page, 'Menu');
   await page.waitForTimeout(1500);
   await clickText(page, 'New Campaign');
@@ -16,7 +18,9 @@ test('Sprache lässt sich umschalten und bleibt gespeichert', async ({ page }) =
   await page.reload();
   await waitForScene(page, 'Menu');
   await page.waitForTimeout(1500);
-  await clickText(page, 'Deutsch');
+  await clickText(page, '☰');
+  await clickText(page, 'English', 'Language');
+  await clickText(page, '×');
   await waitForScene(page, 'Menu');
   await page.waitForTimeout(1500);
   await clickText(page, 'Fortsetzen');

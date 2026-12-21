@@ -15,6 +15,7 @@ import { terrainLines, terrainName } from './campaignText';
 import { t, tList } from '../i18n';
 import { actionGlyph } from './glyphs';
 import type { Action } from '../input/actions';
+import { setHelpOpener } from './focus';
 
 interface Page {
   id: string;
@@ -328,8 +329,14 @@ function orderRows(a: Area, lead: string) {
 }
 const pageBody = (p: Page) => [...tList(`help.${p.id}.lines`), ...(p.extra?.() ?? [])].join('\n');
 
+let openNow = false;
+setHelpOpener((scene) => {
+  if (!openNow) openHelp(scene);
+});
+
 /** Öffnet das Hilfefenster. */
 export function openHelp(scene: Phaser.Scene, start = 0) {
+  openNow = true;
   const D = DEPTH_UI + 40;
   const objs: Phaser.GameObjects.GameObject[] = [];
   const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
@@ -338,6 +345,8 @@ export function openHelp(scene: Phaser.Scene, start = 0) {
   };
   const close = () => objs.forEach((o) => o.destroy());
   const dim = add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setDepth(D).setInteractive());
+  // Gilt auch, wenn die Szene wechselt und das Fenster mit ihr verschwindet
+  dim.once(Phaser.GameObjects.Events.DESTROY, () => (openNow = false));
   dim.on('pointerup', close);
   // Handy: fast der ganze Bildschirm, größere Schrift und Reiter
   const M = MOBILE;
@@ -389,9 +398,4 @@ export function openHelp(scene: Phaser.Scene, start = 0) {
     else columns(area, pageBody(pg).split('\n'));
   };
   show(start);
-}
-
-/** Runder „?“-Knopf, der die Hilfe öffnet. */
-export function helpButton(scene: Phaser.Scene, x: number, y: number, size = 28) {
-  return button(scene, x, y, size, size, '?', () => openHelp(scene), { size: Math.round(size * 0.6) });
 }

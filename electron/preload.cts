@@ -20,7 +20,6 @@ contextBridge.exposeInMainWorld('blutfrontDesktop', {
   listFiles: () => call<string[]>('bf:listFiles'),
   appendLog: (text: string) => call<void>('bf:appendLog', text),
   readLog: () => call<string>('bf:readLog'),
-  openLogFolder: () => call<void>('bf:openLogFolder'),
   setFullscreen: (on: boolean) => call<void>('bf:setFullscreen', on),
   isFullscreen: () => call<boolean>('bf:isFullscreen'),
   quit: () => call<void>('bf:quit'),

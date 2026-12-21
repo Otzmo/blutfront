@@ -4,7 +4,9 @@ import { ensureWarBanner } from '../gfx/battleFx';
 import { H, W } from '../gfx/iso';
 import { ensureMenuBackdrop, MENU_HORIZON } from '../gfx/menuArt';
 import { ensureScroll } from '../gfx/sceneArt';
-import { button, COLOR, FONT_TITLE, fadeTo, text, title, soundButton } from '../gfx/ui';
+import { button, COLOR, FONT_TITLE, fadeTo, text, title } from '../gfx/ui';
+import { menuButton } from '../gfx/settings';
+import { MOBILE } from '../gfx/mobile';
 import { type Faction, type Loadout } from '../core/units';
 import { factionName } from '../gfx/names';
 import { regionNameOf } from '../gfx/campaignText';
@@ -26,7 +28,7 @@ export class EndScene extends Phaser.Scene {
     campaign?: { won: boolean; gaveUp?: boolean; fame: number; battles: number; region: number };
   }) {
     sfx.music('main');
-    soundButton(this, 32, 32);
+    menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
     this.cameras.main.fadeIn(500, 0, 0, 0);
     const won = !!data.campaign?.won;
     this.backdrop(won, data.faction);

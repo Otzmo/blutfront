@@ -1,5 +1,5 @@
 // Electron-Hauptprozess: Fenster, Dateien im Benutzerordner, Protokoll, Steam (zurzeit Platzhalter).
-import { app, BrowserWindow, ipcMain, net, protocol, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, net, protocol } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { UserFiles } from './files.cjs';
@@ -64,12 +64,6 @@ function registerIpc() {
   handle(IPC.listFiles, () => files.list());
   handle(IPC.appendLog, (text: string) => files.appendLog(text));
   handle(IPC.readLog, () => files.readLog());
-  handle(IPC.openLogFolder, () => {
-    shell.openPath(files.logs).then(
-      (msg) => msg && logMain('error', `Logordner nicht geöffnet: ${msg}`),
-      (e: unknown) => logMain('error', `Logordner nicht geöffnet: ${String(e)}`),
-    );
-  });
   handle(IPC.setFullscreen, (on: boolean) => win?.setFullScreen(on === true));
   handle(IPC.isFullscreen, () => win?.isFullScreen() ?? false);
   handle(IPC.quit, () => app.quit());

@@ -551,14 +551,7 @@
     "continue": "Continue",
     "discardOld": "Discard old one?",
     "hall": "Hall of Fame",
-    "log": {
-      "button": "Error log",
-      "copied": "Copied",
-      "opened": "Opened",
-      "failed": "Not possible"
-    },
     "homeTip": "Tip: In the browser, “Share” → “Add to Home Screen” – then Blutfront starts without browser bars.",
-    "footer": "Runs: {n} · Version {version}",
     "subtitle": "Campaigns of ash and iron",
     "quit": "Quit"
   },
@@ -621,9 +614,7 @@
   },
   "common": {
     "toMenu": "Main menu",
-    "back": "Back",
-    "soundOn": "Sound on (M)",
-    "soundOff": "Sound off (M)"
+    "back": "Back"
   },
   "bonusShort": {
     "ruestung": "+1 armour",

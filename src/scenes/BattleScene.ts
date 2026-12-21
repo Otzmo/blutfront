@@ -1,10 +1,10 @@
 import { logWarn } from '../platform/logging';
 import Phaser from 'phaser';
-import { helpButton } from '../gfx/help';
+import { menuButton } from '../gfx/settings';
 import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, markObjects, panel, text, title, wrapScaled, type Button } from '../gfx/ui';
 import { RING_DEPTH, unitLight } from '../gfx/units';
 import { ATTACK_FRAMES, ensureUnitTexture, WALK_FRAMES } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
@@ -178,8 +178,8 @@ export class BattleScene extends Phaser.Scene {
       M ? (run.campaign ? 19 : 24) : run.campaign ? 16 : 20,
     ).setOrigin(0, 0.5);
     if (vet) text(this, 18, yc + 14, t('battle.enemyVet', { pct: vet }), M ? 15 : 12, COLOR.bad).setOrigin(0, 0.5);
-    soundButton(this, M ? 172 : 168, yc, M ? 38 : 30);
-    helpButton(this, M ? 218 : 204, yc, M ? 38 : 30);
+    // Einstellungen ohne Neuaufbau: die Schlacht liefe sonst von vorn; neue Sprache gilt ab dem nächsten Bildschirm
+    menuButton(this, M ? 172 : 168, yc, M ? 38 : 30, () => undefined);
 
     // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
     const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8, true);

@@ -219,8 +219,15 @@ function handle(game: Phaser.Game, a: Action) {
   if (a === 'back' || a === 'help') {
     const list = candidates(scene, s).filter((f) => (a === 'back' ? f.close : f.help));
     list.sort((x, y) => (above(stackKey(x.hit), stackKey(y.hit)) ? -1 : 1));
-    list[0]?.activate();
+    if (list[0]) list[0].activate();
+    else if (a === 'help') helpOpener?.(scene);
   }
+}
+
+let helpOpener: ((scene: Phaser.Scene) => void) | null = null;
+/** Öffnet die Hilfe über Taste F1/H bzw. Controller, wenn kein Hilfe-Knopf da ist (vermeidet Ringimport mit help.ts). */
+export function setHelpOpener(fn: (scene: Phaser.Scene) => void) {
+  helpOpener = fn;
 }
 
 /** Einmal beim Start: Aktionen an die oberste Szene leiten. */
