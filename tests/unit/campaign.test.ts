@@ -346,17 +346,17 @@ describe('Kampagne', () => {
       expect(BAL.startGold).toBe(600);
       expect(BAL.bossMax).toEqual([12, 12, 12]);
       // reiches Heer: die Untergrenze greift
-      run.gold += 5000;
+      run.gold += 50000;
       const worth = playerWorth(run);
-      expect(worth).toBeGreaterThan(5000);
-      expect(enemyGold(c, nd, worth)).toBe(Math.floor((worth * pct) / 100));
+      expect(worth).toBeGreaterThan(50000);
+      expect(enemyGold(c, nd, worth)).toBe(Math.floor((worth * BAL.floorPct * pct) / 10000));
       // armes Heer: die Formel bleibt
       expect(enemyGold(c, nd, 0)).toBe(enemyGold(c, nd));
       // Vormerken hält den Wert fest; Gold danach ausgeben ändert den Gegner nicht
       enterNode(run, stage, node);
       expect(c.targetWorth).toBe(worth);
       const before = campaignWave(run);
-      run.gold -= 3000;
+      run.gold -= 30000;
       expect(campaignWave(run)).toEqual(before);
     }
   });
@@ -367,7 +367,8 @@ describe('Kampagne', () => {
     const hard = newCampaign('menschen', hero, 7, NAMES, 'blutfront').campaign!;
     expect(easy.difficulty).toBe('knappe');
     const nd = easy.map[0][0][0];
-    expect(enemyGold(hard, nd)).toBe(Math.floor((enemyGold(easy, nd) * difficultyOf(hard).enemyPct) / 100));
+    // bis auf Rundung genau der Stufenaufschlag
+    expect(Math.abs(enemyGold(hard, nd) - Math.floor((enemyGold(easy, nd) * difficultyOf(hard).enemyPct) / 100))).toBeLessThanOrEqual(1);
     const old = { ...easy };
     delete old.difficulty;
     expect(difficultyOf(old).id).toBe('knappe');

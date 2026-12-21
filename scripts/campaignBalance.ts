@@ -25,7 +25,6 @@ import {
   rivalArmy,
 } from '../src/core/campaign';
 import { archFull, type RivalDef, battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/core/run';
-import { autoPlace } from '../src/core/autoplace';
 import { placeAsPlayer } from '../src/core/waves';
 import { Rng, hashInts } from '../src/core/rng';
 import { archetypeOf } from '../src/core/archetypes';
@@ -81,7 +80,8 @@ function shop(run: RunState, rng: Rng, plan: RivalDef) {
 function placeBot(run: RunState, rng: Rng) {
   const w = campaignWave(run);
   const wave = Math.min(12, 2 + run.campaign!.battleNo);
-  const army = run.squads.filter((q) => !q.leader);
+  // Der Held wird mit derselben KI aufgestellt wie alle anderen Trupps (sonst steht er nur hinten und hält).
+  const army = [...run.squads];
   const spots = placeAsPlayer(
     rng,
     army.map((q) => q.unit),
@@ -98,7 +98,6 @@ function placeBot(run: RunState, rng: Rng) {
     q.cy = spots[i].cy;
     if (spots[i].orders) q.orders = spots[i].orders;
   });
-  autoPlace(run); // nur noch der Held: hinten, möglichst mittig
 }
 
 function fight(run: RunState) {

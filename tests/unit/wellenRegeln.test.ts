@@ -3,6 +3,7 @@ import { archetypeOf } from '../../src/core/archetypes';
 import { archetypeById } from '../../src/core/campaign';
 import { duplicate, newRun, recruitArchetype, START_GOLD } from '../../src/core/run';
 import { currentWave, enemyBudget, generateWave } from '../../src/core/waves';
+import { BAL } from '../../src/content/campaign';
 
 // Regeln aus der Kampagne gelten auch im Wellen-Modus (Wunsch des Nutzers Dezember 2026).
 describe('Wellen-Modus: gleiche Regeln wie die Kampagne', () => {
@@ -27,11 +28,11 @@ describe('Wellen-Modus: gleiche Regeln wie die Kampagne', () => {
     }
   });
 
-  it('Gegnergold nie kleiner als eigenes Heer plus Gold; Anwerben ändert die Welle nicht', () => {
+  it('Gegnergold nie kleiner als Untergrenze × (eigenes Heer plus Gold); Anwerben ändert die Welle nicht', () => {
     const run = newRun('menschen', 11);
-    run.gold = 3000;
+    run.gold = 10000;
     const before = currentWave(run);
-    expect(before.budget).toBe(3000);
+    expect(before.budget).toBe(Math.floor((10000 * BAL.floorPct) / 100));
     recruitArchetype(run, archetypeById('ritter')!);
     expect(currentWave(run)).toEqual(before);
     run.gold = 0;

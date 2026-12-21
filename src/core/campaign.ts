@@ -457,7 +457,7 @@ export function enemyGold(c: CampaignState, nd: MapNode, worth = 0): number {
   const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : (nd.str ?? 100);
   const pct = difficultyOf(c).enemyPct;
   const base = Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f * pct) / 10000);
-  return Math.max(base, Math.floor((worth * pct) / 100));
+  return Math.max(base, Math.floor((worth * BAL.floorPct * pct) / 10000));
 }
 
 export function campaignWave(run: RunState): Wave {

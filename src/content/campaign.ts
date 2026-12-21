@@ -21,6 +21,8 @@ export const BAL = z
     hardStr: int,
     bossStr: z.array(int).length(3),
     leaderHp: int,
+    /** Untergrenze fürs Gegnergold: Prozent des eigenen Heereswerts (vor dem Stufenaufschlag). */
+    floorPct: int,
     enemyMax: int,
     bossMax: z.array(int).length(3),
   })
@@ -33,11 +35,12 @@ export const BAL = z
     healPct: 40,
     promotePct: 60,
     enemyBase: 350,
-    enemyPer: 30,
+    enemyPer: 38,
     hardStr: 130,
     bossStr: [130, 140, 145],
     /** Zusätzliches Leben des Anführer-Trupps in Prozent (seine Garde). */
     leaderHp: 40,
+    floorPct: 25,
     /** Höchstzahl gegnerischer Trupps (normal, Boss Region 1/2, Boss Region 3). */
     enemyMax: 12,
     bossMax: [12, 12, 12],
@@ -105,8 +108,8 @@ const DifficultySchema = z.object({ id: z.string().min(1), enemyPct: int.positiv
 export type Difficulty = z.infer<typeof DifficultySchema>;
 export const DIFFICULTIES: Difficulty[] = z.array(DifficultySchema).parse([
   { id: 'knappe', enemyPct: 100 },
-  { id: 'kriegsherr', enemyPct: 120 },
-  { id: 'blutfront', enemyPct: 135 },
+  { id: 'kriegsherr', enemyPct: 108 },
+  { id: 'blutfront', enemyPct: 115 },
 ]);
 export const DEFAULT_DIFFICULTY = 'knappe';
 

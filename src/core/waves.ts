@@ -6,7 +6,7 @@ import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from '
 import { loadoutCost, unitDef, type Faction, type Loadout, type Role } from './units';
 import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
 import { armyValue, GOLD_PER_WIN, START_GOLD, type RunState } from './run';
-import { MAX_SAME_ARCH } from '../content/campaign';
+import { BAL, MAX_SAME_ARCH } from '../content/campaign';
 import { archetypeOf } from './archetypes';
 
 /** Art des Gegnerheers im Wellen-Modus (Name: Sprachdatei `waveKind.<art>`). */
@@ -382,11 +382,11 @@ export function placeAsPlayer(
 }
 
 /**
- * Die Welle, gegen die der Feldzug als Nächstes kämpft. Das Gegnergold ist nie kleiner als der Wert
- * des eigenen Heeres plus ungenutztes Gold (wie in der Kampagne, Wunsch des Nutzers Dezember 2026).
+ * Die Welle, gegen die der Feldzug als Nächstes kämpft. Das Gegnergold ist nie kleiner als `BAL.floorPct`
+ * des eigenen Heereswerts plus ungenutztes Gold (Sicherheitsnetz wie in der Kampagne, Dezember 2026).
  * Anwerben und Entlassen tauschen nur Gold gegen Trupps, der Wert und damit die Welle bleiben gleich.
  */
 export function currentWave(run: RunState): Wave {
-  const budget = Math.max(enemyBudget(run.wave), armyValue(run) + run.gold);
+  const budget = Math.max(enemyBudget(run.wave), Math.floor(((armyValue(run) + run.gold) * BAL.floorPct) / 100));
   return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, { budget });
 }
