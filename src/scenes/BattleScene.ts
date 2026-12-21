@@ -82,6 +82,7 @@ export class BattleScene extends Phaser.Scene {
   loading!: Phaser.GameObjects.Text;
   winGold = 0;
   outcome: CampaignOutcome | null = null;
+  newAchievements: string[] = [];
   /** Zeitlupe (nur Darstellung): bis wann und mit welchem Faktor. */
   slowUntil = 0;
   slowK = 1;
@@ -688,5 +689,22 @@ export class BattleScene extends Phaser.Scene {
         H / 2,
       );
     }
+    this.showAchievements();
+  }
+
+  /** Neu freigeschaltete Erfolge als Schild oben am Bildrand. */
+  private showAchievements() {
+    this.newAchievements.forEach((id, i) => {
+      const y = 28 + i * 44;
+      const c = this.add
+        .container(W / 2, y)
+        .setDepth(DEPTH_UI + 14)
+        .setAlpha(0);
+      const label = text(this, 0, 0, t('achievement.unlocked', { name: t(`achievement.${id}.name`) }), 18, COLOR.gold).setOrigin(0.5);
+      const bg = this.add.rectangle(0, 0, label.width + 48, 38, 0x1a120a, 0.94).setStrokeStyle(2, 0xc9a45c);
+      c.add([bg, label]);
+      this.tweens.add({ targets: c, alpha: 1, y: y + 6, duration: 400, delay: 900 + i * 500 });
+      this.time.delayedCall(900 + i * 500, () => sfx.play('pick'));
+    });
   }
 }

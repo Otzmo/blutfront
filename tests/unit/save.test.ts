@@ -55,6 +55,20 @@ describe('Spielstände: alte Beispiele laden', () => {
     expect(p.heroBonuses).toEqual({ menschen: ['tempo'], orks: [] });
     expect(p.fame).toEqual({ menschen: 4 + 10 + 12, orks: 0 });
     expect(p.lastHero?.menschen?.bonuses).toEqual(['ruestung', 'schaden']);
+    // alte Profile haben noch keine Statistik und keine Erfolge
+    expect(p.stats).toBeUndefined();
+    expect(p.achievements).toBeUndefined();
+  });
+  it('Profil mit Statistik und Erfolgen bleibt beim Laden erhalten', () => {
+    const raw = {
+      ...(fixture('profile-v2.json') as object),
+      version: PROFILE_VERSION,
+      stats: { battles: 3, won: 2, lost: 1, kills: 40, fallen: 9, dealt: 9000, byArch: { ritter: 5000 } },
+      achievements: ['erster_sieg'],
+    };
+    const p = parseProfile(raw);
+    expect(p.stats?.byArch).toEqual({ ritter: 5000 });
+    expect(p.achievements).toEqual(['erster_sieg']);
   });
   it('kaputte Daten werden abgelehnt, nicht still verändert', () => {
     expect(() => parseRun({ version: 2, squads: 'x' })).toThrow();

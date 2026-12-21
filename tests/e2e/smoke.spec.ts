@@ -170,6 +170,43 @@ test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page 
   await clickText(page, '×');
   await page.waitForTimeout(300);
   expect(await hasText('je 100 Gold')).toBe(false);
+  // die Schlacht zählt in die Statistik des Profils
+  const stats = await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('blutfront.profile.v2') ?? 'null') as {
+      data?: { stats?: { battles: number } };
+      stats?: { battles: number };
+    } | null;
+    return (raw?.data ?? raw)?.stats?.battles;
+  });
+  expect(stats).toBe(1);
   await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});
+
+test('Ruhmeshalle: Reiter Erfolge mit Statistik', async ({ page }) => {
+  const errors = await freshStart(page);
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => {
+    const g = (window as unknown as { __game: { scene: { start(k: string, d: object): void; stop(k: string): void } } }).__game;
+    g.scene.stop('Menu');
+    g.scene.start('Fame', { faction: 'menschen' });
+  });
+  await waitForScene(page, 'Fame');
+  await page.waitForTimeout(600);
+  await clickText(page, 'Erfolge');
+  await page.waitForTimeout(300);
+  const hasText = (label: string) =>
+    page.evaluate((label) => {
+      type O = { type: string; text?: string; visible?: boolean; list?: unknown[] };
+      const s = (window as unknown as { __game: { scene: { getScene(k: string): { children: { list: O[] } } } } }).__game.scene.getScene(
+        'Fame',
+      );
+      const walk = (l: O[]): boolean =>
+        l.some((o) => (o.type === 'Text' && o.visible && o.text === label) || (o.list ? walk(o.list as O[]) : false));
+      return walk(s.children.list);
+    }, label);
+  expect(await hasText('Statistik')).toBe(true);
+  expect(await hasText('Erstes Blut')).toBe(true);
+  expect(await hasText('Erfolge: 0 von 17')).toBe(true);
   expect(errors).toEqual([]);
 });

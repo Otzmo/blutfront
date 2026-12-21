@@ -9,6 +9,8 @@ import { unitDef, type Loadout } from '../../core/units';
 import { GOLD_PER_WIN } from '../../core/run';
 import { clearRun, loadProfile, saveProfile, saveRun } from '../../platform/save';
 import { applyCampaignResult, bankFame } from '../../core/campaign';
+import { recordBattle } from '../../core/achievements';
+import { unlockAchievement } from '../../platform/steam';
 import { crash, impale } from './effects';
 import { playIntro, endIntro } from './intro';
 import { unitScreen } from './hud';
@@ -25,11 +27,17 @@ export function persistOutcome(scene: BattleScene, r: BattleResult) {
       bankFame(run);
       clearRun();
     }
+    const profile = loadProfile();
+    scene.newAchievements = recordBattle(profile, { win: scene.outcome.win, r, run, outcome: scene.outcome });
+    saveProfile(profile);
+    for (const id of scene.newAchievements) unlockAchievement(id);
     return;
   }
   const profile = loadProfile();
   profile.best[run.faction] = Math.max(profile.best[run.faction] ?? 0, run.wave);
-  if (r.winner === 0) {
+  const win = r.winner === 0;
+  scene.newAchievements = recordBattle(profile, { win, r, run, ...(win ? { waveWon: run.wave } : {}) });
+  if (win) {
     run.scouted = run.squads.filter((q) => q.cx !== null).map((q) => q.unit);
     run.wave++;
     run.battles++;
@@ -41,6 +49,7 @@ export function persistOutcome(scene: BattleScene, r: BattleResult) {
     clearRun();
   }
   saveProfile(profile);
+  for (const id of scene.newAchievements) unlockAchievement(id);
 }
 
 export function startPlayback(scene: BattleScene, r: BattleResult) {

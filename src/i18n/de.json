@@ -408,8 +408,16 @@
     }
   },
   "boss": {
-    "menschen": ["Der Überfall auf Wolfsbrück", "Die Krähenfurt", "Die Feste des Rivalen"],
-    "orks": ["Der Überfall am Aschpass", "Die Krähenfurt", "Die Burg des Rivalen"]
+    "menschen": [
+      "Der Überfall auf Wolfsbrück",
+      "Die Krähenfurt",
+      "Die Feste des Rivalen"
+    ],
+    "orks": [
+      "Der Überfall am Aschpass",
+      "Die Krähenfurt",
+      "Die Burg des Rivalen"
+    ]
   },
   "bossRule": {
     "verstaerkung": "Nach 20 Sekunden trifft Verstärkung am Rand ein.",
@@ -461,35 +469,63 @@
   "terrain": {
     "0": {
       "name": "Ebene",
-      "lines": ["Keine Besonderheiten."]
+      "lines": [
+        "Keine Besonderheiten."
+      ]
     },
     "1": {
       "name": "Toter Wald",
-      "lines": ["Deckung: −40 % Fernkampfschaden", "Fußtruppen −15 % Tempo", "Reiter und Gerät −50 % Tempo"]
+      "lines": [
+        "Deckung: −40 % Fernkampfschaden",
+        "Fußtruppen −15 % Tempo",
+        "Reiter und Gerät −50 % Tempo"
+      ]
     },
     "2": {
       "name": "Sumpf",
-      "lines": ["Fußtruppen −45 % Tempo", "Reiter und Gerät −60 % Tempo"]
+      "lines": [
+        "Fußtruppen −45 % Tempo",
+        "Reiter und Gerät −60 % Tempo"
+      ]
     },
     "3": {
       "name": "Hügel",
-      "lines": ["Schützen: +25 % Reichweite", "Höhenvorteil: −15 % Nahkampfschaden", "Alle −20 % Tempo"]
+      "lines": [
+        "Schützen: +25 % Reichweite",
+        "Höhenvorteil: −15 % Nahkampfschaden",
+        "Alle −20 % Tempo"
+      ]
     },
     "4": {
       "name": "Ruinen",
-      "lines": ["Starke Deckung: −50 % Fernkampfschaden", "Fußtruppen −25 % Tempo", "Reiter und Gerät −65 % Tempo"]
+      "lines": [
+        "Starke Deckung: −50 % Fernkampfschaden",
+        "Fußtruppen −25 % Tempo",
+        "Reiter und Gerät −65 % Tempo"
+      ]
     },
     "5": {
       "name": "Fluss",
-      "lines": ["Unpassierbar, nur über die Furten", "Schützen schießen darüber hinweg"]
+      "lines": [
+        "Unpassierbar, nur über die Furten",
+        "Schützen schießen darüber hinweg"
+      ]
     },
     "6": {
       "name": "Furt",
-      "lines": ["Fußtruppen −50 % Tempo", "Reiter und Gerät −55 % Tempo", "Im Wasser: +10 % Nahkampfschaden erlitten"]
+      "lines": [
+        "Fußtruppen −50 % Tempo",
+        "Reiter und Gerät −55 % Tempo",
+        "Im Wasser: +10 % Nahkampfschaden erlitten"
+      ]
     },
     "7": {
       "name": "Palisade",
-      "lines": ["Unpassierbar, nur durch die Lücken", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
+      "lines": [
+        "Unpassierbar, nur durch die Lücken",
+        "Dahinter: −50 % Fernkampfschaden",
+        "Steinschleudern zerschlagen sie"
+      ]
     }
   },
   "formation": {
@@ -606,7 +642,18 @@
     "freeFromStart": "von Anfang an frei",
     "unlocked": "freigeschaltet",
     "cost": "{n} Ruhm",
-    "page": "Seite {n}/{m}"
+    "page": "Seite {n}/{m}",
+    "tabAch": "Erfolge",
+    "achInfo": "Erfolge: {n} von {m}",
+    "stats": "Statistik",
+    "stat": {
+      "battles": "Schlachten",
+      "wonLost": "Siege / Niederlagen",
+      "kills": "Feinde erschlagen",
+      "fallen": "Eigene Gefallene",
+      "dealt": "Schaden ausgeteilt",
+      "favorite": "Stärkste Truppart"
+    }
   },
   "common": {
     "toMenu": "Zum Hauptmenü",
@@ -1142,5 +1189,76 @@
     "per100Note": "„je 100 Gold“: Schaden des Trupps geteilt durch seinen Preis. So siehst du, welche Truppart ihr Gold wert war.",
     "open": "Auswertung ▸",
     "ledAll": "Der Sieger lag die ganze Schlacht vorn"
+  },
+  "achievement": {
+    "unlocked": "Erfolg freigeschaltet: {name}",
+    "erster_sieg": {
+      "name": "Erstes Blut",
+      "desc": "Gewinne eine Schlacht."
+    },
+    "feinde_100": {
+      "name": "Schlächter der Hundert",
+      "desc": "Erschlage insgesamt {n} Feinde."
+    },
+    "feinde_1000": {
+      "name": "Leichenberg",
+      "desc": "Erschlage insgesamt {n} Feinde."
+    },
+    "schlachten_50": {
+      "name": "Alter Haudegen",
+      "desc": "Schlage {n} Schlachten."
+    },
+    "ohne_verluste": {
+      "name": "Unversehrt",
+      "desc": "Gewinne eine Schlacht ohne einen einzigen Gefallenen."
+    },
+    "knapp": {
+      "name": "Mit letzter Kraft",
+      "desc": "Gewinne mit höchstens {n} Überlebenden."
+    },
+    "unterzahl": {
+      "name": "Gegen die Übermacht",
+      "desc": "Gewinne gegen doppelt so viele Krieger."
+    },
+    "eine_art": {
+      "name": "Ein Banner, eine Art",
+      "desc": "Gewinne mit mindestens {n} Trupps, alle von derselben Truppart."
+    },
+    "volles_heer": {
+      "name": "Volles Heer",
+      "desc": "Gewinne mit {n} Trupps auf dem Feld."
+    },
+    "elite": {
+      "name": "Eliteschmiede",
+      "desc": "Bringe in der Kampagne einen Trupp auf den Elite-Rang."
+    },
+    "welle_10": {
+      "name": "Standhaft",
+      "desc": "Gewinne Welle {n} im Wellen-Modus."
+    },
+    "welle_20": {
+      "name": "Unbeugsam",
+      "desc": "Gewinne Welle {n} im Wellen-Modus."
+    },
+    "festung": {
+      "name": "Mauerbrecher",
+      "desc": "Erobere eine Festung in der Kampagne."
+    },
+    "rivale_faellt": {
+      "name": "Kopf der Schlange",
+      "desc": "Erschlage den Rivalen in der Schlacht."
+    },
+    "sieg_knappe": {
+      "name": "Feldzug gewonnen",
+      "desc": "Gewinne die Kampagne auf Knappe."
+    },
+    "sieg_kriegsherr": {
+      "name": "Kriegsherr",
+      "desc": "Gewinne die Kampagne auf Kriegsherr."
+    },
+    "sieg_blutfront": {
+      "name": "Herr der Blutfront",
+      "desc": "Gewinne die Kampagne auf Blutfront."
+    }
   }
 }

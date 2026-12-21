@@ -289,6 +289,19 @@ export function isPlayerCell(cx: number, cy: number): boolean {
 // ---------- Spielstand-Typen (Lesen und Schreiben: src/platform/save.ts, Format: save.ts) ----------
 export type GameMode = 'wellen' | 'kampagne';
 
+/** Zahlen über alle Schlachten (Ruhmeshalle, Erfolge). */
+export interface ProfileStats {
+  battles: number;
+  won: number;
+  lost: number;
+  /** Feinde getötet, eigene Krieger gefallen, Schaden verteilt. */
+  kills: number;
+  fallen: number;
+  dealt: number;
+  /** Schaden je Truppart (Kennung). */
+  byArch: Record<string, number>;
+}
+
 export interface Profile {
   version: 3;
   /** Höchste erreichte Welle je Fraktion. */
@@ -308,4 +321,8 @@ export interface Profile {
   heroBonuses?: Record<Faction, string[]>;
   /** Zuletzt gewählter Held je Fraktion. */
   lastHero?: Partial<Record<Faction, HeroDef>>;
+  /** Statistik über alle Schlachten. */
+  stats?: ProfileStats;
+  /** Freigeschaltete Erfolge (Kennungen). */
+  achievements?: string[];
 }
