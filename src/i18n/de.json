@@ -617,7 +617,9 @@
       "favorite": "Stärkste Truppart"
     },
     "relicInfo": "Ruhm: {n} · Freigeschaltete Relikte kannst du an Relikt-Orten der Kampagne und alle fünf Wellen im Wellen-Modus erhalten.",
-    "tabRelic": "Relikte"
+    "tabRelic": "Relikte",
+    "tabSpec": "Richtungen",
+    "specInfo": "Ruhm: {n} · Freigeschaltete Richtungen können Veteranen in der Kampagne wählen. Im Wellen-Modus sind alle sofort frei."
   },
   "common": {
     "toMenu": "Zum Hauptmenü",
@@ -1284,5 +1286,78 @@
       "name": "Salbentopf",
       "text": "Heilen kostet 30 % weniger (nur Kampagne)."
     }
+  },
+  "spec": {
+    "bollwerk": {
+      "name": "Bollwerk"
+    },
+    "sturmschild": {
+      "name": "Sturmschild"
+    },
+    "berserker": {
+      "name": "Berserker"
+    },
+    "henker": {
+      "name": "Henker"
+    },
+    "speerwall": {
+      "name": "Speerwall"
+    },
+    "speerlaeufer": {
+      "name": "Speerläufer"
+    },
+    "weitschuetze": {
+      "name": "Weitschützen"
+    },
+    "schnellschuetze": {
+      "name": "Schnellschützen"
+    },
+    "panzerbrecher": {
+      "name": "Panzerbrecher"
+    },
+    "setzschild": {
+      "name": "Setzschild"
+    },
+    "pluenderer": {
+      "name": "Plünderer"
+    },
+    "leibreiter": {
+      "name": "Leibreiter"
+    },
+    "schwere_lanze": {
+      "name": "Schwere Lanze"
+    },
+    "eisenreiter": {
+      "name": "Eisenreiter"
+    },
+    "steppenauge": {
+      "name": "Steppenauge"
+    },
+    "sattelkrieger": {
+      "name": "Sattelkrieger"
+    },
+    "brandschleuder": {
+      "name": "Brandschleuder"
+    },
+    "schnelllader": {
+      "name": "Schnelllader"
+    },
+    "fx": {
+      "armorAdd": "{n} Rüstung",
+      "dmgPct": "{n} % Schaden",
+      "hpPct": "{n} % Leben",
+      "speedPct": "{n} % Tempo",
+      "cdPct": "{n} % schnellere Angriffe",
+      "rangeAdd": "{n} Felder Reichweite",
+      "splashPct": "{n} % Flächenschaden"
+    },
+    "choose": "Richtung wählen ▸",
+    "chooseHint": "Ab Veteran kann der Trupp eine Richtung einschlagen. Als Elite wirkt sie doppelt. Die Wahl bleibt für immer.",
+    "chooseTitle": "Richtung für {name}",
+    "take": "Wählen",
+    "locked": "In der Ruhmeshalle freischalten",
+    "eliteNote": "als Elite doppelt",
+    "note": "Richtung {name}: {text}",
+    "cancel": "Später"
   }
 }

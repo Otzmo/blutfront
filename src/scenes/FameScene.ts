@@ -1,4 +1,4 @@
-// Ruhmeshalle: Banner, Heldenboni und Relikte mit Ruhm freischalten (je Fraktion).
+// Ruhmeshalle: Banner, Heldenboni, Relikte und Richtungen (Spezialisierungen) mit Ruhm freischalten (je Fraktion).
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
@@ -11,7 +11,9 @@ import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
 import { loadProfile } from '../platform/save';
 import { BANNER_IDS, BANNERS } from '../content/effects';
 import { type Faction } from '../core/units';
-import { archName, bannerName, bannerText, bonusText, factionName, relicName, relicText } from '../gfx/names';
+import { archName, bannerName, bannerText, bonusText, factionName, relicName, relicText, specName, specText } from '../gfx/names';
+import { ARCHETYPES } from '../core/archetypes';
+import { specsOf, unlockSpec } from '../core/specs';
 import { RELICS } from '../content/relics';
 import { unlockRelic } from '../core/relics';
 import { relicIcon } from '../gfx/relicUi';
@@ -21,7 +23,7 @@ import { emptyStats, favoriteArch } from '../core/achievements';
 
 export class FameScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
-  private tab: 'banner' | 'boni' | 'relikte' | 'erfolge' = 'banner';
+  private tab: 'banner' | 'boni' | 'relikte' | 'richtungen' | 'erfolge' = 'banner';
   constructor() {
     super('Fame');
   }
@@ -100,19 +102,28 @@ export class FameScene extends Phaser.Scene {
             ? t('fame.bonusInfo', { n: fame })
             : this.tab === 'relikte'
               ? t('fame.relicInfo', { n: fame })
-              : t('fame.achInfo', { n: p.achievements?.length ?? 0, m: ACHIEVEMENTS.length }),
+              : this.tab === 'richtungen'
+                ? t('fame.specInfo', { n: fame })
+                : t('fame.achInfo', { n: p.achievements?.length ?? 0, m: ACHIEVEMENTS.length }),
         MOBILE ? 18 : 16,
         COLOR.text,
       ).setOrigin(0.5),
     );
-    (['banner', 'boni', 'relikte', 'erfolge'] as const).forEach((tb, i) => {
+    const tabKey = {
+      banner: 'fame.tabBanner',
+      boni: 'fame.tabBonus',
+      relikte: 'fame.tabRelic',
+      richtungen: 'fame.tabSpec',
+      erfolge: 'fame.tabAch',
+    };
+    (['banner', 'boni', 'relikte', 'richtungen', 'erfolge'] as const).forEach((tb, i) => {
       const b = button(
         this,
-        W / 2 + (i - 1.5) * 226,
+        W / 2 + (i - 2) * 226,
         106,
         214,
         MOBILE ? 40 : 34,
-        t(tb === 'banner' ? 'fame.tabBanner' : tb === 'boni' ? 'fame.tabBonus' : tb === 'relikte' ? 'fame.tabRelic' : 'fame.tabAch'),
+        t(tabKey[tb]),
         () => {
           if (this.tab === tb) return;
           this.tab = tb;
@@ -164,6 +175,46 @@ export class FameScene extends Phaser.Scene {
         add(text(this, sx + 20, y, k, 16, COLOR.text).setOrigin(0, 0.5));
         const val = add(title(this, sx + SW - 20, y, v, 17, COLOR.gold).setOrigin(1, 0.5));
         if (val.width > SW / 2) val.setScale(SW / 2 / val.width);
+      });
+    } else if (this.tab === 'richtungen') {
+      // Je Truppart eine Reihe: Name links, die zwei Richtungen rechts daneben
+      const haveS = new Set(p.specs?.[f] ?? []);
+      const RH = MOBILE ? 52 : 50;
+      const LW = 170;
+      const SW = (2 * CW + 20 - LW - 20) / 2;
+      ARCHETYPES.forEach((a, row) => {
+        const y = y0 + row * (RH + 4);
+        add(title(this, x0 + LW - 8, y + RH / 2, archName(a.id, f), 16, COLOR.gold).setOrigin(1, 0.5));
+        specsOf(a.id).forEach((sp, k) => {
+          const x = x0 + LW + k * (SW + 10);
+          const own = haveS.has(sp.id);
+          add(panel(this, x, y, SW, RH, own ? 0.8 : 0.66));
+          const room = SW - 160;
+          const nm = add(title(this, x + 12, y + 4, specName(sp.id), 16, own ? COLOR.gold : COLOR.text));
+          if (nm.width > room) nm.setScale(room / nm.width);
+          const tx = add(text(this, x + 12, y + 26, specText(sp.id), 13, COLOR.dim));
+          if (tx.width > room) tx.setScale(room / tx.width);
+          if (own) add(text(this, x + SW - 14, y + RH / 2, t('fame.unlocked'), 15, '#9fd27a', { fontStyle: 'italic' }).setOrigin(1, 0.5));
+          else {
+            const btn = button(
+              this,
+              x + SW - 76,
+              y + RH / 2,
+              136,
+              MOBILE ? 44 : 36,
+              t('fame.cost', { n: sp.fame }),
+              () => {
+                if (unlockSpec(f, sp.id)) {
+                  sfx.play('pick');
+                  this.draw();
+                }
+              },
+              { size: 15, primary: fame >= sp.fame },
+            );
+            btn.setEnabled(fame >= sp.fame);
+            add(btn.container);
+          }
+        });
       });
     } else if (this.tab === 'relikte') {
       const haveR = new Set(p.relics?.[f] ?? []);

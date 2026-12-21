@@ -105,7 +105,7 @@ export function buildBar(scene: MapScene) {
     const hp = Math.max(0, Math.min(1, (1000 - (q.hp ? missingPermille(q) : 0)) / 1000));
     bar.fillStyle(0x000000, 0.8).fillRect(x - 18, T + bh - 8, 36, 5);
     bar.fillStyle(hp > 0.6 ? 0x7fb04a : hp > 0.3 ? 0xd0a040 : 0xc0392b, 1).fillRect(x - 17, T + bh - 7, 34 * hp, 3);
-    squadMarks(scene, x, T + 12, { leader: q.leader, rank: rankOf(q) }).forEach((o) =>
+    squadMarks(scene, x, T + 12, { leader: q.leader, rank: rankOf(q), spec: !!q.spec }).forEach((o) =>
       (o as Phaser.GameObjects.Graphics).setDepth(DEPTH_UI + 4),
     );
   });
@@ -117,9 +117,18 @@ export function buildBar(scene: MapScene) {
     size: M ? 15 : 13,
   });
   bb.setEnabled(owned.length > 0);
-  button(scene, hx, T + bh / 2 + hh / 2 + 2, M ? 120 : 104, hh, t('relic.menu', { n: run.relics?.length ?? 0 }), () => showRelicList(scene, run), {
-    size: M ? 15 : 13,
-  });
+  button(
+    scene,
+    hx,
+    T + bh / 2 + hh / 2 + 2,
+    M ? 120 : 104,
+    hh,
+    t('relic.menu', { n: run.relics?.length ?? 0 }),
+    () => showRelicList(scene, run),
+    {
+      size: M ? 15 : 13,
+    },
+  );
   // Knöpfe
   const yc = T + bh / 2;
   const bw = M ? 130 : 120;

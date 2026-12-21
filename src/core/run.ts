@@ -1,6 +1,6 @@
 import type { BannerId, ConditionId } from '../content/effects';
 // Spielstand eines Feldzugs: Gold, Trupps (Archetypen), aktuelle Welle.
-import { HERO_BONUSES, MAX_SAME_ARCH } from '../content/campaign';
+import { BAL, HERO_BONUSES, MAX_SAME_ARCH, RANK_XP } from '../content/campaign';
 import { hashInts } from './rng';
 import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
@@ -23,8 +23,10 @@ export interface Squad {
   paid?: number;
   /** Kampagne: Leben je lebender Figur in Promille (fehlt: volle Stärke). */
   hp?: number[];
-  /** Kampagne: überlebte Schlachten (Veteranenrang). */
+  /** Erfahrung für den Veteranenrang (Kampagne: überlebte Schlachten; beide Modi: gekaufte Ränge). */
   xp?: number;
+  /** Spezialisierung (`SPECS`), gewählt ab dem Veteranenrang. */
+  spec?: string;
   /** Kampagne: der eigene Anführer (darf nicht fallen, kann nicht entlassen werden). */
   leader?: boolean;
   /** Kampagne: getragenes Banner. */
@@ -242,8 +244,16 @@ export function dismiss(run: RunState, sq: Squad) {
   run.squads = run.squads.filter((s) => s.id !== sq.id);
 }
 
+/** Veteranenrang eines Trupps: 0 = keiner, 1 = Veteran, 2 = Elite (der Anführer zählt als Elite). */
+export function rankOf(sq: Squad): number {
+  if (sq.leader) return 2;
+  const xp = sq.xp ?? 0;
+  return xp >= RANK_XP[2] ? 2 : xp >= RANK_XP[1] ? 1 : 0;
+}
+
+/** Wert des Heeres: Preis aller Trupps, je Veteranenrang + `BAL.promotePct` (gekaufte Ränge zählen mit). */
 export function armyValue(run: RunState): number {
-  return run.squads.reduce((sum, s) => sum + squadValue(s), 0);
+  return run.squads.reduce((sum, s) => sum + Math.floor((squadValue(s) * (100 + BAL.promotePct * (s.leader ? 0 : rankOf(s)))) / 100), 0);
 }
 
 export function placements(run: RunState): SquadPlacement[] {
@@ -337,6 +347,8 @@ export interface Profile {
   heroBonuses?: Record<Faction, string[]>;
   /** In der Ruhmeshalle freigeschaltete Relikte je Fraktion. */
   relics?: Record<Faction, string[]>;
+  /** In der Ruhmeshalle freigeschaltete Spezialisierungen je Fraktion. */
+  specs?: Record<Faction, string[]>;
   /** Zuletzt gewählter Held je Fraktion. */
   lastHero?: Partial<Record<Faction, HeroDef>>;
   /** Statistik über alle Schlachten. */

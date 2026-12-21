@@ -523,7 +523,12 @@ export function ensureNodeTextures(scene: Phaser.Scene) {
     ground(ctx, cx, gy, 30, 'rgba(30,26,34,0.75)');
     poly(ctx, [cx - 30, gy + 2, cx - 26, gy - 8, cx + 26, gy - 8, cx + 30, gy + 2], '#5a5660', 1.3);
     for (const sx of [-22, 16]) {
-      poly(ctx, [cx + sx, gy - 8, cx + sx, gy - 34 - (sx > 0 ? 0 : 8), cx + sx + 7, gy - 36 - (sx > 0 ? 0 : 8), cx + sx + 7, gy - 8], '#8a8690', 1.2);
+      poly(
+        ctx,
+        [cx + sx, gy - 8, cx + sx, gy - 34 - (sx > 0 ? 0 : 8), cx + sx + 7, gy - 36 - (sx > 0 ? 0 : 8), cx + sx + 7, gy - 8],
+        '#8a8690',
+        1.2,
+      );
       line(ctx, [cx + sx + 2, gy - 10, cx + sx + 2, gy - 30], 'rgba(255,255,255,0.25)', 0.8);
     }
     poly(ctx, [cx - 9, gy - 8, cx - 9, gy - 26, cx, gy - 34, cx + 9, gy - 26, cx + 9, gy - 8], '#3a3440', 1.3);

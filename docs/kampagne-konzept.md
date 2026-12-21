@@ -226,3 +226,10 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 2. Übrige Anführer und Rivalen.
 3. Bedingungen, Banner, Ruhmeshalle, Sonderregeln der Festungen (Verstärkung, Fluss mit Furten, Palisade).
 4. Ork-Kampagne (Aschberge → Schwarzmoor → Grenzmark).
+
+## Spezialisierungen / Richtungen (Dezember 2026, Wunsch des Nutzers)
+- Wird ein eigener Trupp Veteran (durch Kampferfahrung, Schmiede oder Kauf im Feldlager), kann er eine von zwei Richtungen seiner Truppart einschlagen (Knopf „Richtung wählen ▸“ im Trupp-Fenster). Die Wahl bleibt für immer. Als Elite wirkt die Richtung doppelt. Der normale Veteranenbonus (+10 / +20 % Leben und Schaden) bleibt.
+- 18 Richtungen (`src/content/specs.ts`, Regeln `src/core/specs.ts`), z. B. Schildwall: Bollwerk (+2 Rüstung, −10 % Tempo) oder Sturmschild (+15 % Schaden, +10 % Tempo).
+- Kampagne: Jede Richtung muss erst in der Ruhmeshalle (Reiter „Richtungen“) mit 6 Ruhm freigeschaltet werden. Wellen-Modus: alle Richtungen sind sofort wählbar.
+- Wellen-Modus: Veteranenränge sind dort jetzt auch kaufbar (60 % des Truppenpreises, wie in der Kampagne) und wirken in der Schlacht. Der Heereswert zählt Ränge mit, damit die Untergrenze des Gegnergolds fair bleibt. Entlassen erstattet nur den Truppenpreis, nicht das Rang-Gold.
+- Der Anführer (Held), Gegner und Bots haben nie eine Richtung. Alte Spielstände: Veteranen und Elite-Trupps wählen ihre Richtung später im Trupp-Fenster.

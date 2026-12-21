@@ -617,7 +617,9 @@
       "favorite": "Strongest squad type"
     },
     "relicInfo": "Fame: {n} · Unlocked relics can be found at relic sites in the campaign and every five waves in wave mode.",
-    "tabRelic": "Relics"
+    "tabRelic": "Relics",
+    "tabSpec": "Paths",
+    "specInfo": "Fame: {n} · Unlocked paths can be chosen by veterans in the campaign. In wave mode all are available at once."
   },
   "common": {
     "toMenu": "Main menu",
@@ -1284,5 +1286,78 @@
       "name": "Salve Pot",
       "text": "Healing costs 30 % less (campaign only)."
     }
+  },
+  "spec": {
+    "bollwerk": {
+      "name": "Bulwark"
+    },
+    "sturmschild": {
+      "name": "Storm Shield"
+    },
+    "berserker": {
+      "name": "Berserker"
+    },
+    "henker": {
+      "name": "Executioner"
+    },
+    "speerwall": {
+      "name": "Spear Wall"
+    },
+    "speerlaeufer": {
+      "name": "Spear Runners"
+    },
+    "weitschuetze": {
+      "name": "Longshots"
+    },
+    "schnellschuetze": {
+      "name": "Quickshots"
+    },
+    "panzerbrecher": {
+      "name": "Armor Breakers"
+    },
+    "setzschild": {
+      "name": "Pavise"
+    },
+    "pluenderer": {
+      "name": "Raiders"
+    },
+    "leibreiter": {
+      "name": "Bodyguard Riders"
+    },
+    "schwere_lanze": {
+      "name": "Heavy Lance"
+    },
+    "eisenreiter": {
+      "name": "Iron Riders"
+    },
+    "steppenauge": {
+      "name": "Steppe Eye"
+    },
+    "sattelkrieger": {
+      "name": "Saddle Warriors"
+    },
+    "brandschleuder": {
+      "name": "Fire Sling"
+    },
+    "schnelllader": {
+      "name": "Quick Loaders"
+    },
+    "fx": {
+      "armorAdd": "{n} armor",
+      "dmgPct": "{n} % damage",
+      "hpPct": "{n} % health",
+      "speedPct": "{n} % speed",
+      "cdPct": "{n} % faster attacks",
+      "rangeAdd": "{n} tiles range",
+      "splashPct": "{n} % splash damage"
+    },
+    "choose": "Choose path ▸",
+    "chooseHint": "From Veteran on the squad can take a path. As Elite it works twice as strong. The choice is permanent.",
+    "chooseTitle": "Path for {name}",
+    "take": "Choose",
+    "locked": "Unlock in the Hall of Fame",
+    "eliteNote": "doubled as Elite",
+    "note": "Path {name}: {text}",
+    "cancel": "Later"
   }
 }

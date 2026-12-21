@@ -26,6 +26,8 @@ import { TERRAIN } from '../../core/terrain';
 import { loadoutCost, unitDef } from '../../core/units';
 import { archetypeOf } from '../../core/archetypes';
 import { addBonus, relicBonus, relicSum } from '../../core/relics';
+import { canChooseSpec, specBonus } from '../../core/specs';
+import { showSpecChoice } from '../../gfx/specUi';
 import { autoPlace } from '../../core/autoplace';
 import { dismiss, dismissValue, archFull, duplicate, maxSquads, duplicatePrice, squadValue } from '../../core/run';
 import { ordersShort } from '../../gfx/orderText';
@@ -41,6 +43,8 @@ import {
   baseName,
   loadoutName,
   rankName,
+  specName,
+  specText,
   weaponName,
 } from '../../gfx/names';
 import { terrainLines, terrainName } from '../../gfx/campaignText';
@@ -110,7 +114,7 @@ export function renderSelectionInner(scene: DeployScene) {
   const l = sel.squad ? sel.squad.unit : sel.enemy!.unit;
   const cx = sel.squad ? sel.squad.cx! : sel.enemy!.cx;
   const cy = sel.squad ? sel.squad.cy! : sel.enemy!.cy;
-  const vet = sel.enemy?.vet ?? (sel.squad && scene.run.campaign ? [0, 10, 20][rankOf(sel.squad)] : 0);
+  const vet = sel.enemy?.vet ?? (sel.squad ? RANK_PCT[rankOf(sel.squad)] : 0);
   const d = unitDef(l);
   const tId = terrainAt(scene, cx, cy);
   drawRange(scene, d, cx, cy, sel.side, TERRAIN[tId].rangePct);
@@ -157,19 +161,22 @@ export function renderSelectionInner(scene: DeployScene) {
     : l.base === 'geraet'
       ? `${baseName('geraet')} · ${armorLabel(l.base, l.armor)}`
       : loadoutName(l);
-  const csq = !enemy && scene.run.campaign ? sel.squad! : null;
+  // Eigener Trupp (beide Modi) bzw. nur in der Kampagne (Heilen, Banner, Kraft)
+  const own = !enemy ? sel.squad! : null;
+  const csq = own && scene.run.campaign ? own : null;
+  const rankLine = own
+    ? (own.leader ? t('deploy.leaderPrefix') : '') +
+      rankName(rankOf(own)) +
+      (own.spec ? ` · ${specName(own.spec)}` : '') +
+      (vet ? ` (+${vet} %)` : '')
+    : '';
   let subText: string;
   let subColor: string;
   if (csq) {
     const size = d.squadSize;
     const alive = csq.hp ? csq.hp.length : size;
     const pct = Math.round((1000 - missingPermille(csq)) / 10);
-    subText =
-      (csq.leader ? t('deploy.leaderPrefix') : '') +
-      rankName(rankOf(csq)) +
-      (vet ? ` (+${vet} %)` : '') +
-      '\n' +
-      t('deploy.strength', { alive, size, pct });
+    subText = rankLine + '\n' + t('deploy.strength', { alive, size, pct });
     subColor = pct < 100 ? '#e0a060' : COLOR.dim;
   } else if (sel.enemy?.id === RIVAL_ID) {
     subText =
@@ -181,7 +188,7 @@ export function renderSelectionInner(scene: DeployScene) {
       ? t('deploy.enemyPrefix', { sub }) +
         (sel.enemy?.banner ? ` · ⚑ ${bannerName(sel.enemy.banner)}` : '') +
         (sel.enemy?.arrive ? t('deploy.reinforcement') : '')
-      : t('deploy.ownSub', { sub, gold: loadoutCost(l) });
+      : rankLine + '\n' + t('deploy.ownSub', { sub, gold: loadoutCost(l) });
     subColor = sel.enemy?.banner ? '#e0a090' : COLOR.dim;
   }
   const subT = add(
@@ -199,12 +206,12 @@ export function renderSelectionInner(scene: DeployScene) {
   const hover = (msg: string) => (on: boolean) => {
     if (ordersTab) stats?.setText(on ? msg : scene.ordersBase);
   };
-  if (csq) {
-    const cost = healCost(csq, scene.run.campaign?.leader, relicSum(scene.run, 'healOffPct'));
+  if (own) {
+    const cost = csq ? healCost(csq, scene.run.campaign?.leader, relicSum(scene.run, 'healOffPct')) : 0;
     // Banner tragen: durchschalten (keins → eigene Banner), höchstens drei werden getragen.
-    const owned = scene.run.campaign!.banners ?? [];
+    const owned = scene.run.campaign?.banners ?? [];
     if (owned.length) {
-      const cur = csq.banner ?? null;
+      const cur = own.banner ?? null;
       const bb = button(
         scene,
         half(0),
@@ -217,7 +224,7 @@ export function renderSelectionInner(scene: DeployScene) {
           let k = list.indexOf(cur);
           for (let tries = 0; tries < list.length; tries++) {
             k = (k + 1) % list.length;
-            if (carryBanner(scene.run, csq, list[k])) break;
+            if (carryBanner(scene.run, own, list[k])) break;
           }
           sfx.play('pick');
           scene.changed();
@@ -245,7 +252,7 @@ export function renderSelectionInner(scene: DeployScene) {
         () => {
           if (scene.run.gold < cost) return;
           scene.run.gold -= cost;
-          heal(csq);
+          heal(own);
           sfx.play('pick');
           scene.changed();
         },
@@ -254,15 +261,18 @@ export function renderSelectionInner(scene: DeployScene) {
       hb.setEnabled(scene.run.gold >= cost);
       add(hb.container).setDepth(D + 3);
     }
-    // Veteranenrang kaufen: in den freien Platz der Reihe, sonst in eine neue Reihe
-    const pc = promoteCost(csq);
+    // Veteranenrang kaufen und Richtung wählen: in den freien Platz der Reihe, sonst in eine neue Reihe
+    const pc = promoteCost(own);
     let slot = owned.length ? (cost > 0 ? 2 : 1) : cost > 0 ? 1 : 0;
-    if (pc > 0) {
+    const nextSlot = () => {
       if (slot === 2) {
         y += 30;
         slot = 0;
       }
-      const next = rankOf(csq) + 1;
+    };
+    if (pc > 0) {
+      nextSlot();
+      const next = rankOf(own) + 1;
       const pb = button(
         scene,
         half(slot),
@@ -271,7 +281,7 @@ export function renderSelectionInner(scene: DeployScene) {
         24,
         t('deploy.promote', { rank: t(`rank.${next}`), gold: pc }),
         () => {
-          if (!buyPromotion(scene.run, csq)) return;
+          if (!buyPromotion(scene.run, own)) return;
           sfx.play('pick');
           scene.changed();
         },
@@ -279,6 +289,24 @@ export function renderSelectionInner(scene: DeployScene) {
       );
       pb.setEnabled(scene.run.gold >= pc);
       add(pb.container).setDepth(D + 3);
+      slot++;
+    }
+    if (canChooseSpec(own)) {
+      nextSlot();
+      const sb = button(
+        scene,
+        half(slot),
+        y + 12,
+        hw,
+        24,
+        t('spec.choose'),
+        () => {
+          sfx.play('click');
+          showSpecChoice(scene, scene.run, own, () => scene.changed());
+        },
+        { size: 12, font: 'body', primary: true, onHover: hover(t('spec.chooseHint')) },
+      );
+      add(sb.container).setDepth(D + 3);
       slot++;
     }
     if (slot > 0) y += 30;
@@ -289,7 +317,10 @@ export function renderSelectionInner(scene: DeployScene) {
   const detail = (yy: number): number => {
     const mods: StatMods = enemy
       ? sel.enemy!
-      : addBonus(scene.run.campaign ? heroSquadBonus(scene.run.campaign.leader, l, !!csq?.leader) : {}, relicBonus(scene.run, l));
+      : addBonus(
+          addBonus(scene.run.campaign ? heroSquadBonus(scene.run.campaign.leader, l, !!csq?.leader) : {}, relicBonus(scene.run, l)),
+          specBonus(own!),
+        );
     const extra: DetailLine[] = [];
     if (csq?.leader) extra.push({ t: t('deploy.leaderNote', { pct: BAL.leaderHp }), color: '#9fd27a' });
     if (sel.enemy?.leader)
@@ -297,6 +328,8 @@ export function renderSelectionInner(scene: DeployScene) {
         t: t(sel.enemy.leader === 'flee' ? 'deploy.rivalNoteFlee' : 'deploy.rivalNoteDeath'),
         color: '#e0a090',
       });
+    if (own?.spec && rankOf(own) >= 1)
+      extra.push({ t: t('spec.note', { name: specName(own.spec), text: specText(own.spec, rankOf(own)) }), color: '#e0c27a' });
     const banner = enemy ? sel.enemy!.banner : csq?.banner;
     if (banner) extra.push({ t: t('deploy.bannerNote', { name: bannerName(banner), text: bannerText(banner) }), color: '#e0c27a' });
     if (tId !== 0)
