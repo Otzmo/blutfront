@@ -1,11 +1,18 @@
-// Texte und Sprachen. Alle sichtbaren Texte stehen in de.json und en.json; Zugriff nur über t('schlüssel').
+// Texte und Sprachen. Alle sichtbaren Texte stehen in den Sprachdateien (de.json ist die Vorlage, die anderen haben
+// dieselben Schlüssel); Zugriff nur über t('schlüssel').
 import de from './de.json';
 import en from './en.json';
+import fr from './fr.json';
+import es from './es.json';
+import ru from './ru.json';
+import zh from './zh.json';
 
-export type Lang = 'de' | 'en';
-export const LANGS: Lang[] = ['de', 'en'];
+export type Lang = 'de' | 'en' | 'fr' | 'es' | 'ru' | 'zh';
+export const LANGS: Lang[] = ['de', 'en', 'fr', 'es', 'ru', 'zh'];
 type Tree = { [k: string]: string | string[] | Tree };
-const TABLES: Record<Lang, Tree> = { de, en };
+const TABLES: Record<Lang, Tree> = { de, en, fr, es, ru, zh };
+/** Zahlenformat je Sprache. */
+const LOCALE: Record<Lang, string> = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', es: 'es-ES', ru: 'ru-RU', zh: 'zh-CN' };
 
 let lang: Lang = 'de';
 let onMissing: (key: string) => void = (key) => {
@@ -24,7 +31,8 @@ export function setMissingHandler(f: (key: string) => void) {
 }
 /** Sprache des Systems, falls unterstützt, sonst Englisch. */
 export function systemLanguage(locale: string): Lang {
-  return locale.toLowerCase().startsWith('de') ? 'de' : 'en';
+  const code = locale.toLowerCase().slice(0, 2);
+  return (LANGS as string[]).includes(code) ? (code as Lang) : 'en';
 }
 
 function lookup(key: string, table: Tree = TABLES[lang]): string | string[] | Tree | undefined {
@@ -60,7 +68,7 @@ export function tList(key: string): string[] {
   return v;
 }
 
-/** Zahl im Format der Sprache (1.234,5 bzw. 1,234.5), höchstens eine Nachkommastelle. */
+/** Zahl im Format der Sprache (z. B. 1.234,5 bzw. 1,234.5), höchstens eine Nachkommastelle. */
 export function num(n: number): string {
-  return n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
+  return n.toLocaleString(LOCALE[lang], { maximumFractionDigits: 1 });
 }

@@ -9,7 +9,7 @@ Kommerzielles 2D-Spiel für Steam. Anforderungen, die von Anfang an gelten:
 
 - Läuft stabil als Desktop-App (Electron) auf Windows und Steam Deck/Linux.
 - Vollständig mit Controller spielbar.
-- Deutsch und Englisch, weitere Sprachen ohne Codeänderung ergänzbar.
+- Sechs Sprachen: Deutsch (Vorlage), Englisch, Französisch, Spanisch, Russisch, Chinesisch (vereinfacht). Eine weitere Sprache braucht eine Datei in `src/i18n/` und einen Eintrag in `LANGS`.
 - Spielstände überleben Updates.
 - Spiellogik ist automatisch testbar, ohne Grafik.
 
@@ -53,7 +53,9 @@ Core meldet Ereignisse (z. B. `unitDied`, `levelCompleted`), Presentation und UI
 │   ├── platform/
 │   ├── i18n/
 │   │   ├── de.json
-│   │   └── en.json
+│   │   ├── en.json
+│   │   ├── fr.json, es.json, ru.json
+│   │   └── zh.json
 │   └── main.ts
 └── tests/
     ├── unit/                 # optional, sonst Tests neben dem Code (*.test.ts)
@@ -95,7 +97,7 @@ Neue Ordner nur, wenn ein bestehender eindeutig nicht passt.
 
 - Keine sichtbaren Texte im Code. Zugriff nur über Schlüssel, z. B. `t('menu.start')`.
 - Fehlender Schlüssel = Fehler im Test, nicht stillschweigend leerer Text.
-- Ein Test prüft, dass `de.json` und `en.json` dieselben Schlüssel haben.
+- Ein Test prüft, dass alle Sprachdateien dieselben Schlüssel und Platzhalter wie `de.json` haben.
 - Layouts vertragen 30 % längere Texte (Deutsch ist oft länger).
 
 ## 9. Spielstände und Einstellungen

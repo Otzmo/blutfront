@@ -1,0 +1,1587 @@
+{
+  "faction": {
+    "menschen": "Humains",
+    "orks": "Orques"
+  },
+  "arch": {
+    "schildwall": {
+      "name": {
+        "menschen": "Mur de boucliers",
+        "orks": "Peaux-de-fer"
+      },
+      "desc": "Armure et bouclier : tient la ligne et encaisse les flèches.",
+      "strong": "Archers, cavalerie",
+      "weak": "Haches, engins de guerre"
+    },
+    "schlaechter": {
+      "name": {
+        "menschen": "Bouchers",
+        "orks": "Fendeurs de crânes"
+      },
+      "desc": "Deux haches, taillent dans l'infanterie, mais sans armure.",
+      "strong": "Infanterie",
+      "weak": "Archers, cavalerie"
+    },
+    "pikeniere": {
+      "name": {
+        "menschen": "Lanciers",
+        "orks": "Horde à piques"
+      },
+      "desc": "Lance et bouclier, arrêtent la cavalerie.",
+      "strong": "Cavalerie",
+      "weak": "Archers, haches"
+    },
+    "bogen": {
+      "name": {
+        "menschen": "Archers",
+        "orks": "Horde à flèches"
+      },
+      "desc": "La plus longue portée des tireurs, pluies de flèches contre l'infanterie.",
+      "strong": "Infanterie",
+      "weak": "Cavalerie"
+    },
+    "armbrust": {
+      "name": {
+        "menschen": "Arbalétriers",
+        "orks": "Lanceurs de carreaux"
+      },
+      "desc": "Lourds carreaux qui percent l'armure.",
+      "strong": "Cavalerie, troupes lourdes",
+      "weak": "Infanterie au corps à corps"
+    },
+    "jaeger": {
+      "name": {
+        "menschen": "Chasseurs",
+        "orks": "Traqueurs-loups"
+      },
+      "desc": "Cavaliers au sabre, rapides et bon marché.",
+      "strong": "Archers, engins de guerre",
+      "weak": "Lances, arbalètes"
+    },
+    "ritter": {
+      "name": {
+        "menschen": "Chevaliers",
+        "orks": "Loups cuirassés"
+      },
+      "desc": "Cavaliers à la lance lourdement cuirassés, difficiles à blesser.",
+      "strong": "Infanterie",
+      "weak": "Lances, arbalètes"
+    },
+    "reiterschuetzen": {
+      "name": {
+        "menschen": "Archers montés",
+        "orks": "Archers-loups"
+      },
+      "desc": "Tirent depuis la selle et esquivent les combattants au corps à corps.",
+      "strong": "Infanterie lente",
+      "weak": "Arbalètes, chasseurs"
+    },
+    "belagerung": {
+      "name": {
+        "menschen": "Catapulte",
+        "orks": "Lance-rocs"
+      },
+      "desc": "Rochers aux gros dégâts de zone, à 15 cases de distance.",
+      "strong": "Infanterie en masse",
+      "weak": "Cavalerie sur le flanc"
+    }
+  },
+  "banner": {
+    "wolkenschild": {
+      "name": "Bouclier de nuées",
+      "text": "Les escouades alliées à portée subissent −35 % de dégâts à distance."
+    },
+    "eiserne_linie": {
+      "name": "Ligne de fer",
+      "text": "Escouades alliées à portée +2 d'armure."
+    },
+    "pfahlwall": {
+      "name": "Mur de pieux",
+      "text": "Escouades alliées à portée +75 % de dégâts contre la cavalerie."
+    },
+    "falkenauge": {
+      "name": "Œil de faucon",
+      "text": "Escouades alliées à portée +10 % de dégâts, tireurs aussi +1,5 case de portée."
+    },
+    "sturmbanner": {
+      "name": "Bannière d'assaut",
+      "text": "Escouades alliées à portée +20 % de vitesse et +10 % de dégâts au corps à corps."
+    },
+    "blutbanner": {
+      "name": "Bannière de sang",
+      "text": "Escouades alliées à portée +20 % de dégâts."
+    },
+    "rabenbanner": {
+      "name": "Bannière du corbeau",
+      "text": "Ennemis à portée −30 % de dégâts."
+    },
+    "wetterfahne": {
+      "name": "Girouette",
+      "text": "Les conditions n'affectent pas les escouades alliées à portée."
+    },
+    "kriegstrommel": {
+      "name": "Tambour de guerre",
+      "text": "Les escouades alliées à portée attaquent 20 % plus vite."
+    },
+    "schreckensbanner": {
+      "name": "Bannière d'effroi",
+      "text": "Ennemis à portée −30 % de vitesse et attaquent 15 % plus lentement."
+    },
+    "rache": {
+      "name": "Bannière de vengeance",
+      "text": "Si une escouade alliée à portée tombe, toutes celles à portée infligent +35 % de dégâts jusqu'à la fin."
+    },
+    "feldscher": {
+      "name": "Bannière du chirurgien",
+      "text": "Les escouades alliées à portée regagnent 5 % de leur vie par seconde."
+    },
+    "rostbanner": {
+      "name": "Bannière de rouille",
+      "text": "Ennemis à portée −2 d'armure (pas sous 0)."
+    },
+    "wolfsbanner": {
+      "name": "Bannière du loup",
+      "text": "Cavalerie alliée à portée +25 % de vitesse et +15 % de dégâts."
+    },
+    "mauerbanner": {
+      "name": "Bannière du rempart",
+      "text": "Infanterie alliée à portée +3 d'armure, mais −10 % de vitesse."
+    },
+    "fluchbanner": {
+      "name": "Bannière maudite",
+      "text": "Les ennemis à portée subissent 20 % de dégâts en plus."
+    },
+    "bollwerk": {
+      "name": "Bastion",
+      "text": "Seulement {arch} à portée : +3 d'armure, −25 % de dégâts à distance subis."
+    },
+    "hackbeil": {
+      "name": "Couperet",
+      "text": "Seulement {arch} à portée : +30 % de dégâts, +10 % de vitesse."
+    },
+    "speerwald": {
+      "name": "Forêt de lances",
+      "text": "Seulement {arch} à portée : +100 % de dégâts contre la cavalerie, +1 d'armure."
+    },
+    "langbogen": {
+      "name": "Bannière de l'arc long",
+      "text": "Seulement {arch} à portée : +2 cases de portée, +15 % de dégâts."
+    },
+    "bolzenbanner": {
+      "name": "Bannière du carreau",
+      "text": "Seulement {arch} à portée : rechargement 30 % plus rapide."
+    },
+    "jagdbanner": {
+      "name": "Bannière de chasse",
+      "text": "Seulement {arch} à portée : +30 % de vitesse, +20 % de dégâts."
+    },
+    "lanzenbanner": {
+      "name": "Bannière de la lance",
+      "text": "Seulement {arch} à portée : +25 % de dégâts, +2 d'armure."
+    },
+    "steppenbanner": {
+      "name": "Bannière des steppes",
+      "text": "Seulement {arch} à portée : +20 % de vitesse, +1,5 case de portée."
+    },
+    "belagerungsbanner": {
+      "name": "Bannière de siège",
+      "text": "Seulement {arch} à portée : +25 % de dégâts, rechargement 20 % plus rapide."
+    }
+  },
+  "cond": {
+    "regen": {
+      "name": "Pluie",
+      "text": "Cordes mouillées : attaques à distance −25 % de dégâts."
+    },
+    "nebel": {
+      "name": "Brouillard",
+      "text": "Les tireurs ne voient qu'à 4 cases."
+    },
+    "nacht": {
+      "name": "Nuit",
+      "text": "Tireurs −2 cases de portée."
+    },
+    "glutsommer": {
+      "name": "Été brûlant",
+      "text": "Infanterie −15 % de vitesse, en armure lourde −25 %."
+    },
+    "frost": {
+      "name": "Gel",
+      "text": "Infanterie −15 % de vitesse et −10 % de dégâts."
+    },
+    "schlamm": {
+      "name": "Boue",
+      "text": "Cavalerie −30 % de vitesse."
+    },
+    "glatteis": {
+      "name": "Verglas",
+      "text": "Cavalerie −15 % de dégâts au corps à corps."
+    },
+    "staubsturm": {
+      "name": "Tempête de poussière",
+      "text": "Unités à distance −15 % de dégâts et −1 case de portée."
+    }
+  },
+  "doctrine": {
+    "schildmauer": {
+      "name": "Mur de boucliers",
+      "text": "beaucoup d'infanterie, peu de tireurs"
+    },
+    "schuetzenwall": {
+      "name": "Mur d'archers",
+      "text": "beaucoup de tireurs derrière un front mince"
+    },
+    "reiterei": {
+      "name": "Cavalerie",
+      "text": "beaucoup de cavaliers, peu d'infanterie"
+    },
+    "belagerung": {
+      "name": "Siège",
+      "text": "catapultes derrière un front solide"
+    },
+    "gemischt": {
+      "name": "Ordre mixte",
+      "text": "un peu de tout"
+    }
+  },
+  "task": {
+    "hauptheer": {
+      "name": "Armée principale",
+      "text": "exactement selon sa doctrine"
+    },
+    "vorhut": {
+      "name": "Avant-garde",
+      "text": "beaucoup de cavaliers"
+    },
+    "posten": {
+      "name": "Poste d'archers",
+      "text": "beaucoup de tireurs qui tiennent leur position"
+    },
+    "tross": {
+      "name": "Convoi",
+      "text": "catapultes avec escorte"
+    }
+  },
+  "bonus": {
+    "ruestung": "Toutes les escouades +1 d'armure",
+    "leben": "Toutes les escouades +15 % de vie",
+    "schaden": "Toutes les escouades +15 % de dégâts",
+    "tempo": "Toutes les escouades +15 % de vitesse",
+    "eifer": "Toutes les escouades attaquent 15 % plus vite",
+    "berserker": "Toutes les escouades +25 % de dégâts, −10 % de vie",
+    "heldenart": "Type d'unité du héros +20 % de dégâts, +1 d'armure",
+    "heldennah": "Escouades proches du héros +10 % de dégâts",
+    "sold": "Toutes les escouades coûtent 15 % de moins",
+    "beute": "+20 % d'or à chaque bataille",
+    "wundarzt": "Soins 30 % moins chers",
+    "feldherr": "1 escouade de plus dans l'armée"
+  },
+  "heroNames": {
+    "menschen": [
+      "Frère Anselm",
+      "Margrave Ulrich",
+      "Capitaine Mechthild",
+      "Sire Konrad",
+      "Comtesse Adelheid",
+      "Capitaine Gerold",
+      "Bailli Eberhard",
+      "Sœur Irmgard",
+      "Banneret Wolfram",
+      "Baron Dietmar",
+      "Capitaine Kunigunde",
+      "Sire Rupprecht"
+    ],
+    "orks": [
+      "Murgash Cueille-crânes",
+      "Vrakka Mère-louve",
+      "Dhurok Appelle-pierres",
+      "Gorzak Dent-de-fer",
+      "Skarra Œil-de-sang",
+      "Uthrak le Gris",
+      "Brogha Brise-os",
+      "Nazgra Poing-de-cendre",
+      "Krull Fend-crâne",
+      "Yrga Serre-de-corbeau",
+      "Thokk le Grand",
+      "Grishna Gueule-de-feu"
+    ]
+  },
+  "rank": {
+    "0": "Recrue",
+    "1": "Vétéran",
+    "2": "Élite"
+  },
+  "base": {
+    "fuss": {
+      "name": "Escouade à pied",
+      "desc": "9 guerriers à pied. Bon marché, polyvalents, l'épine dorsale de toute armée."
+    },
+    "reiter": {
+      "name": "Cavaliers",
+      "desc": "3 cavaliers : rapides et puissants, mais chers."
+    },
+    "geraet": {
+      "name": "Engin de guerre",
+      "desc": "Un engin de guerre avec son équipage."
+    }
+  },
+  "weapon": {
+    "axt": {
+      "name": "Hache",
+      "desc": "Coups lourds. Bonus contre l'infanterie.",
+      "plural": "Haches"
+    },
+    "schwert": {
+      "name": "Épée",
+      "desc": "Arme standard sans bonus.",
+      "plural": "Épées"
+    },
+    "speer": {
+      "name": "Lance",
+      "desc": "Tient la cavalerie à distance.",
+      "plural": "Lances"
+    },
+    "schleuder": {
+      "name": "Fronde",
+      "desc": "Très bon marché. Grêle de pierres contre les cibles légèrement armurées."
+    },
+    "langbogen": {
+      "name": "Arc",
+      "desc": "La plus longue portée des tireurs. Pluies de flèches contre l'infanterie."
+    },
+    "armbrust": {
+      "name": "Arbalète",
+      "desc": "Tirs isolés puissants : l'armure les freine moins que beaucoup de coups légers."
+    },
+    "saebel": {
+      "name": "Sabre",
+      "desc": "Charge légère et rapide.",
+      "plural": "Sabres"
+    },
+    "lanze": {
+      "name": "Lance de cavalerie",
+      "desc": "Coups d'estoc lourds, bien plus de dégâts que le sabre.",
+      "plural": "Lances de cavalerie"
+    },
+    "reiterbogen": {
+      "name": "Arc de cavalier",
+      "desc": "Tire en mouvement et esquive les combattants au corps à corps.",
+      "move": "esquive les combattants au corps à corps et continue de tirer en reculant"
+    },
+    "reiterarmbrust": {
+      "name": "Arbalète de cavalier",
+      "desc": "Tirs puissants depuis la selle, se tient loin du corps à corps.",
+      "move": "s'avance à portée puis s'arrête"
+    },
+    "steinschleuder": {
+      "name": "Catapulte",
+      "desc": "La plus longue portée. Rochers aux gros dégâts de zone, mais ne peut pas toucher les cibles proches."
+    },
+    "speerschleuder": {
+      "name": "Baliste",
+      "desc": "Énormes carreaux qui transpercent toute une rangée."
+    },
+    "kriegswagen": {
+      "name": "Chariot de guerre",
+      "desc": "Forteresse roulante avec beaucoup de vie. Des tireurs lancent depuis le parapet des salves qui touchent plusieurs ennemis."
+    },
+    "streitwagen": {
+      "name": "Char à faux",
+      "desc": "Char rapide armé de faux. Chaque attaque touche plusieurs ennemis, la charge touche tous ceux autour."
+    }
+  },
+  "armor": {
+    "leicht": "Légère",
+    "mittel": "Moyenne",
+    "schwer": "Lourde"
+  },
+  "region": {
+    "grenzmark": {
+      "name": "La Marche frontière",
+      "land": "Villages et forêts",
+      "landOrks": "Terre des hommes"
+    },
+    "schwarzmoor": {
+      "name": "Le Marais noir",
+      "land": "Plaines inondables et marais"
+    },
+    "aschberge": {
+      "name": "Les Monts de cendre",
+      "land": "Pays des orques",
+      "landOrks": "Patrie des clans"
+    },
+    "frosthang": {
+      "name": "Les Pentes gelées",
+      "land": "Cols et glaciers"
+    },
+    "totenfelder": {
+      "name": "Les Champs des morts",
+      "land": "Anciens champs de bataille"
+    },
+    "steppe": {
+      "name": "La Plaine brûlée",
+      "land": "Steppe et sécheresse"
+    },
+    "flussland": {
+      "name": "Le Pays des rivières",
+      "land": "Prairies et gués"
+    },
+    "brandforst": {
+      "name": "La Forêt en feu",
+      "land": "Forêts en flammes"
+    }
+  },
+  "boss": {
+    "final": {
+      "menschen": "La Forteresse du rival",
+      "orks": "Le Château du rival"
+    },
+    "grenzmark": "Le raid sur Pont-aux-Loups",
+    "schwarzmoor": "Le Gué aux Corbeaux",
+    "aschberge": "Le raid du col de Cendre",
+    "frosthang": "La Gorge de glace",
+    "totenfelder": "Le Tertre des Anciens",
+    "steppe": "Le Camp de chariots de Sec-Ruisseau",
+    "flussland": "Les Gués jumeaux",
+    "brandforst": "Le Bois des braises"
+  },
+  "bossRule": {
+    "verstaerkung": "Au bout de 20 secondes, des renforts arrivent au bord.",
+    "fluss": "Une rivière coupe le champ, seuls deux gués la traversent.",
+    "palisade": "Une palissade à deux brèches protège l'ennemi ; les catapultes la brisent.",
+    "schlucht": "Des parois rocheuses barrent le champ, seule une gorge étroite permet de passer.",
+    "grabhuegel": "Des tertres funéraires parsèment le no man's land et protègent comme des ruines.",
+    "wagenburg": "Un camp de chariots protège l'ennemi, avec des ouvertures seulement aux bords ; les catapultes brisent les chariots.",
+    "zweifluss": "Deux rivières coupent le champ, chacune avec seulement deux gués.",
+    "feuer": "Des bandes en feu dans le no man's land : quiconque les traverse perd {pct} % de vie chaque seconde."
+  },
+  "node": {
+    "schlacht": {
+      "name": "Bataille",
+      "desc": "Combat contre une bande de guerre. Butin : {gold} or."
+    },
+    "schwer": {
+      "name": "Bataille difficile",
+      "desc": "Ennemi puissant avec une bannière. Butin : {gold} or et une bannière ({goldNoBanner} or si aucune bannière n'est débloquée).",
+      "short": "Bataille difficile"
+    },
+    "dorf": {
+      "name": "Village",
+      "desc": "Les villageois aident : tous les archétypes {pct} % moins chers à votre prochain recrutement.",
+      "enter": "Les villageois offrent abri et armes : tous les archétypes coûtent {pct} % de moins à votre prochain recrutement."
+    },
+    "lager": {
+      "name": "Camp",
+      "desc": "Repos : toutes les pertes sont comblées et soignées gratuitement.",
+      "enter": "Repos au camp : toutes les escouades sont complétées et soignées."
+    },
+    "schmiede": {
+      "name": "Forge",
+      "desc": "Une escouade de votre choix gagne un rang de vétéran."
+    },
+    "boss": {
+      "name": "Forteresse",
+      "desc": "Le rival entre lui-même en campagne. Butin : {gold} or et le choix entre deux bannières."
+    },
+    "relikt": {
+      "name": "Site de relique",
+      "desc": "Un ennemi garde une crypte ancienne. Butin : {gold} or et le choix entre deux reliques."
+    },
+    "ereignis": {
+      "name": "Événement",
+      "desc": "Quelque chose arrive en chemin. Vous ne le découvrez qu'en arrivant – à vous de décider comment agir."
+    }
+  },
+  "unit": {
+    "machineArmor": {
+      "leicht": "Bois",
+      "schwer": "Ferré"
+    },
+    "withShield": "{weapon} et bouclier",
+    "twoOf": "Deux {weapons}",
+    "withOffhand": "{weapon} et {offhand}",
+    "machineShod": "{name} (ferré)",
+    "melee": "Corps à corps",
+    "fieldsRange": "{min}–{max} cases",
+    "fields": "{n} cases"
+  },
+  "terrain": {
+    "0": {
+      "name": "Plaine",
+      "lines": ["Rien de particulier."]
+    },
+    "1": {
+      "name": "Forêt morte",
+      "lines": ["Couvert : −40 % de dégâts à distance", "Infanterie −15 % de vitesse", "Cavaliers et engins −50 % de vitesse"]
+    },
+    "2": {
+      "name": "Marais",
+      "lines": ["Infanterie −45 % de vitesse", "Cavaliers et engins −60 % de vitesse"]
+    },
+    "3": {
+      "name": "Colline",
+      "lines": ["Tireurs : +25 % de portée", "Hauteur : −15 % de dégâts au corps à corps", "Tous −20 % de vitesse"]
+    },
+    "4": {
+      "name": "Ruines",
+      "lines": ["Couvert solide : −50 % de dégâts à distance", "Infanterie −25 % de vitesse", "Cavaliers et engins −65 % de vitesse"]
+    },
+    "5": {
+      "name": "Rivière",
+      "lines": ["Infranchissable, seulement par les gués", "Les tireurs tirent par-dessus"]
+    },
+    "6": {
+      "name": "Gué",
+      "lines": [
+        "Infanterie −50 % de vitesse",
+        "Cavaliers et engins −55 % de vitesse",
+        "Dans l'eau : +10 % de dégâts au corps à corps subis"
+      ]
+    },
+    "7": {
+      "name": "Palissade",
+      "lines": ["Infranchissable, seulement par les brèches", "Derrière : −50 % de dégâts à distance", "Les catapultes la brisent"]
+    },
+    "8": {
+      "name": "Paroi rocheuse",
+      "lines": ["Infranchissable, seulement par la gorge", "Les unités à distance tirent par-dessus"]
+    },
+    "9": {
+      "name": "Chariot",
+      "lines": ["Infranchissable, seulement par les ouvertures", "Derrière : −50 % de dégâts à distance", "Les catapultes le brisent"]
+    },
+    "10": {
+      "name": "Tertre funéraire",
+      "lines": ["Couvert solide : −50 % de dégâts à distance", "Infanterie −25 % de vitesse", "Cavalerie et engins −65 % de vitesse"]
+    },
+    "11": {
+      "name": "Feu",
+      "lines": ["Chaque seconde −{pct} % de vie pour chaque figurine à l'intérieur"]
+    }
+  },
+  "formation": {
+    "keil": {
+      "name": "Coin",
+      "text": "infanterie et cavaliers serrés au centre"
+    },
+    "flanken": {
+      "name": "Flancs forts",
+      "text": "infanterie et cavaliers aux deux bords, tireurs au centre"
+    },
+    "staffel": {
+      "name": "Rangs profonds",
+      "text": "front étroit, plusieurs rangées les unes derrière les autres"
+    },
+    "linie": {
+      "name": "Ligne large",
+      "text": "toute l'infanterie devant sur toute la largeur"
+    }
+  },
+  "waveKind": {
+    "horde": "Horde d'assaut",
+    "schuetzen": "Ligne d'archers",
+    "sturm": "Charge de cavalerie",
+    "gemischt": "Bande de guerre",
+    "geschuetz": "Train de siège"
+  },
+  "wave": {
+    "veterans": "{name} (vétérans +{pct} %)",
+    "label": "Vague {n}"
+  },
+  "rival": {
+    "doctrine": "Doctrine : {v}",
+    "weather": "Temps à sa forteresse : {v}",
+    "banner": "Bannière : {v}",
+    "bonus": "Bonus : {v}"
+  },
+  "game": {
+    "title": "BLUTFRONT"
+  },
+  "menu": {
+    "waves": {
+      "title": "Mode Vagues",
+      "desc": "Des vagues sans fin. Jusqu'où irez-vous ?",
+      "best": "Meilleure vague : {n}",
+      "none": "Pas encore de partie",
+      "status": "Vague {wave} · {gold} or · {n} escouades",
+      "new": "Nouvelle partie",
+      "hint": "Les ennemis se renforcent à chaque vague."
+    },
+    "campaign": {
+      "title": "Campagne",
+      "desc": "Votre propre héros contre un rival inconnu. Les pertes sont permanentes.",
+      "fame": "Gloire {n}",
+      "wins1": "{n} campagne gagnée",
+      "winsN": "{n} campagnes gagnées",
+      "status": "{region} · {gold} or · {n} escouades",
+      "new": "Nouvelle campagne"
+    },
+    "continue": "Continuer",
+    "discardOld": "Abandonner l'ancienne ?",
+    "hall": "Panthéon",
+    "homeTip": "Astuce : dans le navigateur, « Partager » → « Sur l'écran d'accueil » – Blutfront démarre alors sans barres de navigateur.",
+    "subtitle": "Campagnes de cendre et de fer",
+    "quit": "Quitter"
+  },
+  "lang": {
+    "de": "Deutsch",
+    "en": "English",
+    "fr": "Français",
+    "es": "Español",
+    "ru": "Русский",
+    "zh": "中文"
+  },
+  "error": {
+    "title": "Une erreur s'est produite",
+    "body": "Le jeu doit être rechargé. Votre sauvegarde n'a pas été écrasée. Le journal nous aide à trouver le problème.",
+    "reload": "Recharger",
+    "copy": "Copier le journal",
+    "copied": "Copié"
+  },
+  "notice": {
+    "backup": "Une sauvegarde était endommagée. La dernière copie de secours a été chargée.",
+    "lost": "Une sauvegarde était endommagée et n'a pas pu être chargée. Elle est conservée pour l'analyse.",
+    "writeFailed": "L'enregistrement a échoué. Le stockage est-il plein ?"
+  },
+  "end": {
+    "won": "VICTOIRE",
+    "gaveUp": "ABANDON",
+    "fallen": "TOMBÉ",
+    "campaign": {
+      "won": "Le rival est mort, les Monts de cendre brûlent. La Marche frontière est libre.",
+      "gaveUp": "Vous avez mis fin à la campagne dans {region}.",
+      "fallen": "Votre campagne a pris fin dans {region}.",
+      "stats": "{n} batailles gagnées · Gloire +{fame}",
+      "fameTotal": "Gloire totale des {faction} : {n}. Dépensez la gloire au Panthéon pour débloquer des bannières."
+    },
+    "waves": {
+      "fell": "Votre armée de {faction} est tombée à la vague {n}.",
+      "record": "Nouveau record !",
+      "best": "Votre meilleure vague avec les {faction} : {n}",
+      "survived": "Vous avez survécu à {n} vagues.",
+      "crows": "Les corbeaux festoient. Une nouvelle campagne vous attend."
+    }
+  },
+  "fame": {
+    "title": "Panthéon des {faction}",
+    "bannerInfo": "Gloire : {n} · Les bannières débloquées peuvent être prises en campagne (batailles difficiles et forteresses).",
+    "bonusInfo": "Gloire : {n} · Votre héros peut choisir les bonus débloqués au début d'une campagne (deux par héros).",
+    "tabBanner": "Bannières",
+    "tabBonus": "Bonus du héros",
+    "freeFromStart": "gratuit dès le début",
+    "unlocked": "débloqué",
+    "cost": "{n} gloire",
+    "page": "Page {n}/{m}",
+    "tabAch": "Succès",
+    "achInfo": "Succès : {n} sur {m}",
+    "stats": "Statistiques",
+    "stat": {
+      "battles": "Batailles",
+      "wonLost": "Victoires / défaites",
+      "kills": "Ennemis tués",
+      "fallen": "Pertes alliées",
+      "dealt": "Dégâts infligés",
+      "favorite": "Type d'escouade le plus fort"
+    },
+    "relicInfo": "Gloire : {n} · Les reliques débloquées se trouvent sur les sites de reliques en campagne.",
+    "tabRelic": "Reliques",
+    "tabSpec": "Voies",
+    "specInfo": "Gloire : {n} · Les voies débloquées peuvent être choisies par les vétérans en campagne. En mode Vagues, toutes sont disponibles d'emblée."
+  },
+  "common": {
+    "toMenu": "Menu principal",
+    "back": "Retour"
+  },
+  "bonusShort": {
+    "ruestung": "+1 d'armure",
+    "leben": "+15 % de vie",
+    "schaden": "+15 % de dégâts",
+    "tempo": "+15 % de vitesse",
+    "eifer": "attaque 15 % plus vite",
+    "berserker": "+25 % de dégâts, −10 % de vie",
+    "heldenart": "Type du héros plus fort",
+    "heldennah": "+10 % de dégâts près du héros",
+    "sold": "coûte 15 % de moins",
+    "beute": "+20 % d'or",
+    "wundarzt": "Soins 30 % moins chers",
+    "feldherr": "+1 escouade"
+  },
+  "setup": {
+    "title": {
+      "menschen": "Campagne des Humains",
+      "orks": "Campagne des Orques"
+    },
+    "intro": {
+      "menschen": "Les orques déferlent sur la Marche frontière. Repoussez-les et portez la guerre jusque dans les Monts de cendre.",
+      "orks": "Les clans se rassemblent dans les Monts de cendre. Percez à travers le Marais noir et brûlez la Marche frontière."
+    },
+    "heroInfo": "Votre héros combat à chaque bataille et ne doit pas tomber.",
+    "otherName": "Autre nom",
+    "startGold": "Or de départ : {n}",
+    "archLabel": "Type de troupe (le prix est déduit de l'or de départ)",
+    "archButton": "{name} · {n} or",
+    "bonusLabel": "Bonus (choisissez-en {n})",
+    "lockedInfo": "Débloquez les bonus verrouillés au Panthéon (menu principal). Gloire des {faction} : {n}",
+    "rivalTitle": "Votre rival",
+    "rivalSub": "Un seigneur de guerre inconnu des {faction}.",
+    "rivalText": "Il attend dans sa forteresse au bout de chaque région.\n\nSon escouade, sa doctrine, ses deux bonus, sa bannière et le temps de ses forteresses sont tirés au hasard.\n\nChaque bataille gagnée révèle un fait sur lui. Devant sa forteresse, vous savez tout.\n\nSes bonus ne s'appliquent que dans ses forteresses.",
+    "start": "Commencer la campagne",
+    "goldHero": "− Escouade du héros : {n}",
+    "goldLeft": "= {n} pour recruter",
+    "difficulty": "Difficulté"
+  },
+  "order": {
+    "vorruecken": {
+      "name": "Avancer",
+      "text": "Avancer : marche droit sur l'ennemi le plus proche et attaque dès qu'il est à portée."
+    },
+    "halten": {
+      "name": "Tenir",
+      "text": "Tenir : reste en place toute la bataille et n'attaque que ce qui vient à portée."
+    },
+    "warten": {
+      "name": "Attendre",
+      "text": "Attendre, puis avancer : reste sur place pendant {wait} (mais attaque ce qui vient à portée), puis avance."
+    },
+    "abstand": {
+      "name": "Garder la distance",
+      "text": "Garder la distance : n'avance que jusqu'à avoir des ennemis à portée et recule devant les combattants au corps à corps. Escouades à distance seulement."
+    },
+    "flanke": {
+      "name": "Flanc",
+      "text": "Flanc : s'écarte d'abord vers le bord de carte le plus proche, avance le long de celui-ci puis attaque par le côté. Si un ennemi s'approche avant, elle combat aussitôt. Vous pouvez aussi tracer le chemin vous-même et faire tenir l'escouade à la fin."
+    },
+    "waitChosen": "les secondes choisies",
+    "waitSeconds": "{n} secondes",
+    "waitShort": "Attendre {n} s",
+    "path": {
+      "draw": "Chemin personnel : cliquez sur « Tracer le chemin » puis faites glisser sur le terrain le chemin que doit suivre l'escouade (il part de l'escouade). Si l'escouade est déplacée, le chemin la suit.",
+      "attack": "Attaquer à la fin : l'escouade suit le chemin jusqu'à ce qu'un ennemi soit à moins d'environ 2 cases, vienne à portée, ou que 30 secondes soient passées, puis attaque.",
+      "hold": "Tenir à la fin : l'escouade parcourt tout le chemin (en combattant ce qui est à portée en route) puis reste au point final et n'attaque que ce qui vient à portée.",
+      "ownText": "Flanc sur chemin personnel : suit le chemin tracé jusqu'à ce qu'un ennemi soit proche, puis attaque.",
+      "ownHoldText": "Flanc sur chemin personnel, tient à la fin : parcourt le chemin tracé et y reste.",
+      "own": "Flanc (chemin perso)",
+      "ownHold": "Chemin perso, tient"
+    }
+  },
+  "help": {
+    "flow": {
+      "name": "Déroulement",
+      "lines": [
+        "Mode Vagues : une campagne sans fin. Chaque vague se déroule de la même façon (la campagne a sa propre page) :",
+        "",
+        "1. Camp : vous voyez la prochaine vague ennemie à l'avance. Recrutez des escouades avec de l'or (« Recruter ▸ »), donnez-leur des ordres et placez-les sur vos trois rangées.",
+        "2. Bataille : les unités combattent seules. Vous pouvez seulement regarder, changer la vitesse et cliquer sur les escouades. Zoom : molette, + / − ou Q/E (manette LB/RB) ; glisser ou les flèches déplacent la vue. Zoomée, la caméra suit le combat ou l'escouade choisie. Échap/Retour montre de nouveau tout.",
+        "3. Victoire : +250 or, et toute votre armée est de nouveau prête pour la vague suivante. Les morts ne sont pas perdus.",
+        "4. Défaite : la campagne s'arrête. La meilleure vague par faction est enregistrée.",
+        "",
+        "Or : renvoyer une escouade au camp rembourse toujours le prix complet. N'hésitez donc pas à essayer.",
+        "L'ennemi reçoit plus d'or à chaque vague. S'il en a plus qu'il n'en peut dépenser pour 36 escouades, ses escouades deviennent des vétérans avec plus de vie et de dégâts."
+      ]
+    },
+    "campaign": {
+      "name": "Campagne",
+      "lines": [
+        "La campagne est une marche guerrière à travers trois régions, tirées au hasard parmi huit à chaque fois (Marche frontière, Marais noir, Monts de cendre, Pentes gelées, Champs des morts, Plaine brûlée, Pays des rivières, Forêt en feu). Chaque partie crée de nouveaux chemins. Qui perd recommence depuis le début.",
+        "",
+        "Départ : vous créez votre héros : nom, type de troupe (un des 9 types ; son prix est déduit de l'or de départ) et deux bonus qui s'appliquent à toutes vos escouades. D'autres bonus se débloquent au Panthéon avec la gloire. Le rival est créé au hasard : type de troupe, doctrine, deux bonus, bannière et temps de ses forteresses. Chaque bataille gagnée révèle un fait sur lui, devant sa forteresse vous savez tout (carte : « Héros et rival ▸ »). Ses bonus ne s'appliquent que dans ses forteresses. Toutes ses armées suivent sa doctrine (parts d'infanterie, de tireurs, de cavalerie et d'engins) ; son propre type de troupe en forme environ un quart, aucun type n'apparaît plus de 3 fois. Il ne s'adapte pas à votre armée. Chaque bataille sur la carte montre la mission de l'armée ennemie (⚔ armée principale, 🐎 avant-garde avec beaucoup de cavaliers, 🏹 poste d'archers, ⚙ convoi avec catapultes), vous pouvez donc choisir votre chemin en conséquence. De plus, il se déploie chaque fois dans un ordre de bataille différent (coin, flancs forts, rangs profonds, ligne large).",
+        "Carte : choisissez le prochain lieu sur l'un des chemins : bataille ⚔, bataille difficile ☠, village ⌂ (archétypes 25 % moins chers au prochain recrutement), camp ▲ (tout soigné gratuitement), forge ⚒ (une escouade monte en rang). Au bout de chaque région, la forteresse ♜ vous attend avec le rival. Dans les régions 1 et 2, il fuit à mi-vie, dans la région 3 il combat jusqu'à la mort. Une halte suit la forteresse.",
+        "Chef : il combat à chaque bataille comme escouade propre (couronne), est de nouveau indemne ensuite et ne doit pas tomber, sinon la campagne est perdue.",
+        "Armée : seulement des archétypes, 12 escouades au plus. Les figurines tombées manquent, les blessés restent blessés. Soigner coûte de l'or (cliquer sur une escouade ou ☰ → « Tout soigner »), au camp c'est gratuit. Renvoyer rapporte la moitié de la force vivante.",
+        "Vétérans : après 2 batailles survécues, une escouade devient vétéran (+10 % de vie et de dégâts), après 5 élite (+20 %). Les chevrons au-dessus de l'escouade montrent le rang.",
+        "Conditions : beaucoup de batailles ont un temps ou un sol particulier (symbole sur le lieu), les batailles difficiles et les forteresses toujours. Elles valent pour les deux camps : pluie (distance −25 %), brouillard (tireurs 4 cases), nuit (tireurs −2 cases), été brûlant, gel, boue, verglas, tempête de poussière (tireurs −15 % de dégâts, −1 case).",
+        "Forteresses : chaque région a sa propre forteresse, la fenêtre du lieu indique la règle : renforts après 20 s, rivière à deux gués, palissade à deux brèches, gorge entre des parois rocheuses, tertres funéraires comme couvert, camp de chariots, deux rivières ou bandes en feu. Derrière la palissade et les chariots, les tireurs subissent −50 % de dégâts à distance, les catapultes brisent les deux.",
+        "Bannières : les batailles difficiles rapportent une bannière, les forteresses une au choix parmi deux. Une escouade la porte (cliquer sur l'escouade, « ⚑ ») ; elle agit dans un rayon de 2 cases. Trois au plus sont portées, les autres se vendent sur la carte pour moitié prix. Si le porteur tombe, la bannière n'est perdue que pour cette bataille. L'ennemi porte aussi des bannières.",
+        "Gloire : les victoires rapportent de la gloire, même si la partie est perdue ensuite. Au Panthéon (menu principal), elle débloque bannières et bonus de héros, par faction. Sans bannière débloquée, les batailles difficiles rapportent plus d'or."
+      ]
+    },
+    "combat": {
+      "name": "Combat",
+      "lines": [
+        "Dégâts : chaque coup inflige les dégâts de l'escouade (±10 % de hasard), modifiés par les bonus contre l'infanterie, la cavalerie ou les engins.",
+        "Armure : chaque point d'armure retire 2 dégâts, 3 contre les coups de cavalerie. Au moins un cinquième des dégâts passe toujours.",
+        "Bouclier : 25 % de dégâts à distance en moins (Mur de boucliers, Lanciers, Chevaliers).",
+        "",
+        "Tireurs : une escouade de tireurs tire jusqu'à ce qu'une partie soit attaquée au corps à corps. Alors toute l'escouade prend son arme de mêlée et combat jusqu'à ce qu'aucun ennemi ne soit à moins d'1 case.",
+        "Les archers montés esquivent les combattants au corps à corps et continuent de tirer en reculant.",
+        "Catapulte : frappe avec des dégâts de zone, mais rien à moins de 3 cases. Son équipage se défend au corps à corps.",
+        "",
+        "Au camp, l'onglet « Profil » d'une escouade montre toutes les valeurs : vie, armure, vitesse, dégâts, rechargement, portée et bonus."
+      ]
+    },
+    "units": {
+      "name": "Unités",
+      "lines": [
+        "Les deux camps ont les mêmes 9 types de troupes, seulement avec d'autres noms (Humains / Orques). Les escouades d'infanterie ont 9 guerriers, la cavalerie 3, les engins 1 machine.",
+        ""
+      ],
+      "entry": "{human} / {orc} ({cost} or) : {desc} Fort contre {strong}, faible contre {weak}.",
+      "card": "Orques : {orc} · {cost} or",
+      "vs": "Fort contre {strong} · faible contre {weak}"
+    },
+    "terrain": {
+      "name": "Terrain",
+      "lines": [
+        "Chaque vague a une zone 3×3 de forêt, de marais, de colline et de ruines à un endroit aléatoire. Cliquer sur une case montre son effet.",
+        ""
+      ]
+    },
+    "orders": {
+      "name": "Ordres",
+      "lines": [
+        "Chaque escouade attaque toujours l'ennemi le plus proche. Vous lui donnez un ordre de mouvement (camp → cliquer sur l'escouade → « Ordres »). Un insigne au-dessus de l'escouade montre le mouvement, une flèche sur le terrain montre ce que prévoit l'escouade choisie. L'ennemi donne aussi des ordres à ses escouades – vous les voyez avant la bataille : en insignes, en touchant un ennemi, dans la liste des ennemis et avec le bouton « Plans ennemis » pour tous à la fois. Vous pouvez donc les contrer exprès.",
+        "",
+        "MOUVEMENT"
+      ]
+    },
+    "controls": {
+      "name": "Commandes",
+      "lines": [
+        "Camp :",
+        "• Cliquer sur une escouade : profil avec toutes les valeurs, la portée et les ordres",
+        "• Faire glisser une escouade : la placer sur une case libre ou l'échanger avec une autre",
+        "• Maj + clic ou tracer un cadre : choisir plusieurs escouades et les déplacer ensemble",
+        "• « Annuler » (ou Ctrl+Z) reprend la dernière étape",
+        "• Cliquer sur une case de terrain pour voir son effet, sur un ennemi pour voir ses valeurs",
+        "• ☰ en bas : tout renvoyer, aide, son et menu principal",
+        "",
+        "Bataille :",
+        "• Vitesse 1×, 2×, 4× ou « Passer »",
+        "• Cliquer sur une unité montre son escouade : figurines, vie, ordre et arme actuelle",
+        "",
+        "La touche M coupe le son. Sur écran tactile, un appui court agit aussitôt, un appui long montre seulement l'explication. Astuce pour téléphone : dans le navigateur « Partager » → « Sur l'écran d'accueil », Blutfront démarre alors comme une application sans barres de navigateur."
+      ],
+      "keyboard": "Clavier : les flèches choisissent un bouton, {confirm} valide, {back} ferme les fenêtres, {undo} annule, {help} ouvre cette aide. Modifiez les touches dans le menu principal sous « Commandes ».",
+      "pad": "Manette : la croix choisit, {confirm} valide, {back} ferme, {tab} change d'onglet. Le stick gauche déplace un pointeur ; {confirm} clique avec, maintenez-le pour déplacer des escouades."
+    },
+    "title": "Manuel de guerre"
+  },
+  "battle": {
+    "enemyVet": "Ennemi +{pct} %",
+    "rivalLeads": "{name} mène l'ennemi en personne",
+    "foeArmy": "Ennemi : armée des {faction}",
+    "clearSky": "Ciel dégagé",
+    "loading": "Les armées se déploient …",
+    "skip": "Passer",
+    "charge": "À l'assaut !",
+    "reinforcements": "Des renforts arrivent !",
+    "enemy": "Ennemi",
+    "order": "Ordre : {order}",
+    "meleeWith": "Corps à corps : {weapon}",
+    "rangedWith": "Distance : {weapon}",
+    "meleeCrew": "Corps à corps : équipage",
+    "figures": "Figurines {alive} / {size} · Vie {hp} / {maxHp}",
+    "weapon": "Arme : {weapon}",
+    "ownLeaderFell": "Votre chef est tombé !",
+    "rivalFell": "{name} est tombé !",
+    "enemyLeaderFell": "Le chef ennemi est tombé !",
+    "victory": "VICTOIRE",
+    "defeat": "DÉFAITE",
+    "result": {
+      "campaignWon": "{name} est tombé. La campagne est gagnée !",
+      "rivalFled": "Le rival fuit vers la région suivante. Halte : votre armée est complétée.",
+      "fortressFell": "La forteresse est tombée. Halte : votre armée est complétée.",
+      "survivors": "{n} de vos guerriers sont encore debout.",
+      "loot": "Butin : +{gold} or · Gloire +{fame}",
+      "lostOne": " · {n} escouade anéantie",
+      "lostMany": " · {n} escouades anéanties",
+      "banner": "Pris : {name} – {text}",
+      "bannerChoice": "Sur la carte, vous choisissez une bannière parmi deux.",
+      "promoted": "Promus : {list}",
+      "leaderLost": "Votre chef est tombé. La campagne est perdue.",
+      "armyLost": "Votre armée a été battue. La campagne est perdue.",
+      "fame": "Gloire de cette campagne : {n}",
+      "retreat": "L'ennemi se retire.",
+      "waveLoot": "Butin : +{gold} or. Toute votre armée se rassemble de nouveau.",
+      "draw": "Les deux armées sont tombées. Votre campagne finit en cendres.",
+      "waveLost": "Votre armée a été anéantie à la vague {n}. La campagne est perdue.",
+      "relic": "Relique obtenue : {name} – {text}",
+      "relicChoice": "Une relique vous attend : choisissez-en une parmi deux."
+    },
+    "table": {
+      "squad": "Escouade",
+      "lost": "Pertes",
+      "dealt": "Dégâts",
+      "taken": "Subis",
+      "kills": "Tués"
+    },
+    "hero": "Héros de la bataille : {name} ({n} ennemis tués)",
+    "bravest": "Escouade la plus brave : {name} ({n} ennemis tués)",
+    "worst": "Ennemi le plus meurtrier : {name} ({dealt} dégâts, {n} victimes)",
+    "toMap": "Vers la carte",
+    "next": "Continuer",
+    "toCamp": "Vers le camp"
+  },
+  "map": {
+    "story": {
+      "menschen": {
+        "start": "{leader} rassemble tous ceux qui peuvent tenir une épée et marche contre les orques.",
+        "grenzmark": "Les orques brûlent les villages de la Marche frontière. La fumée plane sur les forêts.",
+        "schwarzmoor": "Le Marais noir : brouillard, marécages et forêts mortes. Le seul chemin passe par le Gué aux Corbeaux.",
+        "aschberge": "Les Monts de cendre, patrie des clans. De la fumée monte des crevasses.",
+        "frosthang": "Un vent glacial hurle sur les Pentes gelées. Le chemin passe par une gorge étroite.",
+        "totenfelder": "Des armées entières sont tombées jadis sur les Champs des morts. L'ennemi attend entre les tertres.",
+        "steppe": "La Plaine brûlée s'étend, plate et nue, sous le soleil. On voit les cavaliers de loin.",
+        "flussland": "De riches prairies s'étendent entre deux rivières au Pays des rivières. Qui tient les gués tient le pays.",
+        "brandforst": "La forêt brûle depuis des jours. L'armée doit traverser braises et fumée.",
+        "final": "Quelque part ici, {rival} attend."
+      },
+      "orks": {
+        "start": "{leader} appelle les clans. Qui ne suit pas est mangé. Qui suit a du butin.",
+        "grenzmark": "La terre des hommes : villages gras, hauts murs.",
+        "schwarzmoor": "Le Marais noir sépare les clans de la terre des hommes. Le Gué aux Corbeaux doit tomber.",
+        "aschberge": "Les Monts de cendre, patrie des clans. De la fumée monte des crevasses.",
+        "frosthang": "Un vent glacial hurle sur les Pentes gelées. Le chemin passe par une gorge étroite.",
+        "totenfelder": "Les os d'anciennes armées gisent sur les Champs des morts. Bon butin pour ceux qui vivent encore.",
+        "steppe": "La Plaine brûlée : plate, sèche, sans fin. Ici chassent les chevaucheurs de loups.",
+        "flussland": "Les troupeaux des hommes paissent au Pays des rivières. Qui tient les gués tient le pays.",
+        "brandforst": "La forêt brûle. Bien. On passe à travers braises et fumée.",
+        "final": "Et au-delà, {rival} attend."
+      }
+    },
+    "start": "Départ",
+    "entry": "Entrée",
+    "regionInfo": "{land} · Terrain : {terrain} · Temps : {weather}",
+    "fogRegion": "Cette région est encore dans le brouillard.",
+    "chooseNext": "Choisissez le prochain lieu : les contours lumineux.",
+    "passed": "Vous êtes déjà passé par ici.",
+    "chapter": "Chapitre {n}",
+    "areaWeather": "Temps de la région :  {list}",
+    "bossAwaits": "Vous attend au bout : {name}",
+    "tapContinue": "Touchez pour continuer",
+    "clickContinue": "Cliquez pour continuer",
+    "gold": "{n} or",
+    "status": "Gloire {fame} · Batailles {battles} · {n}/{max} escouades",
+    "discount": " · Remise du village",
+    "heroRival": "Héros et rival ▸",
+    "banners": "Bannières {n}",
+    "mainMenu": "Menu principal",
+    "giveUp": "Abandonner",
+    "really": "Vraiment ?",
+    "aSquad": "une escouade",
+    "heroLeads": "Mène {arch} · bonus pour toutes les escouades :",
+    "rival": "Rival : {name}",
+    "rivalLeads": "Mène {arch}",
+    "rivalHint": "Chaque bataille gagnée révèle un fait sur lui. Devant sa forteresse, vous savez tout. Ses bonus ne s'appliquent que dans ses forteresses.",
+    "nodeFog": "Encore dans le brouillard : accessible seulement après la forteresse de la région actuelle.",
+    "nodeVisited": "Vous êtes déjà venu ici.",
+    "condBoth": "{icon} {name} : {text} (vaut pour les deux camps)",
+    "strength": "Force {skulls} · or ennemi env. {gold} · {n} escouades",
+    "formation": "Ordre de bataille : {name} ({text})",
+    "enemyBanner": "L'ennemi porte la bannière {name} : {text}",
+    "bossFlees": "{name} mène en personne, avec une escouade d'élite devant lui. À mi-vie, il fuit – la bataille est alors gagnée. Ses bonus s'appliquent ici : {bonuses}. Il porte la bannière {banner}.",
+    "bossToDeath": "{name} mène en personne, avec une escouade d'élite devant lui. Il combat jusqu'à la mort. Ses bonus s'appliquent ici : {bonuses}. Il porte la bannière {banner}.",
+    "march": "En marche ⚔",
+    "moveHere": "Aller ici",
+    "unreachable": "Inaccessible d'ici.",
+    "next": "Continuer",
+    "fortressLoot": "Butin de la forteresse",
+    "chooseBanner": "Choisissez une bannière. Une escouade la porte en bataille (à attribuer au camp) ; elle agit dans un rayon de 2 cases.",
+    "yourBanners": "Vos bannières",
+    "bannerRules": "{max} au plus sont portées (à donner à une escouade au camp). La vente rapporte la moitié : {gold} or.",
+    "carriedBy": "Portée par : {arch}",
+    "notCarried": "Non portée (à donner à une escouade au camp)",
+    "sell": "Vendre +{gold}",
+    "close": "Fermer",
+    "forgeNone": "Aucune de vos escouades ne peut monter plus haut. Le forgeron aiguise quand même vos lames.",
+    "forgeTitle": "Forge : qui monte en rang ?",
+    "scout": {
+      "foot": "beaucoup d'infanterie",
+      "shoot": "beaucoup d'archers",
+      "ride": "des cavaliers",
+      "mach": "des engins de siège",
+      "mixed": "une troupe mêlée",
+      "report": "Les éclaireurs signalent : {list}."
+    },
+    "takeBanner": "Prendre {name}",
+    "bannersNone": "Pas encore de bannières. Débloquez-les avec la gloire au Panthéon : les batailles difficiles et les forteresses en donnent alors en butin.",
+    "bannerLoot": "Butin possible (bataille difficile, forteresse)",
+    "lootBanners": "Bannières possibles en butin : {list}",
+    "lootNoBanner": "Toutes les bannières disponibles sont déjà prises : plus d'or à la place.",
+    "lootRelics": "Reliques possibles : {list}",
+    "lootNoRelic": "Plus aucune relique à trouver : {gold} or à la place."
+  },
+  "deploy": {
+    "basePlural": {
+      "fuss": "infanterie",
+      "reiter": "cavalerie",
+      "geraet": "engins"
+    },
+    "seconds": "{n} s",
+    "more": "+{n} de plus",
+    "recruitBtn": "Recruter ▸",
+    "recruit": "Recruter",
+    "unitTypes": "{n} types de troupes",
+    "autoplace": "Déployer",
+    "undo": "Annuler",
+    "enemyPlans": "Plans ennemis",
+    "enemyPlansHint": "Montre les plans spéciaux de l'ennemi : flèche = attendre ou garder la distance, barre = tient la position.\nInsignes d'ordre au-dessus des escouades : mouvement.",
+    "enemyBtn": "Ennemis ▸",
+    "enemySummary": "{gold} or · {n} escouades",
+    "veterans": " · vétérans +{pct} %",
+    "tapEnemy": "Touchez un ennemi : valeurs et plan",
+    "healAll": "Tout soigner",
+    "healAllCost": "Tout soigner {gold} or",
+    "allHealthy": "Tous en bonne santé",
+    "toBattle": "Au combat !",
+    "dismissAll": "Tout renvoyer",
+    "reallyGold": "Vraiment ? +{gold} or",
+    "help": "Aide",
+    "soundOn": "Son activé",
+    "soundOff": "Son coupé",
+    "army": "{n}/{max} escouades · valeur {value}",
+    "enemies": "Ennemis",
+    "goldSquads": "{gold} or · {n}/{max} escouades",
+    "recruitNote": "Touchez pour recruter une escouade. Survolez (appui long) pour voir ce qu'elle sait faire.",
+    "leaderPrefix": "Chef · ",
+    "strength": "{alive}/{size} figurines · force {pct} %",
+    "rivalFlees": "Rival · élite · fuit à mi-vie",
+    "rivalToDeath": "Rival · élite · combat jusqu'à la mort",
+    "enemyPrefix": "Ennemi · {sub}",
+    "reinforcement": " · renfort",
+    "ownSub": "{sub} · valeur {gold} or",
+    "standsIn": "Se tient dans : {name}",
+    "noBanner": "⚑ pas de bannière",
+    "bannerNext": "{name} : {text} Clic : bannière suivante ({max} portées au plus).",
+    "bannerGive": "Clic : donner une bannière à cette escouade ({max} portées au plus). Elle agit dans un rayon de 2 cases.",
+    "heal": "Soigner {gold} or",
+    "promote": "★ {rank} {gold} or",
+    "promoteHint": "De l'or contre de l'expérience : l'escouade devient {rank} (+{pct} % de vie et de dégâts). Rang le plus haut : élite.",
+    "leaderNote": "Chef : +{pct} % de vie (garde). S'il tombe, la bataille est perdue.",
+    "rivalNoteFlee": "Rival : fuit à mi-vie",
+    "rivalNoteDeath": "Rival : s'il tombe, la bataille est gagnée",
+    "bannerNote": "Bannière {name} : {text}",
+    "terrainNote": "Terrain {name} : {lines}",
+    "archNote": "{desc} Fort contre {strong}, faible contre {weak}.",
+    "tabOrders": "Ordres",
+    "tabProfile": "Profil",
+    "again": "Encore {gold} or",
+    "againHint": "Recrute une autre escouade du même type avec les mêmes ordres.",
+    "dismissHalf": "Renvoyer rapporte la moitié de la force vivante : +{gold} or.",
+    "dismissFull": "Renvoyer rembourse la valeur complète : +{gold} or.",
+    "sure": "Sûr ?",
+    "dismiss": "Renvoyer",
+    "groupSelected": "{n} escouades choisies",
+    "groupValue": "Valeur {gold} or · faites glisser pour toutes les déplacer ensemble",
+    "reallyAll": "Vraiment tout renvoyer ?",
+    "dismissGroup": "Renvoyer la sélection (+{gold} or)",
+    "movement": "Mouvement",
+    "duration": "Durée :",
+    "path": "Chemin :",
+    "dragOnField": "Glissez sur le terrain",
+    "cancel": "Annuler",
+    "auto": "Automatique",
+    "redraw": "Retracer",
+    "draw": "Tracer le chemin",
+    "atEnd": "À la fin :",
+    "attack": "Attaquer",
+    "hold": "Tenir",
+    "ordersShared": "Ordres donnés à {n} escouades.",
+    "shareType": "Ordres au même type",
+    "shareTypeHint": "Donne à toutes les escouades de type {name} les mêmes ordres de mouvement.",
+    "shareBase": "Ordres pour : {base}",
+    "shareBaseHint": "Donne les mêmes ordres de mouvement à toutes les escouades ({base}), quel que soit leur équipement.",
+    "plansPlain": "Plans ennemis : tous avancent sur l'ennemi le plus proche (les ordres commencent à la vague 2)",
+    "plans": "Plans ennemis : {list}",
+    "after": "après {n} s",
+    "keepsRange": "garde la distance",
+    "holdsHere": "tient ici",
+    "pathShort": "Le chemin était trop court. Faites-le glisser de l'escouade à travers le terrain.",
+    "pathDone": "Chemin tracé. L'escouade le suit jusqu'à ce qu'un ennemi soit proche.",
+    "pad": {
+      "pick": "{a} Prendre",
+      "place": "{a} Poser",
+      "look": "{a} Examiner",
+      "terrain": "{a} Terrain",
+      "cancel": "{b} Annuler le déplacement",
+      "leave": "{b} Retour aux boutons"
+    },
+    "archMax": "max {n}"
+  },
+  "profile": {
+    "base": "Valeurs de base",
+    "figures": "{n} figurines · vie par figurine {hp} (total {total})",
+    "armor": "Armure {n} : coups d'infanterie −{foot}, coups de cavalerie −{ride} dégâts par coup (au moins un cinquième passe)",
+    "noArmor": "Armure 0 : aucune réduction de dégâts",
+    "speed": "Vitesse {n} cases/s",
+    "shield": "Bouclier : −{pct} % de dégâts des attaques à distance",
+    "value": "Valeur {n} or",
+    "vs": "{pct} % contre {base}",
+    "damage": "Dégâts {dmg} par coup, toutes les {cd} · {dps} par s et figurine",
+    "range": "Portée {n} cases",
+    "rangeMin": "Portée {min}–{max} cases (ne touche rien de plus proche)",
+    "charge": "Charge : le premier coup après un élan inflige ×{n} dégâts",
+    "breakthrough": "Percée : la charge touche tous ceux dans un rayon de {n} cases",
+    "splash": "Dégâts de zone : rayon {n} cases",
+    "pierce": "Perforation : touche tout sur une ligne de {n} cases",
+    "bonus": "Bonus : {list}",
+    "noBonus": "Aucun bonus contre les types de base",
+    "move": "Mouvement : {text}",
+    "machine": "Engin",
+    "melee": "Corps à corps",
+    "ranged": "Distance",
+    "crew": "Équipage",
+    "switch": "Si un ennemi vient à moins d'1 case, l'escouade passe à son arme de corps à corps.",
+    "mod": {
+      "vet": "Vétérans : +{n} % de vie et de dégâts (compris ci-dessus)",
+      "armor": "+{n} d'armure (compris ci-dessus)",
+      "dmg": "+{n} % de dégâts",
+      "hp": "+{n} % de vie",
+      "speed": "+{n} % de vitesse",
+      "charge": "+{n} % de dégâts de charge",
+      "splash": "+{n} % de rayon de zone",
+      "cd": "attaque {n} % plus vite",
+      "range": "+{n} cases de portée"
+    },
+    "bonuses": "Bonus"
+  },
+  "controls": {
+    "title": "Commandes",
+    "hint": "Cliquez sur une touche pour la changer. Le stick gauche déplace un pointeur comme une souris.",
+    "pressHint": "Appuyez sur la nouvelle touche (Échap annule).",
+    "press": "Appuyez sur une touche …",
+    "keyboard": "Clavier",
+    "controller": "Manette",
+    "reset": "Rétablir par défaut",
+    "action": {
+      "up": "Haut",
+      "down": "Bas",
+      "left": "Gauche",
+      "right": "Droite",
+      "confirm": "Valider",
+      "back": "Retour / fermer",
+      "tabPrev": "Onglet précédent",
+      "tabNext": "Onglet suivant",
+      "help": "Aide",
+      "mute": "Son activé/coupé",
+      "undo": "Annuler"
+    }
+  },
+  "keys": {
+    "ctrl": "Ctrl",
+    "space": "Espace",
+    "enter": "Entrée",
+    "escape": "Échap",
+    "backspace": "Retour arrière"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "button": "Paramètres",
+    "master": "Volume général",
+    "music": "Musique",
+    "sfx": "Effets et ambiance",
+    "sound": "Son",
+    "language": "Langue",
+    "fullscreen": "Plein écran",
+    "shake": "Secousses de caméra en bataille",
+    "controls": "Commandes",
+    "customize": "Personnaliser ▸",
+    "on": "Activé",
+    "off": "Désactivé",
+    "langOnClose": "La langue change à la fermeture de cette fenêtre.",
+    "langLater": "La nouvelle langue s'applique à partir de l'écran suivant.",
+    "textSize": "Taille du texte",
+    "textOnClose": "La taille du texte change à la fermeture de cette fenêtre.",
+    "help": "Aide",
+    "openHelp": "Manuel de guerre ▸"
+  },
+  "difficulty": {
+    "knappe": {
+      "name": "Écuyer",
+      "desc": "Ennemis avec l'or normal ({pct}%). Pour commencer."
+    },
+    "kriegsherr": {
+      "name": "Seigneur de guerre",
+      "desc": "Les ennemis ont {pct}% d'or : plus d'escouades, et meilleures."
+    },
+    "blutfront": {
+      "name": "Front de sang",
+      "desc": "Les ennemis ont {pct}% d'or. Seulement pour commandants aguerris."
+    }
+  },
+  "report": {
+    "title": "Rapport de bataille",
+    "tab": {
+      "overview": "Vue d'ensemble",
+      "mine": "Votre armée",
+      "foes": "Ennemis"
+    },
+    "mine": "Votre armée",
+    "foes": "Ennemis",
+    "row": {
+      "squads": "Escouades",
+      "warriors": "Guerriers",
+      "lost": "Tombés",
+      "dealt": "Dégâts infligés",
+      "kills": "Ennemis tués",
+      "value": "Valeur des escouades (or)"
+    },
+    "duration": "Durée : {s} s",
+    "turn": "Tournant : à partir de la seconde {s}, le vainqueur menait",
+    "turnMark": "Tournant",
+    "chart": "Force au fil du temps (vie en %)",
+    "hints": "Remarques",
+    "hint": {
+      "bestValue": "Meilleur rapport qualité-prix : {name} ({n} dégâts pour 100 or)",
+      "worstValue": "Plus faible rapport qualité-prix : {name} ({n} dégâts pour 100 or)",
+      "wiped": "{n} escouade(s) anéantie(s)",
+      "topFoe": "Ennemi le plus dangereux : {name} ({n} dégâts)",
+      "ratio": "Vos dégâts comparés à ceux de l'ennemi : {pct} %"
+    },
+    "col": {
+      "squad": "Escouade",
+      "lost": "Pertes",
+      "dealt": "Dégâts",
+      "taken": "Subis",
+      "kills": "Tués",
+      "per100": "pour 100 or"
+    },
+    "per100Note": "« pour 100 or » : les dégâts de l'escouade divisés par son prix. Cela montre quel type de troupe valait son or.",
+    "open": "Rapport ▸",
+    "ledAll": "Le vainqueur a mené pendant toute la bataille"
+  },
+  "achievement": {
+    "unlocked": "Succès débloqué : {name}",
+    "erster_sieg": {
+      "name": "Premier sang",
+      "desc": "Gagner une bataille."
+    },
+    "feinde_100": {
+      "name": "Tueur de cent",
+      "desc": "Tuer {n} ennemis au total."
+    },
+    "feinde_1000": {
+      "name": "Montagne de morts",
+      "desc": "Tuer {n} ennemis au total."
+    },
+    "schlachten_50": {
+      "name": "Vieux cheval de guerre",
+      "desc": "Livrer {n} batailles."
+    },
+    "ohne_verluste": {
+      "name": "Indemne",
+      "desc": "Gagner une bataille sans perdre un seul guerrier."
+    },
+    "knapp": {
+      "name": "Au dernier souffle",
+      "desc": "Gagner avec {n} survivants ou moins."
+    },
+    "unterzahl": {
+      "name": "Contre la horde",
+      "desc": "Gagner contre deux fois plus de guerriers."
+    },
+    "eine_art": {
+      "name": "D'une seule sorte",
+      "desc": "Gagner avec au moins {n} escouades, toutes du même type."
+    },
+    "volles_heer": {
+      "name": "Armée complète",
+      "desc": "Gagner avec {n} escouades sur le terrain."
+    },
+    "elite": {
+      "name": "Forge de l'élite",
+      "desc": "Faire monter une escouade au rang d'élite en campagne."
+    },
+    "welle_10": {
+      "name": "Inébranlable",
+      "desc": "Gagner la vague {n} en mode Vagues."
+    },
+    "welle_20": {
+      "name": "Inflexible",
+      "desc": "Gagner la vague {n} en mode Vagues."
+    },
+    "festung": {
+      "name": "Brise-murailles",
+      "desc": "Prendre une forteresse en campagne."
+    },
+    "rivale_faellt": {
+      "name": "La tête du serpent",
+      "desc": "Tuer le rival en bataille."
+    },
+    "sieg_knappe": {
+      "name": "Campagne gagnée",
+      "desc": "Gagner la campagne en Écuyer."
+    },
+    "sieg_kriegsherr": {
+      "name": "Seigneur de guerre",
+      "desc": "Gagner la campagne en Seigneur de guerre."
+    },
+    "sieg_blutfront": {
+      "name": "Maître du Front de sang",
+      "desc": "Gagner la campagne en Front de sang."
+    }
+  },
+  "relic": {
+    "chooseTitle": "Une relique vous attend",
+    "chooseHint": "Choisissez-en une. Elle agit sur toutes les escouades concernées jusqu'à la fin de cette partie.",
+    "take": "Prendre {name}",
+    "listTitle": "Reliques ({n})",
+    "menu": "Reliques {n}",
+    "noneCampaign": "Pas encore de reliques. Gagnez sur un site de relique (✦ sur la carte) pour en recevoir une. Débloquez d'autres reliques au Panthéon.",
+    "blutkelch": {
+      "name": "Calice de sang",
+      "text": "Toutes les escouades infligent 6 % de dégâts en plus."
+    },
+    "knochenamulett": {
+      "name": "Amulette d'os",
+      "text": "Toutes les escouades ont 8 % de vie en plus."
+    },
+    "muenzbeutel": {
+      "name": "Bourse sans fond",
+      "text": "15 % d'or en plus pour les batailles gagnées."
+    },
+    "kettenhemd": {
+      "name": "Cotte de mailles bénie",
+      "text": "Escouades de corps à corps : +1 d'armure."
+    },
+    "wolfszahn": {
+      "name": "Croc de loup",
+      "text": "Les escouades de corps à corps infligent 12 % de dégâts en plus."
+    },
+    "himmelspfeil": {
+      "name": "Éclat de flèche céleste",
+      "text": "Les escouades à distance infligent 15 % de dégâts en plus."
+    },
+    "ahnenschild": {
+      "name": "Bouclier des ancêtres",
+      "text": "Les escouades à distance ont 15 % de vie en plus."
+    },
+    "goldhufeisen": {
+      "name": "Fer à cheval d'or",
+      "text": "Cavalerie : 15 % plus rapide et 10 % de dégâts en plus."
+    },
+    "russzahnrad": {
+      "name": "Rouage couvert de suie",
+      "text": "Les engins de guerre infligent 20 % de dégâts en plus."
+    },
+    "pilgerstab": {
+      "name": "Bâton de pèlerin",
+      "text": "Toutes les escouades se déplacent 8 % plus vite."
+    },
+    "kriegssanduhr": {
+      "name": "Sablier de guerre",
+      "text": "Toutes les escouades attaquent 8 % plus vite."
+    },
+    "salbentopf": {
+      "name": "Pot d'onguent",
+      "text": "Les soins coûtent 30 % de moins (campagne seulement)."
+    }
+  },
+  "spec": {
+    "bollwerk": {
+      "name": "Bastion"
+    },
+    "sturmschild": {
+      "name": "Bouclier d'assaut"
+    },
+    "berserker": {
+      "name": "Berserker"
+    },
+    "henker": {
+      "name": "Bourreau"
+    },
+    "speerwall": {
+      "name": "Mur de lances"
+    },
+    "speerlaeufer": {
+      "name": "Coureurs à la lance"
+    },
+    "weitschuetze": {
+      "name": "Tireurs lointains"
+    },
+    "schnellschuetze": {
+      "name": "Tireurs rapides"
+    },
+    "panzerbrecher": {
+      "name": "Brise-armures"
+    },
+    "setzschild": {
+      "name": "Pavois"
+    },
+    "pluenderer": {
+      "name": "Pillards"
+    },
+    "leibreiter": {
+      "name": "Cavaliers de la garde"
+    },
+    "schwere_lanze": {
+      "name": "Lance lourde"
+    },
+    "eisenreiter": {
+      "name": "Cavaliers de fer"
+    },
+    "steppenauge": {
+      "name": "Œil des steppes"
+    },
+    "sattelkrieger": {
+      "name": "Guerriers de selle"
+    },
+    "brandschleuder": {
+      "name": "Fronde incendiaire"
+    },
+    "schnelllader": {
+      "name": "Chargeurs rapides"
+    },
+    "fx": {
+      "armorAdd": "{n} d'armure",
+      "dmgPct": "{n} % de dégâts",
+      "hpPct": "{n} % de vie",
+      "speedPct": "{n} % de vitesse",
+      "cdPct": "{n} % d'attaques plus rapides",
+      "rangeAdd": "{n} cases de portée",
+      "splashPct": "{n} % de dégâts de zone"
+    },
+    "choose": "Choisir une voie ▸",
+    "chooseHint": "Dès le rang de vétéran, l'escouade peut suivre une voie. En élite, elle agit deux fois plus fort. Le choix est définitif.",
+    "chooseTitle": "Voie pour {name}",
+    "take": "Choisir",
+    "locked": "À débloquer au Panthéon",
+    "eliteNote": "doublé en élite",
+    "note": "Voie {name} : {text}",
+    "cancel": "Plus tard"
+  },
+  "event": {
+    "title": "Événement",
+    "cost": "Coût : {n} or",
+    "or": " · ",
+    "chance": "{pct} % : {fx}",
+    "next": "Continuer",
+    "lucky": "La chance sourit !",
+    "unlucky": "Pas de chance !",
+    "done": "Ainsi fut-il",
+    "fx": {
+      "gold": "{n} or",
+      "fame": "{n} gloire",
+      "heal": "toutes les escouades soignées",
+      "wound": "toutes les escouades perdent {n} % de vie",
+      "xp1": "une escouade monte d'un rang",
+      "xpN": "{n} escouades montent d'un rang",
+      "recruit": "une escouade au hasard ({rank}) rejoint l'armée",
+      "lose": "une escouade est perdue",
+      "relic": "une relique",
+      "banner": "une bannière",
+      "enemy": "prochaine bataille : {n} % d'or ennemi",
+      "nothing": "rien"
+    },
+    "res": {
+      "gold": "{n} or.",
+      "fame": "{n} gloire.",
+      "heal": "Toutes les escouades sont soignées.",
+      "wound": "Toutes les escouades perdent {n} % de vie.",
+      "xp": "{arch} monte : {rank}.",
+      "recruit": "{arch} ({rank}) vous rejoint.",
+      "lose": "{arch} ({rank}) est perdue.",
+      "relic": "Relique obtenue : {name}.",
+      "banner": "Bannière obtenue : {name}.",
+      "enemy": "Prochaine bataille : {n} % d'or ennemi.",
+      "fallback": "Ce n'était pas possible – {n} or à la place.",
+      "nothing": "Il ne se passe rien."
+    },
+    "deserteure": {
+      "name": "Déserteurs au bord du chemin",
+      "text": "Une bande de déserteurs se terre dans le fossé. Ils implorent grâce et une place dans votre armée.",
+      "c0": "Les accueillir",
+      "c1": "Les pendre",
+      "c2": "Les laisser partir"
+    },
+    "schrein": {
+      "name": "Sanctuaire maudit",
+      "text": "Une lueur vacille sur un vieux sanctuaire dans une niche rocheuse. Les hommes murmurent des malédictions.",
+      "c0": "Offrir de l'or",
+      "c1": "Le piller",
+      "c2": "L'éviter"
+    },
+    "soeldner": {
+      "name": "Capitaine mercenaire",
+      "text": "Un capitaine balafré vous propose ses combattants aguerris – contre bon or.",
+      "c0": "Les engager",
+      "c1": "Refuser"
+    },
+    "spaeher": {
+      "name": "Éclaireur capturé",
+      "text": "Vos gardes ont attrapé un éclaireur ennemi. Il se tait encore.",
+      "c0": "L'interroger",
+      "c1": "Le libérer",
+      "c2": "Exiger une rançon"
+    },
+    "fieber": {
+      "name": "Fièvre au camp",
+      "text": "Une fièvre se répand dans les tentes. Une guérisseuse du village voisin pourrait aider.",
+      "c0": "Payer une guérisseuse",
+      "c1": "Attendre que ça passe"
+    },
+    "schlachtfeld": {
+      "name": "Ancien champ de bataille",
+      "text": "Lames rouillées et ossements couvrent le champ. Il y a peut-être encore quelque chose de précieux ici.",
+      "c0": "Fouiller",
+      "c1": "Passer son chemin"
+    },
+    "heilerin": {
+      "name": "Guérisseuse errante",
+      "text": "Une vieille guérisseuse passe avec sa charrette et offre ses services.",
+      "c0": "Faire un don",
+      "c1": "Offrir sa protection"
+    },
+    "turnier": {
+      "name": "Tournoi du village",
+      "text": "Le village organise un tournoi. Le vainqueur gagne gloire et une bourse d'or.",
+      "c0": "Envoyer une escouade",
+      "c1": "Regarder"
+    },
+    "schmuggler": {
+      "name": "Contrebandiers",
+      "text": "Des contrebandiers proposent un étrange bibelot. Leur chariot semble lourdement chargé.",
+      "c0": "L'acheter",
+      "c1": "Les dévaliser",
+      "c2": "Passer son chemin"
+    },
+    "woelfe": {
+      "name": "Meute de loups",
+      "text": "La nuit, des loups rôdent autour du convoi. Les chevaux s'agitent.",
+      "c0": "Les chasser",
+      "c1": "Laisser de la viande"
+    },
+    "bruecke": {
+      "name": "Pont effondré",
+      "text": "Le pont sur la rivière s'est effondré. Le détour est long.",
+      "c0": "Faire le détour",
+      "c1": "Le réparer"
+    },
+    "pilger": {
+      "name": "Pèlerins",
+      "text": "Un groupe de pèlerins demande une escorte à travers une terre dangereuse.",
+      "c0": "Les escorter",
+      "c1": "Passer"
+    },
+    "ruestkammer": {
+      "name": "Armurerie abandonnée",
+      "text": "Derrière un mur effondré se trouve une vieille armurerie. Quelque chose y tinte doucement.",
+      "c0": "La piller",
+      "c1": "La laisser"
+    },
+    "wuerfel": {
+      "name": "Partie de dés",
+      "text": "Des marchands jouent aux dés près du feu pour de gros enjeux et vous invitent.",
+      "c0": "Jouer",
+      "c1": "Refuser"
+    },
+    "bote": {
+      "name": "Messager du rival",
+      "text": "Un messager de votre rival apporte un coffre d'or – si vous le laissez partir et gardez le silence.",
+      "c0": "Prendre l'or",
+      "c1": "L'exécuter"
+    },
+    "bannertraeger": {
+      "name": "Porte-étendard tombé",
+      "text": "Un porte-étendard mort gît dans la tourbière, la bannière encore en main. Le sol est traître.",
+      "c0": "Récupérer la bannière",
+      "c1": "L'honorer"
+    },
+    "bauern": {
+      "name": "Paysans affamés",
+      "text": "Des paysans se tiennent devant des granges vides. Certains veulent marcher avec vous pour du pain.",
+      "c0": "Partager les vivres",
+      "c1": "Prendre leurs vivres"
+    }
+  }
+}

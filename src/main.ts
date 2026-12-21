@@ -2,6 +2,8 @@ import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/cinzel/latin-900.css';
 import '@fontsource/eb-garamond/latin-400.css';
 import '@fontsource/eb-garamond/latin-600.css';
+import '@fontsource/eb-garamond/cyrillic-400.css';
+import '@fontsource/eb-garamond/cyrillic-600.css';
 import Phaser from 'phaser';
 import { H, W } from './gfx/iso';
 import { BootScene } from './scenes/BootScene';
@@ -16,7 +18,8 @@ import { sfx } from './audio/sfx';
 import { logError, logStart, logWarn } from './platform/logging';
 import { getSettings } from './platform/save';
 import { setTextSize } from './gfx/ui';
-import { setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
+import { getLanguage, setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
+import { installCjkWrap, loadLangFonts } from './gfx/langSupport';
 import { setNoticeText } from './platform/storage';
 import { installErrorHandlers } from './ui/errorScreen';
 import { mergeBindings } from './input/actions';
@@ -38,6 +41,7 @@ installErrorHandlers(() => ({
 setNoticeText((n) => t(`notice.${n}`));
 setBindings(mergeBindings(getSettings().keys));
 setTextSize(getSettings().textSize ?? 100);
+installCjkWrap();
 
 async function start() {
   try {
@@ -46,6 +50,7 @@ async function start() {
       document.fonts.load('900 32px Cinzel'),
       document.fonts.load('400 18px "EB Garamond"'),
       document.fonts.load('600 18px "EB Garamond"'),
+      loadLangFonts(getLanguage()),
     ]);
   } catch (e) {
     logWarn(`Schriften nicht geladen, Ersatzschriften: ${String(e)}`);
