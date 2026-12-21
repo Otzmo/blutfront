@@ -826,6 +826,7 @@
       "kills": "Kills"
     },
     "hero": "Hero of the battle: {name} ({n} enemies slain)",
+    "bravest": "Bravest squad: {name} ({n} enemies slain)",
     "worst": "Deadliest enemy: {name} ({dealt} damage, {n} victims)",
     "toMap": "To the map",
     "next": "Continue",

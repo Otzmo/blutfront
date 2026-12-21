@@ -182,7 +182,8 @@ export function drawTerrain(
 }
 
 /** Hält eine kleine Infotafel für eine Geländezelle bereit. */
-export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefined, depth: number) {
+/** `onlySpecial`: Ebene ohne Besonderheiten zeigt nichts (Schlacht). */
+export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefined, depth: number, onlySpecial = false) {
   const g = scene.add.graphics().setDepth(depth);
   const box = scene.add
     .container(0, 0)
@@ -201,6 +202,11 @@ export function terrainInfo(scene: Phaser.Scene, terrain: TerrainId[] | undefine
     outline: g,
     show(cx: number, cy: number, px: number, py: number) {
       const t = terrain ? terrain[cy * GRID + cx] : T_PLAIN;
+      if (onlySpecial && t === T_PLAIN) {
+        box.setVisible(false);
+        g.clear();
+        return;
+      }
       title.setText(terrainName(t));
       body.setText(terrainLines(t).join('\n'));
       const w = Math.max(title.width, body.width) + 20;

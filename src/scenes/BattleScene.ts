@@ -180,7 +180,7 @@ export class BattleScene extends Phaser.Scene {
     helpButton(this, M ? 218 : 204, yc, M ? 38 : 30);
 
     // Einheit anklicken zeigt den Trupp, Gelände anklicken seine Wirkung
-    const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8);
+    const info = terrainInfo(this, wave.terrain, DEPTH_UI + 8, true);
     info.outline.setDepth(RING_DEPTH - 50);
     this.selG = this.add.graphics().setDepth(-200); // über den Ringen, unter den Figuren
     this.hpG = this.add.graphics().setDepth(9500);
@@ -626,7 +626,7 @@ export class BattleScene extends Phaser.Scene {
     const notes: string[] = [];
     if (mine.length) {
       const best = [...mine].sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
-      notes.push(t('battle.hero', { name: unitName(best.unit, this.run.faction), n: best.kills }));
+      notes.push(t(win ? 'battle.hero' : 'battle.bravest', { name: unitName(best.unit, this.run.faction), n: best.kills }));
     }
     if (foes.length) {
       const worst = foes[0];

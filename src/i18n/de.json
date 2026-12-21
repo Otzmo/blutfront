@@ -826,6 +826,7 @@
       "kills": "Getötet"
     },
     "hero": "Held der Schlacht: {name} ({n} Feinde erschlagen)",
+    "bravest": "Tapferster Trupp: {name} ({n} Feinde erschlagen)",
     "worst": "Gefährlichster Feind: {name} ({dealt} Schaden, {n} Opfer)",
     "toMap": "Zur Karte",
     "next": "Weiter",
