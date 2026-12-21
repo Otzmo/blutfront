@@ -34,9 +34,9 @@ export function story(run: RunState, r: number): string {
   const L = c.leader.name;
   const R = c.rival.name;
   const id = regionsOf(run)[r].id;
-  const parts = [t(`map.story.${run.faction}.${id}`)];
-  if (r === 0) parts.unshift(t(`map.story.${run.faction}.start`, { leader: L }));
-  if (r === CAMPAIGN_REGIONS - 1) parts.push(t(`map.story.${run.faction}.final`, { rival: R }));
+  const parts = [t(`map.story.${id}`)];
+  if (r === 0) parts.unshift(t('map.story.start', { leader: L }));
+  if (r === CAMPAIGN_REGIONS - 1) parts.push(t('map.story.final', { rival: R }));
   return parts.join(' ');
 }
 

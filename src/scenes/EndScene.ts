@@ -57,7 +57,7 @@ export class EndScene extends Phaser.Scene {
       line(
         262,
         c.won
-          ? Phaser.Utils.Array.GetRandom(tList(`end.campaign.won.${data.faction}`))
+          ? Phaser.Utils.Array.GetRandom(tList('end.campaign.won'))
           : t(c.gaveUp ? 'end.campaign.gaveUp' : 'end.campaign.fallen', { region: regionNameOf(data.faction, c.region, c.regionId) }),
         22,
         INK,

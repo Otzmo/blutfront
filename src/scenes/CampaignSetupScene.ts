@@ -79,8 +79,8 @@ export class CampaignSetupScene extends Phaser.Scene {
       })
       .setDepth(-38000);
     menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
-    title(this, W / 2, 34, t(`setup.title.${own}`), 34, COLOR.gold).setOrigin(0.5);
-    text(this, W / 2, 66, t(`setup.intro.${own}`), 17, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
+    title(this, W / 2, 34, t('setup.title'), 34, COLOR.gold).setOrigin(0.5);
+    text(this, W / 2, 66, t('setup.intro'), 17, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
 
     const Y = 100;
     const CH = 520;
