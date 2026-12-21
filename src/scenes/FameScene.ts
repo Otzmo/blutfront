@@ -27,7 +27,7 @@ export class FameScene extends Phaser.Scene {
   }
 
   create() {
-    sfx.music('menu');
+    sfx.music('main');
     this.cameras.main.fadeIn(300, 0, 0, 0);
     this.add.image(0, 0, ensureHallBackdrop(this)).setOrigin(0).setDepth(-40000);
     // Fackeln an den Säulen

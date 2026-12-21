@@ -226,21 +226,31 @@ class Sfx {
       const wet = ctx.createGain();
       wet.gain.value = 0.5;
       pan.connect(wet).connect(s.roomIn);
+      // Rufe im 16-Bit-Klang: Rechteck- und Dreieckstöne, grob gestuft
+      const o = s.crush(pan);
       if (kind === 'moor') {
-        // Unken: tiefes, gurgelndes Rufen
-        const n = 2 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < n; i++) s.voice(now + i * 0.32, 120, 95, 0.16, 0.05, pan, 'u', 0.02);
-      } else if (kind === 'ash') {
-        // Glut knistert, ab und zu grollt der Berg
-        for (let i = 0; i < 8; i++) s.noiseBurst(now + Math.random() * 1.2, 0.02, 'highpass', 2500 + Math.random() * 3000, 1, 0.05, pan);
-        if (Math.random() < 0.3) s.noiseBurst(now, 2.5, 'lowpass', 120, 0.7, 0.12, pan, 50, 0.8);
-      } else {
-        // Krähen: rauer, kurzer Ruf, zwei- bis dreimal
+        // Unke: zwei, drei tiefe Dreieck-Blubber, dazu ab und zu ein Wassertropfen
         const n = 2 + Math.floor(Math.random() * 2);
         for (let i = 0; i < n; i++) {
-          s.voice(now + i * 0.34, 560, 430, 0.17, 0.05, pan, 'a', 0.01);
-          s.noiseBurst(now + i * 0.34, 0.15, 'bandpass', 1300, 3, 0.03, pan);
+          s.tone(now + i * 0.28, 'triangle', 190, 140, 0.07, 0.09, o, 0.004);
+          s.tone(now + i * 0.28 + 0.08, 'triangle', 170, 130, 0.06, 0.07, o, 0.004);
         }
+        if (Math.random() < 0.6) s.tone(now + 1.2 + Math.random(), 'sine', 700, 1500, 0.05, 0.05, o, 0.002);
+      } else if (kind === 'ash') {
+        // Glut knistert als Rechteck-Knacken, ab und zu grollt der Berg
+        for (let i = 0; i < 8; i++) s.tone(now + Math.random() * 1.2, 'square', 1800 + Math.random() * 2400, 1500, 0.012, 0.03, o, 0.001);
+        if (Math.random() < 0.3) {
+          s.tone(now, 'square', 55, 38, 2, 0.03, o, 0.4);
+          s.noiseBurst(now, 2.5, 'lowpass', 120, 0.7, 0.12, pan, 50, 0.8);
+        }
+      } else {
+        // Krähe: rauer Rechteck-Ruf nach unten, zwei- bis dreimal; manchmal pfeift der Wind
+        const n = 2 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < n; i++) {
+          s.tone(now + i * 0.32, 'square', 620, 430, 0.14, 0.035, o, 0.01);
+          s.noiseBurst(now + i * 0.32, 0.12, 'bandpass', 1300, 3, 0.03, o);
+        }
+        if (Math.random() < 0.4) s.held(now + 1.5, 'sine', 880, 0.8, 0.6, 0.02, 0.9, o, 40);
       }
       this.ambTimer = window.setTimeout(call, 6000 + Math.random() * 10000);
     };

@@ -20,7 +20,7 @@ export class Synth {
   /** Hallraum: kurzer Halleffekt für Geräusche, langer für Musik. */
   readonly roomIn: GainNode;
   readonly hallIn: GainNode;
-  private shaper: Float32Array<ArrayBuffer>;
+  private steps: Float32Array<ArrayBuffer>;
 
   /** `roomOut`/`hallOut`: wohin der kurze bzw. lange Hall klingt (Effekt- bzw. Musiklautstärke). */
   constructor(
@@ -34,12 +34,9 @@ export class Synth {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.roomIn = this.reverb(roomOut, 0.9, 3.2, 0.5);
     this.hallIn = this.reverb(hallOut, 3.4, 2.2, 0.6);
-    // weiche Sättigung für Explosionen und Trommeln
-    this.shaper = new Float32Array(1024);
-    for (let i = 0; i < 1024; i++) {
-      const x = (i / 1023) * 2 - 1;
-      this.shaper[i] = Math.tanh(2.6 * x) / Math.tanh(2.6);
-    }
+    // grobe Stufen wie bei Samples alter Konsolen (8 Bit)
+    this.steps = new Float32Array(4096);
+    for (let i = 0; i < 4096; i++) this.steps[i] = Math.round(((i / 4095) * 2 - 1) * 128) / 128;
   }
 
   /** Hall aus einer erzeugten Impulsantwort: abklingendes, gefiltertes Rauschen in Stereo. */
@@ -128,12 +125,14 @@ export class Synth {
     );
   }
 
-  /** Sättigung zwischen Quelle und Ausgang. */
-  drive(out: AudioNode): AudioNode {
+  /** 16-Bit-Klang: grob gestufte Lautstärke und gedämpfte Höhen zwischen Quelle und Ausgang. */
+  crush(out: AudioNode): AudioNode {
     const ws = this.ctx.createWaveShaper();
-    ws.curve = this.shaper;
-    ws.oversample = '2x';
-    ws.connect(out);
+    ws.curve = this.steps;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 9000;
+    ws.connect(lp).connect(out);
     return ws;
   }
 
@@ -169,32 +168,6 @@ export class Synth {
   }
 
   // ---------------- Instrumente der Musik ----------------
-
-  /** Flächenklang: drei verstimmte Sägezähne hinter einem weichen Tiefpass. */
-  pad(t: number, midis: number[], dur: number, vel: number, out: AudioNode, bright = 900) {
-    const ctx = this.ctx;
-    const f = ctx.createBiquadFilter();
-    f.type = 'lowpass';
-    f.frequency.setValueAtTime(bright * 0.5, t);
-    f.frequency.linearRampToValueAtTime(bright, t + dur * 0.5);
-    f.frequency.linearRampToValueAtTime(bright * 0.6, t + dur);
-    f.Q.value = 0.7;
-    const g = ctx.createGain();
-    this.adsr(g.gain, t, Math.min(1.2, dur * 0.3), dur * 0.5, vel, dur * 0.5);
-    f.connect(g).connect(out);
-    for (const m of midis)
-      for (const det of [-9, 0, 8]) {
-        const o = ctx.createOscillator();
-        o.type = 'sawtooth';
-        o.frequency.value = hz(m);
-        o.detune.value = det + rnd(-2, 2);
-        const og = ctx.createGain();
-        og.gain.value = 0.22 / midis.length;
-        o.connect(og).connect(f);
-        o.start(t);
-        o.stop(t + dur * 1.35);
-      }
-  }
 
   /** Männerchor auf „a“ bzw. „o“: mehrere leicht verstimmte Stimmen je Ton. */
   choir(t: number, midis: number[], dur: number, vel: number, out: AudioNode, vowel: 'a' | 'o' = 'o') {
@@ -234,100 +207,91 @@ export class Synth {
     }
   }
 
-  /** Kurze, gestrichene Streicher (Ostinato). */
-  strings(t: number, midi: number, dur: number, vel: number, out: AudioNode) {
+  /** Ton mit Hüllkurve (Anstieg, Halten, Ausklingen) und auf Wunsch spätem Vibrato in Cent. */
+  held(t: number, type: OscillatorType, f: number, a: number, hold: number, peak: number, r: number, out: AudioNode, vib = 0) {
+    const ctx = this.ctx;
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = f;
+    const g = ctx.createGain();
+    this.adsr(g.gain, t, a, hold, peak, r);
+    const end = t + a + hold + r + 0.1;
+    if (vib) {
+      const v = ctx.createOscillator();
+      v.frequency.value = 5.2;
+      const vg = ctx.createGain();
+      vg.gain.setValueAtTime(0, t);
+      vg.gain.linearRampToValueAtTime(vib, t + Math.min(0.6, a + hold));
+      v.connect(vg).connect(o.detune);
+      v.start(t);
+      v.stop(end);
+    }
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(end);
+  }
+
+  /** Helle Flöte: Sinus mit etwas Dreieck, Anblasgeräusch, spätes Vibrato. */
+  flute(t: number, midi: number, dur: number, vel: number, out: AudioNode) {
+    const hold = Math.max(0.02, dur - 0.06);
+    this.held(t, 'sine', hz(midi), 0.04, hold, vel, 0.22, out, 14);
+    this.held(t, 'triangle', hz(midi), 0.04, hold, vel * 0.35, 0.18, out, 14);
+    this.noiseBurst(t, 0.06, 'bandpass', hz(midi) * 2, 3, vel * 0.12, out, undefined, 0.01);
+  }
+
+  /** Harfe: gezupft, klingt lange aus. */
+  harp(t: number, midi: number, vel: number, out: AudioNode) {
+    this.tone(t, 'triangle', hz(midi), hz(midi), 1.4, vel, out, 0.003);
+    this.tone(t, 'sine', hz(midi) * 2, hz(midi) * 2, 0.5, vel * 0.3, out, 0.002);
+  }
+
+  /** Glockenspiel: heller Anschlag, kurzer Oberton. */
+  glock(t: number, midi: number, vel: number, out: AudioNode) {
+    this.tone(t, 'sine', hz(midi), hz(midi), 1.2, vel, out, 0.001);
+    this.tone(t, 'sine', hz(midi) * 3.9, hz(midi) * 3.9, 0.25, vel * 0.25, out, 0.001);
+  }
+
+  /** Warme Streicherfläche: verstimmte Sägezähne hinter einem Tiefpass. Auch als gehaltene Melodiestimme. */
+  warm(t: number, midis: number[], dur: number, vel: number, out: AudioNode) {
     const ctx = this.ctx;
     const f = ctx.createBiquadFilter();
     f.type = 'lowpass';
-    f.frequency.setValueAtTime(2200, t);
-    f.frequency.exponentialRampToValueAtTime(700, t + dur);
-    const g = ctx.createGain();
-    this.env(g.gain, t, 0.012, vel, dur);
-    f.connect(g).connect(out);
-    for (const det of [-7, 6]) {
-      const o = ctx.createOscillator();
-      o.type = 'sawtooth';
-      o.frequency.value = hz(midi);
-      o.detune.value = det;
-      o.connect(f);
-      o.start(t);
-      o.stop(t + dur + 0.1);
-    }
+    f.frequency.value = 1300;
+    f.connect(out);
+    for (const m of midis)
+      for (const det of [-6, 6]) {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = hz(m);
+        o.detune.value = det;
+        const g = ctx.createGain();
+        this.adsr(g.gain, t, Math.min(0.5, dur * 0.3), dur * 0.6, vel / midis.length, dur * 0.4);
+        o.connect(g).connect(f);
+        o.start(t);
+        o.stop(t + dur * 1.4 + 0.1);
+      }
   }
 
-  /** Bassfundament: Sinus mit etwas Dreieck. */
-  bass(t: number, midi: number, dur: number, vel: number, out: AudioNode) {
-    const g = this.ctx.createGain();
-    this.adsr(g.gain, t, 0.02, Math.max(0.01, dur - 0.15), vel, 0.2);
-    g.connect(out);
-    for (const [type, k] of [
-      ['sine', 1],
-      ['triangle', 0.35],
-    ] as const) {
-      const o = this.ctx.createOscillator();
-      o.type = type;
-      o.frequency.value = hz(midi);
-      const og = this.ctx.createGain();
-      og.gain.value = k;
-      o.connect(og).connect(g);
-      o.start(t);
-      o.stop(t + dur + 0.3);
-    }
+  /** Zupfbass: Dreieck mit Unteroktave. */
+  pluck(t: number, midi: number, dur: number, vel: number, out: AudioNode) {
+    this.held(t, 'triangle', hz(midi), 0.005, dur * 0.5, vel, dur * 0.4, out);
+    this.held(t, 'sine', hz(midi) / 2, 0.005, dur * 0.5, vel * 0.5, dur * 0.4, out);
   }
 
-  /** Pfeife/Flöte: Dreieck mit Atemrauschen und spätem Vibrato. */
-  fife(t: number, midi: number, dur: number, vel: number, out: AudioNode) {
-    const ctx = this.ctx;
-    const o = ctx.createOscillator();
-    o.type = 'triangle';
-    o.frequency.value = hz(midi);
-    const vib = ctx.createOscillator();
-    vib.frequency.value = 5.5;
-    const vg = ctx.createGain();
-    vg.gain.setValueAtTime(0, t);
-    vg.gain.linearRampToValueAtTime(10, t + Math.min(0.5, dur));
-    vib.connect(vg).connect(o.detune);
-    const g = ctx.createGain();
-    this.adsr(g.gain, t, 0.03, Math.max(0.01, dur - 0.08), vel, 0.12);
-    o.connect(g).connect(out);
-    o.start(t);
-    vib.start(t);
-    o.stop(t + dur + 0.2);
-    vib.stop(t + dur + 0.2);
-    this.noiseBurst(t, Math.min(0.12, dur), 'bandpass', hz(midi) * 2, 2, vel * 0.25, out, undefined, 0.01);
+  /** Pauke: weicher, tiefer Schlag. */
+  timpani(t: number, vel: number, out: AudioNode) {
+    this.tone(t, 'sine', 95, 70, 0.7, vel, out, 0.003);
+    this.noiseBurst(t, 0.05, 'lowpass', 500, 0.7, vel * 0.3, out);
   }
 
-  /** Glocke: unharmonische Teiltöne, langes Ausklingen. */
-  bell(t: number, midi: number, vel: number, out: AudioNode) {
-    const f = hz(midi);
-    [
-      [0.5, 1],
-      [1, 0.8],
-      [1.19, 0.4],
-      [1.56, 0.3],
-      [2, 0.35],
-      [2.74, 0.2],
-      [3.76, 0.12],
-    ].forEach(([r, a], i) => this.tone(t, 'sine', f * r, f * r, 4.5 / (1 + i * 0.4), vel * a, out, 0.002));
-  }
-
-  /** Große Kriegstrommel: Fellton mit Tonhöhenfall, Schlaggeräusch, Sättigung. */
-  taiko(t: number, vel: number, out: AudioNode, pitch = 1) {
-    const d = this.drive(out);
-    this.tone(t, 'sine', 160 * pitch, 52 * pitch, 0.55, vel, d, 0.002);
-    this.tone(t, 'triangle', 95 * pitch, 60 * pitch, 0.25, vel * 0.4, d, 0.002);
-    this.noiseBurst(t, 0.08, 'lowpass', 1200, 0.8, vel * 0.5, d, 200, 0.001);
-  }
-
-  /** Marschtrommel: Fell und Schnarrsaiten. */
+  /** Kleine Trommel, trocken. */
   snare(t: number, vel: number, out: AudioNode) {
-    this.tone(t, 'triangle', 240, 180, 0.08, vel * 0.5, out, 0.001);
-    this.noiseBurst(t, 0.16, 'bandpass', 2600, 0.9, vel, out, 1800, 0.001);
+    this.noiseBurst(t, 0.12, 'bandpass', 2400, 0.8, vel, out);
+    this.tone(t, 'triangle', 220, 180, 0.06, vel * 0.5, out, 0.002);
   }
 
-  /** Rahmentrommel: weicher, dunkler Schlag. */
-  frame(t: number, vel: number, out: AudioNode) {
-    this.tone(t, 'sine', 110, 70, 0.3, vel, out, 0.003);
-    this.noiseBurst(t, 0.05, 'lowpass', 900, 1, vel * 0.3, out, undefined, 0.001);
+  /** Schelle/Becken, ganz kurz. */
+  hat(t: number, vel: number, out: AudioNode) {
+    this.noiseBurst(t, 0.035, 'highpass', 7000, 0.7, vel, out);
   }
 }

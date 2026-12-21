@@ -58,7 +58,7 @@ export class MapScene extends Phaser.Scene {
     this.roadLimit = Infinity;
     this.confirmQuit = false;
     ensureNodeTextures(this);
-    sfx.music('march');
+    sfx.music('main');
     this.events.once('shutdown', () => sfx.ambience(null));
     this.cameras.main.fadeIn(300, 0, 0, 0);
     this.add.rectangle(0, 0, W, H, 0x070505).setOrigin(0);
