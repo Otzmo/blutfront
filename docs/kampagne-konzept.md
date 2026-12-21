@@ -166,7 +166,7 @@ Neue Technik: Anführer-Figuren (Rivale mit Fluchtregel), Verstärkung während 
 - Ein Kampagnenlauf kann **aufgegeben** werden (zählt als Niederlage, Ruhm gibt es trotzdem).
 
 ## Zahlen (nach Balancing)
-Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
+Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 Gold je Sieg; Gegnergold mindestens eigener Heereswert plus Gold, höchstens 3 Trupps je Truppart wie in der Kampagne.
 
 **Heer und Gold**
 | Wert | Startwert |
