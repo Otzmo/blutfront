@@ -29,6 +29,7 @@ const SquadSchema = z.object({
   xp: int.optional(),
   leader: z.boolean().optional(),
   banner: BannerIdSchema.optional(),
+  spec: z.string().optional(),
 });
 
 const HeroSchema = z.object({ name: z.string(), arch: z.string(), bonuses: z.array(z.string()) });
@@ -172,6 +173,7 @@ export const ProfileSchema: z.ZodType<Profile> = z.object({
   banners: perFaction(z.array(BannerIdSchema)).optional(),
   heroBonuses: perFaction(z.array(z.string())).optional(),
   relics: perFaction(z.array(z.string())).optional(),
+  specs: perFaction(z.array(z.string())).optional(),
   lastHero: z.partialRecord(FactionSchema, HeroSchema).optional(),
   stats: z
     .object({

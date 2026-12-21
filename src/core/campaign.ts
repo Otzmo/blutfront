@@ -8,6 +8,7 @@ import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from '
 import { archetypeCost, archetypeOf, ARCHETYPES, type ArchetypeDef } from './archetypes';
 import {
   placements,
+  rankOf,
   squadValue,
   strengthPermille,
   type CampaignState,
@@ -20,6 +21,7 @@ import {
 } from './run';
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
 import { addBonus, offerRelics, relicBonus, relicSum } from './relics';
+import { specBonus } from './specs';
 import { RELIC_NODE_STR } from '../content/relics';
 import { loadProfile, saveProfile } from './profile';
 import {
@@ -202,7 +204,15 @@ export function regionsOf(run: RunState): RegionDef[] {
 }
 export const BOSS_RULES: BossRule[] = ['verstaerkung', 'fluss', 'palisade'];
 /** Bildzeichen der Ortsarten (Namen und Beschreibungen: Sprachdateien `node.<art>`). */
-export const NODE_ICON: Record<NodeType, string> = { schlacht: '⚔', schwer: '☠', relikt: '✦', dorf: '⌂', lager: '▲', schmiede: '⚒', boss: '♜' };
+export const NODE_ICON: Record<NodeType, string> = {
+  schlacht: '⚔',
+  schwer: '☠',
+  relikt: '✦',
+  dorf: '⌂',
+  lager: '▲',
+  schmiede: '⚒',
+  boss: '♜',
+};
 
 export const isBattle = (t: NodeType) => t === 'schlacht' || t === 'schwer' || t === 'relikt' || t === 'boss';
 
@@ -364,11 +374,7 @@ export function nodeAt(c: CampaignState, stage: number, node: number): MapNode {
 }
 
 // ---------- Veteranen, Heilen ----------
-export function rankOf(sq: Squad): number {
-  if (sq.leader) return 2;
-  const xp = sq.xp ?? 0;
-  return xp >= RANK_XP[2] ? 2 : xp >= RANK_XP[1] ? 1 : 0;
-}
+export { rankOf };
 
 export function squadSize(sq: Squad): number {
   return unitDef(sq.unit).squadSize;
@@ -438,7 +444,7 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
   return placements(run).map((p) => {
     const sq = byId.get(p.id!)!;
     const rank = rankOf(sq);
-    const bonus = addBonus(heroSquadBonus(c.leader, sq.unit, !!sq.leader), relicBonus(run, sq.unit));
+    const bonus = addBonus(addBonus(heroSquadBonus(c.leader, sq.unit, !!sq.leader), relicBonus(run, sq.unit)), specBonus(sq));
     return {
       ...p,
       ...(sq.hp ? { hp: sq.hp } : {}),
@@ -452,7 +458,14 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
 
 /** Aufstellung für die nächste Schlacht, je Modus. */
 export function battlePlacements(run: RunState): SquadPlacement[] {
-  return run.campaign ? campaignPlacements(run) : placements(run).map((p) => ({ ...p, ...relicBonus(run, p.unit) }));
+  if (run.campaign) return campaignPlacements(run);
+  // Wellen-Modus: gekaufte Veteranenränge, Relikte und Spezialisierung
+  const byId = new Map(run.squads.map((q) => [q.id, q]));
+  return placements(run).map((p) => {
+    const sq = byId.get(p.id!)!;
+    const rank = rankOf(sq);
+    return { ...p, ...(RANK_PCT[rank] ? { vet: RANK_PCT[rank] } : {}), ...addBonus(relicBonus(run, p.unit), specBonus(sq)) };
+  });
 }
 
 // ---------- Gegner ----------

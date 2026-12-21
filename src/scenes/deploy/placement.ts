@@ -106,14 +106,15 @@ export function renderSquads(scene: DeployScene) {
     const c = cellCenter(s.cx, s.cy);
     const badge = orderBadge(scene, c.x, c.y - 30, s.orders);
     if (badge) imgs.push(badge);
-    if (scene.run.campaign)
-      imgs.push(
-        ...squadMarks(scene, c.x - 22, c.y - 34, {
-          leader: s.leader,
-          rank: rankOf(s),
-          strength: s.hp ? 1000 - missingPermille(s) : undefined,
-        }),
-      );
+    // Krone, Rang und Richtung in beiden Modi; Kraftbalken nur in der Kampagne
+    imgs.push(
+      ...squadMarks(scene, c.x - 22, c.y - 34, {
+        leader: s.leader,
+        rank: rankOf(s),
+        spec: !!s.spec,
+        strength: scene.run.campaign && s.hp ? 1000 - missingPermille(s) : undefined,
+      }),
+    );
     if (s.banner) {
       const fg = scene.add.graphics().setDepth(9000 + c.y / 10);
       drawFlag(fg, c.x + 8, c.y - 20, BANNERS[s.banner].color, 30);

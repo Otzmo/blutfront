@@ -3,6 +3,7 @@ import { BANNERS, type BannerId, type ConditionId } from '../content/effects';
 import type { ArmorId, BaseType, Faction, Loadout, WeaponId } from '../content/ids';
 import type { UnitDef } from '../core/units';
 import { archetypeOf } from '../core/archetypes';
+import { SPEC_BY_ID, SPEC_KEYS } from '../content/specs';
 import { num, t, tList } from '../i18n';
 
 export const factionName = (f: Faction) => t(`faction.${f}`);
@@ -83,3 +84,19 @@ export function unitName(l: Loadout, f: Faction): string {
 /** Name und Wirkung eines Relikts. */
 export const relicName = (id: string) => t(`relic.${id}.name`);
 export const relicText = (id: string) => t(`relic.${id}.text`);
+
+/** Name einer Spezialisierung („Richtung“). */
+export const specName = (id: string) => t(`spec.${id}.name`);
+/** Wirkung einer Richtung als Text, mit Faktor (1 = Veteran, 2 = Elite). */
+export function specText(id: string, k = 1): string {
+  const s = SPEC_BY_ID.get(id);
+  if (!s) return '';
+  const parts: string[] = [];
+  for (const key of SPEC_KEYS) {
+    const v = s[key];
+    if (!v) continue;
+    const n = key === 'rangeAdd' ? (v * k) / 1000 : v * k;
+    parts.push(t(`spec.fx.${key}`, { n: (n > 0 ? '+' : '−') + num(Math.abs(n)) }));
+  }
+  return parts.join(', ');
+}

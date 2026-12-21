@@ -5,7 +5,7 @@ export function squadMarks(
   scene: Phaser.Scene,
   x: number,
   y: number,
-  o: { leader?: boolean; rival?: boolean; rank?: number; strength?: number },
+  o: { leader?: boolean; rival?: boolean; rank?: number; strength?: number; spec?: boolean },
 ): Phaser.GameObjects.GameObject[] {
   const out: Phaser.GameObjects.GameObject[] = [];
   const g = scene.add.graphics().setDepth(9000 + y / 10);
@@ -43,6 +43,14 @@ export function squadMarks(
     g.lineTo(x, yy - 4);
     g.lineTo(x + 7, yy);
     g.strokePath();
+  }
+  // Gewählte Richtung: kleine goldene Raute neben den Winkeln
+  if (o.spec && rank > 0 && !o.leader && !o.rival) {
+    const V = Phaser.Math.Vector2;
+    const dx = x + 13;
+    const dy = y - 1;
+    g.fillStyle(0x000000, 0.7).fillPoints([new V(dx, dy - 6), new V(dx + 5, dy), new V(dx, dy + 6), new V(dx - 5, dy)], true);
+    g.fillStyle(0xf0d080, 1).fillPoints([new V(dx, dy - 4), new V(dx + 3, dy), new V(dx, dy + 4), new V(dx - 3, dy)], true);
   }
   if (o.strength !== undefined && o.strength < 1000) {
     const w = 30;

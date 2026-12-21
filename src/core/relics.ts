@@ -1,6 +1,7 @@
 // Relikte: freischalten (Profil), anbieten, wählen und ihre Wirkung auf die eigenen Trupps.
 // Gilt in Kampagne und Wellen-Modus; die Relikte eines Laufs stehen in `RunState.relics`.
 import { RELIC_BY_ID, RELIC_CHOICES, RELICS, type RelicDef } from '../content/relics';
+import { SPEC_KEYS } from '../content/specs';
 import { loadProfile, saveProfile } from './profile';
 import { hashInts, Rng } from './rng';
 import type { RunState } from './run';
@@ -84,9 +85,10 @@ export function relicSum(run: RunState, key: 'goldPct' | 'healOffPct'): number {
   return relicDefs(run.relics).reduce((sum, r) => sum + (r[key] ?? 0), 0);
 }
 
-/** Zwei Sätze Werte-Boni zusammenzählen. */
-export function addBonus<T extends RelicBonus>(a: T, b: RelicBonus): T {
+type AnyBonus = Pick<SquadPlacement, (typeof SPEC_KEYS)[number]>;
+/** Zwei Sätze Werte-Boni zusammenzählen (Held, Relikte, Spezialisierung). */
+export function addBonus<T extends AnyBonus>(a: T, b: AnyBonus): T {
   const out = { ...a };
-  for (const k of KEYS) if (b[k]) out[k] = ((out[k] ?? 0) + b[k]!) as T[typeof k];
+  for (const k of SPEC_KEYS) if (b[k]) out[k] = ((out[k] ?? 0) + b[k]!) as T[typeof k];
   return out;
 }
