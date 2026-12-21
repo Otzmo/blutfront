@@ -1002,7 +1002,8 @@
       "terrain": "{a} Terrain",
       "cancel": "{b} Cancel move",
       "leave": "{b} Back to buttons"
-    }
+    },
+    "archMax": "max {n}"
   },
   "profile": {
     "base": "Base values",

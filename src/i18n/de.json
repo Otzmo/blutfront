@@ -1002,7 +1002,8 @@
       "terrain": "{a} Gelände",
       "cancel": "{b} Ablegen abbrechen",
       "leave": "{b} Zu den Knöpfen"
-    }
+    },
+    "archMax": "höchstens {n}"
   },
   "profile": {
     "base": "Grundwerte",

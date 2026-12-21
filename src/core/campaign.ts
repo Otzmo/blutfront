@@ -443,10 +443,21 @@ export function battlePlacements(run: RunState): SquadPlacement[] {
 // ---------- Gegner ----------
 export const RIVAL_ID = 999;
 
-/** Gegnergold einer Schlacht: (Grundwert + Zuwachs × Nummer der Schlacht) × Stärke. */
-export function enemyGold(c: CampaignState, nd: MapNode): number {
+/** Wert des eigenen Heeres: Preis aller Trupps (Held voll, je Veteranenrang + `promotePct`) plus ungenutztes Gold. */
+export function playerWorth(run: RunState): number {
+  const ranks = (sq: Squad) => Math.floor((squadValueFull(sq) * (100 + BAL.promotePct * rankOf(sq))) / 100);
+  return run.squads.reduce((sum, sq) => sum + ranks(sq), 0) + run.gold;
+}
+
+/**
+ * Gegnergold einer Schlacht: (Grundwert + Zuwachs × Nummer der Schlacht) × Stärke × Stufe,
+ * aber nie weniger als der Wert des eigenen Heeres × Stufe (Wunsch des Nutzers Dezember 2026).
+ */
+export function enemyGold(c: CampaignState, nd: MapNode, worth = 0): number {
   const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : (nd.str ?? 100);
-  return Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f * difficultyOf(c).enemyPct) / 10000);
+  const pct = difficultyOf(c).enemyPct;
+  const base = Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f * pct) / 10000);
+  return Math.max(base, Math.floor((worth * pct) / 100));
 }
 
 export function campaignWave(run: RunState): Wave {
@@ -464,7 +475,8 @@ export function campaignWave(run: RunState): Wave {
   };
   const region = regionsOf(run)[c.region];
   const rule = BOSS_RULES[c.region];
-  let budget = enemyGold(c, nd);
+  // alte Spielstände ohne festgehaltenen Wert: jetziger Wert
+  let budget = enemyGold(c, nd, c.targetWorth ?? playerWorth(run));
   const rivalArch = archetypeById(rival.arch)!;
   if (boss) budget = Math.max(0, budget - 2 * archetypeCost(rivalArch));
   const reinf = boss && rule === 'verstaerkung' ? Math.floor((budget * REINF_PCT) / 100) : 0;
@@ -475,7 +487,8 @@ export function campaignWave(run: RunState): Wave {
   const army = new Rng(hashInts(run.seed, salt, 0xa2));
   const maxMain = boss ? BAL.bossMax[c.region] - (reinf ? 3 : 0) : BAL.enemyMax;
   const task = taskOf(nd);
-  const main = rivalArmy(army, budget - reinf, maxMain, rival, disc, c.battleNo, [], task);
+  // In der Festung zählt die Leibgarde des Rivalen (seine Truppart) zur 3er-Grenze; der Rivale selbst nicht.
+  const main = rivalArmy(army, budget - reinf, maxMain, rival, disc, c.battleNo, boss ? [rivalArch.unit] : [], task);
   // Schlachtordnung: jede Schlacht zufällig; die Festung ist ihre eigene Stellung.
   const formation = boss ? undefined : FORMATION_IDS[army.int(FORMATION_IDS.length)];
   const w = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, {
@@ -492,11 +505,11 @@ export function campaignWave(run: RunState): Wave {
   }
   if (reinf) {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
-    const extra = rivalArmy(army, reinf, 4, rival, disc, c.battleNo, main);
+    const extra = rivalArmy(army, reinf, 3, rival, disc, c.battleNo, [rivalArch.unit, ...main]);
     const r = generateWave(run.seed, pseudoWave, run.enemyFaction, undefined, {
       ...opts,
       budget: reinf,
-      maxSquads: 4,
+      maxSquads: 3,
       salt: salt ^ 0x5eed,
       picks: extra,
     });
@@ -639,6 +652,7 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
   run.squads = survivors;
   run.battles++;
   delete c.target;
+  delete c.targetWorth;
   c.discount = false;
   if (!out.win) return out;
 
@@ -719,6 +733,7 @@ export function enterNode(run: RunState, stage: number, node: number): 'dorf' | 
   const nd = nodeAt(c, stage, node);
   if (isBattle(nd.t)) {
     c.target = [stage, node];
+    c.targetWorth = playerWorth(run);
     return null;
   }
   c.stage = stage;

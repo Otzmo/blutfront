@@ -12,6 +12,10 @@ import {
   bannerPool,
   difficultyOf,
   enemyGold,
+  playerWorth,
+  BAL,
+  RIVAL_ID,
+  archetypeById,
   bonusAllowed,
   healCost,
   heroSquadBonus,
@@ -21,6 +25,7 @@ import {
   reachable,
 } from '../../src/core/campaign';
 import { saveProfile } from '../../src/core/profile';
+import { archetypeOf } from '../../src/core/archetypes';
 import { CAMPAIGN_MAX_SQUADS, duplicate, maxSquads, newRun, recruitArchetype } from '../../src/core/run';
 import { emptyProfile } from '../../src/core/save';
 import { BANNERS } from '../../src/content/effects';
@@ -296,6 +301,64 @@ describe('Kampagne', () => {
     const base = simulate({ seed: 3, sides: [own, foe] }).checksum;
     const aura = simulate({ seed: 3, sides: [[{ ...own[0], auraDmgPct: 10 }, own[1]], foe] }).checksum;
     expect(aura).not.toBe(base);
+  });
+
+  it('Kampagne: höchstens 3 Trupps je Truppart, der Held zählt nicht mit; Gegner ebenso', () => {
+    const hero = { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] };
+    const run = newCampaign('menschen', hero, 7, NAMES);
+    run.gold = 100000;
+    const a = archetypeById('schildwall')!;
+    for (let i = 0; i < 3; i++) expect(recruitArchetype(run, a)).not.toBeNull();
+    expect(recruitArchetype(run, a)).toBeNull();
+    expect(
+      duplicate(
+        run,
+        run.squads.find((q) => !q.leader)!,
+      ),
+    ).toBeNull();
+    // Held + 3 Schildwälle
+    expect(run.squads.filter((q) => q.unit.weapon === a.unit.weapon && q.unit.armor === a.unit.armor).length).toBe(4);
+    // andere Truppart geht weiter
+    expect(recruitArchetype(run, archetypeById('bogen')!)).not.toBeNull();
+    // Gegner: in jeder Schlacht der ersten Region höchstens 3 je Truppart (ohne Rivalen selbst), höchstens 12 Trupps im Hauptheer
+    const c = run.campaign!;
+    run.gold = 0;
+    for (const [si, st] of c.map[0].entries())
+      for (const [ni, n] of st.entries()) {
+        if (n.t !== 'schlacht' && n.t !== 'schwer' && n.t !== 'boss') continue;
+        c.target = [si, ni];
+        const w = campaignWave(run);
+        const ids = w.squads.filter((q) => q.id !== RIVAL_ID).map((q) => archetypeOf(q.unit)?.id);
+        for (const id of new Set(ids)) expect(ids.filter((x) => x === id).length).toBeLessThanOrEqual(3);
+      }
+    delete c.target;
+  });
+
+  it('Gegnergold: nie weniger als der Wert des eigenen Heeres × Stufe, festgehalten beim Vormerken', () => {
+    const hero = { name: 'Test', arch: 'schildwall', bonuses: ['ruestung', 'schaden'] };
+    for (const d of ['knappe', 'kriegsherr', 'blutfront']) {
+      const run = newCampaign('menschen', hero, 7, NAMES, d);
+      const c = run.campaign!;
+      const [stage, node] = c.map[0].flatMap((st, si) => st.map((n, ni) => [si, ni, n] as const)).find(([, , n]) => n.t === 'schlacht')!;
+      const nd = c.map[0][stage][node];
+      const pct = difficultyOf(c).enemyPct;
+      // Startgold 600, alle 12 Gegner-Plätze auch in Festungen
+      expect(BAL.startGold).toBe(600);
+      expect(BAL.bossMax).toEqual([12, 12, 12]);
+      // reiches Heer: die Untergrenze greift
+      run.gold += 5000;
+      const worth = playerWorth(run);
+      expect(worth).toBeGreaterThan(5000);
+      expect(enemyGold(c, nd, worth)).toBe(Math.floor((worth * pct) / 100));
+      // armes Heer: die Formel bleibt
+      expect(enemyGold(c, nd, 0)).toBe(enemyGold(c, nd));
+      // Vormerken hält den Wert fest; Gold danach ausgeben ändert den Gegner nicht
+      enterNode(run, stage, node);
+      expect(c.targetWorth).toBe(worth);
+      const before = campaignWave(run);
+      run.gold -= 3000;
+      expect(campaignWave(run)).toEqual(before);
+    }
   });
 
   it('Schwierigkeit: nur das Gegnergold ändert sich, alte Kampagnen sind Knappe', () => {

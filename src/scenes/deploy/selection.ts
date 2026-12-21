@@ -26,7 +26,7 @@ import { TERRAIN } from '../../core/terrain';
 import { loadoutCost, unitDef } from '../../core/units';
 import { archetypeOf } from '../../core/archetypes';
 import { autoPlace } from '../../core/autoplace';
-import { dismiss, dismissValue, duplicate, maxSquads, duplicatePrice, squadValue } from '../../core/run';
+import { dismiss, dismissValue, archFull, duplicate, maxSquads, duplicatePrice, squadValue } from '../../core/run';
 import { ordersShort } from '../../gfx/orderText';
 import { t } from '../../i18n';
 import {
@@ -377,7 +377,7 @@ export function renderSelectionInner(scene: DeployScene) {
     },
     { size: 13, font: 'body', onHover: hover(t('deploy.againHint')) },
   );
-  if (scene.run.gold < price || scene.run.squads.length >= maxSquads(scene.run)) again.setEnabled(false);
+  if (scene.run.gold < price || scene.run.squads.length >= maxSquads(scene.run) || archFull(scene.run, sq.unit)) again.setEnabled(false);
   add(again.container).setDepth(D + 2);
   const disHint = scene.run.campaign
     ? t('deploy.dismissHalf', { gold: dismissValue(sq, scene.run) })

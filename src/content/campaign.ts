@@ -25,7 +25,7 @@ export const BAL = z
     bossMax: z.array(int).length(3),
   })
   .parse({
-    startGold: 850,
+    startGold: 600,
     goldBattle: 250,
     goldHard: 400,
     goldHardBanner: 250,
@@ -40,7 +40,7 @@ export const BAL = z
     leaderHp: 40,
     /** Höchstzahl gegnerischer Trupps (normal, Boss Region 1/2, Boss Region 3). */
     enemyMax: 12,
-    bossMax: [10, 10, 12],
+    bossMax: [12, 12, 12],
   });
 
 /** Wert eines Banners; Verkauf bringt die Hälfte. */

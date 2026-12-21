@@ -8,7 +8,8 @@ import { DEFAULT_ORDERS } from '../../core/types';
 import { loadoutCost, type Loadout } from '../../core/units';
 import { ARCHETYPES } from '../../core/archetypes';
 import { autoPlace } from '../../core/autoplace';
-import { maxSquads, recruitArchetype, recruitPrice } from '../../core/run';
+import { archFull, maxSquads, recruitArchetype, recruitPrice } from '../../core/run';
+import { MAX_SAME_ARCH } from '../../core/campaign';
 import { ordersShort } from '../../gfx/orderText';
 import { t } from '../../i18n';
 import { archDesc, archName, archStrong, archWeak, loadoutLongName } from '../../gfx/names';
@@ -136,7 +137,8 @@ export function showArchetypePicker(scene: DeployScene) {
   let note: Phaser.GameObjects.Text | null = null;
   ARCHETYPES.forEach((a) => {
     const cost = recruitPrice(scene.run, a);
-    const ok = scene.run.gold >= cost && scene.run.squads.length < maxSquads(scene.run);
+    const full = archFull(scene.run, a.unit);
+    const ok = scene.run.gold >= cost && scene.run.squads.length < maxSquads(scene.run) && !full;
     const b = button(
       scene,
       px + PW / 2,
@@ -161,11 +163,11 @@ export function showArchetypePicker(scene: DeployScene) {
     const img = scene.add.image(L + 20, ROW / 2 - 6, ensureUnitTexture(scene, f, a.unit)).setOrigin(0.5, 1);
     img.setScale(Math.min(0.6, 32 / img.height, 32 / img.width));
     const t3 = scene.add
-      .text(IW / 2 - 8, -ROW / 2 + 6, t('map.gold', { n: cost }), {
+      .text(IW / 2 - 8, -ROW / 2 + 6, full ? t('deploy.archMax', { n: MAX_SAME_ARCH }) : t('map.gold', { n: cost }), {
         fontFamily: '"Cinzel", serif',
         fontSize: `${fpx(13)}px`,
         fontStyle: '700',
-        color: ok ? '#e0c27a' : COLOR.bad,
+        color: ok ? '#e0c27a' : full ? COLOR.dim : COLOR.bad,
       })
       .setOrigin(1, 0);
     const t1 = fitW(
