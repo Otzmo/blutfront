@@ -233,3 +233,11 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 - Kampagne: Jede Richtung muss erst in der Ruhmeshalle (Reiter „Richtungen“) mit 6 Ruhm freigeschaltet werden. Wellen-Modus: alle Richtungen sind sofort wählbar.
 - Wellen-Modus: Veteranenränge sind dort jetzt auch kaufbar (60 % des Truppenpreises, wie in der Kampagne) und wirken in der Schlacht. Der Heereswert zählt Ränge mit, damit die Untergrenze des Gegnergolds fair bleibt. Entlassen erstattet auch das Gold der Ränge (Wellen-Modus voll, Kampagne die Hälfte wie beim Truppenpreis; `rankedValue` in `run.ts`).
 - Der Anführer (Held), Gegner und Bots haben nie eine Richtung. Alte Spielstände: Veteranen und Elite-Trupps wählen ihre Richtung später im Trupp-Fenster.
+
+## Ereignisse (Dezember 2026, Wunsch des Nutzers)
+- Zwischen den Schlachten passiert etwas: ein kurzer Text mit Zeichen und 2–3 Wahlmöglichkeiten (`src/content/events.ts`, Regeln `src/core/events.ts`, Fenster `src/gfx/eventUi.ts`). Jede Wahl zeigt vorher ihre Folgen, bei Risiko mit Wahrscheinlichkeit („60 %: ein Relikt · 40 %: nichts“). Manche Wahlen kosten Gold und sind ohne Gold gesperrt.
+- Wirkungen nutzen nur Vorhandenes: Gold, Ruhm, Heilen, Verwunden, Rangaufstieg, Trupp gratis (zufällige Truppart, mit Rang), Trupp verloren, Relikt, Banner, Gegnergold der nächsten Schlacht (`RunState.nextEnemyPct`, −30 bis +40 %, gilt für genau eine Schlacht). Ist etwas nicht möglich (kein Platz, kein Relikt frei), gibt es 100 Gold.
+- 17 Ereignisse, alle von Anfang an da (kein Freischalten). Keins doppelt, bis alle einmal dran waren (`RunState.seenEvents`). Der Ausgang folgt dem festen Zufall des Laufs: Neuladen ändert ihn nicht.
+- Kampagne: neuer Ort **Ereignis** (`?`, Wegweiser mit Laterne, `NodeType` `ereignis`, zählt als Ruhe-Ort, mindestens einer je Region). Ruhm, Heilen, Verwunden und Banner gibt es nur hier (Ereignis bzw. Wahl mit `campaign: true`).
+- Wellen-Modus: nach jeder 3. gewonnenen Welle ein Ereignis im Feldlager, außer nach Relikt-Wellen.
+- Ereignisse lösen keine Schlacht aus (Hinterhalt = Verluste bzw. stärkerer Gegner). Der Kampagnen-Bot entscheidet keine Ereignisse.

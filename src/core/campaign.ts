@@ -22,6 +22,7 @@ import {
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
 import { addBonus, offerRelics, relicBonus, relicSum } from './relics';
 import { specBonus } from './specs';
+import { pickEvent } from './events';
 import { RELIC_NODE_STR } from '../content/relics';
 import { loadProfile, saveProfile } from './profile';
 import {
@@ -208,6 +209,7 @@ export const NODE_ICON: Record<NodeType, string> = {
   schlacht: '⚔',
   schwer: '☠',
   relikt: '✦',
+  ereignis: '?',
   dorf: '⌂',
   lager: '▲',
   schmiede: '⚒',
@@ -245,7 +247,7 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
     }
   }
   for (const nd of stages[STAGES - 1]) nd.links = [0];
-  const rest = (t: NodeType) => t === 'dorf' || t === 'lager' || t === 'schmiede';
+  const rest = (t: NodeType) => t === 'dorf' || t === 'lager' || t === 'schmiede' || t === 'ereignis';
   for (let s = 0; s < STAGES; s++) {
     for (let i = 0; i < counts[s]; i++) {
       const nd = stages[s][i];
@@ -256,7 +258,8 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
       } else {
         const parentRest = stages[s - 1].some((p) => p.links.includes(i) && rest(p.t));
         const opts: [NodeType, number][] = [
-          ['schlacht', 50],
+          ['schlacht', 40],
+          ['ereignis', 12],
           ['dorf', 15],
           ['lager', 10],
           ['schmiede', 10],
@@ -283,6 +286,27 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
       const nd = cand[new Rng(hashInts(seed, region, 0x4e11)).int(cand.length)];
       nd.t = 'relikt';
       nd.str = RELIC_NODE_STR;
+    }
+  }
+  // Jede Region hat mindestens ein Ereignis: sonst wird ein Dorf oder Lager der Stufen 2–4 dazu (beides Ruhe-Orte,
+  // die Regel „nie zwei Ruhe-Orte hintereinander“ bleibt), notfalls eine Schlacht ohne Ruhe-Ort davor und danach.
+  if (!stages.some((nodes) => nodes.some((nd) => nd.t === 'ereignis'))) {
+    const erng = new Rng(hashInts(seed, region, 0xe7e47));
+    const mid = (f: (nd: MapNode, s: number, i: number) => boolean) =>
+      stages.flatMap((nodes, s) => (s >= 1 && s <= STAGES - 3 ? nodes.filter((nd, i) => f(nd, s, i)) : []));
+    let cand = mid((nd) => nd.t === 'dorf' || nd.t === 'lager');
+    if (!cand.length)
+      cand = mid(
+        (nd, s, i) =>
+          nd.t === 'schlacht' &&
+          !stages[s - 1].some((p) => p.links.includes(i) && rest(p.t)) &&
+          !nd.links.some((j) => rest(stages[s + 1][j].t)),
+      );
+    if (cand.length) {
+      const nd = cand[erng.int(cand.length)];
+      nd.t = 'ereignis';
+      delete nd.str;
+      delete nd.cond;
     }
   }
   // Aufträge der Feindheere (eigener Zufall, damit die Karte gleich bleibt). Die allererste Schlacht hat keinen Tross.
@@ -481,11 +505,12 @@ export function playerWorth(run: RunState): number {
  * Gegnergold einer Schlacht: (Grundwert + Zuwachs × Nummer der Schlacht) × Stärke × Stufe,
  * aber nie weniger als der Wert des eigenen Heeres × Stufe (Wunsch des Nutzers Dezember 2026).
  */
-export function enemyGold(c: CampaignState, nd: MapNode, worth = 0): number {
+export function enemyGold(c: CampaignState, nd: MapNode, worth = 0, eventPct = 0): number {
   const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : (nd.str ?? 100);
   const pct = difficultyOf(c).enemyPct;
   const base = Math.floor(((BAL.enemyBase + BAL.enemyPer * (c.battleNo + 1)) * f * pct) / 10000);
-  return Math.max(base, Math.floor((worth * BAL.floorPct * pct) / 10000));
+  // Ereignisse ändern das Gegnergold der nächsten Schlacht (`RunState.nextEnemyPct`).
+  return Math.floor((Math.max(base, Math.floor((worth * BAL.floorPct * pct) / 10000)) * (100 + eventPct)) / 100);
 }
 
 export function campaignWave(run: RunState): Wave {
@@ -504,7 +529,7 @@ export function campaignWave(run: RunState): Wave {
   const region = regionsOf(run)[c.region];
   const rule = BOSS_RULES[c.region];
   // alte Spielstände ohne festgehaltenen Wert: jetziger Wert
-  let budget = enemyGold(c, nd, c.targetWorth ?? playerWorth(run));
+  let budget = enemyGold(c, nd, c.targetWorth ?? playerWorth(run), run.nextEnemyPct ?? 0);
   const rivalArch = archetypeById(rival.arch)!;
   if (boss) budget = Math.max(0, budget - 2 * archetypeCost(rivalArch));
   const reinf = boss && rule === 'verstaerkung' ? Math.floor((budget * REINF_PCT) / 100) : 0;
@@ -655,6 +680,7 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
     campaignWon: false,
     leaderFell: r.leaderEnd?.side === 0,
   };
+  delete run.nextEnemyPct;
   // Verluste übernehmen
   const stats = new Map(r.squads.filter((q) => q.side === 0 && q.id !== undefined).map((q) => [q.id!, q]));
   const survivors: Squad[] = [];
@@ -763,7 +789,7 @@ export function bankFame(run: RunState) {
 
 // ---------- Ruhe-Orte ----------
 /** Betritt einen Ort. Schlachten werden nur vorgemerkt (Feldlager und Schlacht folgen). Gibt zurück, was geschah (Text: Sprachdatei `node.<art>.enter`). */
-export function enterNode(run: RunState, stage: number, node: number): 'dorf' | 'lager' | null {
+export function enterNode(run: RunState, stage: number, node: number): 'dorf' | 'lager' | 'ereignis' | null {
   const c = run.campaign!;
   const nd = nodeAt(c, stage, node);
   if (isBattle(nd.t)) {
@@ -781,6 +807,10 @@ export function enterNode(run: RunState, stage: number, node: number): 'dorf' | 
   if (nd.t === 'lager') {
     healAll(run);
     return 'lager';
+  }
+  if (nd.t === 'ereignis') {
+    pickEvent(run, hashInts(c.region, stage, node, c.battleNo));
+    return 'ereignis';
   }
   return null;
 }

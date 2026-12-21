@@ -16,6 +16,7 @@ import { loadRun, saveRun } from '../platform/save';
 import { MAP_TOP, MAP_BOTTOM, MX, MW, MH, TOK, Link } from './map/shared';
 import { drawRegion, curve, pos } from './map/region';
 import { showRelicChoice } from '../gfx/relicUi';
+import { showEvent } from '../gfx/eventUi';
 import { closePop, scroll, bannerChoice, buildBar, POP_DIM, type PopLine } from './map/panels';
 import { intro, needsIntro } from './map/intro';
 
@@ -72,6 +73,9 @@ export class MapScene extends Phaser.Scene {
     if (run.relicChoice?.length) {
       this.popBlocking = true;
       showRelicChoice(this, run, saveRun, () => this.scene.restart());
+    } else if (run.event) {
+      this.popBlocking = true;
+      showEvent(this, run, saveRun, () => this.scene.restart());
     } else if (run.campaign.bannerChoice?.length) bannerChoice(this);
     else if (needsIntro(this)) intro(this);
   }
@@ -201,6 +205,12 @@ export class MapScene extends Phaser.Scene {
     }
     if (nd.t === 'schmiede') {
       this.forge();
+      return;
+    }
+    if (msg === 'ereignis') {
+      closePop(this);
+      this.popBlocking = true;
+      showEvent(this, run, saveRun, () => this.scene.restart());
       return;
     }
     this.popup(
