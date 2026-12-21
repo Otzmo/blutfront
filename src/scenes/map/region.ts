@@ -478,6 +478,15 @@ export function nodeLife(scene: MapScene, t: string, p: Pt, sc: number, st: numb
         }),
       );
     }
+  } else if (t === 'relikt') {
+    const glow = scene.L(
+      scene.add
+        .image(p.x, gy - 19 * sc, 'map_glow')
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(0xffd870)
+        .setScale(0.8),
+    );
+    scene.ticks.push((time) => glow.setAlpha(0.45 + 0.25 * Math.sin(time / 500 + p.x)));
   } else if (t === 'boss' && st === 2) {
     const glow = scene.L(
       scene.add

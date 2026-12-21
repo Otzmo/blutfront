@@ -7,6 +7,8 @@ import { FIELD_BOTTOM, H, PANEL_TOP, W } from '../../gfx/iso';
 import { icon as uiIcon, button, COLOR, fadeTo, panel, text, title, fpx } from '../../gfx/ui';
 import { MOBILE } from '../../gfx/mobile';
 import { healAll, healCost } from '../../core/campaign';
+import { relicSum } from '../../core/relics';
+import { showRelicList } from '../../gfx/relicUi';
 import { ARCHETYPES } from '../../core/archetypes';
 import { autoPlace } from '../../core/autoplace';
 import { dismissAll, dismissValue, maxSquads, recruitPrice, squadValue } from '../../core/run';
@@ -201,7 +203,7 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
   const M = MOBILE;
   const bw = M ? 230 : 190;
   const bh = M ? 52 : 36;
-  const n = 5;
+  const n = 6;
   const PH = n * (bh + 8) + 8;
   const px = Math.min(W - 8 - bw - 16, mx - (bw + 16) / 2);
   const py = T - PH - 6;
@@ -246,11 +248,24 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
     },
     { size: fs },
   );
+  const relics = button(
+    scene,
+    cx,
+    at(2),
+    bw,
+    bh,
+    t('relic.menu', { n: scene.run.relics?.length ?? 0 }),
+    () => {
+      close();
+      showRelicList(scene, scene.run);
+    },
+    { size: fs },
+  );
   const soundLabel = () => t(sfx.muted ? 'deploy.soundOn' : 'deploy.soundOff');
   const snd = button(
     scene,
     cx,
-    at(2),
+    at(3),
     bw,
     bh,
     soundLabel(),
@@ -265,7 +280,7 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
   const settings = button(
     scene,
     cx,
-    at(3),
+    at(4),
     bw,
     bh,
     t('settings.button'),
@@ -280,14 +295,14 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
     },
     { size: fs },
   );
-  const menu = button(scene, cx, at(4), bw, bh, t('map.mainMenu'), () => fadeTo(scene, 'Menu'), { size: fs });
-  scene.moreObjs = [bg, scene.dismissAllBtn.container, help.container, snd.container, settings.container, menu.container];
+  const menu = button(scene, cx, at(5), bw, bh, t('map.mainMenu'), () => fadeTo(scene, 'Menu'), { size: fs });
+  scene.moreObjs = [bg, scene.dismissAllBtn.container, help.container, relics.container, snd.container, settings.container, menu.container];
   for (const o of scene.moreObjs) o.setDepth(DEPTH_UI + 30);
   close();
 }
 
 export function healAllCost(scene: DeployScene): number {
-  return scene.run.squads.reduce((sum, q) => sum + healCost(q, scene.run.campaign?.leader), 0);
+  return scene.run.squads.reduce((sum, q) => sum + healCost(q, scene.run.campaign?.leader, relicSum(scene.run, 'healOffPct')), 0);
 }
 
 export function toggleMore(scene: DeployScene) {

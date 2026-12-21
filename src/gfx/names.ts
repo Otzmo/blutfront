@@ -79,3 +79,7 @@ export function unitName(l: Loadout, f: Faction): string {
   const a = archetypeOf(l);
   return a ? archName(a.id, f) : loadoutLongName(l);
 }
+
+/** Name und Wirkung eines Relikts. */
+export const relicName = (id: string) => t(`relic.${id}.name`);
+export const relicText = (id: string) => t(`relic.${id}.text`);

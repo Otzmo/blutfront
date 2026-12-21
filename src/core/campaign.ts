@@ -19,6 +19,8 @@ import {
   type Squad,
 } from './run';
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
+import { addBonus, offerRelics, relicBonus, relicSum } from './relics';
+import { RELIC_NODE_STR } from '../content/relics';
 import { loadProfile, saveProfile } from './profile';
 import {
   BAL,
@@ -66,7 +68,7 @@ export function heroName(names: string[], seed: number, avoid?: string): string 
 }
 
 export const taskOf = (nd: MapNode): Task | undefined =>
-  nd.t === 'schlacht' || nd.t === 'schwer' ? (TASKS.find((t) => t.id === nd.task) ?? TASKS[0]) : undefined;
+  nd.t === 'schlacht' || nd.t === 'schwer' || nd.t === 'relikt' ? (TASKS.find((t) => t.id === nd.task) ?? TASKS[0]) : undefined;
 export const doctrineOf = (r: RivalDef): Doctrine => DOCTRINES.find((d) => d.id === r.doctrine) ?? DOCTRINES[DOCTRINES.length - 1];
 /**
  * Heer des Rivalen: folgt seiner Kriegsordnung (Anteile je Rolle), seine Truppart macht etwa ein Viertel aus,
@@ -200,9 +202,9 @@ export function regionsOf(run: RunState): RegionDef[] {
 }
 export const BOSS_RULES: BossRule[] = ['verstaerkung', 'fluss', 'palisade'];
 /** Bildzeichen der Ortsarten (Namen und Beschreibungen: Sprachdateien `node.<art>`). */
-export const NODE_ICON: Record<NodeType, string> = { schlacht: '⚔', schwer: '☠', dorf: '⌂', lager: '▲', schmiede: '⚒', boss: '♜' };
+export const NODE_ICON: Record<NodeType, string> = { schlacht: '⚔', schwer: '☠', relikt: '✦', dorf: '⌂', lager: '▲', schmiede: '⚒', boss: '♜' };
 
-export const isBattle = (t: NodeType) => t === 'schlacht' || t === 'schwer' || t === 'boss';
+export const isBattle = (t: NodeType) => t === 'schlacht' || t === 'schwer' || t === 'relikt' || t === 'boss';
 
 // ---------- Karte ----------
 /** Erzeugt die Wege einer Region: Stufe 1 immer Schlacht, Stufe 6 immer Rast, schwere Schlachten ab Stufe 3,
@@ -250,6 +252,7 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
           ['schmiede', 10],
         ];
         if (s >= 2) opts.push(['schwer', 15]);
+        opts.push(['relikt', 8]);
         const pool = parentRest ? opts.filter(([t]) => !rest(t)) : opts;
         nd.t = rng.weighted(
           pool.map((o) => o[0]),
@@ -258,14 +261,25 @@ export function generateRegion(seed: number, region: number, faction: Faction = 
       }
       if (nd.t === 'schlacht') nd.str = 90 + rng.int(3) * 10;
       if (nd.t === 'schwer') nd.str = BAL.hardStr;
-      if (nd.t === 'schwer' || (nd.t === 'schlacht' && rng.int(100) < COND_PCT[region])) nd.cond = conds[rng.int(conds.length)];
+      if (nd.t === 'relikt') nd.str = RELIC_NODE_STR;
+      if (nd.t === 'schwer' || ((nd.t === 'schlacht' || nd.t === 'relikt') && rng.int(100) < COND_PCT[region]))
+        nd.cond = conds[rng.int(conds.length)];
+    }
+  }
+  // Jede Region hat mindestens einen Relikt-Ort: sonst wird eine normale Schlacht der Stufen 2–4 dazu.
+  if (!stages.some((nodes) => nodes.some((nd) => nd.t === 'relikt'))) {
+    const cand = stages.flatMap((nodes, s) => (s >= 1 && s <= STAGES - 3 ? nodes.filter((nd) => nd.t === 'schlacht') : []));
+    if (cand.length) {
+      const nd = cand[new Rng(hashInts(seed, region, 0x4e11)).int(cand.length)];
+      nd.t = 'relikt';
+      nd.str = RELIC_NODE_STR;
     }
   }
   // Aufträge der Feindheere (eigener Zufall, damit die Karte gleich bleibt). Die allererste Schlacht hat keinen Tross.
   const trng = new Rng(hashInts(seed, region, 0x7a5c));
   stages.forEach((nodes, s) =>
     nodes.forEach((nd) => {
-      if (nd.t !== 'schlacht' && nd.t !== 'schwer') return;
+      if (nd.t !== 'schlacht' && nd.t !== 'schwer' && nd.t !== 'relikt') return;
       const pool = region === 0 && s === 0 ? TASKS.filter((t) => t.id !== 'tross') : TASKS;
       nd.task = pool[trng.int(pool.length)].id;
     }),
@@ -366,10 +380,10 @@ export function missingPermille(sq: Squad): number {
 }
 
 /** Preis, um einen Trupp aufzufüllen und zu heilen. */
-export function healCost(sq: Squad, leader?: HeroDef): number {
+export function healCost(sq: Squad, leader?: HeroDef, relicOffPct = 0): number {
   const miss = missingPermille(sq);
   if (miss <= 0) return 0;
-  const off = leader ? bonusSum(leader, 'healOffPct') : 0;
+  const off = Math.min(90, (leader ? bonusSum(leader, 'healOffPct') : 0) + relicOffPct);
   return Math.max(1, Math.ceil((squadValueFull(sq) * BAL.healPct * miss * (100 - off)) / 10000000));
 }
 
@@ -424,12 +438,13 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
   return placements(run).map((p) => {
     const sq = byId.get(p.id!)!;
     const rank = rankOf(sq);
+    const bonus = addBonus(heroSquadBonus(c.leader, sq.unit, !!sq.leader), relicBonus(run, sq.unit));
     return {
       ...p,
       ...(sq.hp ? { hp: sq.hp } : {}),
       ...(RANK_PCT[rank] ? { vet: RANK_PCT[rank] } : {}),
-      ...heroSquadBonus(c.leader, sq.unit, !!sq.leader),
-      ...(sq.leader ? { leader: 'hold' as const, hpPct: (commanderBonus(c.leader).hpPct ?? 0) + BAL.leaderHp } : {}),
+      ...bonus,
+      ...(sq.leader ? { leader: 'hold' as const, hpPct: (bonus.hpPct ?? 0) + BAL.leaderHp } : {}),
       ...(sq.banner ? { banner: sq.banner } : {}),
     };
   });
@@ -437,7 +452,7 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
 
 /** Aufstellung für die nächste Schlacht, je Modus. */
 export function battlePlacements(run: RunState): SquadPlacement[] {
-  return run.campaign ? campaignPlacements(run) : placements(run);
+  return run.campaign ? campaignPlacements(run) : placements(run).map((p) => ({ ...p, ...relicBonus(run, p.unit) }));
 }
 
 // ---------- Gegner ----------
@@ -606,6 +621,9 @@ export interface CampaignOutcome {
   banner?: BannerId;
   /** Banner zur Wahl (Boss). */
   bannerChoice?: BannerId[];
+  /** Erhaltenes Relikt bzw. Relikte zur Wahl (Relikt-Ort). */
+  relic?: string;
+  relicChoice?: string[];
 }
 
 /** Wendet das Schlachtergebnis auf den Spielstand an. Der Lauf endet bei einer Niederlage. */
@@ -700,9 +718,13 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
         out.gold = BAL.goldHardBanner;
       } else out.gold = BAL.goldHard;
     }
+    if (nd.t === 'relikt') {
+      Object.assign(out, offerRelics(run, c.battleNo));
+      if (!out.relic && !out.relicChoice) out.gold = BAL.goldHard;
+    }
     out.fame = nd.t === 'schwer' ? FAME.schwer : FAME.schlacht;
   }
-  out.gold = Math.floor((out.gold * (100 + bonusSum(c.leader, 'goldPct'))) / 100);
+  out.gold = Math.floor((out.gold * (100 + bonusSum(c.leader, 'goldPct') + relicSum(run, 'goldPct'))) / 100);
   run.gold += out.gold;
   c.fame += out.fame;
   return out;

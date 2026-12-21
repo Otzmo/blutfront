@@ -8,6 +8,8 @@ import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
 import { armyValue, GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 import { BAL, MAX_SAME_ARCH } from '../content/campaign';
 import { archetypeOf } from './archetypes';
+import { offerRelics, relicSum } from './relics';
+import { RELIC_WAVE_EVERY } from '../content/relics';
 
 /** Art des Gegnerheers im Wellen-Modus (Name: Sprachdatei `waveKind.<art>`). */
 export type WaveKind = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
@@ -389,4 +391,16 @@ export function placeAsPlayer(
 export function currentWave(run: RunState): Wave {
   const budget = Math.max(enemyBudget(run.wave), Math.floor(((armyValue(run) + run.gold) * BAL.floorPct) / 100));
   return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, { budget });
+}
+
+/** Ausgang einer gewonnenen Welle im Wellen-Modus: Gold (mit Relikt-Bonus), nächste Welle,
+ *  nach jeder `RELIC_WAVE_EVERY`-ten Welle Relikte zur Wahl. */
+export function applyWaveWin(run: RunState): { gold: number; relic?: string; relicChoice?: string[] } {
+  const won = run.wave;
+  run.scouted = run.squads.filter((q) => q.cx !== null).map((q) => q.unit);
+  run.wave++;
+  run.battles++;
+  const gold = Math.floor((GOLD_PER_WIN * (100 + relicSum(run, 'goldPct'))) / 100);
+  run.gold += gold;
+  return { gold, ...(won % RELIC_WAVE_EVERY === 0 ? offerRelics(run, won) : {}) };
 }

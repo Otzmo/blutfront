@@ -30,9 +30,12 @@ import {
   difficultyOf,
 } from '../../core/campaign';
 import { BANNERS, CONDITIONS, type BannerId } from '../../content/effects';
+import { BAL } from '../../content/campaign';
 import { ensureHallBanner } from '../../gfx/sceneArt';
 import { t } from '../../i18n';
-import { archName, bannerName, bannerText, bonusText, condName, condText, taskName, taskText } from '../../gfx/names';
+import { archName, bannerName, bannerText, bonusText, condName, condText, relicName, relicText, taskName, taskText } from '../../gfx/names';
+import { relicDefs, relicPool } from '../../core/relics';
+import { showRelicList } from '../../gfx/relicUi';
 import { bossName, bossRuleText, formationName, formationText, nodeDesc, nodeName, rivalLines } from '../../gfx/campaignText';
 import { clearRun, saveRun } from '../../platform/save';
 import { maxSquads } from '../../core/run';
@@ -107,17 +110,16 @@ export function buildBar(scene: MapScene) {
     );
   });
   const owned = c.banners ?? [];
-  const bb = button(
-    scene,
-    W - 2 * (M ? 130 : 120) - (M ? 250 : 236),
-    T + bh / 2,
-    M ? 120 : 104,
-    M ? 60 : 48,
-    t('map.banners', { n: owned.length }),
-    () => bannerList(scene),
-    { size: M ? 17 : 15 },
-  );
+  // Banner und Relikte: zwei halbe Knöpfe übereinander
+  const hx = W - 2 * (M ? 130 : 120) - (M ? 250 : 236);
+  const hh = M ? 28 : 22;
+  const bb = button(scene, hx, T + bh / 2 - hh / 2 - 2, M ? 120 : 104, hh, t('map.banners', { n: owned.length }), () => bannerList(scene), {
+    size: M ? 15 : 13,
+  });
   bb.setEnabled(owned.length > 0);
+  button(scene, hx, T + bh / 2 + hh / 2 + 2, M ? 120 : 104, hh, t('relic.menu', { n: run.relics?.length ?? 0 }), () => showRelicList(scene, run), {
+    size: M ? 15 : 13,
+  });
   // Knöpfe
   const yc = T + bh / 2;
   const bw = M ? 130 : 120;
@@ -159,6 +161,7 @@ export function heroInfo(scene: MapScene) {
     { t: c.leader.name, title: true },
     { t: t('map.heroLeads', { arch: own ? archName(own.id, scene.run.faction) : t('map.aSquad') }), size: 15, color: POP_DIM },
     ...heroBonuses(c.leader.bonuses).map((b) => ({ t: bonusText(b.id), size: 15, color: '#9fd27a' })),
+    ...relicDefs(scene.run.relics).map((r) => ({ t: `${r.glyph} ${relicName(r.id)}: ${relicText(r.id)}`, size: 14, color: '#e0c27a' })),
     { t: t('map.rival', { name: c.rival.name }), title: true, color: '#e0a090' },
     { t: t('map.rivalLeads', { arch: foe ? archName(foe.id, scene.run.enemyFaction) : t('map.aSquad') }), size: 15, color: POP_DIM },
     // Noch Unbekanntes als verschlossenes Kästchen statt „?“
@@ -235,6 +238,14 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
     const eb = w.squads.find((q) => q.banner && q.id !== 999);
     if (eb?.banner)
       lines.push({ t: t('map.enemyBanner', { name: bannerName(eb.banner), text: bannerText(eb.banner) }), size: 14, color: '#e0a090' });
+    if (nd.t === 'relikt') {
+      const pool = relicPool(scene.run);
+      lines.push({
+        t: pool.length ? t('map.lootRelics', { list: pool.map(relicName).join(', ') }) : t('map.lootNoRelic', { gold: BAL.goldHard }),
+        size: 14,
+        color: '#e0c27a',
+      });
+    }
     if (nd.t === 'schwer' || (nd.t === 'boss' && r < 2)) {
       const pool = bannerPool(scene.run);
       lines.push({
