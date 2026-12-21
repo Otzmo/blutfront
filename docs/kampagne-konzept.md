@@ -180,6 +180,7 @@ Zum Vergleich Wellen-Modus: 500 Startgold, 250 Gold je Sieg.
 | Auffüllen/Heilen | 40 % des Truppenpreises × fehlender Anteil (Leben) |
 | Feldlager, Rast | Auffüllen und Heilen kostenlos |
 | Schmiede | ein Trupp +1 Veteranenrang |
+| Rang kaufen (Feldlager, Trupp-Fenster) | 60 % des Truppenpreises je Rang (`BAL.promotePct`, nicht nachgemessen), bis Elite, nicht für den Helden |
 | Verkaufen (Trupp, Banner) | 50 % (Trupp: nach lebendem Anteil) |
 
 **Anführer**

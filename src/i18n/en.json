@@ -948,6 +948,8 @@
     "bannerNext": "{name}: {text} Click: next banner (at most {max} carried).",
     "bannerGive": "Click: give this squad a banner (at most {max} carried). It works within 2 fields.",
     "heal": "Heal {gold}g",
+    "promote": "★ {rank} {gold}g",
+    "promoteHint": "Gold for experience: the squad becomes {rank} (+{pct} % health and damage). Highest rank: elite.",
     "leaderNote": "Leader: +{pct} % health (guard). If he falls, the battle is lost.",
     "rivalNoteFlee": "Rival: flees at half health",
     "rivalNoteDeath": "Rival: if he falls, the battle is won",

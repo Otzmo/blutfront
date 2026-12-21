@@ -14,6 +14,8 @@ export const BAL = z
     goldHardBanner: int,
     goldBoss: int,
     healPct: int,
+    /** Preis eines Veteranenrangs im Feldlager, in Prozent des Truppenpreises. */
+    promotePct: int,
     enemyBase: int,
     enemyPer: int,
     hardStr: int,
@@ -29,6 +31,7 @@ export const BAL = z
     goldHardBanner: 250,
     goldBoss: 450,
     healPct: 40,
+    promotePct: 60,
     enemyBase: 350,
     enemyPer: 30,
     hardStr: 130,

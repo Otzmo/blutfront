@@ -948,6 +948,8 @@
     "bannerNext": "{name}: {text} Klick: nächstes Banner (höchstens {max} getragen).",
     "bannerGive": "Klick: diesem Trupp ein Banner geben (höchstens {max} getragen). Es wirkt im Umkreis von 2 Feldern.",
     "heal": "Heilen {gold}g",
+    "promote": "★ {rank} {gold}g",
+    "promoteHint": "Gold gegen Erfahrung: der Trupp wird {rank} (+{pct} % Leben und Schaden). Höchster Rang: Elite.",
     "leaderNote": "Anführer: +{pct} % Leben (Garde). Fällt er, ist die Schlacht verloren.",
     "rivalNoteFlee": "Rivale: flieht bei halbem Leben",
     "rivalNoteDeath": "Rivale: fällt er, ist die Schlacht gewonnen",
