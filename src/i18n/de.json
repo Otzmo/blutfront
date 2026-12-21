@@ -408,16 +408,8 @@
     }
   },
   "boss": {
-    "menschen": [
-      "Der Überfall auf Wolfsbrück",
-      "Die Krähenfurt",
-      "Die Feste des Rivalen"
-    ],
-    "orks": [
-      "Der Überfall am Aschpass",
-      "Die Krähenfurt",
-      "Die Burg des Rivalen"
-    ]
+    "menschen": ["Der Überfall auf Wolfsbrück", "Die Krähenfurt", "Die Feste des Rivalen"],
+    "orks": ["Der Überfall am Aschpass", "Die Krähenfurt", "Die Burg des Rivalen"]
   },
   "bossRule": {
     "verstaerkung": "Nach 20 Sekunden trifft Verstärkung am Rand ein.",
@@ -469,63 +461,35 @@
   "terrain": {
     "0": {
       "name": "Ebene",
-      "lines": [
-        "Keine Besonderheiten."
-      ]
+      "lines": ["Keine Besonderheiten."]
     },
     "1": {
       "name": "Toter Wald",
-      "lines": [
-        "Deckung: −40 % Fernkampfschaden",
-        "Fußtruppen −15 % Tempo",
-        "Reiter und Gerät −50 % Tempo"
-      ]
+      "lines": ["Deckung: −40 % Fernkampfschaden", "Fußtruppen −15 % Tempo", "Reiter und Gerät −50 % Tempo"]
     },
     "2": {
       "name": "Sumpf",
-      "lines": [
-        "Fußtruppen −45 % Tempo",
-        "Reiter und Gerät −60 % Tempo"
-      ]
+      "lines": ["Fußtruppen −45 % Tempo", "Reiter und Gerät −60 % Tempo"]
     },
     "3": {
       "name": "Hügel",
-      "lines": [
-        "Schützen: +25 % Reichweite",
-        "Höhenvorteil: −15 % Nahkampfschaden",
-        "Alle −20 % Tempo"
-      ]
+      "lines": ["Schützen: +25 % Reichweite", "Höhenvorteil: −15 % Nahkampfschaden", "Alle −20 % Tempo"]
     },
     "4": {
       "name": "Ruinen",
-      "lines": [
-        "Starke Deckung: −50 % Fernkampfschaden",
-        "Fußtruppen −25 % Tempo",
-        "Reiter und Gerät −65 % Tempo"
-      ]
+      "lines": ["Starke Deckung: −50 % Fernkampfschaden", "Fußtruppen −25 % Tempo", "Reiter und Gerät −65 % Tempo"]
     },
     "5": {
       "name": "Fluss",
-      "lines": [
-        "Unpassierbar, nur über die Furten",
-        "Schützen schießen darüber hinweg"
-      ]
+      "lines": ["Unpassierbar, nur über die Furten", "Schützen schießen darüber hinweg"]
     },
     "6": {
       "name": "Furt",
-      "lines": [
-        "Fußtruppen −50 % Tempo",
-        "Reiter und Gerät −55 % Tempo",
-        "Im Wasser: +10 % Nahkampfschaden erlitten"
-      ]
+      "lines": ["Fußtruppen −50 % Tempo", "Reiter und Gerät −55 % Tempo", "Im Wasser: +10 % Nahkampfschaden erlitten"]
     },
     "7": {
       "name": "Palisade",
-      "lines": [
-        "Unpassierbar, nur durch die Lücken",
-        "Dahinter: −50 % Fernkampfschaden",
-        "Steinschleudern zerschlagen sie"
-      ]
+      "lines": ["Unpassierbar, nur durch die Lücken", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
     }
   },
   "formation": {

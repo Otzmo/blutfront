@@ -5,8 +5,7 @@ import { H, W } from './iso';
  * Zoom fürs Spielfeld: Die Hauptkamera zoomt und verschiebt das Feld, eine zweite Kamera zeigt die
  * Bedienelemente unverändert. Objekte ab Tiefe `uiDepth` zeigt nur die zweite Kamera.
  * Bedienung: Mausrad, zwei Finger (zoomen und verschieben), optional Ziehen mit einem Finger
- * bzw. der linken Maustaste (`dragPan`), sonst mit der rechten Maustaste. Nur mit `enabled` (zurzeit nur in der Schlacht;
- * im Feldlager immer die ganze Karte, Wunsch des Nutzers).
+ * bzw. der linken Maustaste (`dragPan`), sonst mit der rechten Maustaste. Nur mit `enabled` (Schlacht und Feldlager).
  */
 export interface ZoomCam {
   uiCam: Phaser.Cameras.Scene2D.Camera;
@@ -22,6 +21,8 @@ export interface ZoomCam {
   panBy(dx: number, dy: number): void;
   /** Mitte der Ansicht ein Stück (`k` 0–1) in Richtung des Weltpunkts ziehen (Kamera folgt). */
   drift(x: number, y: number, k: number): void;
+  /** Ansicht so verschieben, dass der Weltpunkt mit etwas Rand sichtbar ist (Feldzeiger). */
+  reveal(x: number, y: number): void;
   /** Zeitpunkt (ms, `scene.time.now`) der letzten Zoom- oder Verschiebe-Bedienung durch den Spieler. */
   readonly lastUser: number;
 }
@@ -173,6 +174,21 @@ export function setupZoom(
       if (zoom <= 1.001) return;
       const m = { x: cam.scrollX + W / 2, y: cam.scrollY + H / 2 };
       cam.centerOn(m.x + (x - m.x) * k, m.y + (y - m.y) * k);
+      clamp();
+    },
+    reveal: (x, y) => {
+      if (zoom <= 1.001) return;
+      const v = cam.worldView;
+      const m = 60 / zoom;
+      let dx = 0;
+      let dy = 0;
+      if (x < v.x + m) dx = x - (v.x + m);
+      else if (x > v.right - m) dx = x - (v.right - m);
+      if (y < v.y + m) dy = y - (v.y + m);
+      else if (y > v.bottom - m - 90 / zoom) dy = y - (v.bottom - m - 90 / zoom); // Leiste unten
+      if (!dx && !dy) return;
+      cam.scrollX += dx;
+      cam.scrollY += dy;
       clamp();
     },
     get lastUser() {

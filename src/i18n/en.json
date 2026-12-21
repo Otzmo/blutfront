@@ -408,16 +408,8 @@
     }
   },
   "boss": {
-    "menschen": [
-      "The Raid on Wolfsbridge",
-      "The Crow's Ford",
-      "The Rival's Stronghold"
-    ],
-    "orks": [
-      "The Raid at Ash Pass",
-      "The Crow's Ford",
-      "The Rival's Castle"
-    ]
+    "menschen": ["The Raid on Wolfsbridge", "The Crow's Ford", "The Rival's Stronghold"],
+    "orks": ["The Raid at Ash Pass", "The Crow's Ford", "The Rival's Castle"]
   },
   "bossRule": {
     "verstaerkung": "After 20 seconds, reinforcements arrive at the edge.",
@@ -469,63 +461,35 @@
   "terrain": {
     "0": {
       "name": "Plain",
-      "lines": [
-        "Nothing special."
-      ]
+      "lines": ["Nothing special."]
     },
     "1": {
       "name": "Dead forest",
-      "lines": [
-        "Cover: −40 % ranged damage",
-        "Infantry −15 % speed",
-        "Riders and machines −50 % speed"
-      ]
+      "lines": ["Cover: −40 % ranged damage", "Infantry −15 % speed", "Riders and machines −50 % speed"]
     },
     "2": {
       "name": "Swamp",
-      "lines": [
-        "Infantry −45 % speed",
-        "Riders and machines −60 % speed"
-      ]
+      "lines": ["Infantry −45 % speed", "Riders and machines −60 % speed"]
     },
     "3": {
       "name": "Hill",
-      "lines": [
-        "Shooters: +25 % range",
-        "High ground: −15 % melee damage",
-        "Everyone −20 % speed"
-      ]
+      "lines": ["Shooters: +25 % range", "High ground: −15 % melee damage", "Everyone −20 % speed"]
     },
     "4": {
       "name": "Ruins",
-      "lines": [
-        "Strong cover: −50 % ranged damage",
-        "Infantry −25 % speed",
-        "Riders and machines −65 % speed"
-      ]
+      "lines": ["Strong cover: −50 % ranged damage", "Infantry −25 % speed", "Riders and machines −65 % speed"]
     },
     "5": {
       "name": "River",
-      "lines": [
-        "Impassable, only across the fords",
-        "Shooters fire across it"
-      ]
+      "lines": ["Impassable, only across the fords", "Shooters fire across it"]
     },
     "6": {
       "name": "Ford",
-      "lines": [
-        "Infantry −50 % speed",
-        "Riders and machines −55 % speed",
-        "In the water: +10 % melee damage taken"
-      ]
+      "lines": ["Infantry −50 % speed", "Riders and machines −55 % speed", "In the water: +10 % melee damage taken"]
     },
     "7": {
       "name": "Palisade",
-      "lines": [
-        "Impassable, only through the gaps",
-        "Behind it: −50 % ranged damage",
-        "Catapults smash it"
-      ]
+      "lines": ["Impassable, only through the gaps", "Behind it: −50 % ranged damage", "Catapults smash it"]
     }
   },
   "formation": {

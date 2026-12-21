@@ -114,6 +114,8 @@ function move(scene: DeployScene, dir: Dir) {
   scene.padCur = next;
   scene.info.hide();
   drawPadCursor(scene);
+  const c = cellCenter(next.cx, next.cy);
+  scene.zc.reveal(c.x, c.y);
 }
 
 /** Zeiger, beim Tragen die Zielfelder (grün = frei, rot = geht nicht) und ein kurzer Hinweis auf die Knöpfe. */

@@ -9,7 +9,7 @@ import { t } from '../../i18n';
 import { droppedWeapon } from '../../gfx/battleFx';
 import { setMeleeMode } from './playback';
 import type { BattleScene } from '../BattleScene';
-import { LUNGE_MS, PROJ_KEY, PROJ_ARC } from './shared';
+import { LUNGE_MS, PROJ_KEY, PROJ_ARC, SHOT_MS } from './shared';
 import { unitScreen } from './hud';
 
 export function createEmitters(scene: BattleScene) {
@@ -152,7 +152,7 @@ export function spawnEvent(scene: BattleScene, o: number, time: number) {
   }
 
   setMeleeMode(scene, att, false);
-  scene.atkUntil[att] = time + 200;
+  scene.atkUntil[att] = time + SHOT_MS;
   const lob = type >= EV_LOB;
   const kind = PROJ_CODES[type - (lob ? EV_LOB : EV_SHOT)] ?? 'stone';
   const img = scene.add.image(from.x, from.y + heightOff, PROJ_KEY[kind]).setDepth(DEPTH_FX - 3);

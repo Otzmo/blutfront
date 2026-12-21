@@ -1,13 +1,19 @@
 // Zusammengesetzte Einheitengrafik: Körper + Rüstung + Waffe, je Fraktion eigene Optik.
-// Texturen werden erst bei Bedarf gezeichnet (ensureUnitTexture): in dreifacher Größe gemalt (SS)
+// Texturen werden erst bei Bedarf gezeichnet (ensureUnitTexture): größer gemalt (SS)
 // und sauber auf Texturgröße heruntergerechnet, mit Lichtkante und Bodenschatten, in drei Varianten (Hautton, Haare, Bart, Kriegsbemalung).
 import Phaser from 'phaser';
 import type { ArmorId, Faction, Loadout, WeaponId } from '../core/units';
+import { MOBILE } from './mobile';
 
 type Ctx = CanvasRenderingContext2D;
 const OUT = '#0b090a';
-/** Überabtastung: Figuren werden SS-fach groß gemalt und dann auf Texturgröße verkleinert (glatte feine Linien). */
-const SS = 3;
+/**
+ * Texturauflösung: Figuren liegen dreifach (Handy: doppelt) so groß vor, damit sie beim Zoomen und auf großen Bildschirmen
+ * scharf bleiben (gemessen Dezember 2026: dreifach etwa 70 MB Figurenbilder in einer vollen Schlacht).
+ */
+export const UNIT_RES = MOBILE ? 2 : 3;
+/** Gemalt wird 1,5-mal größer als die Textur und dann verkleinert (glattere Kanten). */
+const SS = UNIT_RES * 1.5;
 export const UNIT_VARIANTS = 3;
 
 // ---------------- Zeichenhelfer ----------------
@@ -229,16 +235,29 @@ function pal(faction: Faction, v: number): Pal {
   };
 }
 
+/**
+ * Stellung der Glieder: `s` Schritt (−1 … 1, Beine/Hufe), `a` Schlag (−0,6 Ausholen … 1 Treffer, Fernkampf ab 0,5 abgeschossen),
+ * `ph` Laufphase 0 … 1 (Räder drehen sich fortlaufend).
+ */
 interface Pose {
   s: number;
   a: number;
+  ph?: number;
 }
-export const POSES: Record<string, Pose> = {
-  idle: { s: 0, a: 0 },
-  w1: { s: 1, a: 0 },
-  w2: { s: -1, a: 0 },
-  atk: { s: 0, a: 1 },
-};
+/** Bilder je Laufzyklus und Angriff (Namen `w0`…, `a0`…). */
+export const WALK_FRAMES = 6;
+export const ATTACK_FRAMES = 4;
+const ATTACK_A = [-0.55, 0.35, 1.05, 0.7];
+export const POSES: Record<string, Pose> = { idle: { s: 0, a: 0 } };
+for (let k = 0; k < WALK_FRAMES; k++) {
+  const ph = k / WALK_FRAMES;
+  POSES[`w${k}`] = { s: Math.round(Math.sin(ph * Math.PI * 2) * 100) / 100, a: 0, ph };
+}
+ATTACK_A.forEach((a, k) => (POSES[`a${k}`] = { s: 0, a }));
+/** Abgeschossen bzw. zugeschlagen (für Darstellungen mit nur zwei Zuständen). */
+const on = (a: number) => a > 0.5;
+/** Auszug der Sehne: voll gespannt bei 0, beim Ausholen noch etwas weiter, abgeschossen 0. */
+const drawPull = (a: number, k: number) => (on(a) ? 0 : k * Math.min(1.35, 1 - Math.min(0, a) * 0.6));
 
 // ---------------- Köpfe ----------------
 /** Menschenkopf, Blick nach rechts; (hx, hy) = Mitte des Kopfes. */
@@ -815,6 +834,14 @@ function shield(ctx: Ctx, P: Pal, x: number, y: number) {
       rect(ctx, x + 0.6, y - 1.6, 1, 1, '#111', 0);
     }
     ell(ctx, x, y, 1.8, 1.8, P.metalL, 0.7);
+    // Nieten im Eisenrand
+    for (let k = 0; k < 8; k++) {
+      const an = (k * Math.PI) / 4 + 0.3;
+      ell(ctx, x + Math.cos(an) * 7.9, y + Math.sin(an) * 8.9, 0.55, 0.55, P.metalL, 0);
+    }
+    // Hiebspuren
+    line(ctx, x + 3, y - 6, x + 5.5, y - 2.5, 'rgba(255,230,200,0.35)', 0.5, false);
+    line(ctx, x - 5, y + 4, x - 2.5, y + 6.5, 'rgba(10,6,2,0.6)', 0.6, false);
     return;
   }
   // Dreieckschild mit Wappenteilung und Goldrand
@@ -835,6 +862,20 @@ function shield(ctx: Ctx, P: Pal, x: number, y: number) {
   ctx.lineWidth = 0.9;
   ctx.strokeStyle = P.trim;
   ctx.stroke();
+  // Nieten am Rand, Kerben und abgeplatzte Farbe
+  for (const [nx, ny] of [
+    [x - 5.6, y - 7.6],
+    [x + 5.6, y - 7.6],
+    [x - 5.6, y + 0.8],
+    [x + 5.6, y + 0.8],
+    [x, y + 8.4],
+  ])
+    ell(ctx, nx, ny, 0.55, 0.55, P.metalL, 0);
+  within(ctx, S, () => {
+    line(ctx, x + 4.5, y - 6, x + 6.5, y - 3, 'rgba(30,18,10,0.55)', 0.5, false);
+    line(ctx, x - 6, y + 2.5, x - 3.5, y + 5.5, 'rgba(255,240,220,0.3)', 0.45, false);
+    ell(ctx, x + 3.5, y + 4.5, 1, 0.7, 'rgba(60,40,24,0.5)', 0);
+  });
 }
 
 /** Zweitwaffe in der freien Hand (links vor dem Körper). */
@@ -971,7 +1012,7 @@ function footWeapon(ctx: Ctx, P: Pal, armor: ArmorId, w: WeaponId, a: number) {
       const tx = cx + r * Math.cos(1.0);
       const ty1 = by - r * Math.sin(1.0);
       const ty2 = by + r * Math.sin(1.0);
-      const pull = a ? 0 : 7;
+      const pull = drawPull(a, 7);
       // Köcher am Rücken
       poly(ctx, [12, 24, 16, 22, 21, 40, 17, 41.5], grad(ctx, 12, 22, 21, 42, P.leatherL, P.leather), 0.9);
       for (const d of [0, 1.6, 3.2]) line(ctx, 13.2 + d, 23.4 - d * 0.4, 12 + d, 18.5 - d * 0.4, P.orc ? '#2a2420' : '#e8e0cc', 0.9, false);
@@ -990,7 +1031,7 @@ function footWeapon(ctx: Ctx, P: Pal, armor: ArmorId, w: WeaponId, a: number) {
       ctx.strokeStyle = '#e2dccb';
       ctx.lineWidth = 0.6;
       ctx.stroke();
-      if (!a) {
+      if (!on(a)) {
         line(ctx, tx - pull, by, tx + 12, by, '#8a6a4a', 0.9, false);
         poly(ctx, [tx + 12, by - 1.3, tx + 14.5, by, tx + 12, by + 1.3], P.metalL, 0.5);
       }
@@ -1006,14 +1047,14 @@ function footWeapon(ctx: Ctx, P: Pal, armor: ArmorId, w: WeaponId, a: number) {
       break;
     }
     case 'armbrust': {
-      shift(ctx, a ? -3 : 0, a ? -1 : 0, () => {
+      shift(ctx, on(a) ? -3 : 0, on(a) ? -1 : 0, () => {
         limb(ctx, [P.orc ? 30 : 28.5, 30.5, 25, 36, 20, 38], armor === 'schwer' ? P.metal : P.orc ? P.skin : '#9a8262', P.orc ? 4 : 3.2);
         line(ctx, 14, 38.5, 43, 35, P.wood, 2.4);
         line(ctx, 30, 37, 43, 35.4, P.woodD, 0.7, false);
         line(ctx, 41, 26.5, 43, 35, P.metalL, 1.5);
         line(ctx, 43, 35, 41, 43.5, P.metalL, 1.5);
         ctx.beginPath();
-        if (a) {
+        if (on(a)) {
           ctx.moveTo(41, 26.5);
           ctx.lineTo(41, 43.5);
         } else {
@@ -1024,7 +1065,7 @@ function footWeapon(ctx: Ctx, P: Pal, armor: ArmorId, w: WeaponId, a: number) {
         ctx.strokeStyle = '#e2dccb';
         ctx.lineWidth = 0.6;
         ctx.stroke();
-        if (!a) line(ctx, 32, 35.4, 44, 34.4, '#5a4632', 1, false);
+        if (!on(a)) line(ctx, 32, 35.4, 44, 34.4, '#5a4632', 1, false);
         limb(ctx, [P.orc ? 31 : 29, 32, 33, 37, 34, 36], armor === 'schwer' ? P.metal : P.orc ? P.skin : '#9a8262', P.orc ? 4 : 3.2);
         hand(ctx, P, armor, 20, 38.2);
         hand(ctx, P, armor, 34, 36.2);
@@ -1057,7 +1098,7 @@ function sidearm(ctx: Ctx, P: Pal, w: WeaponId) {
 }
 
 function drawFoot(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
-  const bob = p.s !== 0 ? -0.6 : 0;
+  const bob = -Math.abs(p.s) * 0.6;
   if (l.ranged) sidearm(ctx, P, l.weapon);
   footLegs(ctx, P, l.armor, p.s);
   shift(ctx, 0, bob, () => {
@@ -1081,7 +1122,7 @@ function drawFoot(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
     pauldron(ctx, P, l.armor, P.orc ? 29 : 28, P.orc ? 28.5 : 30);
     if (l.shield) shield(ctx, P, 14, 38);
     if (l.offhand && !l.ranged) offWeapon(ctx, P, l.offhand, 14, 40, p.a);
-    footWeapon(ctx, P, l.armor, l.ranged ?? l.weapon, p.a);
+    footWeapon(ctx, P, l.armor, l.ranged ?? l.weapon, p.a + (l.ranged ? 0 : p.s * 0.07));
   });
 }
 
@@ -1117,7 +1158,7 @@ function horse(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
     1,
   );
   // Rumpf, Hals, Kopf als eine Form
-  const nod = a ? 1.5 : 0;
+  const nod = Math.max(0, Math.min(1.2, a)) * 1.5;
   shape(
     ctx,
     () => {
@@ -1155,6 +1196,15 @@ function horse(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
     '#1a1210',
     0.8,
   );
+  // Mähnensträhnen und Stirnschopf
+  for (let k = 0; k < 5; k++) {
+    const t = k / 4;
+    const mx = 51 + t * 8;
+    const my = 26 - t * 8 + nod * t;
+    line(ctx, mx, my, mx - 2.2 + s * 0.4, my + 3.2, '#0c0806', 0.7, false);
+  }
+  line(ctx, 61, 15.5 + nod, 63.5, 19 + nod, '#1a1210', 0.9, false);
+  line(ctx, 52.5, 24.5 + nod * 0.3, 55, 21.5 + nod * 0.6, 'rgba(255,220,180,0.18)', 0.5, false);
   // Zaumzeug
   line(ctx, 60, 18 + nod, 66, 27 + nod, '#2a1a10', 0.7, false);
   line(ctx, 61, 24 + nod, 69, 27.5 + nod, '#2a1a10', 0.7, false);
@@ -1201,6 +1251,9 @@ function horse(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
     grad(ctx, 29, 29, 43, 37, P.leatherL, P.leather),
     0.9,
   );
+  // Sattelgurt mit Schnalle
+  line(ctx, 38.5, 36.5, 39.5, 47.5, '#2a1a10', 1.3, false);
+  rect(ctx, 38.3, 42, 1.8, 1.6, P.metalL, 0);
 }
 
 function wolf(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
@@ -1253,10 +1306,10 @@ function wolf(ctx: Ctx, P: Pal, armor: ArmorId, s: number, a: number) {
   ctx.translate(53, 33);
   ctx.scale(1.22, 1.22);
   ctx.translate(-53, -38.5);
-  shift(ctx, a ? 3 : 0, a ? 1 : 0, () => {
-    const jaw = a ? 4 : 1.2;
+  shift(ctx, Math.max(0, a) * 3, Math.max(0, a), () => {
+    const jaw = 1.2 + Math.max(0, Math.min(1, a)) * 2.8;
     poly(ctx, [58, 36, 70, 37 + jaw, 69, 38.5 + jaw, 58, 40], grad(ctx, 58, 36, 70, 40, fur, furD), 1); // Unterkiefer
-    if (a) {
+    if (on(a)) {
       ctx.fillStyle = '#5a1010';
       ctx.fillRect(60, 36, 9, jaw);
       for (let x = 61; x < 69; x += 2) {
@@ -1439,7 +1492,7 @@ function riderWeapon(ctx: Ctx, P: Pal, armor: ArmorId, w: WeaponId, a: number) {
       const bx = hx + 4;
       const cx = bx - 8;
       const tx = cx + 14 * Math.cos(1.0);
-      const pull = a ? 0 : 6;
+      const pull = drawPull(a, 6);
       riderArm(ctx, P, armor, tx - pull, hy - 4);
       arc(ctx, cx, hy - 4, 14, -1.0, 1.0, P.orc ? P.bone : P.wood, 1.7);
       ctx.beginPath();
@@ -1449,19 +1502,19 @@ function riderWeapon(ctx: Ctx, P: Pal, armor: ArmorId, w: WeaponId, a: number) {
       ctx.strokeStyle = '#e2dccb';
       ctx.lineWidth = 0.6;
       ctx.stroke();
-      if (!a) line(ctx, tx - pull, hy - 4, tx + 10, hy - 4, '#8a6a4a', 0.9, false);
+      if (!on(a)) line(ctx, tx - pull, hy - 4, tx + 10, hy - 4, '#8a6a4a', 0.9, false);
       hand(ctx, P, armor, bx + 5, hy - 4);
       hand(ctx, P, armor, tx - pull, hy - 4);
       break;
     }
     case 'reiterarmbrust':
-      shift(ctx, a ? -2 : 0, 0, () => {
+      shift(ctx, on(a) ? -2 : 0, 0, () => {
         riderArm(ctx, P, armor, 47, 25);
         line(ctx, 32, 28.5, 56, 24, P.wood, 2.2);
         line(ctx, 54, 17, 56, 24, P.metalL, 1.4);
         line(ctx, 56, 24, 54, 31, P.metalL, 1.4);
         ctx.beginPath();
-        if (a) {
+        if (on(a)) {
           ctx.moveTo(54, 17);
           ctx.lineTo(54, 31);
         } else {
@@ -1483,7 +1536,7 @@ function riderWeapon(ctx: Ctx, P: Pal, armor: ArmorId, w: WeaponId, a: number) {
 }
 
 function drawRider(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
-  const bob = p.s !== 0 ? -0.8 : 0;
+  const bob = -Math.abs(p.s) * 0.8;
   if (P.orc) wolf(ctx, P, l.armor, p.s, p.a);
   else horse(ctx, P, l.armor, p.s, p.a);
   shift(ctx, 0, bob, () => {
@@ -1500,7 +1553,7 @@ function drawRider(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
 }
 
 // ---------------- Kriegsgerät ----------------
-function wheel(ctx: Ctx, P: Pal, x: number, y: number, r: number, s: number, plated: boolean) {
+function wheel(ctx: Ctx, P: Pal, x: number, y: number, r: number, ph: number, plated: boolean) {
   ell(
     ctx,
     x,
@@ -1510,7 +1563,7 @@ function wheel(ctx: Ctx, P: Pal, x: number, y: number, r: number, s: number, pla
     plated ? grad(ctx, x - r, y - r, x + r, y + r, P.metal, P.metalD) : grad(ctx, x - r, y - r, x + r, y + r, P.wood, P.woodD),
   );
   ell(ctx, x, y, r - 1.8, r - 1.8, plated ? P.metalD : P.woodD, 0.8);
-  rot(ctx, x, y, s * 0.6, () => {
+  rot(ctx, x, y, (ph * Math.PI * 2) / 3, () => {
     for (let k = 0; k < 3; k++) {
       const an = (k * Math.PI) / 3;
       line(
@@ -1591,13 +1644,13 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
       line(ctx, 25, 40, 47, 28, '#8a7a5a', 0.6, false); // Seil
       line(ctx, 47, 40, 25, 28, '#8a7a5a', 0.6, false);
       // Wurfarm
-      rot(ctx, 36, 21, p.a ? 1.9 : 0, () => {
+      rot(ctx, 36, 21, Math.max(0, Math.min(1, p.a)) * 1.9, () => {
         beam(ctx, P, 36, 21, 12, 30, 2.8);
         beam(ctx, P, 36, 21, 50, 14, 2.8);
         rect(ctx, 46, 9, 10, 10, grad(ctx, 46, 9, 56, 19, P.orc ? '#4a4642' : '#5a5652', '#2a2826'), 1.1); // Gegengewicht
         line(ctx, 46.5, 12.5, 55.5, 12.5, P.metalD, 0.8, false);
         line(ctx, 46.5, 16, 55.5, 16, P.metalD, 0.8, false);
-        if (!p.a) {
+        if (!on(p.a)) {
           ell(ctx, 12, 32, 4, 3.8, grad(ctx, 8, 28, 16, 36, '#8a847e', '#3e3a36'), 1);
           line(ctx, 12, 30, 15, 29, P.leather, 1, false);
         }
@@ -1608,8 +1661,8 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
         poly(ctx, [10, 46, 6, 38, 13, 44], P.bone, 0.9);
       }
       if (plated) plates(ctx, P, [14, 40, 60, 40, 62, 47, 12, 47]);
-      wheel(ctx, P, 18, 52, 6, p.s, plated);
-      wheel(ctx, P, 58, 52, 6, p.s, plated);
+      wheel(ctx, P, 18, 52, 6, p.ph ?? 0, plated);
+      wheel(ctx, P, 58, 52, 6, p.ph ?? 0, plated);
       crew(ctx, P, 70, 40);
       break;
     }
@@ -1617,7 +1670,7 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
       poly(ctx, [14, 42, 60, 38, 62, 46, 16, 50], grad(ctx, 14, 38, 62, 50, P.wood, P.woodD));
       beam(ctx, P, 26, 44, 30, 32, 2.4);
       beam(ctx, P, 46, 42, 42, 32, 2.4);
-      const pull = p.a ? 0 : 6;
+      const pull = drawPull(p.a, 6);
       beam(ctx, P, 52, 30, 46, 18, 2.4);
       beam(ctx, P, 52, 30, 48, 42, 2.4);
       ctx.beginPath();
@@ -1629,14 +1682,14 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
       ctx.stroke();
       line(ctx, 20, 31, 58, 29, P.woodD, 2.4);
       ell(ctx, 52, 30, 2, 2, P.metal, 0.8);
-      if (!p.a) {
+      if (!on(p.a)) {
         line(ctx, 30, 30, 66, 28, P.wood, 1.5);
         poly(ctx, [64, 25.4, 72, 28, 64, 30.6], grad(ctx, 64, 25, 72, 31, P.metalL, P.metalD), 0.9);
       }
       if (P.orc) poly(ctx, [56, 38, 64, 32, 62, 40], P.bone, 0.9);
       if (plated) plates(ctx, P, [16, 36, 44, 34, 46, 42, 18, 44]);
-      wheel(ctx, P, 22, 50, 6, p.s, plated);
-      wheel(ctx, P, 54, 48, 6, p.s, plated);
+      wheel(ctx, P, 22, 50, 6, p.ph ?? 0, plated);
+      wheel(ctx, P, 54, 48, 6, p.ph ?? 0, plated);
       crew(ctx, P, 10, 34);
       break;
     }
@@ -1681,10 +1734,10 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
             grad(ctx, x - 4, 10, x + 4, 15, P.metalL, P.metalD),
             1,
           );
-        shift(ctx, p.a ? -2 : 0, 0, () => line(ctx, x - 2, 19, x + 12, 17, P.wood, 2));
+        shift(ctx, on(p.a) ? -2 : 0, 0, () => line(ctx, x - 2, 19, x + 12, 17, P.wood, 2));
       }
-      wheel(ctx, P, 18, 53, 7, p.s, plated);
-      wheel(ctx, P, 60, 51, 7, p.s, plated);
+      wheel(ctx, P, 18, 53, 7, p.ph ?? 0, plated);
+      wheel(ctx, P, 60, 51, 7, p.ph ?? 0, plated);
       break;
     }
     case 'streitwagen': {
@@ -1743,7 +1796,7 @@ function drawMachine(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
       crew(ctx, P, 24, 19);
       rot(ctx, 28, 24, p.a * 1.2, () => line(ctx, 28, 24, 36, 12, P.metalL, 1.6));
       // Rad mit Sicheln
-      wheel(ctx, P, 22, 50, 8, p.s, plated);
+      wheel(ctx, P, 22, 50, 8, p.ph ?? 0, plated);
       rot(ctx, 22, 50, p.s * 0.8 + p.a, () => {
         poly(ctx, [22, 50, 6, 46, 4, 50], grad(ctx, 4, 46, 22, 50, P.metalL, P.metalD), 0.9);
         poly(ctx, [22, 50, 38, 54, 40, 50], grad(ctx, 22, 50, 40, 54, P.metalL, P.metalD), 0.9);
@@ -1762,8 +1815,6 @@ export function unitTextureKey(faction: Faction, l: Loadout, variant = 0): strin
 }
 
 const SIZE: Record<Loadout['base'], [number, number]> = { fuss: [48, 64], reiter: [76, 64], geraet: [84, 64] };
-/** Texturauflösung: Figuren liegen doppelt so groß vor, damit sie beim Zoomen und auf großen Bildschirmen scharf bleiben. */
-export const UNIT_RES = 2;
 export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.44 / UNIT_RES, reiter: 0.5 / UNIT_RES, geraet: 0.7 / UNIT_RES };
 export const UNIT_ORIGIN_Y: Record<Loadout['base'], number> = { fuss: 60 / 64, reiter: 60 / 64, geraet: 58 / 64 };
 
@@ -1820,11 +1871,18 @@ function paintFrame(dst: Ctx, ox: number, faction: Faction, l: Loadout, p: Pose,
   r.fillStyle = '#ffc47a';
   r.fillRect(0, 0, W, H);
   r.globalCompositeOperation = 'destination-out';
-  r.drawImage(work, 1.1 * SS, 1.1 * SS);
+  r.drawImage(work, Math.round(1.1 * SS), Math.round(1.1 * SS)); // ganze Bildpunkte, sonst bleibt ringsum ein Saum
   c.globalCompositeOperation = 'source-atop';
   c.globalAlpha = 0.5;
   c.drawImage(rim, 0, 0);
   c.globalAlpha = 1;
+  // Formschatten: die vom Licht abgewandte Seite (rechts unten) kühler und dunkler
+  const fs = c.createLinearGradient(0, 0, W, H);
+  fs.addColorStop(0, 'rgba(255,220,170,0.07)');
+  fs.addColorStop(0.5, 'rgba(0,0,0,0)');
+  fs.addColorStop(1, 'rgba(18,14,40,0.2)');
+  c.fillStyle = fs;
+  c.fillRect(0, 0, W, H);
   // Schattierung: oben etwas wärmer, unten dunkler
   const g = c.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, 'rgba(255,214,160,0.08)');

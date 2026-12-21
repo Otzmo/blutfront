@@ -43,4 +43,4 @@ Wege zeichnen und Mehrfachauswahl gehen weiterhin nur mit Maus bzw. Stick-Zeiger
 
 ## Nachtrag: Zoom in der Schlacht
 
-In der Schlacht belegen `tabPrev`/`tabNext` (Q/E, LB/RB) das Herauszoomen und Hineinzoomen, die Richtungen verschieben das vergrößerte Bild, `back` zeigt wieder die ganze Karte. Nicht vergrößert bleiben die Richtungen beim Fokus der Knöpfe. Das Feldlager hat weiterhin keinen Zoom (Wunsch des Nutzers).
+In der Schlacht belegen `tabPrev`/`tabNext` (Q/E, LB/RB) das Herauszoomen und Hineinzoomen, die Richtungen verschieben das vergrößerte Bild, `back` zeigt wieder die ganze Karte. Nicht vergrößert bleiben die Richtungen beim Fokus der Knöpfe. Im Feldlager (seit Dezember 2026) ebenso, aber nur, wenn kein Trupp-Fenster offen ist (dort wechseln Q/E die Reiter); die Richtungen gehören dort dem Feldzeiger, der die vergrößerte Ansicht mitzieht.
