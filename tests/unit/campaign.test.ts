@@ -1,3 +1,4 @@
+import { generateWave } from '../../src/core/waves';
 import { describe, expect, it } from 'vitest';
 import { simulate } from '../../src/core/simulate';
 import {
@@ -341,5 +342,11 @@ describe('Wellen-Modus', () => {
     for (let i = 0; i < 20; i++) recruitArchetype(run, ARCHETYPES[i % ARCHETYPES.length]);
     expect(run.squads).toHaveLength(12);
     expect(duplicate(run, run.squads[0])).toBeNull();
+  });
+  it('Gegner haben auch höchstens 12 Trupps, übriges Gold macht sie zu Veteranen', () => {
+    const w = generateWave(5, 30, 'orks');
+    expect(w.squads.length).toBeLessThanOrEqual(12);
+    expect(w.squads).toHaveLength(12);
+    expect(w.vet).toBeGreaterThan(0);
   });
 });

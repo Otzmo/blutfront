@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { generateWave, placeAsPlayer } from '../../src/core/waves';
 import { GRID, PLAYER_ROWS } from '../../src/core/types';
 import { Rng } from '../../src/core/rng';
+import { ARCHETYPE_LOADOUTS } from '../../src/core/archetypes';
 import { T_HILL, T_PLAIN, type TerrainId } from '../../src/core/terrain';
 
 describe('Befehle der Gegner-KI', () => {
@@ -50,9 +51,8 @@ describe('Gegner-KI für die Spielerseite (Test-Bot)', () => {
     // Hügel in der mittleren Spielerreihe, mitten im Feld
     terrain[10 * GRID + 5] = T_HILL;
     terrain[10 * GRID + 6] = T_HILL;
-    const w = generateWave(3, 8, 'orks');
-    const bow = w.squads.find((q) => q.unit.ranged && q.unit.base === 'fuss')!.unit;
-    const front = w.squads.find((q) => !q.unit.ranged && q.unit.base === 'fuss')!.unit;
+    const bow = ARCHETYPE_LOADOUTS.find((u) => u.ranged && u.base === 'fuss')!;
+    const front = ARCHETYPE_LOADOUTS.find((u) => !u.ranged && u.base === 'fuss')!;
     const [, b] = placeAsPlayer(new Rng(1), [front, bow], terrain, 8);
     expect(terrain[b.cy * GRID + b.cx]).toBe(T_HILL);
   });
