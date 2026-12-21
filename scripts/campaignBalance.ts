@@ -22,7 +22,7 @@ import {
   reachable,
   missingPermille,
 } from '../src/core/campaign';
-import { battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/core/run';
+import { archFull, battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/core/run';
 import { autoPlace } from '../src/core/autoplace';
 import { placeAsPlayer } from '../src/core/waves';
 import { Rng, hashInts } from '../src/core/rng';
@@ -55,7 +55,8 @@ const RIVAL_NAMES = ['Rivale A', 'Rivale B', 'Rivale C'];
 
 function shop(run: RunState, rng: Rng) {
   for (;;) {
-    const avail = ARCHETYPES.filter((a) => recruitPrice(run, a) <= run.gold);
+    // höchstens 3 je Truppart (wie im Spiel)
+    const avail = ARCHETYPES.filter((a) => recruitPrice(run, a) <= run.gold && !archFull(run, a.unit));
     if (!avail.length || run.squads.length >= maxSquads(run)) break;
     recruitArchetype(run, avail[rng.int(avail.length)]);
   }
