@@ -398,8 +398,7 @@
   "region": {
     "grenzmark": {
       "name": "The Borderlands",
-      "land": "Villages and forests",
-      "landOrks": "Land of men"
+      "land": "Villages and forests"
     },
     "schwarzmoor": {
       "name": "The Blackmoor",
@@ -407,8 +406,7 @@
     },
     "aschberge": {
       "name": "The Ash Mountains",
-      "land": "Orc country",
-      "landOrks": "Home of the clans"
+      "land": "Orc country"
     },
     "frosthang": {
       "name": "The Frost Slopes",
@@ -432,10 +430,7 @@
     }
   },
   "boss": {
-    "final": {
-      "menschen": "The Rival's Stronghold",
-      "orks": "The Rival's Castle"
-    },
+    "final": "The Rival's Stronghold",
     "grenzmark": "The Raid on Wolfsbridge",
     "schwarzmoor": "The Crow's Ford",
     "aschberge": "The Raid at Ash Pass",
@@ -644,7 +639,11 @@
     "gaveUp": "ABANDONED",
     "fallen": "FALLEN",
     "campaign": {
-      "won": "The rival is dead, the Ash Mountains burn. The Borderlands are free.",
+      "won": [
+        "The orc warlord is dead, his fortress burns. The land belongs to men once more.",
+        "The last fortress has fallen. The clans scatter to the winds, and the bells ring deep into the night.",
+        "Your banner flies over the ruins of the orc stronghold. The dead are avenged."
+      ],
       "gaveUp": "You ended the campaign in {region}.",
       "fallen": "Your campaign ended in {region}.",
       "stats": "{n} battles won · Fame +{fame}",
@@ -703,14 +702,8 @@
     "feldherr": "+1 squad"
   },
   "setup": {
-    "title": {
-      "menschen": "Campaign of the Humans",
-      "orks": "Campaign of the Orcs"
-    },
-    "intro": {
-      "menschen": "The orcs are pouring over the Borderlands. Drive them back and carry the war into the Ash Mountains.",
-      "orks": "The clans gather in the Ash Mountains. Break through the Blackmoor and burn the Borderlands."
-    },
+    "title": "Campaign of the Humans",
+    "intro": "The orcs are invading. Drive them back and carry the war to their last fortress.",
     "heroInfo": "Your hero fights in every battle and must not fall.",
     "otherName": "Other name",
     "startGold": "Starting gold: {n}",
@@ -910,30 +903,16 @@
   },
   "map": {
     "story": {
-      "menschen": {
-        "start": "{leader} gathers everyone who can hold a sword and marches against the orcs.",
-        "grenzmark": "The orcs are burning the villages of the Borderlands. Smoke hangs over the forests.",
-        "schwarzmoor": "The Blackmoor: fog, swamp and dead forests. The only way on is across the Crow Ford.",
-        "aschberge": "The Ash Mountains, home of the clans. Smoke rises from the cracks.",
-        "frosthang": "An icy wind howls across the Frost Slopes. The way leads through a narrow gorge.",
-        "totenfelder": "Whole armies once fell on the Fields of the Dead. The enemy waits among the burial mounds.",
-        "steppe": "The Scorched Plain lies flat and bare under the sun. Riders can be seen from far away.",
-        "flussland": "Rich meadows lie between two rivers in the Riverlands. Whoever holds the fords holds the land.",
-        "brandforst": "The forest has been burning for days. The army must pass through embers and smoke.",
-        "final": "Somewhere here, {rival} is waiting."
-      },
-      "orks": {
-        "start": "{leader} calls the clans together. Whoever does not follow gets eaten. Whoever follows gets loot.",
-        "grenzmark": "The land of men: fat villages, high walls.",
-        "schwarzmoor": "The Blackmoor separates the clans from the land of men. The Crow Ford must fall.",
-        "aschberge": "The Ash Mountains, home of the clans. Smoke rises from the cracks.",
-        "frosthang": "An icy wind howls across the Frost Slopes. The way leads through a narrow gorge.",
-        "totenfelder": "The bones of old armies lie on the Fields of the Dead. Good loot for those still alive.",
-        "steppe": "The Scorched Plain: flat, dry, endless. Here the wolf riders hunt.",
-        "flussland": "The herds of men graze in the Riverlands. Whoever holds the fords holds the land.",
-        "brandforst": "The forest is burning. Good. Through embers and smoke it goes.",
-        "final": "And beyond, {rival} is waiting."
-      }
+      "start": "{leader} gathers everyone who can hold a sword and marches against the orcs.",
+      "grenzmark": "The orcs are burning the villages of the Borderlands. Smoke hangs over the forests.",
+      "schwarzmoor": "The Blackmoor: fog, swamp and dead forests. The only way on is across the Crow Ford.",
+      "aschberge": "The Ash Mountains, home of the clans. Smoke rises from the cracks.",
+      "frosthang": "An icy wind howls across the Frost Slopes. The way leads through a narrow gorge.",
+      "totenfelder": "Whole armies once fell on the Fields of the Dead. The enemy waits among the burial mounds.",
+      "steppe": "The Scorched Plain lies flat and bare under the sun. Riders can be seen from far away.",
+      "flussland": "Rich meadows lie between two rivers in the Riverlands. Whoever holds the fords holds the land.",
+      "brandforst": "The forest has been burning for days. The army must pass through embers and smoke.",
+      "final": "Somewhere here, {rival} is waiting."
     },
     "start": "Departure",
     "entry": "Entrance",

@@ -398,8 +398,7 @@
   "region": {
     "grenzmark": {
       "name": "La Marca Fronteriza",
-      "land": "Aldeas y bosques",
-      "landOrks": "Tierra de los hombres"
+      "land": "Aldeas y bosques"
     },
     "schwarzmoor": {
       "name": "El Pantano Negro",
@@ -407,8 +406,7 @@
     },
     "aschberge": {
       "name": "Los Montes de Ceniza",
-      "land": "Tierra de orcos",
-      "landOrks": "Hogar de los clanes"
+      "land": "Tierra de orcos"
     },
     "frosthang": {
       "name": "Las Laderas Heladas",
@@ -432,10 +430,7 @@
     }
   },
   "boss": {
-    "final": {
-      "menschen": "La Fortaleza del rival",
-      "orks": "El Castillo del rival"
-    },
+    "final": "La Fortaleza del rival",
     "grenzmark": "El asalto a Puentelobo",
     "schwarzmoor": "El Vado del Cuervo",
     "aschberge": "El asalto al Paso de Ceniza",
@@ -648,7 +643,11 @@
     "gaveUp": "ABANDONADA",
     "fallen": "CAÍDO",
     "campaign": {
-      "won": "El rival ha muerto, los Montes de Ceniza arden. La Marca Fronteriza es libre.",
+      "won": [
+        "El caudillo orco ha muerto, su fortaleza arde. La tierra vuelve a pertenecer a los hombres.",
+        "La última fortaleza ha caído. Los clanes huyen a los cuatro vientos y las campanas suenan hasta bien entrada la noche.",
+        "Tu estandarte ondea sobre las ruinas de la fortaleza orca. Los muertos han sido vengados."
+      ],
       "gaveUp": "Terminaste la campaña en {region}.",
       "fallen": "Tu campaña terminó en {region}.",
       "stats": "{n} batallas ganadas · Gloria +{fame}",
@@ -707,14 +706,8 @@
     "feldherr": "+1 escuadrón"
   },
   "setup": {
-    "title": {
-      "menschen": "Campaña de los Humanos",
-      "orks": "Campaña de los Orcos"
-    },
-    "intro": {
-      "menschen": "Los orcos invaden la Marca Fronteriza. Hazlos retroceder y lleva la guerra a los Montes de Ceniza.",
-      "orks": "Los clanes se reúnen en los Montes de Ceniza. Atraviesa el Pantano Negro y quema la Marca Fronteriza."
-    },
+    "title": "Campaña de los Humanos",
+    "intro": "Los orcos invaden el país. Hazlos retroceder y lleva la guerra hasta su última fortaleza.",
     "heroInfo": "Tu héroe lucha en cada batalla y no debe caer.",
     "otherName": "Otro nombre",
     "startGold": "Oro inicial: {n}",
@@ -914,30 +907,16 @@
   },
   "map": {
     "story": {
-      "menschen": {
-        "start": "{leader} reúne a todos los que pueden empuñar una espada y marcha contra los orcos.",
-        "grenzmark": "Los orcos queman las aldeas de la Marca Fronteriza. El humo cubre los bosques.",
-        "schwarzmoor": "El Pantano Negro: niebla, ciénagas y bosques muertos. El único camino pasa por el Vado del Cuervo.",
-        "aschberge": "Los Montes de Ceniza, hogar de los clanes. De las grietas sale humo.",
-        "frosthang": "Un viento helado aúlla sobre las Laderas Heladas. El camino pasa por un desfiladero estrecho.",
-        "totenfelder": "En los Campos de los Muertos cayeron una vez ejércitos enteros. El enemigo aguarda entre los túmulos.",
-        "steppe": "La Llanura Abrasada se extiende llana y desnuda bajo el sol. Los jinetes se ven desde lejos.",
-        "flussland": "Ricos prados se extienden entre dos ríos en la Tierra de los Ríos. Quien domina los vados domina la tierra.",
-        "brandforst": "El bosque arde desde hace días. El ejército debe atravesar ascuas y humo.",
-        "final": "En algún lugar de aquí espera {rival}."
-      },
-      "orks": {
-        "start": "{leader} llama a los clanes. Quien no sigue, es devorado. Quien sigue, tiene botín.",
-        "grenzmark": "La tierra de los hombres: aldeas gordas, murallas altas.",
-        "schwarzmoor": "El Pantano Negro separa a los clanes de la tierra de los hombres. El Vado del Cuervo debe caer.",
-        "aschberge": "Los Montes de Ceniza, hogar de los clanes. De las grietas sale humo.",
-        "frosthang": "Un viento helado aúlla sobre las Laderas Heladas. El camino pasa por un desfiladero estrecho.",
-        "totenfelder": "Los huesos de antiguos ejércitos yacen en los Campos de los Muertos. Buen botín para los que aún viven.",
-        "steppe": "La Llanura Abrasada: llana, seca, interminable. Aquí cazan los jinetes de lobos.",
-        "flussland": "Los rebaños de los hombres pastan en la Tierra de los Ríos. Quien domina los vados domina la tierra.",
-        "brandforst": "El bosque arde. Bien. Se pasa entre ascuas y humo.",
-        "final": "Y más allá espera {rival}."
-      }
+      "start": "{leader} reúne a todos los que pueden empuñar una espada y marcha contra los orcos.",
+      "grenzmark": "Los orcos queman las aldeas de la Marca Fronteriza. El humo cubre los bosques.",
+      "schwarzmoor": "El Pantano Negro: niebla, ciénagas y bosques muertos. El único camino pasa por el Vado del Cuervo.",
+      "aschberge": "Los Montes de Ceniza, hogar de los clanes. De las grietas sale humo.",
+      "frosthang": "Un viento helado aúlla sobre las Laderas Heladas. El camino pasa por un desfiladero estrecho.",
+      "totenfelder": "En los Campos de los Muertos cayeron una vez ejércitos enteros. El enemigo aguarda entre los túmulos.",
+      "steppe": "La Llanura Abrasada se extiende llana y desnuda bajo el sol. Los jinetes se ven desde lejos.",
+      "flussland": "Ricos prados se extienden entre dos ríos en la Tierra de los Ríos. Quien domina los vados domina la tierra.",
+      "brandforst": "El bosque arde desde hace días. El ejército debe atravesar ascuas y humo.",
+      "final": "En algún lugar de aquí espera {rival}."
     },
     "start": "Partida",
     "entry": "Entrada",

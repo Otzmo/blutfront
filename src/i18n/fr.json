@@ -398,8 +398,7 @@
   "region": {
     "grenzmark": {
       "name": "La Marche frontière",
-      "land": "Villages et forêts",
-      "landOrks": "Terre des hommes"
+      "land": "Villages et forêts"
     },
     "schwarzmoor": {
       "name": "Le Marais noir",
@@ -407,8 +406,7 @@
     },
     "aschberge": {
       "name": "Les Monts de cendre",
-      "land": "Pays des orques",
-      "landOrks": "Patrie des clans"
+      "land": "Pays des orques"
     },
     "frosthang": {
       "name": "Les Pentes gelées",
@@ -432,10 +430,7 @@
     }
   },
   "boss": {
-    "final": {
-      "menschen": "La Forteresse du rival",
-      "orks": "Le Château du rival"
-    },
+    "final": "La Forteresse du rival",
     "grenzmark": "Le raid sur Pont-aux-Loups",
     "schwarzmoor": "Le Gué aux Corbeaux",
     "aschberge": "Le raid du col de Cendre",
@@ -648,7 +643,11 @@
     "gaveUp": "ABANDON",
     "fallen": "TOMBÉ",
     "campaign": {
-      "won": "Le rival est mort, les Monts de cendre brûlent. La Marche frontière est libre.",
+      "won": [
+        "Le seigneur de guerre orque est mort, sa forteresse brûle. Le pays appartient de nouveau aux hommes.",
+        "La dernière forteresse est tombée. Les clans s'enfuient aux quatre vents et les cloches sonnent jusque tard dans la nuit.",
+        "Votre bannière flotte sur les ruines de la forteresse orque. Les morts sont vengés."
+      ],
       "gaveUp": "Vous avez mis fin à la campagne dans {region}.",
       "fallen": "Votre campagne a pris fin dans {region}.",
       "stats": "{n} batailles gagnées · Gloire +{fame}",
@@ -707,14 +706,8 @@
     "feldherr": "+1 escouade"
   },
   "setup": {
-    "title": {
-      "menschen": "Campagne des Humains",
-      "orks": "Campagne des Orques"
-    },
-    "intro": {
-      "menschen": "Les orques déferlent sur la Marche frontière. Repoussez-les et portez la guerre jusque dans les Monts de cendre.",
-      "orks": "Les clans se rassemblent dans les Monts de cendre. Percez à travers le Marais noir et brûlez la Marche frontière."
-    },
+    "title": "Campagne des Humains",
+    "intro": "Les orques envahissent le pays. Repoussez-les et portez la guerre jusqu'à leur dernière forteresse.",
     "heroInfo": "Votre héros combat à chaque bataille et ne doit pas tomber.",
     "otherName": "Autre nom",
     "startGold": "Or de départ : {n}",
@@ -914,30 +907,16 @@
   },
   "map": {
     "story": {
-      "menschen": {
-        "start": "{leader} rassemble tous ceux qui peuvent tenir une épée et marche contre les orques.",
-        "grenzmark": "Les orques brûlent les villages de la Marche frontière. La fumée plane sur les forêts.",
-        "schwarzmoor": "Le Marais noir : brouillard, marécages et forêts mortes. Le seul chemin passe par le Gué aux Corbeaux.",
-        "aschberge": "Les Monts de cendre, patrie des clans. De la fumée monte des crevasses.",
-        "frosthang": "Un vent glacial hurle sur les Pentes gelées. Le chemin passe par une gorge étroite.",
-        "totenfelder": "Des armées entières sont tombées jadis sur les Champs des morts. L'ennemi attend entre les tertres.",
-        "steppe": "La Plaine brûlée s'étend, plate et nue, sous le soleil. On voit les cavaliers de loin.",
-        "flussland": "De riches prairies s'étendent entre deux rivières au Pays des rivières. Qui tient les gués tient le pays.",
-        "brandforst": "La forêt brûle depuis des jours. L'armée doit traverser braises et fumée.",
-        "final": "Quelque part ici, {rival} attend."
-      },
-      "orks": {
-        "start": "{leader} appelle les clans. Qui ne suit pas est mangé. Qui suit a du butin.",
-        "grenzmark": "La terre des hommes : villages gras, hauts murs.",
-        "schwarzmoor": "Le Marais noir sépare les clans de la terre des hommes. Le Gué aux Corbeaux doit tomber.",
-        "aschberge": "Les Monts de cendre, patrie des clans. De la fumée monte des crevasses.",
-        "frosthang": "Un vent glacial hurle sur les Pentes gelées. Le chemin passe par une gorge étroite.",
-        "totenfelder": "Les os d'anciennes armées gisent sur les Champs des morts. Bon butin pour ceux qui vivent encore.",
-        "steppe": "La Plaine brûlée : plate, sèche, sans fin. Ici chassent les chevaucheurs de loups.",
-        "flussland": "Les troupeaux des hommes paissent au Pays des rivières. Qui tient les gués tient le pays.",
-        "brandforst": "La forêt brûle. Bien. On passe à travers braises et fumée.",
-        "final": "Et au-delà, {rival} attend."
-      }
+      "start": "{leader} rassemble tous ceux qui peuvent tenir une épée et marche contre les orques.",
+      "grenzmark": "Les orques brûlent les villages de la Marche frontière. La fumée plane sur les forêts.",
+      "schwarzmoor": "Le Marais noir : brouillard, marécages et forêts mortes. Le seul chemin passe par le Gué aux Corbeaux.",
+      "aschberge": "Les Monts de cendre, patrie des clans. De la fumée monte des crevasses.",
+      "frosthang": "Un vent glacial hurle sur les Pentes gelées. Le chemin passe par une gorge étroite.",
+      "totenfelder": "Des armées entières sont tombées jadis sur les Champs des morts. L'ennemi attend entre les tertres.",
+      "steppe": "La Plaine brûlée s'étend, plate et nue, sous le soleil. On voit les cavaliers de loin.",
+      "flussland": "De riches prairies s'étendent entre deux rivières au Pays des rivières. Qui tient les gués tient le pays.",
+      "brandforst": "La forêt brûle depuis des jours. L'armée doit traverser braises et fumée.",
+      "final": "Quelque part ici, {rival} attend."
     },
     "start": "Départ",
     "entry": "Entrée",

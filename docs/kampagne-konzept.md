@@ -251,7 +251,7 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 ## Acht Regionen (Dezember 2026, Wunsch des Nutzers)
 - Jede Kampagne zieht **3 von 8 Regionen** zufällig (`pickRegions` in `src/core/campaign.ts`, Vorrat `REGION_POOL`), festgehalten in `CampaignState.regions` (optional, ohne Versionswechsel). Alte Spielstände ohne Angabe behalten Grenzmark, Schwarzmoor, Aschberge (`campaignRegions`).
 - Jede Region hat Geländestücke, Wetter und eine eigene **Festung** (`RegionDef.boss`, Gelände über `bossTerrain`). Die Stärke der Festung hängt weiter vom Kapitel ab (`BAL.bossStr`), im letzten Kapitel ist es immer die Feste des Rivalen (Kampf bis zum Tod).
-- Festungsnamen: Kapitel 1 und 2 je Region (`boss.<region>`), Kapitel 3 `boss.final.<fraktion>`. Erzähltext: Auftakt (`map.story.<fraktion>.start`), Text der Region, im letzten Kapitel der Rivale (`…final`).
+- Festungsnamen: Kapitel 1 und 2 je Region (`boss.<region>`), Kapitel 3 `boss.final`. Erzähltext: Auftakt (`map.story.start`), Text der Region, im letzten Kapitel der Rivale (`…final`).
 
 | Region | Gelände | Wetter | Festung |
 |---|---|---|---|

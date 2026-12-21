@@ -13,12 +13,11 @@ export const regionName = (run: RunState, i: number) => t(`region.${regionsOf(ru
 export const regionNameOf = (f: Faction, i: number, id?: string) => t(`region.${id ?? REGIONS_BY[f][i].id}.name`);
 export function regionLand(run: RunState, i: number): string {
   const id = regionsOf(run)[i].id;
-  // Für die Orks heißen Grenzmark und Aschberge anders (Menschenland, Heimat der Clans).
-  return run.faction === 'orks' && (id === 'grenzmark' || id === 'aschberge') ? t(`region.${id}.landOrks`) : t(`region.${id}.land`);
+  return t(`region.${id}.land`);
 }
 /** Name der Festung: im letzten Kapitel die Feste des Rivalen, sonst je Region. */
 export function bossName(run: RunState, i: number): string {
-  return i === CAMPAIGN_REGIONS - 1 ? t(`boss.final.${run.faction}`) : t(`boss.${regionsOf(run)[i].id}`);
+  return i === CAMPAIGN_REGIONS - 1 ? t('boss.final') : t(`boss.${regionsOf(run)[i].id}`);
 }
 export const bossRuleText = (r: BossRule) => t(`bossRule.${r}`, { pct: FIRE_PCT });
 export const nodeName = (n: NodeType) => t(`node.${n}.name`);

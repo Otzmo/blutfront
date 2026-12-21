@@ -10,7 +10,7 @@ import { MOBILE } from '../gfx/mobile';
 import { type Faction, type Loadout } from '../core/units';
 import { factionName } from '../gfx/names';
 import { regionNameOf } from '../gfx/campaignText';
-import { t } from '../i18n';
+import { t, tList } from '../i18n';
 import { unitImage } from '../gfx/units';
 import { loadProfile } from '../platform/save';
 import { archetypeById } from '../core/campaign';
@@ -57,7 +57,7 @@ export class EndScene extends Phaser.Scene {
       line(
         262,
         c.won
-          ? t('end.campaign.won')
+          ? Phaser.Utils.Array.GetRandom(tList('end.campaign.won'))
           : t(c.gaveUp ? 'end.campaign.gaveUp' : 'end.campaign.fallen', { region: regionNameOf(data.faction, c.region, c.regionId) }),
         22,
         INK,

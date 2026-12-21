@@ -398,8 +398,7 @@
   "region": {
     "grenzmark": {
       "name": "Die Grenzmark",
-      "land": "Dörfer und Wälder",
-      "landOrks": "Menschenland"
+      "land": "Dörfer und Wälder"
     },
     "schwarzmoor": {
       "name": "Das Schwarzmoor",
@@ -407,8 +406,7 @@
     },
     "aschberge": {
       "name": "Die Aschberge",
-      "land": "Orkland",
-      "landOrks": "Heimat der Clans"
+      "land": "Orkland"
     },
     "frosthang": {
       "name": "Der Frosthang",
@@ -432,10 +430,7 @@
     }
   },
   "boss": {
-    "final": {
-      "menschen": "Die Feste des Rivalen",
-      "orks": "Die Burg des Rivalen"
-    },
+    "final": "Die Feste des Rivalen",
     "grenzmark": "Der Überfall auf Wolfsbrück",
     "schwarzmoor": "Die Krähenfurt",
     "aschberge": "Der Überfall am Aschpass",
@@ -644,7 +639,11 @@
     "gaveUp": "AUFGEGEBEN",
     "fallen": "GEFALLEN",
     "campaign": {
-      "won": "Der Rivale ist tot, die Aschberge brennen. Die Grenzmark ist frei.",
+      "won": [
+        "Der Kriegsherr der Orks ist tot, seine Festung brennt. Das Land gehört wieder den Menschen.",
+        "Die letzte Festung ist gefallen. Die Clans fliehen in alle Winde, und die Glocken läuten bis tief in die Nacht.",
+        "Über den Trümmern der Orkfeste weht dein Banner. Die Toten sind gerächt."
+      ],
       "gaveUp": "Du hast den Feldzug in {region} beendet.",
       "fallen": "Dein Feldzug endete in {region}.",
       "stats": "{n} Schlachten gewonnen · Ruhm +{fame}",
@@ -703,14 +702,8 @@
     "feldherr": "+1 Trupp"
   },
   "setup": {
-    "title": {
-      "menschen": "Kampagne der Menschen",
-      "orks": "Kampagne der Orks"
-    },
-    "intro": {
-      "menschen": "Die Orks brechen über die Grenzmark herein. Wirf sie zurück und trage den Krieg in die Aschberge.",
-      "orks": "Die Clans sammeln sich in den Aschbergen. Brich durch das Schwarzmoor und brenne die Grenzmark nieder."
-    },
+    "title": "Kampagne der Menschen",
+    "intro": "Die Orks brechen ins Land ein. Wirf sie zurück und trage den Krieg bis vor ihre letzte Festung.",
     "heroInfo": "Dein Held kämpft in jeder Schlacht mit und darf nicht fallen.",
     "otherName": "Anderer Name",
     "startGold": "Startgold: {n}",
@@ -910,30 +903,16 @@
   },
   "map": {
     "story": {
-      "menschen": {
-        "start": "{leader} sammelt jeden, der ein Schwert halten kann, und zieht den Orks entgegen.",
-        "grenzmark": "Die Orks brennen die Dörfer der Grenzmark nieder. Rauch hängt über den Wäldern.",
-        "schwarzmoor": "Das Schwarzmoor: Nebel, Sumpf und tote Wälder. Nur über die Krähenfurt geht es weiter.",
-        "aschberge": "Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten.",
-        "frosthang": "Eisiger Wind pfeift über den Frosthang. Der Weg führt durch eine enge Schlucht.",
-        "totenfelder": "Auf den Totenfeldern fielen einst ganze Heere. Zwischen den Grabhügeln wartet der Feind.",
-        "steppe": "Die Sengende Ebene liegt flach und schutzlos unter der Sonne. Reiter sieht man hier schon von Weitem.",
-        "flussland": "Im Flussland liegen fette Weiden zwischen zwei Flüssen. Wer die Furten hält, hält das Land.",
-        "brandforst": "Der Wald brennt seit Tagen. Durch Glut und Rauch muss das Heer hindurch.",
-        "final": "Irgendwo hier wartet {rival}."
-      },
-      "orks": {
-        "start": "{leader} ruft die Clans zusammen. Wer nicht folgt, wird gefressen. Wer folgt, bekommt Beute.",
-        "grenzmark": "Das Menschenland: fette Dörfer, hohe Mauern.",
-        "schwarzmoor": "Das Schwarzmoor trennt die Clans vom Menschenland. Die Krähenfurt muss fallen.",
-        "aschberge": "Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten.",
-        "frosthang": "Eisiger Wind pfeift über den Frosthang. Der Weg führt durch eine enge Schlucht.",
-        "totenfelder": "Auf den Totenfeldern liegen die Knochen alter Heere. Gute Beute für die, die noch leben.",
-        "steppe": "Die Sengende Ebene: flach, trocken, endlos. Hier jagen die Wolfsreiter.",
-        "flussland": "Im Flussland grasen die Herden der Menschen. Wer die Furten hält, hält das Land.",
-        "brandforst": "Der Wald brennt. Gut so. Durch Glut und Rauch geht es weiter.",
-        "final": "Und dahinter wartet {rival}."
-      }
+      "start": "{leader} sammelt jeden, der ein Schwert halten kann, und zieht den Orks entgegen.",
+      "grenzmark": "Die Orks brennen die Dörfer der Grenzmark nieder. Rauch hängt über den Wäldern.",
+      "schwarzmoor": "Das Schwarzmoor: Nebel, Sumpf und tote Wälder. Nur über die Krähenfurt geht es weiter.",
+      "aschberge": "Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten.",
+      "frosthang": "Eisiger Wind pfeift über den Frosthang. Der Weg führt durch eine enge Schlucht.",
+      "totenfelder": "Auf den Totenfeldern fielen einst ganze Heere. Zwischen den Grabhügeln wartet der Feind.",
+      "steppe": "Die Sengende Ebene liegt flach und schutzlos unter der Sonne. Reiter sieht man hier schon von Weitem.",
+      "flussland": "Im Flussland liegen fette Weiden zwischen zwei Flüssen. Wer die Furten hält, hält das Land.",
+      "brandforst": "Der Wald brennt seit Tagen. Durch Glut und Rauch muss das Heer hindurch.",
+      "final": "Irgendwo hier wartet {rival}."
     },
     "start": "Aufbruch",
     "entry": "Eingang",
