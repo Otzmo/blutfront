@@ -6,7 +6,7 @@ import { drawField, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, markObjects, panel, soundButton, text, title, wrapScaled, type Button } from '../gfx/ui';
 import { RING_DEPTH } from '../gfx/units';
-import { ensureUnitTexture } from '../gfx/unitArt';
+import { ATTACK_FRAMES, ensureUnitTexture, WALK_FRAMES } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
 import { terrainInfo } from '../gfx/terrainView';
 import { CONDITIONS, type ConditionId } from '../content/effects';
@@ -25,7 +25,7 @@ import { getSettings, loadRun } from '../platform/save';
 import { currentWave } from '../core/waves';
 import { battlePlacements, battleWave, type CampaignOutcome } from '../core/campaign';
 import { breathPuff } from '../gfx/atmosphere';
-import { PLAY_SPEED, LUNGE_MS, Proj, shortName } from './battle/shared';
+import { PLAY_SPEED, LUNGE_MS, SHOT_MS, Proj, shortName } from './battle/shared';
 import { spawnEvent, kill, createEmitters } from './battle/effects';
 import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
@@ -286,6 +286,21 @@ export class BattleScene extends Phaser.Scene {
     button(this, 302, yc, 46, 46, '+', () => zoomBy(1.25), { size: 20 });
   }
 
+  /**
+   * Bild der Figur: Angriff in vier Phasen (Ausholen, Schwung, Treffer, Nachschwingen) nach dem Fortschritt des Stoßes
+   * bzw. des Schusses, im Gehen ein Laufzyklus aus WALK_FRAMES Bildern, sonst Stand.
+   */
+  unitFrame(i: number, time: number, moving: boolean): string {
+    let t = -1;
+    if (this.lunge[i] > time) t = 1 - (this.lunge[i] - time) / LUNGE_MS;
+    else if (this.atkUntil[i] > time) t = 1 - (this.atkUntil[i] - time) / SHOT_MS;
+    if (t >= 0) return `a${Math.min(ATTACK_FRAMES - 1, Math.floor(t * ATTACK_FRAMES))}`;
+    if (!moving) return 'idle';
+    // ein Zyklus wie früher zwei Schritte (480 ms bei 1×), schneller mit dem Tempo, höchstens dreifach
+    const cycle = 480 / Math.min(3, this.speed * PLAY_SPEED);
+    return `w${(Math.floor((time / cycle) * WALK_FRAMES) + i) % WALK_FRAMES}`;
+  }
+
   /** Kamera folgt (nur vergrößert): gewählter Trupp, sonst die Mitte aller kämpfenden Figuren. */
   follow() {
     const r = this.res;
@@ -426,14 +441,7 @@ export class BattleScene extends Phaser.Scene {
       if (moving && !this.skipping && r.units[i].unit.base !== 'fuss' && Math.random() < 0.06 * Math.min(2, this.speed)) {
         this.emit.dust.emitParticleAt(p.x - (s.flipX ? -6 : 6), p.y - 1, 1);
       }
-      const frame =
-        this.lunge[i] > time || this.atkUntil[i] > time
-          ? 'atk'
-          : moving
-            ? (Math.floor((time * Math.min(3, this.speed * PLAY_SPEED)) / 240) + i) % 2
-              ? 'w1'
-              : 'w2'
-            : 'idle';
+      const frame = this.unitFrame(i, time, moving);
       if (s.frame.name !== frame) s.setFrame(frame);
       this.prevX[i] = p.x;
 

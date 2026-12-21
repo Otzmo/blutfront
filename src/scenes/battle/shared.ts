@@ -9,6 +9,8 @@ export type ProjName = (typeof PROJ_CODES)[number];
 export const PLAY_SPEED = 2;
 /** Dauer einer Nahkampfbewegung (Ausholen und Stoß) in ms. */
 export const LUNGE_MS = 230;
+/** Dauer der Schussbewegung (Spannen, Abschuss, Nachladen) in der Darstellung. */
+export const SHOT_MS = 260;
 export const PROJ_KEY: Record<ProjName, string> = {
   none: 'p_stone',
   arrow: 'p_arrow',
