@@ -443,6 +443,10 @@
     "boss": {
       "name": "Festung",
       "desc": "Der Rivale selbst stellt sich. Beute: {gold} Gold und ein Banner aus zweien zur Wahl."
+    },
+    "relikt": {
+      "name": "Relikt-Ort",
+      "desc": "Ein Feind bewacht eine alte Gruft. Beute: {gold} Gold und ein Relikt aus zweien zur Wahl."
     }
   },
   "unit": {
@@ -611,7 +615,9 @@
       "fallen": "Eigene Gefallene",
       "dealt": "Schaden ausgeteilt",
       "favorite": "Stärkste Truppart"
-    }
+    },
+    "relicInfo": "Ruhm: {n} · Freigeschaltete Relikte kannst du an Relikt-Orten der Kampagne und alle fünf Wellen im Wellen-Modus erhalten.",
+    "tabRelic": "Relikte"
   },
   "common": {
     "toMenu": "Zum Hauptmenü",
@@ -819,7 +825,9 @@
       "retreat": "Der Feind zieht sich zurück.",
       "waveLoot": "Beute: +{gold} Gold. Dein ganzes Heer sammelt sich wieder.",
       "draw": "Beide Heere sind gefallen. Dein Feldzug endet in Asche.",
-      "waveLost": "Dein Heer wurde in Welle {n} vernichtet. Der Feldzug ist verloren."
+      "waveLost": "Dein Heer wurde in Welle {n} vernichtet. Der Feldzug ist verloren.",
+      "relic": "Relikt erhalten: {name} – {text}",
+      "relicChoice": "Ein Relikt wartet auf dich: wähle eines von zweien."
     },
     "table": {
       "squad": "Truppe",
@@ -906,7 +914,9 @@
     "bannersNone": "Noch keine Banner. Schalte sie in der Ruhmeshalle mit Ruhm frei: Dann bringen schwere Schlachten und Festungen sie als Beute.",
     "bannerLoot": "Mögliche Beute (schwere Schlacht, Festung)",
     "lootBanners": "Mögliche Banner als Beute: {list}",
-    "lootNoBanner": "Alle freien Banner sind schon erbeutet: statt dessen mehr Gold."
+    "lootNoBanner": "Alle freien Banner sind schon erbeutet: statt dessen mehr Gold.",
+    "lootRelics": "Mögliche Relikte: {list}",
+    "lootNoRelic": "Kein Relikt mehr frei: stattdessen {gold} Gold."
   },
   "deploy": {
     "basePlural": {
@@ -1216,6 +1226,63 @@
     "sieg_blutfront": {
       "name": "Herr der Blutfront",
       "desc": "Gewinne die Kampagne auf Blutfront."
+    }
+  },
+  "relic": {
+    "chooseTitle": "Ein Relikt wartet",
+    "chooseHint": "Wähle eines. Es wirkt für den Rest dieses Laufs auf alle passenden Trupps.",
+    "take": "{name} nehmen",
+    "listTitle": "Relikte ({n})",
+    "menu": "Relikte {n}",
+    "noneCampaign": "Noch keine Relikte. Siege an einem Relikt-Ort (✦ auf der Karte), um eines zu erhalten. Weitere Relikte schaltest du in der Ruhmeshalle frei.",
+    "noneWaves": "Noch keine Relikte. Nach jeder fünften gewonnenen Welle darfst du eines wählen. Weitere Relikte schaltest du in der Ruhmeshalle frei.",
+    "blutkelch": {
+      "name": "Blutkelch",
+      "text": "Alle Trupps verursachen 6 % mehr Schaden."
+    },
+    "knochenamulett": {
+      "name": "Knochenamulett",
+      "text": "Alle Trupps haben 8 % mehr Leben."
+    },
+    "muenzbeutel": {
+      "name": "Bodenloser Münzbeutel",
+      "text": "15 % mehr Gold aus gewonnenen Schlachten."
+    },
+    "kettenhemd": {
+      "name": "Geweihtes Kettenhemd",
+      "text": "Nahkampf-Trupps: +1 Rüstung."
+    },
+    "wolfszahn": {
+      "name": "Wolfszahn",
+      "text": "Nahkampf-Trupps verursachen 12 % mehr Schaden."
+    },
+    "himmelspfeil": {
+      "name": "Splitter des Himmelspfeils",
+      "text": "Fernkampf-Trupps verursachen 15 % mehr Schaden."
+    },
+    "ahnenschild": {
+      "name": "Ahnenschild",
+      "text": "Fernkampf-Trupps haben 15 % mehr Leben."
+    },
+    "goldhufeisen": {
+      "name": "Goldenes Hufeisen",
+      "text": "Reiter: 15 % schneller und 10 % mehr Schaden."
+    },
+    "russzahnrad": {
+      "name": "Rußiges Zahnrad",
+      "text": "Kriegsgerät verursacht 20 % mehr Schaden."
+    },
+    "pilgerstab": {
+      "name": "Pilgerstab",
+      "text": "Alle Trupps sind 8 % schneller."
+    },
+    "kriegssanduhr": {
+      "name": "Kriegssanduhr",
+      "text": "Alle Trupps greifen 8 % schneller an."
+    },
+    "salbentopf": {
+      "name": "Salbentopf",
+      "text": "Heilen kostet 30 % weniger (nur Kampagne)."
     }
   }
 }

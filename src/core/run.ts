@@ -49,7 +49,7 @@ export interface RivalDef extends HeroDef {
   /** Kriegsordnung: nach ihr stellt er alle seine Heere zusammen (`DOCTRINES` in campaign.ts). */
   doctrine?: string;
 }
-export type NodeType = 'schlacht' | 'schwer' | 'dorf' | 'lager' | 'schmiede' | 'boss';
+export type NodeType = 'schlacht' | 'schwer' | 'relikt' | 'dorf' | 'lager' | 'schmiede' | 'boss';
 export interface MapNode {
   t: NodeType;
   /** Verbindungen zu Orten der nächsten Stufe (Indizes). */
@@ -120,6 +120,10 @@ export interface RunState {
   scouted?: Loadout[];
   /** Kampagne statt Wellen-Modus. */
   campaign?: CampaignState;
+  /** Relikte im Besitz (wirken auf alle passenden eigenen Trupps). */
+  relics?: string[];
+  /** Nach der Schlacht: Relikte zur Wahl. */
+  relicChoice?: string[];
 }
 
 /** Höchstzahl der Trupps im Heer. */
@@ -331,6 +335,8 @@ export interface Profile {
   banners?: Record<Faction, BannerId[]>;
   /** In der Ruhmeshalle freigeschaltete Heldenboni je Fraktion. */
   heroBonuses?: Record<Faction, string[]>;
+  /** In der Ruhmeshalle freigeschaltete Relikte je Fraktion. */
+  relics?: Record<Faction, string[]>;
   /** Zuletzt gewählter Held je Fraktion. */
   lastHero?: Partial<Record<Faction, HeroDef>>;
   /** Statistik über alle Schlachten. */

@@ -15,6 +15,7 @@ import { nodeName } from '../gfx/campaignText';
 import { loadRun, saveRun } from '../platform/save';
 import { MAP_TOP, MAP_BOTTOM, MX, MW, MH, TOK, Link } from './map/shared';
 import { drawRegion, curve, pos } from './map/region';
+import { showRelicChoice } from '../gfx/relicUi';
 import { closePop, scroll, bannerChoice, buildBar, POP_DIM, type PopLine } from './map/panels';
 import { intro, needsIntro } from './map/intro';
 
@@ -68,7 +69,10 @@ export class MapScene extends Phaser.Scene {
     this.layer.setMask(mg.createGeometryMask());
     buildBar(this);
     drawRegion(this);
-    if (run.campaign.bannerChoice?.length) bannerChoice(this);
+    if (run.relicChoice?.length) {
+      this.popBlocking = true;
+      showRelicChoice(this, run, saveRun, () => this.scene.restart());
+    } else if (run.campaign.bannerChoice?.length) bannerChoice(this);
     else if (needsIntro(this)) intro(this);
   }
 

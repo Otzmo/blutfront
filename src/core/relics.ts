@@ -1,0 +1,92 @@
+// Relikte: freischalten (Profil), anbieten, wählen und ihre Wirkung auf die eigenen Trupps.
+// Gilt in Kampagne und Wellen-Modus; die Relikte eines Laufs stehen in `RunState.relics`.
+import { RELIC_BY_ID, RELIC_CHOICES, RELICS, type RelicDef } from '../content/relics';
+import { loadProfile, saveProfile } from './profile';
+import { hashInts, Rng } from './rng';
+import type { RunState } from './run';
+import type { SquadPlacement } from './types';
+import { unitDef, type Faction, type Loadout } from './units';
+
+export type RelicBonus = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'cdPct'>;
+const KEYS = ['armorAdd', 'dmgPct', 'hpPct', 'speedPct', 'cdPct'] as const;
+
+/** Relikte als Liste (unbekannte Kennungen fallen weg). */
+export function relicDefs(ids: readonly string[] | undefined): RelicDef[] {
+  return (ids ?? []).map((id) => RELIC_BY_ID.get(id)).filter((r): r is RelicDef => !!r);
+}
+
+/** In der Ruhmeshalle freigeschaltete Relikte der Fraktion (die freien immer dabei). */
+export function unlockedRelics(f: Faction): string[] {
+  const have = new Set(loadProfile().relics?.[f] ?? []);
+  return RELICS.filter((r) => r.fame === 0 || have.has(r.id)).map((r) => r.id);
+}
+
+/** Ruhmeshalle: Relikt mit Ruhm freischalten. */
+export function unlockRelic(f: Faction, id: string): boolean {
+  const r = RELIC_BY_ID.get(id);
+  const p = loadProfile();
+  const fame = p.fame?.[f] ?? 0;
+  const have = p.relics?.[f] ?? [];
+  if (!r || r.fame === 0 || have.includes(id) || fame < r.fame) return false;
+  p.fame = { menschen: 0, orks: 0, ...(p.fame ?? {}) };
+  p.fame[f] -= r.fame;
+  p.relics = { menschen: [], orks: [], ...(p.relics ?? {}) };
+  p.relics[f] = [...have, id];
+  saveProfile(p);
+  return true;
+}
+
+/** Relikte, die man in diesem Lauf noch erhalten kann: freigeschaltet und noch nicht im Besitz.
+ *  Im Wellen-Modus keine Heil-Relikte (dort bleiben keine Verluste). */
+export function relicPool(run: RunState): string[] {
+  const own = new Set(run.relics ?? []);
+  return unlockedRelics(run.faction).filter((id) => !own.has(id) && (!!run.campaign || !RELIC_BY_ID.get(id)?.healOffPct));
+}
+
+/** Nach einer Schlacht: Relikte anbieten. Zwei zur Wahl, eines gleich in den Besitz, keines = leer. */
+export function offerRelics(run: RunState, salt: number): { relic?: string; relicChoice?: string[] } {
+  const pool = relicPool(run);
+  const rng = new Rng(hashInts(run.seed, salt, 0x4e11c));
+  const pick: string[] = [];
+  while (pick.length < RELIC_CHOICES && pool.length) pick.push(pool.splice(rng.int(pool.length), 1)[0]);
+  if (pick.length === 1) {
+    run.relics = [...(run.relics ?? []), pick[0]];
+    return { relic: pick[0] };
+  }
+  if (pick.length > 1) {
+    run.relicChoice = pick;
+    return { relicChoice: pick };
+  }
+  return {};
+}
+
+/** Ein angebotenes Relikt nehmen. */
+export function chooseRelic(run: RunState, id: string): boolean {
+  if (!run.relicChoice?.includes(id)) return false;
+  run.relics = [...(run.relics ?? []), id];
+  delete run.relicChoice;
+  return true;
+}
+
+/** Werte-Boni der Relikte für einen eigenen Trupp. */
+export function relicBonus(run: RunState, unit: Loadout): RelicBonus {
+  const out: RelicBonus = {};
+  const role = unitDef(unit).role;
+  for (const r of relicDefs(run.relics)) {
+    if (r.role && r.role !== role) continue;
+    for (const k of KEYS) if (r[k]) out[k] = (out[k] ?? 0) + r[k]!;
+  }
+  return out;
+}
+
+/** Summe eines Feldzug-Werts über die Relikte des Laufs. */
+export function relicSum(run: RunState, key: 'goldPct' | 'healOffPct'): number {
+  return relicDefs(run.relics).reduce((sum, r) => sum + (r[key] ?? 0), 0);
+}
+
+/** Zwei Sätze Werte-Boni zusammenzählen. */
+export function addBonus<T extends RelicBonus>(a: T, b: RelicBonus): T {
+  const out = { ...a };
+  for (const k of KEYS) if (b[k]) out[k] = ((out[k] ?? 0) + b[k]!) as T[typeof k];
+  return out;
+}

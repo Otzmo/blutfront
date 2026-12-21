@@ -1,4 +1,4 @@
-// Ruhmeshalle: Banner und Heldenboni mit Ruhm freischalten (je Fraktion).
+// Ruhmeshalle: Banner, Heldenboni und Relikte mit Ruhm freischalten (je Fraktion).
 import Phaser from 'phaser';
 import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from '../gfx/field';
@@ -11,14 +11,17 @@ import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
 import { loadProfile } from '../platform/save';
 import { BANNER_IDS, BANNERS } from '../content/effects';
 import { type Faction } from '../core/units';
-import { archName, bannerName, bannerText, bonusText, factionName } from '../gfx/names';
+import { archName, bannerName, bannerText, bonusText, factionName, relicName, relicText } from '../gfx/names';
+import { RELICS } from '../content/relics';
+import { unlockRelic } from '../core/relics';
+import { relicIcon } from '../gfx/relicUi';
 import { t } from '../i18n';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { emptyStats, favoriteArch } from '../core/achievements';
 
 export class FameScene extends Phaser.Scene {
   private faction: Faction = 'menschen';
-  private tab: 'banner' | 'boni' | 'erfolge' = 'banner';
+  private tab: 'banner' | 'boni' | 'relikte' | 'erfolge' = 'banner';
   constructor() {
     super('Fame');
   }
@@ -95,19 +98,21 @@ export class FameScene extends Phaser.Scene {
           ? t('fame.bannerInfo', { n: fame })
           : this.tab === 'boni'
             ? t('fame.bonusInfo', { n: fame })
-            : t('fame.achInfo', { n: p.achievements?.length ?? 0, m: ACHIEVEMENTS.length }),
+            : this.tab === 'relikte'
+              ? t('fame.relicInfo', { n: fame })
+              : t('fame.achInfo', { n: p.achievements?.length ?? 0, m: ACHIEVEMENTS.length }),
         MOBILE ? 18 : 16,
         COLOR.text,
       ).setOrigin(0.5),
     );
-    (['banner', 'boni', 'erfolge'] as const).forEach((tb, i) => {
+    (['banner', 'boni', 'relikte', 'erfolge'] as const).forEach((tb, i) => {
       const b = button(
         this,
-        W / 2 + (i - 1) * 226,
+        W / 2 + (i - 1.5) * 226,
         106,
         214,
         MOBILE ? 40 : 34,
-        t(tb === 'banner' ? 'fame.tabBanner' : tb === 'boni' ? 'fame.tabBonus' : 'fame.tabAch'),
+        t(tb === 'banner' ? 'fame.tabBanner' : tb === 'boni' ? 'fame.tabBonus' : tb === 'relikte' ? 'fame.tabRelic' : 'fame.tabAch'),
         () => {
           if (this.tab === tb) return;
           this.tab = tb;
@@ -159,6 +164,45 @@ export class FameScene extends Phaser.Scene {
         add(text(this, sx + 20, y, k, 16, COLOR.text).setOrigin(0, 0.5));
         const val = add(title(this, sx + SW - 20, y, v, 17, COLOR.gold).setOrigin(1, 0.5));
         if (val.width > SW / 2) val.setScale(SW / 2 / val.width);
+      });
+    } else if (this.tab === 'relikte') {
+      const haveR = new Set(p.relics?.[f] ?? []);
+      RELICS.forEach((r, k) => {
+        const x = x0 + (k % cols) * (CW + 20);
+        const y = y0 + Math.floor(k / cols) * (CH + 6);
+        const own = r.fame === 0 || haveR.has(r.id);
+        add(panel(this, x, y, CW, CH, own ? 0.8 : 0.66));
+        add(relicIcon(this, x + 8 + (CH - 12) / 2, y + CH / 2, CH - 12, r.id, !own).setDepth(DEPTH_UI + 2));
+        const room = CW - 250;
+        const nm = add(title(this, x + CH + 6, y + 6, relicName(r.id), 17, own ? COLOR.gold : COLOR.text));
+        if (nm.width > room) nm.setScale(room / nm.width);
+        const tx = add(text(this, x + CH + 6, y + 29, relicText(r.id), 14, COLOR.dim, { wordWrap: { width: room }, lineSpacing: -3 }));
+        if (tx.height > CH - 30) tx.setScale((CH - 30) / tx.height);
+        if (own)
+          add(
+            text(this, x + CW - 20, y + CH / 2, t(r.fame === 0 ? 'fame.freeFromStart' : 'fame.unlocked'), 16, '#9fd27a', {
+              fontStyle: 'italic',
+            }).setOrigin(1, 0.5),
+          );
+        else {
+          const btn = button(
+            this,
+            x + CW - 86,
+            y + CH / 2,
+            150,
+            MOBILE ? 52 : 40,
+            t('fame.cost', { n: r.fame }),
+            () => {
+              if (unlockRelic(f, r.id)) {
+                sfx.play('pick');
+                this.draw();
+              }
+            },
+            { size: 16, primary: fame >= r.fame },
+          );
+          btn.setEnabled(fame >= r.fame);
+          add(btn.container);
+        }
       });
     } else if (this.tab === 'boni') {
       const haveB = new Set(p.heroBonuses?.[f] ?? []);

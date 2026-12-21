@@ -21,6 +21,7 @@ import { unitDef, type Loadout } from '../core/units';
 import { autoPlace } from '../core/autoplace';
 import { isPlayerCell, sameLoadout, setOrders, squadOrders, type RunState, type Squad } from '../core/run';
 import { loadRun, saveRun } from '../platform/save';
+import { showRelicChoice } from '../gfx/relicUi';
 import { currentWave, type Wave } from '../core/waves';
 import { MOVE_CHOICES, moveName, moveText, ordersText, pathAttackText, pathHoldText, pathText } from '../gfx/orderText';
 import { t } from '../i18n';
@@ -186,6 +187,8 @@ export class DeployScene extends Phaser.Scene {
     setupPadField(this);
     setupDeployZoom(this);
     renderPlans(this);
+    // Wellen-Modus: nach jeder fünften Welle ein Relikt wählen
+    if (this.run.relicChoice?.length) showRelicChoice(this, this.run, saveRun, () => this.scene.restart());
   }
 
   // ---------------- Rückgängig ----------------

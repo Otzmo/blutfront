@@ -443,6 +443,10 @@
     "boss": {
       "name": "Fortress",
       "desc": "The rival himself takes the field. Loot: {gold} gold and a choice of two banners."
+    },
+    "relikt": {
+      "name": "Relic site",
+      "desc": "An enemy guards an ancient crypt. Loot: {gold} gold and a choice of two relics."
     }
   },
   "unit": {
@@ -611,7 +615,9 @@
       "fallen": "Own fallen",
       "dealt": "Damage dealt",
       "favorite": "Strongest squad type"
-    }
+    },
+    "relicInfo": "Fame: {n} · Unlocked relics can be found at relic sites in the campaign and every five waves in wave mode.",
+    "tabRelic": "Relics"
   },
   "common": {
     "toMenu": "Main menu",
@@ -819,7 +825,9 @@
       "retreat": "The enemy retreats.",
       "waveLoot": "Loot: +{gold} gold. Your whole army gathers again.",
       "draw": "Both armies have fallen. Your war march ends in ashes.",
-      "waveLost": "Your army was destroyed in wave {n}. The war march is lost."
+      "waveLost": "Your army was destroyed in wave {n}. The war march is lost.",
+      "relic": "Relic received: {name} – {text}",
+      "relicChoice": "A relic awaits you: choose one of two."
     },
     "table": {
       "squad": "Squad",
@@ -906,7 +914,9 @@
     "bannersNone": "No banners yet. Unlock them with fame in the Hall of Fame: then hard battles and fortresses drop them as loot.",
     "bannerLoot": "Possible loot (hard battle, fortress)",
     "lootBanners": "Possible banner loot: {list}",
-    "lootNoBanner": "All available banners are already taken: more gold instead."
+    "lootNoBanner": "All available banners are already taken: more gold instead.",
+    "lootRelics": "Possible relics: {list}",
+    "lootNoRelic": "No relic left to find: {gold} gold instead."
   },
   "deploy": {
     "basePlural": {
@@ -1216,6 +1226,63 @@
     "sieg_blutfront": {
       "name": "Lord of the Blood Front",
       "desc": "Win the campaign on Blood Front."
+    }
+  },
+  "relic": {
+    "chooseTitle": "A relic awaits",
+    "chooseHint": "Choose one. It affects all matching squads for the rest of this run.",
+    "take": "Take {name}",
+    "listTitle": "Relics ({n})",
+    "menu": "Relics {n}",
+    "noneCampaign": "No relics yet. Win at a relic site (✦ on the map) to receive one. Unlock more relics in the Hall of Fame.",
+    "noneWaves": "No relics yet. After every fifth wave you win you may choose one. Unlock more relics in the Hall of Fame.",
+    "blutkelch": {
+      "name": "Blood Chalice",
+      "text": "All squads deal 6 % more damage."
+    },
+    "knochenamulett": {
+      "name": "Bone Amulet",
+      "text": "All squads have 8 % more health."
+    },
+    "muenzbeutel": {
+      "name": "Bottomless Purse",
+      "text": "15 % more gold from won battles."
+    },
+    "kettenhemd": {
+      "name": "Blessed Mail",
+      "text": "Melee squads: +1 armour."
+    },
+    "wolfszahn": {
+      "name": "Wolf Fang",
+      "text": "Melee squads deal 12 % more damage."
+    },
+    "himmelspfeil": {
+      "name": "Sky Arrow Shard",
+      "text": "Ranged squads deal 15 % more damage."
+    },
+    "ahnenschild": {
+      "name": "Ancestor Shield",
+      "text": "Ranged squads have 15 % more health."
+    },
+    "goldhufeisen": {
+      "name": "Golden Horseshoe",
+      "text": "Cavalry: 15 % faster and 10 % more damage."
+    },
+    "russzahnrad": {
+      "name": "Sooty Cogwheel",
+      "text": "War machines deal 20 % more damage."
+    },
+    "pilgerstab": {
+      "name": "Pilgrim Staff",
+      "text": "All squads move 8 % faster."
+    },
+    "kriegssanduhr": {
+      "name": "War Hourglass",
+      "text": "All squads attack 8 % faster."
+    },
+    "salbentopf": {
+      "name": "Salve Pot",
+      "text": "Healing costs 30 % less (campaign only)."
     }
   }
 }

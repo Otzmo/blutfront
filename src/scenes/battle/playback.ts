@@ -6,7 +6,7 @@ import { rankShift, RING_DEPTH, teamRing, unitImage } from '../../gfx/units';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { EV_STRIDE, type BattleResult } from '../../core/types';
 import { unitDef, type Loadout } from '../../core/units';
-import { GOLD_PER_WIN } from '../../core/run';
+import { applyWaveWin } from '../../core/waves';
 import { clearRun, loadProfile, saveProfile, saveRun } from '../../platform/save';
 import { applyCampaignResult, bankFame } from '../../core/campaign';
 import { recordBattle } from '../../core/achievements';
@@ -38,11 +38,9 @@ export function persistOutcome(scene: BattleScene, r: BattleResult) {
   const win = r.winner === 0;
   scene.newAchievements = recordBattle(profile, { win, r, run, ...(win ? { waveWon: run.wave } : {}) });
   if (win) {
-    run.scouted = run.squads.filter((q) => q.cx !== null).map((q) => q.unit);
-    run.wave++;
-    run.battles++;
-    run.gold += GOLD_PER_WIN;
-    scene.winGold = GOLD_PER_WIN;
+    const w = applyWaveWin(run);
+    scene.winGold = w.gold;
+    scene.waveRelic = w;
     saveRun(run);
   } else {
     profile.campaigns++;
