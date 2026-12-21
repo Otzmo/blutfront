@@ -620,7 +620,7 @@
       "dealt": "Schaden ausgeteilt",
       "favorite": "Stärkste Truppart"
     },
-    "relicInfo": "Ruhm: {n} · Freigeschaltete Relikte kannst du an Relikt-Orten der Kampagne und alle fünf Wellen im Wellen-Modus erhalten.",
+    "relicInfo": "Ruhm: {n} · Freigeschaltete Relikte kannst du an Relikt-Orten der Kampagne erhalten.",
     "tabRelic": "Relikte",
     "tabSpec": "Richtungen",
     "specInfo": "Ruhm: {n} · Freigeschaltete Richtungen können Veteranen in der Kampagne wählen. Im Wellen-Modus sind alle sofort frei."
@@ -833,8 +833,7 @@
       "draw": "Beide Heere sind gefallen. Dein Feldzug endet in Asche.",
       "waveLost": "Dein Heer wurde in Welle {n} vernichtet. Der Feldzug ist verloren.",
       "relic": "Relikt erhalten: {name} – {text}",
-      "relicChoice": "Ein Relikt wartet auf dich: wähle eines von zweien.",
-      "event": "Ein Ereignis wartet im Feldlager."
+      "relicChoice": "Ein Relikt wartet auf dich: wähle eines von zweien."
     },
     "table": {
       "squad": "Truppe",
@@ -1242,7 +1241,6 @@
     "listTitle": "Relikte ({n})",
     "menu": "Relikte {n}",
     "noneCampaign": "Noch keine Relikte. Siege an einem Relikt-Ort (✦ auf der Karte), um eines zu erhalten. Weitere Relikte schaltest du in der Ruhmeshalle frei.",
-    "noneWaves": "Noch keine Relikte. Nach jeder fünften gewonnenen Welle darfst du eines wählen. Weitere Relikte schaltest du in der Ruhmeshalle frei.",
     "blutkelch": {
       "name": "Blutkelch",
       "text": "Alle Trupps verursachen 6 % mehr Schaden."

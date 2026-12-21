@@ -36,7 +36,8 @@ export interface EventResult {
 
 /** Ereignisse, die im Modus des Laufs vorkommen. */
 export function eventPool(run: RunState): EventDef[] {
-  return EVENTS.filter((e) => !e.campaign || !!run.campaign);
+  // Ereignisse gibt es nur in der Kampagne (Wunsch des Nutzers Dezember 2026).
+  return run.campaign ? EVENTS : [];
 }
 
 /** Wählbare Möglichkeiten eines Ereignisses mit ihrem Index im Ereignis (Kampagnen-Wahlen nur in der Kampagne). */
@@ -47,6 +48,7 @@ export function eventChoices(run: RunState, ev: EventDef): { i: number; c: Event
 /** Ein neues Ereignis vormerken: keins doppelt, bis alle einmal dran waren. */
 export function pickEvent(run: RunState, salt: number): string {
   const pool = eventPool(run);
+  if (!pool.length) throw new Error('Ereignisse gibt es nur in der Kampagne');
   let seen = new Set(run.seenEvents ?? []);
   let open = pool.filter((e) => !seen.has(e.id));
   if (!open.length) {
@@ -63,7 +65,7 @@ export function pickEvent(run: RunState, salt: number): string {
 export function canChooseEvent(run: RunState, i: number): boolean {
   const ev = run.event ? EVENT_BY_ID.get(run.event) : undefined;
   const c = ev?.choices[i];
-  return !!c && ((!c.campaign && !ev!.campaign) || !!run.campaign) && run.gold >= c.cost;
+  return !!c && !!run.campaign && run.gold >= c.cost;
 }
 
 /** Wahl treffen: Kosten zahlen, Ausgang auswürfeln, Wirkung anwenden, Ereignis schließen. */

@@ -14,7 +14,7 @@ import { GOLD_PER_WIN, newRun } from '../../src/core/run';
 import { emptyProfile, parseProfile, parseRun } from '../../src/core/save';
 import { applyWaveWin } from '../../src/core/waves';
 import { ARCHETYPES } from '../../src/core/archetypes';
-import { RELIC_NODE_STR, RELIC_WAVE_EVERY, RELICS } from '../../src/content/relics';
+import { RELIC_NODE_STR, RELICS } from '../../src/content/relics';
 import type { BattleResult } from '../../src/core/types';
 
 const A = (id: string) => ARCHETYPES.find((a) => a.id === id)!.unit;
@@ -68,13 +68,15 @@ describe('Relikte', () => {
     expect(relicPool(run)).not.toContain(pick);
   });
 
-  it('Werte: Relikte wirken je Rolle, in Kampagne und Wellen-Modus', () => {
+  it('Werte: Relikte wirken je Rolle (nur Kampagne)', () => {
+    const roles = newCampaign('menschen', { name: 'Test', arch: 'bogen', bonuses: ['schaden', 'leben'] }, 3, NAMES);
+    roles.relics = ['blutkelch', 'kettenhemd', 'himmelspfeil'];
+    expect(relicBonus(roles, A('schildwall'))).toEqual({ dmgPct: 6, armorAdd: 1 });
+    expect(relicBonus(roles, A('bogen'))).toEqual({ dmgPct: 21 });
     const wave = newRun('menschen', 3);
-    wave.relics = ['blutkelch', 'kettenhemd', 'himmelspfeil'];
-    expect(relicBonus(wave, A('schildwall'))).toEqual({ dmgPct: 6, armorAdd: 1 });
-    expect(relicBonus(wave, A('bogen'))).toEqual({ dmgPct: 21 });
+    wave.relics = ['blutkelch'];
     wave.squads.push({ id: 1, unit: A('bogen'), cx: 4, cy: 10 });
-    expect(battlePlacements(wave)[0].dmgPct).toBe(21);
+    expect(battlePlacements(wave)[0].dmgPct).toBeUndefined();
 
     const camp = newCampaign('menschen', { name: 'Test', arch: 'bogen', bonuses: ['schaden', 'leben'] }, 9, NAMES);
     const base = campaignPlacements({ ...camp, squads: camp.squads.map((q) => ({ ...q, cx: 4, cy: 10 })) })[0];
@@ -84,26 +86,18 @@ describe('Relikte', () => {
     expect(withRelic.hpPct).toBe((base.hpPct ?? 0) + 8);
   });
 
-  it('Wellen-Modus: nach jeder fünften Welle Relikte zur Wahl, Münzbeutel bringt mehr Gold', () => {
+  it('Wellen-Modus: keine Relikte, alte Relikte im Spielstand wirken nicht', () => {
     const run = newRun('menschen', 5);
-    for (let w = 1; w < RELIC_WAVE_EVERY; w++) {
+    saveProfile({ ...emptyProfile(), relics: { menschen: RELICS.map((r) => r.id), orks: [] } });
+    expect(relicPool(run)).toEqual([]);
+    for (let w = 1; w <= 10; w++) {
       const out = applyWaveWin(run);
-      expect(out.gold).toBe(GOLD_PER_WIN);
-      expect(out.relicChoice).toBeUndefined();
+      expect(out).toEqual({ gold: GOLD_PER_WIN });
+      expect(run.relicChoice).toBeUndefined();
     }
-    const out = applyWaveWin(run);
-    expect(out.relicChoice).toHaveLength(2);
-    expect(run.wave).toBe(RELIC_WAVE_EVERY + 1);
-    run.relicChoice = undefined;
-    run.relics = ['muenzbeutel'];
-    expect(applyWaveWin(run).gold).toBe(Math.floor((GOLD_PER_WIN * 115) / 100));
-  });
-
-  it('Wellen-Modus bietet keine Heil-Relikte an', () => {
-    saveProfile({ ...emptyProfile(), relics: { menschen: ['salbentopf'], orks: [] } });
-    expect(relicPool(newRun('menschen', 1))).not.toContain('salbentopf');
-    const camp = newCampaign('menschen', { name: 'Test', arch: 'bogen', bonuses: ['schaden', 'leben'] }, 9, NAMES);
-    expect(relicPool(camp)).toContain('salbentopf');
+    run.relics = ['muenzbeutel', 'blutkelch'];
+    expect(applyWaveWin(run).gold).toBe(GOLD_PER_WIN);
+    expect(relicBonus(run, A('schildwall'))).toEqual({});
   });
 
   it('Salbentopf macht Heilen billiger', () => {

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { enemyGold, enterNode, generateRegion, isBattle, newCampaign, nodeAt } from '../../src/core/campaign';
+import { applyCampaignResult, enemyGold, enterNode, generateRegion, isBattle, newCampaign, nodeAt } from '../../src/core/campaign';
 import { saveProfile } from '../../src/core/profile';
-import { canChooseEvent, chooseEvent, eventChoices, eventPool, pickEvent } from '../../src/core/events';
+import { canChooseEvent, chooseEvent, eventPool, pickEvent } from '../../src/core/events';
 import { newRun, recruitArchetype, rankOf } from '../../src/core/run';
 import { emptyProfile, parseRun } from '../../src/core/save';
-import { applyWaveWin, currentWave } from '../../src/core/waves';
+import { applyWaveWin } from '../../src/core/waves';
+import type { BattleResult } from '../../src/core/types';
 import { ARCHETYPES } from '../../src/core/archetypes';
-import { EVENT_BY_ID, EVENT_WAVE_EVERY, EVENTS } from '../../src/content/events';
-import { RELIC_WAVE_EVERY } from '../../src/content/relics';
+import { EVENT_BY_ID, EVENTS } from '../../src/content/events';
 import de from '../../src/i18n/de.json';
 import en from '../../src/i18n/en.json';
 
@@ -28,21 +28,21 @@ describe('Ereignisse', () => {
     }
   });
 
-  it('Wellen-Modus: keine Kampagnen-Ereignisse, jedes hat mindestens zwei Wahlen', () => {
+  it('Wellen-Modus: keine Ereignisse', () => {
     const run = newRun('menschen', 1);
-    const pool = eventPool(run);
-    expect(pool.some((e) => e.campaign)).toBe(false);
-    expect(pool.length).toBeGreaterThanOrEqual(10);
-    for (const e of pool) {
-      const ch = eventChoices(run, e);
-      expect(ch.length).toBeGreaterThanOrEqual(2);
-      expect(ch.some(({ c }) => c.campaign)).toBe(false);
+    expect(eventPool(run)).toEqual([]);
+    expect(() => pickEvent(run, 1)).toThrow();
+    run.event = 'bruecke';
+    expect(canChooseEvent(run, 0)).toBe(false);
+    for (let w = 1; w <= 15; w++) {
+      applyWaveWin(run);
+      expect(run.relicChoice).toBeUndefined();
     }
     expect(eventPool(camp()).length).toBe(EVENTS.length);
   });
 
   it('kein Ereignis doppelt, bis alle dran waren', () => {
-    const run = newRun('menschen', 1);
+    const run = camp();
     const n = eventPool(run).length;
     const ids = new Set<string>();
     for (let k = 0; k < n; k++) ids.add(pickEvent(run, k));
@@ -51,21 +51,8 @@ describe('Ereignisse', () => {
     expect(run.seenEvents!.length).toBe(1);
   });
 
-  it('Wellen-Modus: nach jeder dritten Welle ein Ereignis, aber nicht bei Relikt-Wellen', () => {
-    const run = newRun('menschen', 1);
-    for (let w = 1; w <= 15; w++) {
-      run.wave = w;
-      delete run.event;
-      delete run.relicChoice;
-      const res = applyWaveWin(run);
-      const expected = w % RELIC_WAVE_EVERY !== 0 && w % EVENT_WAVE_EVERY === 0;
-      expect(!!res.event, `Welle ${w}`).toBe(expected);
-      expect(!!run.event).toBe(expected);
-    }
-  });
-
   it('Wahl kostet Gold, ist ohne Gold gesperrt und schließt das Ereignis', () => {
-    const run = newRun('menschen', 1);
+    const run = camp();
     run.event = 'soeldner';
     run.gold = 100;
     expect(canChooseEvent(run, 0)).toBe(false);
@@ -74,22 +61,15 @@ describe('Ereignisse', () => {
     const res = chooseEvent(run, 0)!;
     expect(res.lines[0]).toMatchObject({ k: 'recruit', rank: 2 });
     expect(run.gold).toBe(750);
-    expect(run.squads.length).toBe(1);
-    expect(rankOf(run.squads[0])).toBe(2);
+    expect(run.squads.length).toBe(2);
+    expect(rankOf(run.squads[1])).toBe(2);
     expect(run.event).toBeUndefined();
     expect(chooseEvent(run, 0)).toBeNull();
   });
 
-  it('Kampagnen-Wahl ist im Wellen-Modus gesperrt', () => {
-    const run = newRun('menschen', 1);
-    run.event = 'deserteure';
-    expect(canChooseEvent(run, 1)).toBe(false);
-    expect(canChooseEvent(run, 2)).toBe(true);
-  });
-
   it('gleicher Lauf, gleiche Wahl = gleicher Ausgang (fester Zufall)', () => {
-    const a = newRun('menschen', 5);
-    const b = newRun('menschen', 5);
+    const a = camp();
+    const b = camp();
     for (const r of [a, b]) {
       r.gold = 500;
       r.event = 'wuerfel';
@@ -98,15 +78,12 @@ describe('Ereignisse', () => {
     expect(a.gold).toBe(b.gold);
   });
 
-  it('Änderung des Gegnergolds wirkt auf die nächste Welle und gilt nur einmal', () => {
-    const run = newRun('menschen', 1);
-    const before = currentWave(run);
-    const gold = (w: typeof before) => w.squads.length;
+  it('Änderung des Gegnergolds gilt nur für die nächste Schlacht', () => {
+    const run = camp();
     run.event = 'spaeher';
     chooseEvent(run, 0);
     expect(run.nextEnemyPct).toBe(-15);
-    expect(gold(currentWave(run))).toBeLessThanOrEqual(gold(before));
-    applyWaveWin(run);
+    applyCampaignResult(run, { winner: 0, timeout: false, ticks: 1, units: [], squads: [], survivors: [1, 0] } as unknown as BattleResult);
     expect(run.nextEnemyPct).toBeUndefined();
   });
 
@@ -117,11 +94,8 @@ describe('Ereignisse', () => {
   });
 
   it('Ausbildung: ein Trupp steigt auf; ohne passenden Trupp gibt es Gold', () => {
-    const run = newRun('menschen', 1);
-    run.gold = 1000;
-    run.event = 'heilerin';
-    expect(canChooseEvent(run, 1)).toBe(false); // nur Kampagne
     const c = camp();
+    c.gold = 1000;
     c.event = 'heilerin';
     const sq = recruitArchetype(c, ARCHETYPES[0])!;
     chooseEvent(c, 1);

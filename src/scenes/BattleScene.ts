@@ -82,7 +82,6 @@ export class BattleScene extends Phaser.Scene {
   loading!: Phaser.GameObjects.Text;
   winGold = 0;
   /** Wellen-Modus: Relikt bzw. Relikte zur Wahl nach dieser Welle. */
-  waveRelic: { relic?: string; relicChoice?: string[]; event?: string } = {};
   outcome: CampaignOutcome | null = null;
   newAchievements: string[] = [];
   /** Zeitlupe (nur Darstellung): bis wann und mit welchem Faktor. */
@@ -517,8 +516,7 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(DEPTH_UI + 10);
     const PW = 680;
     const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => unitName(q.unit, this.run.faction))).size);
-    const PH =
-      316 + rowCount * 34 + (this.run.campaign || this.waveRelic.relic || this.waveRelic.relicChoice || this.waveRelic.event ? 24 : 0);
+    const PH = 316 + rowCount * 34 + (this.run.campaign ? 24 : 0);
     const top = H / 2 - PH / 2;
     endBackdrop(this, win, top);
     const fresh = markObjects(this);
@@ -564,14 +562,7 @@ export class BattleScene extends Phaser.Scene {
         t('battle.result.survivors', { n: r.survivors[0] }) +
         (r.timeout ? ' ' + t('battle.result.retreat') : '') +
         '\n' +
-        t('battle.result.waveLoot', { gold: this.winGold }) +
-        (this.waveRelic.relic
-          ? '\n' + t('battle.result.relic', { name: relicName(this.waveRelic.relic), text: relicText(this.waveRelic.relic) })
-          : this.waveRelic.relicChoice
-            ? '\n' + t('battle.result.relicChoice')
-            : this.waveRelic.event
-              ? '\n' + t('battle.result.event')
-              : '');
+        t('battle.result.waveLoot', { gold: this.winGold });
     } else if (r.winner === -1) {
       sub = t('battle.result.draw');
     } else {
@@ -600,7 +591,7 @@ export class BattleScene extends Phaser.Scene {
     };
     const mine = agg(0);
     const foes = agg(1);
-    const y0 = top + 152 + (this.run.campaign || this.waveRelic.relic || this.waveRelic.relicChoice ? 24 : 0);
+    const y0 = top + 152 + (this.run.campaign ? 24 : 0);
     const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
     const cols0 = ['squad', 'lost', 'dealt', 'taken', 'kills'].map((k) => t(`battle.table.${k}`));
     cols0.forEach((h, i) =>

@@ -41,7 +41,8 @@ export function unlockRelic(f: Faction, id: string): boolean {
  *  Im Wellen-Modus keine Heil-Relikte (dort bleiben keine Verluste). */
 export function relicPool(run: RunState): string[] {
   const own = new Set(run.relics ?? []);
-  return unlockedRelics(run.faction).filter((id) => !own.has(id) && (!!run.campaign || !RELIC_BY_ID.get(id)?.healOffPct));
+  if (!run.campaign) return [];
+  return unlockedRelics(run.faction).filter((id) => !own.has(id));
 }
 
 /** Nach einer Schlacht: Relikte anbieten. Zwei zur Wahl, eines gleich in den Besitz, keines = leer. */
@@ -72,6 +73,8 @@ export function chooseRelic(run: RunState, id: string): boolean {
 /** Werte-Boni der Relikte für einen eigenen Trupp. */
 export function relicBonus(run: RunState, unit: Loadout): RelicBonus {
   const out: RelicBonus = {};
+  // Relikte gibt es nur in der Kampagne (Wunsch des Nutzers Dezember 2026); alte Wellen-Spielstände behalten sie ohne Wirkung.
+  if (!run.campaign) return out;
   const role = unitDef(unit).role;
   for (const r of relicDefs(run.relics)) {
     if (r.role && r.role !== role) continue;
@@ -82,6 +85,7 @@ export function relicBonus(run: RunState, unit: Loadout): RelicBonus {
 
 /** Summe eines Feldzug-Werts über die Relikte des Laufs. */
 export function relicSum(run: RunState, key: 'goldPct' | 'healOffPct'): number {
+  if (!run.campaign) return 0;
   return relicDefs(run.relics).reduce((sum, r) => sum + (r[key] ?? 0), 0);
 }
 

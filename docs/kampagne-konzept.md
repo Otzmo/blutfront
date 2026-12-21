@@ -127,7 +127,7 @@ Rost-, Wolfs-, Mauer- und Fluchbanner sowie die Banner einzelner Trupparten kame
 - 12 Relikte (`src/content/relics.ts`, Regeln `src/core/relics.ts`): dauerhafte Wirkung für den Rest des Laufs auf alle passenden eigenen Trupps (allgemein oder nur eine Rolle: Nahkampf, Fernkampf, Reiter, Kriegsgerät) bzw. mehr Gold oder billigeres Heilen. Kein Tragen wie bei Bannern, keine Höchstzahl, jedes Relikt nur einmal je Lauf.
 - Freischalten mit Ruhm in der Ruhmeshalle (Reiter „Relikte“, `Profile.relics`, `unlockRelic`); Blutkelch, Knochenamulett und Münzbeutel sind von Anfang an frei.
 - Kampagne: neuer Ort **Relikt-Ort** (✦, alte Gruft, `NodeType` `relikt`, Stärke 110 %, ab Stufe 2, mindestens einer je Region). Nach dem Sieg zwei Relikte zur Wahl (`offerRelics`, Fenster `showRelicChoice` auf der Karte), ist nur eines frei, gibt es dieses; ist keines mehr frei, gibt es 400 Gold.
-- Wellen-Modus: nach jeder fünften gewonnenen Welle zwei Relikte zur Wahl (`applyWaveWin` in `waves.ts`, Fenster im Feldlager). Heil-Relikte gibt es dort nicht (Verluste bleiben im Wellen-Modus nicht).
+- Wellen-Modus: keine Relikte (Wunsch des Nutzers Dezember 2026, siehe unten).
 - Anzeige: Kartenleiste „Relikte N“, Fenster „Held und Rivale“, Feldlager ☰-Menü „Relikte N“; Werte fließen ins Trupp-Profil ein. Gegner bekommen keine Relikte. Der Kampagnen-Bot nutzt keine Relikte (wie bei Bannern). Werte sind gesetzt, nicht nachgemessen.
 
 ## Ruhm und Freischaltungen
@@ -239,5 +239,9 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 - Wirkungen nutzen nur Vorhandenes: Gold, Ruhm, Heilen, Verwunden, Rangaufstieg, Trupp gratis (zufällige Truppart, mit Rang), Trupp verloren, Relikt, Banner, Gegnergold der nächsten Schlacht (`RunState.nextEnemyPct`, −30 bis +40 %, gilt für genau eine Schlacht). Ist etwas nicht möglich (kein Platz, kein Relikt frei), gibt es 100 Gold.
 - 17 Ereignisse, alle von Anfang an da (kein Freischalten). Keins doppelt, bis alle einmal dran waren (`RunState.seenEvents`). Der Ausgang folgt dem festen Zufall des Laufs: Neuladen ändert ihn nicht.
 - Kampagne: neuer Ort **Ereignis** (`?`, Wegweiser mit Laterne, `NodeType` `ereignis`, zählt als Ruhe-Ort, mindestens einer je Region). Ruhm, Heilen, Verwunden und Banner gibt es nur hier (Ereignis bzw. Wahl mit `campaign: true`).
-- Wellen-Modus: nach jeder 3. gewonnenen Welle ein Ereignis im Feldlager, außer nach Relikt-Wellen.
+- Wellen-Modus: keine Ereignisse (Wunsch des Nutzers Dezember 2026).
 - Ereignisse lösen keine Schlacht aus (Hinterhalt = Verluste bzw. stärkerer Gegner). Der Kampagnen-Bot entscheidet keine Ereignisse.
+
+## Wellen-Modus ohne Relikte, Ereignisse und Banner (Dezember 2026, Wunsch des Nutzers)
+- Der Wellen-Modus hat keine Relikte, keine Ereignisse und keine Banner. Er bleibt bei Gold, Anwerben, Veteranenrängen und Richtungen.
+- Alte Wellen-Spielstände: vorhandene Relikte bleiben im Spielstand, wirken aber nicht; eine offene Relikt-Wahl oder ein offenes Ereignis wird nicht mehr gezeigt.

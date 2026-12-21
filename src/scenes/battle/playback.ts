@@ -40,7 +40,6 @@ export function persistOutcome(scene: BattleScene, r: BattleResult) {
   if (win) {
     const w = applyWaveWin(run);
     scene.winGold = w.gold;
-    scene.waveRelic = w;
     saveRun(run);
   } else {
     profile.campaigns++;

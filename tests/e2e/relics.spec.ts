@@ -79,16 +79,3 @@ test('Kampagne: Relikt wählen und in der Liste sehen', async ({ page }) => {
   await clickText(page, 'Schließen');
   expect(errors).toEqual([]);
 });
-
-test('Wellen-Modus: Relikt im Feldlager wählen', async ({ page }) => {
-  const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
-  await clickText(page, 'Neuer Feldzug');
-  await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(1000);
-  await setChoice(page, 'run.v2', 'Deploy');
-  await clickText(page, 'Knochenamulett nehmen');
-  await page.waitForTimeout(1200);
-  expect((await relicsOf(page, 'run.v2')).relics).toEqual(['knochenamulett']);
-  expect(errors).toEqual([]);
-});

@@ -203,13 +203,15 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
   const M = MOBILE;
   const bw = M ? 230 : 190;
   const bh = M ? 52 : 36;
-  const n = 6;
+  // Relikte gibt es nur in der Kampagne (Wunsch des Nutzers Dezember 2026)
+  const camp = !!scene.run.campaign;
+  const n = camp ? 6 : 5;
   const PH = n * (bh + 8) + 8;
   const px = Math.min(W - 8 - bw - 16, mx - (bw + 16) / 2);
   const py = T - PH - 6;
   const bg = panel(scene, px, py, bw + 16, PH, 0.97).setDepth(DEPTH_UI + 30);
   const cx = px + 8 + bw / 2;
-  const at = (i: number) => py + 8 + bh / 2 + i * (bh + 8);
+  const at = (i: number) => py + 8 + bh / 2 + (i >= 3 && !camp ? i - 1 : i) * (bh + 8);
   const fs = M ? 18 : 15;
   const close = () => scene.moreObjs.forEach((o) => o.setVisible(false));
   scene.dismissAllBtn = button(
@@ -248,19 +250,21 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
     },
     { size: fs },
   );
-  const relics = button(
-    scene,
-    cx,
-    at(2),
-    bw,
-    bh,
-    t('relic.menu', { n: scene.run.relics?.length ?? 0 }),
-    () => {
-      close();
-      showRelicList(scene, scene.run);
-    },
-    { size: fs },
-  );
+  const relics = camp
+    ? button(
+        scene,
+        cx,
+        at(2),
+        bw,
+        bh,
+        t('relic.menu', { n: scene.run.relics?.length ?? 0 }),
+        () => {
+          close();
+          showRelicList(scene, scene.run);
+        },
+        { size: fs },
+      )
+    : null;
   const soundLabel = () => t(sfx.muted ? 'deploy.soundOn' : 'deploy.soundOff');
   const snd = button(
     scene,
@@ -296,7 +300,15 @@ export function buildMore(scene: DeployScene, mx: number, T: number) {
     { size: fs },
   );
   const menu = button(scene, cx, at(5), bw, bh, t('map.mainMenu'), () => fadeTo(scene, 'Menu'), { size: fs });
-  scene.moreObjs = [bg, scene.dismissAllBtn.container, help.container, relics.container, snd.container, settings.container, menu.container];
+  scene.moreObjs = [
+    bg,
+    scene.dismissAllBtn.container,
+    help.container,
+    ...(relics ? [relics.container] : []),
+    snd.container,
+    settings.container,
+    menu.container,
+  ];
   for (const o of scene.moreObjs) o.setDepth(DEPTH_UI + 30);
   close();
 }

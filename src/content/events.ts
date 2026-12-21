@@ -1,6 +1,6 @@
 // Ereignisse zwischen den Schlachten (Wunsch des Nutzers Dezember 2026): ein kurzer Text und 2–3 Wahlmöglichkeiten.
 // Jede Wahl hat einen oder mehrere Ausgänge mit Wahrscheinlichkeit (Summe 100). Wirkungen nutzen nur vorhandene Systeme.
-// Kampagne: Ort „Ereignis“ auf der Karte; Wellen-Modus: nach jeder `EVENT_WAVE_EVERY`-ten Welle.
+// Nur in der Kampagne: Ort „Ereignis“ auf der Karte (im Wellen-Modus keine Ereignisse, Wunsch des Nutzers Dezember 2026).
 // Wirkungen nur für die Kampagne (Ruhm, Heilen, Verwunden, Banner): Ereignis bzw. Wahl mit `campaign: true`.
 // Namen und Texte: Sprachdateien (`event.<id>.name/text`, Wahl `event.<id>.c<i>`).
 import { z } from 'zod';
@@ -53,8 +53,6 @@ const EventSchema = z
   .refine((e) => e.choices.every((c) => c.outcomes.reduce((s, o) => s + o.pct, 0) === 100), 'Wahrscheinlichkeiten ergeben nicht 100');
 export type EventDef = z.infer<typeof EventSchema>;
 
-/** Wellen-Modus: nach jeder dritten gewonnenen Welle ein Ereignis (nicht, wenn es Relikte gibt). */
-export const EVENT_WAVE_EVERY = 3;
 /** Ersatz, wenn eine Wirkung nicht möglich ist (kein Relikt/Banner mehr frei, kein Platz im Heer, kein Trupp zum Aufsteigen). */
 export const EVENT_FALLBACK_GOLD = 100;
 /** Grenzen für die Änderung des Gegnergolds der nächsten Schlacht. */
