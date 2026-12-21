@@ -232,7 +232,11 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
     c.target = prev;
     c.targetWorth = prevWorth;
     lines.push({
-      t: t('map.strength', { skulls: '☠'.repeat(skulls(nd.str ?? 100)), gold: enemyGold(c, nd, worth), n: w.squads.length }),
+      t: t('map.strength', {
+        skulls: '☠'.repeat(skulls(nd.str ?? 100)),
+        gold: enemyGold(c, nd, worth, scene.run.nextEnemyPct ?? 0),
+        n: w.squads.length,
+      }),
       color: '#e0705f',
     });
     const task = taskOf(nd);

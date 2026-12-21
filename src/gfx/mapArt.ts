@@ -540,6 +540,29 @@ export function ensureNodeTextures(scene: Phaser.Scene) {
     line(ctx, [cx, gy - 26, cx, gy - 12], '#7a5a20', 1);
     line(ctx, [cx - 4, gy - 20, cx + 4, gy - 20], '#7a5a20', 1);
   });
+  canvasTex(scene, 'mn_ereignis', S, S, (ctx) => {
+    // Wegkreuz: Wegweiser mit zwei Brettern, Laterne, Steinhaufen
+    ground(ctx, cx, gy, 26, 'rgba(36,30,20,0.75)');
+    for (const [dx, dy] of [
+      [-14, 0],
+      [-8, 3],
+      [10, 2],
+      [16, -1],
+    ])
+      ell(ctx, cx + dx, gy + dy, 5, 3.5, '#6a6460', 0.8);
+    line(ctx, [cx, gy + 2, cx, gy - 52], '#3a2412', 4);
+    line(ctx, [cx - 1, gy, cx - 1, gy - 50], 'rgba(255,220,170,0.2)', 1);
+    poly(ctx, [cx - 2, gy - 46, cx + 26, gy - 46, cx + 32, gy - 40, cx + 26, gy - 34, cx - 2, gy - 34], '#8a6a42', 1.2);
+    poly(ctx, [cx + 2, gy - 30, cx - 26, gy - 30, cx - 32, gy - 24, cx - 26, gy - 18, cx + 2, gy - 18], '#7a5a36', 1.2);
+    line(ctx, [cx + 4, gy - 40, cx + 22, gy - 40], 'rgba(0,0,0,0.35)', 1);
+    line(ctx, [cx - 22, gy - 24, cx - 4, gy - 24], 'rgba(0,0,0,0.35)', 1);
+    line(ctx, [cx, gy - 52, cx + 8, gy - 56, cx + 8, gy - 50], '#3a2412', 1.5);
+    ctx.save();
+    ctx.shadowColor = '#ffd060';
+    ctx.shadowBlur = 10;
+    poly(ctx, [cx + 5, gy - 50, cx + 11, gy - 50, cx + 12, gy - 42, cx + 4, gy - 42], '#ffd870', 1);
+    ctx.restore();
+  });
   canvasTex(scene, 'mn_dorf', S, S, (ctx) => {
     ground(ctx, cx, gy, 32, 'rgba(40,50,24,0.75)');
     bighouse(ctx, cx - 30, gy - 6, 22, 16, '#7a3a22');

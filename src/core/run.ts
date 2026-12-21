@@ -51,7 +51,7 @@ export interface RivalDef extends HeroDef {
   /** Kriegsordnung: nach ihr stellt er alle seine Heere zusammen (`DOCTRINES` in campaign.ts). */
   doctrine?: string;
 }
-export type NodeType = 'schlacht' | 'schwer' | 'relikt' | 'dorf' | 'lager' | 'schmiede' | 'boss';
+export type NodeType = 'schlacht' | 'schwer' | 'relikt' | 'ereignis' | 'dorf' | 'lager' | 'schmiede' | 'boss';
 export interface MapNode {
   t: NodeType;
   /** Verbindungen zu Orten der nächsten Stufe (Indizes). */
@@ -126,6 +126,12 @@ export interface RunState {
   relics?: string[];
   /** Nach der Schlacht: Relikte zur Wahl. */
   relicChoice?: string[];
+  /** Offenes Ereignis (Kennung aus `content/events.ts`), wartet auf die Wahl. */
+  event?: string;
+  /** Schon erlebte Ereignisse (keins doppelt, bis alle dran waren). */
+  seenEvents?: string[];
+  /** Änderung des Gegnergolds der nächsten Schlacht in % (aus Ereignissen). */
+  nextEnemyPct?: number;
 }
 
 /** Höchstzahl der Trupps im Heer. */

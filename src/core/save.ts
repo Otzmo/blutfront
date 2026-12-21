@@ -35,7 +35,7 @@ const SquadSchema = z.object({
 const HeroSchema = z.object({ name: z.string(), arch: z.string(), bonuses: z.array(z.string()) });
 const RivalSchema = HeroSchema.extend({ banner: BannerIdSchema, weather: ConditionIdSchema, doctrine: z.string().optional() });
 const MapNodeSchema = z.object({
-  t: z.enum(['schlacht', 'schwer', 'relikt', 'dorf', 'lager', 'schmiede', 'boss']),
+  t: z.enum(['schlacht', 'schwer', 'relikt', 'ereignis', 'dorf', 'lager', 'schmiede', 'boss']),
   links: z.array(int),
   str: int.optional(),
   cond: ConditionIdSchema.optional(),
@@ -103,6 +103,9 @@ export const RunStateSchema: z.ZodType<RunState> = z.object({
   campaign: CampaignSchema.optional(),
   relics: z.array(z.string()).optional(),
   relicChoice: z.array(z.string()).optional(),
+  event: z.string().optional(),
+  seenEvents: z.array(z.string()).optional(),
+  nextEnemyPct: int.optional(),
 });
 
 /** Spielstand prüfen und auf die aktuelle Version bringen. Wirft bei unlesbaren Daten (die Plattform lädt dann die Sicherung). */

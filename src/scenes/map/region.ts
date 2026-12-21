@@ -478,6 +478,15 @@ export function nodeLife(scene: MapScene, t: string, p: Pt, sc: number, st: numb
         }),
       );
     }
+  } else if (t === 'ereignis') {
+    const glow = scene.L(
+      scene.add
+        .image(p.x + 8 * sc, gy - 46 * sc, 'map_glow')
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(0xffc860)
+        .setScale(0.5),
+    );
+    scene.ticks.push((time) => glow.setAlpha(0.5 + 0.3 * Math.sin(time / 130 + p.x) * Math.sin(time / 53)));
   } else if (t === 'relikt') {
     const glow = scene.L(
       scene.add

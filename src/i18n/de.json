@@ -447,6 +447,10 @@
     "relikt": {
       "name": "Relikt-Ort",
       "desc": "Ein Feind bewacht eine alte Gruft. Beute: {gold} Gold und ein Relikt aus zweien zur Wahl."
+    },
+    "ereignis": {
+      "name": "Ereignis",
+      "desc": "Unterwegs geschieht etwas. Was, zeigt sich erst vor Ort – du entscheidest, wie du handelst."
     }
   },
   "unit": {
@@ -829,7 +833,8 @@
       "draw": "Beide Heere sind gefallen. Dein Feldzug endet in Asche.",
       "waveLost": "Dein Heer wurde in Welle {n} vernichtet. Der Feldzug ist verloren.",
       "relic": "Relikt erhalten: {name} – {text}",
-      "relicChoice": "Ein Relikt wartet auf dich: wähle eines von zweien."
+      "relicChoice": "Ein Relikt wartet auf dich: wähle eines von zweien.",
+      "event": "Ein Ereignis wartet im Feldlager."
     },
     "table": {
       "squad": "Truppe",
@@ -1359,5 +1364,149 @@
     "eliteNote": "als Elite doppelt",
     "note": "Richtung {name}: {text}",
     "cancel": "Später"
+  },
+  "event": {
+    "title": "Ereignis",
+    "cost": "Kosten: {n} Gold",
+    "or": " · ",
+    "chance": "{pct} %: {fx}",
+    "next": "Weiter",
+    "lucky": "Glück gehabt!",
+    "unlucky": "Pech gehabt!",
+    "done": "So geschah es",
+    "fx": {
+      "gold": "{n} Gold",
+      "fame": "{n} Ruhm",
+      "heal": "alle Trupps geheilt",
+      "wound": "alle Trupps verlieren {n} % Leben",
+      "xp1": "ein Trupp steigt einen Rang auf",
+      "xpN": "{n} Trupps steigen einen Rang auf",
+      "recruit": "ein zufälliger Trupp ({rank}) schließt sich an",
+      "lose": "ein Trupp geht verloren",
+      "relic": "ein Relikt",
+      "banner": "ein Banner",
+      "enemy": "nächste Schlacht {n} % Gegnergold",
+      "nothing": "nichts"
+    },
+    "res": {
+      "gold": "{n} Gold.",
+      "fame": "{n} Ruhm.",
+      "heal": "Alle Trupps sind geheilt.",
+      "wound": "Alle Trupps verlieren {n} % Leben.",
+      "xp": "{arch} steigt auf: {rank}.",
+      "recruit": "{arch} ({rank}) schließt sich an.",
+      "lose": "{arch} ({rank}) ist verloren.",
+      "relic": "Relikt erhalten: {name}.",
+      "banner": "Banner erhalten: {name}.",
+      "enemy": "Nächste Schlacht: {n} % Gegnergold.",
+      "fallback": "Das war nicht möglich – dafür {n} Gold.",
+      "nothing": "Nichts geschieht."
+    },
+    "deserteure": {
+      "name": "Deserteure am Wegrand",
+      "text": "Ein Haufen Fahnenflüchtiger kauert am Graben. Sie bitten um Gnade und einen Platz in deinem Heer.",
+      "c0": "Aufnehmen",
+      "c1": "Hängen lassen",
+      "c2": "Laufen lassen"
+    },
+    "schrein": {
+      "name": "Verfluchter Schrein",
+      "text": "In einer Felsnische flackert Licht über einem alten Schrein. Die Männer flüstern von Flüchen.",
+      "c0": "Gold opfern",
+      "c1": "Plündern",
+      "c2": "Meiden"
+    },
+    "soeldner": {
+      "name": "Söldnerhauptmann",
+      "text": "Ein vernarbter Hauptmann bietet dir seine erfahrenen Leute an – gegen gutes Gold.",
+      "c0": "Anheuern",
+      "c1": "Ablehnen"
+    },
+    "spaeher": {
+      "name": "Gefangener Späher",
+      "text": "Deine Wachen haben einen feindlichen Späher gefangen. Er schweigt noch.",
+      "c0": "Verhören",
+      "c1": "Freilassen",
+      "c2": "Lösegeld fordern"
+    },
+    "fieber": {
+      "name": "Fieber im Lager",
+      "text": "Ein Fieber geht durch die Zelte. Ein Heiler aus dem nächsten Ort könnte helfen.",
+      "c0": "Heiler bezahlen",
+      "c1": "Aussitzen"
+    },
+    "schlachtfeld": {
+      "name": "Altes Schlachtfeld",
+      "text": "Rostige Klingen und Knochen bedecken das Feld. Vielleicht liegt hier noch etwas Wertvolles.",
+      "c0": "Durchsuchen",
+      "c1": "Weiterziehen"
+    },
+    "heilerin": {
+      "name": "Wandernde Heilerin",
+      "text": "Eine alte Heilerin zieht mit ihrem Karren vorbei und bietet ihre Dienste an.",
+      "c0": "Spenden",
+      "c1": "Schutz anbieten"
+    },
+    "turnier": {
+      "name": "Turnier im Dorf",
+      "text": "Im Dorf wird ein Turnier ausgetragen. Der Sieger erhält Ruhm und einen Beutel Gold.",
+      "c0": "Einen Trupp schicken",
+      "c1": "Zuschauen"
+    },
+    "schmuggler": {
+      "name": "Schmuggler",
+      "text": "Schmuggler bieten ein seltsames Kleinod an. Ihr Wagen sieht schwer beladen aus.",
+      "c0": "Kaufen",
+      "c1": "Ausrauben",
+      "c2": "Weiterziehen"
+    },
+    "woelfe": {
+      "name": "Wolfsrudel",
+      "text": "Nachts umkreisen Wölfe den Tross. Die Pferde werden unruhig.",
+      "c0": "Jagen",
+      "c1": "Fleisch auslegen"
+    },
+    "bruecke": {
+      "name": "Eingestürzte Brücke",
+      "text": "Die Brücke über den Fluss ist eingestürzt. Der Umweg ist lang.",
+      "c0": "Umweg nehmen",
+      "c1": "Reparieren"
+    },
+    "pilger": {
+      "name": "Pilgerzug",
+      "text": "Ein Zug Pilger bittet um Geleit durch gefährliches Land.",
+      "c0": "Geleiten",
+      "c1": "Vorbeiziehen"
+    },
+    "ruestkammer": {
+      "name": "Verlassene Rüstkammer",
+      "text": "Hinter einer eingestürzten Mauer liegt eine alte Rüstkammer. Drinnen klirrt es leise.",
+      "c0": "Plündern",
+      "c1": "Liegen lassen"
+    },
+    "wuerfel": {
+      "name": "Würfelspiel",
+      "text": "Am Lagerfeuer würfeln Händler um hohe Einsätze und laden dich ein.",
+      "c0": "Mitspielen",
+      "c1": "Ablehnen"
+    },
+    "bote": {
+      "name": "Bote des Rivalen",
+      "text": "Ein Bote deines Rivalen bringt eine Truhe Gold – wenn du ihn ziehen lässt und schweigst.",
+      "c0": "Gold annehmen",
+      "c1": "Bote hinrichten"
+    },
+    "bannertraeger": {
+      "name": "Gefallener Bannerträger",
+      "text": "Im Moor liegt ein toter Bannerträger, die Fahne noch in der Hand. Der Boden ist tückisch.",
+      "c0": "Banner bergen",
+      "c1": "Ihn ehren"
+    },
+    "bauern": {
+      "name": "Hungernde Bauern",
+      "text": "Bauern stehen vor ihren leeren Scheunen. Einige wollen für Brot mit dir ziehen.",
+      "c0": "Vorräte teilen",
+      "c1": "Vorräte nehmen"
+    }
   }
 }

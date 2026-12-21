@@ -447,6 +447,10 @@
     "relikt": {
       "name": "Relic site",
       "desc": "An enemy guards an ancient crypt. Loot: {gold} gold and a choice of two relics."
+    },
+    "ereignis": {
+      "name": "Event",
+      "desc": "Something happens on the way. What it is shows only when you arrive – you decide how to act."
     }
   },
   "unit": {
@@ -829,7 +833,8 @@
       "draw": "Both armies have fallen. Your war march ends in ashes.",
       "waveLost": "Your army was destroyed in wave {n}. The war march is lost.",
       "relic": "Relic received: {name} – {text}",
-      "relicChoice": "A relic awaits you: choose one of two."
+      "relicChoice": "A relic awaits you: choose one of two.",
+      "event": "An event awaits in camp."
     },
     "table": {
       "squad": "Squad",
@@ -1359,5 +1364,149 @@
     "eliteNote": "doubled as Elite",
     "note": "Path {name}: {text}",
     "cancel": "Later"
+  },
+  "event": {
+    "title": "Event",
+    "cost": "Cost: {n} gold",
+    "or": " · ",
+    "chance": "{pct} %: {fx}",
+    "next": "Continue",
+    "lucky": "Fortune smiles!",
+    "unlucky": "Bad luck!",
+    "done": "And so it was",
+    "fx": {
+      "gold": "{n} gold",
+      "fame": "{n} fame",
+      "heal": "all squads healed",
+      "wound": "all squads lose {n} % health",
+      "xp1": "one squad rises a rank",
+      "xpN": "{n} squads rise a rank",
+      "recruit": "a random squad ({rank}) joins",
+      "lose": "a squad is lost",
+      "relic": "a relic",
+      "banner": "a banner",
+      "enemy": "next battle {n} % enemy gold",
+      "nothing": "nothing"
+    },
+    "res": {
+      "gold": "{n} gold.",
+      "fame": "{n} fame.",
+      "heal": "All squads are healed.",
+      "wound": "All squads lose {n} % health.",
+      "xp": "{arch} rises: {rank}.",
+      "recruit": "{arch} ({rank}) joins you.",
+      "lose": "{arch} ({rank}) is lost.",
+      "relic": "Relic gained: {name}.",
+      "banner": "Banner gained: {name}.",
+      "enemy": "Next battle: {n} % enemy gold.",
+      "fallback": "That was not possible – {n} gold instead.",
+      "nothing": "Nothing happens."
+    },
+    "deserteure": {
+      "name": "Deserters by the Road",
+      "text": "A band of deserters crouches in the ditch. They beg for mercy and a place in your army.",
+      "c0": "Take them in",
+      "c1": "Hang them",
+      "c2": "Let them go"
+    },
+    "schrein": {
+      "name": "Cursed Shrine",
+      "text": "Light flickers over an old shrine in a rocky niche. The men whisper of curses.",
+      "c0": "Offer gold",
+      "c1": "Plunder it",
+      "c2": "Avoid it"
+    },
+    "soeldner": {
+      "name": "Mercenary Captain",
+      "text": "A scarred captain offers you his seasoned fighters – for good gold.",
+      "c0": "Hire them",
+      "c1": "Decline"
+    },
+    "spaeher": {
+      "name": "Captured Scout",
+      "text": "Your guards have caught an enemy scout. He is still silent.",
+      "c0": "Interrogate",
+      "c1": "Set him free",
+      "c2": "Demand ransom"
+    },
+    "fieber": {
+      "name": "Fever in Camp",
+      "text": "A fever spreads through the tents. A healer from the next village could help.",
+      "c0": "Pay a healer",
+      "c1": "Wait it out"
+    },
+    "schlachtfeld": {
+      "name": "Old Battlefield",
+      "text": "Rusty blades and bones cover the field. Something valuable may still lie here.",
+      "c0": "Search it",
+      "c1": "Move on"
+    },
+    "heilerin": {
+      "name": "Wandering Healer",
+      "text": "An old healer passes by with her cart and offers her services.",
+      "c0": "Donate",
+      "c1": "Offer protection"
+    },
+    "turnier": {
+      "name": "Village Tournament",
+      "text": "The village holds a tournament. The winner gets glory and a purse of gold.",
+      "c0": "Send a squad",
+      "c1": "Watch"
+    },
+    "schmuggler": {
+      "name": "Smugglers",
+      "text": "Smugglers offer a strange trinket. Their wagon looks heavily laden.",
+      "c0": "Buy it",
+      "c1": "Rob them",
+      "c2": "Move on"
+    },
+    "woelfe": {
+      "name": "Wolf Pack",
+      "text": "At night wolves circle the baggage train. The horses grow restless.",
+      "c0": "Hunt them",
+      "c1": "Lay out meat"
+    },
+    "bruecke": {
+      "name": "Collapsed Bridge",
+      "text": "The bridge over the river has collapsed. The detour is long.",
+      "c0": "Take the detour",
+      "c1": "Repair it"
+    },
+    "pilger": {
+      "name": "Pilgrims",
+      "text": "A group of pilgrims asks for an escort through dangerous land.",
+      "c0": "Escort them",
+      "c1": "Pass by"
+    },
+    "ruestkammer": {
+      "name": "Abandoned Armory",
+      "text": "Behind a collapsed wall lies an old armory. Something clinks quietly inside.",
+      "c0": "Loot it",
+      "c1": "Leave it"
+    },
+    "wuerfel": {
+      "name": "Game of Dice",
+      "text": "Traders roll dice for high stakes by the fire and invite you.",
+      "c0": "Play",
+      "c1": "Decline"
+    },
+    "bote": {
+      "name": "Rival's Messenger",
+      "text": "A messenger of your rival brings a chest of gold – if you let him go and keep quiet.",
+      "c0": "Take the gold",
+      "c1": "Execute him"
+    },
+    "bannertraeger": {
+      "name": "Fallen Standard-Bearer",
+      "text": "A dead standard-bearer lies in the bog, banner still in hand. The ground is treacherous.",
+      "c0": "Recover the banner",
+      "c1": "Honor him"
+    },
+    "bauern": {
+      "name": "Starving Peasants",
+      "text": "Peasants stand before empty barns. Some want to march with you for bread.",
+      "c0": "Share supplies",
+      "c1": "Take their supplies"
+    }
   }
 }
