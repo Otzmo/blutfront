@@ -70,6 +70,8 @@ export interface CampaignState {
   rival: RivalDef;
   /** Wie viele Angaben über den Rivalen schon bekannt sind (Wetter, Banner, Boni). */
   rivalKnown?: number;
+  /** Kennungen der drei Regionen dieser Kampagne (`REGION_POOL`); fehlt in alten Spielständen = feste Reihenfolge. */
+  regions?: string[];
   /** Je Region: Stufen 0–5 und Stufe 6 = Boss. */
   map: MapNode[][][];
   region: number;

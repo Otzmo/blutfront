@@ -35,7 +35,7 @@ export function intro(scene: MapScene) {
   const bg = scene.add.rectangle(0, 0, W, H, 0x050303, 1).setOrigin(0).setDepth(D).setInteractive();
   objs.push(bg);
   // gemalte Landschaft der Region schimmert dunkel durch und zieht langsam heran
-  const landKey = `mapland_${scene.run.seed}_${scene.run.faction}_${r}`;
+  const landKey = `mapland_${scene.run.seed}_${scene.run.faction}_${r}_${scene.regions[r].id}`;
   if (scene.textures.exists(landKey)) {
     const f = scene.textures.getFrame(landKey);
     const k = Math.max(W / f.width, H / f.height) * 1.08;
@@ -86,7 +86,7 @@ export function intro(scene: MapScene) {
       17,
       '#a8d8f0',
     ).setOrigin(0.5),
-    text(scene, W / 2, 488, t('map.bossAwaits', { name: bossName(scene.run.faction, r) }), 17, '#e0a090').setOrigin(0.5),
+    text(scene, W / 2, 488, t('map.bossAwaits', { name: bossName(scene.run, r) }), 17, '#e0a090').setOrigin(0.5),
     text(scene, W / 2, 590, t(MOBILE ? 'map.tapContinue' : 'map.clickContinue'), 14, COLOR.dim, {
       fontStyle: 'italic',
     }).setOrigin(0.5),

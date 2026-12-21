@@ -149,10 +149,50 @@ export function paintLand(
     small.height = sh;
     const sctx = small.getContext('2d')!;
     const img = sctx.createImageData(sw, sh);
-    const sc = style === 2 ? 150 : 200;
+    const sc = style === 2 || style === 4 ? 150 : style === 6 ? 260 : 200;
     const H = (x: number, y: number) => height(x / sc, y / sc);
+    const extra: Record<number, [number, number][]> = {
+      // Frosthang: Fels und Schnee auf den Höhen
+      4: [
+        [0.25, 0x2a323a],
+        [0.45, 0x46505a],
+        [0.58, 0x6a7480],
+        [0.7, 0xb8c4cc],
+        [0.85, 0xdce4ea],
+      ],
+      // Totenfelder: grau, ausgelaugt
+      5: [
+        [0.25, 0x24221c],
+        [0.45, 0x36322a],
+        [0.6, 0x48443a],
+        [0.78, 0x5a5648],
+      ],
+      // Sengende Ebene: Gelb und Ocker
+      6: [
+        [0.25, 0x5a4422],
+        [0.45, 0x7a5e2e],
+        [0.6, 0x8e7238],
+        [0.78, 0xa08644],
+      ],
+      // Flussland: Wasser in den Senken, sattes Grün
+      7: [
+        [0.3, 0x1c3038],
+        [0.4, 0x24404a],
+        [0.42, 0x34502c],
+        [0.55, 0x3e5a2e],
+        [0.75, 0x546a36],
+      ],
+      // Brennender Forst: Kohle und Asche
+      8: [
+        [0.25, 0x16100c],
+        [0.45, 0x241a12],
+        [0.6, 0x32261a],
+        [0.78, 0x403020],
+      ],
+    };
     const stops: [number, number][] =
-      style === 0
+      extra[style] ??
+      (style === 0
         ? [
             [0.25, 0x2c3a22],
             [0.45, 0x44502e],
@@ -172,7 +212,7 @@ export function paintLand(
               [0.45, 0x34281f],
               [0.6, 0x4a3d32],
               [0.78, 0x5e5246],
-            ];
+            ]);
     const parch = hex(0x6b5a3e);
     for (let py = 0; py < sh; py++) {
       for (let px = 0; px < sw; px++) {
@@ -181,7 +221,7 @@ export function paintLand(
         const hh = H(x, y);
         const shade = (H(x - 4, y - 4) - H(x + 4, y + 4)) * (style === 2 ? 22 : 18);
         let c = ramp(stops, hh);
-        if (style === 1 && hh < 0.41) {
+        if ((style === 1 && hh < 0.41) || (style === 7 && hh < 0.41)) {
           // Moorwasser: dunkel, mit leichtem Glanz
           const gl = detail(x / 40, y / 12, 2);
           c = mix(c, [60, 78, 76], Math.max(0, gl - 0.55) * 1.2);
@@ -204,7 +244,127 @@ export function paintLand(
     const R = (n: number) => rng.int(n);
     const fl = () => rng.next() / 4294967296;
 
-    if (style === 0) {
+    // kleine Hilfen für die neuen Landschaften
+    const pineAt = (x: number, y: number, s: number, snowy: boolean) => {
+      ell(ctx, x + 2, y + 1, s * 0.6, s * 0.2, 'rgba(0,0,0,0.35)');
+      poly(ctx, [x - s * 0.55, y, x, y - s * 1.6, x + s * 0.55, y], '#1a2620', 1, 'rgba(8,10,8,0.9)');
+      if (snowy) poly(ctx, [x - s * 0.3, y - s * 0.7, x, y - s * 1.6, x + s * 0.1, y - s * 0.8], 'rgba(230,238,246,0.9)', 0);
+    };
+    const forest = (n: number, thr: number, draw: (t: { x: number; y: number; s: number }) => void) => {
+      const trees: { x: number; y: number; s: number }[] = [];
+      for (let k = 0; k < n * 3 && trees.length < n; k++) {
+        const x = R(w),
+          y = R(h);
+        if (detail(x / 130 + 7, y / 130, 3) < thr || !free(x, y, 6)) continue;
+        trees.push({ x, y, s: 5 + R(5) });
+      }
+      trees.sort((a, b) => a.y - b.y);
+      trees.forEach(draw);
+    };
+    const leafTree = (t: { x: number; y: number; s: number }, dark: string, lit: string) => {
+      ell(ctx, t.x + 2, t.y + t.s * 0.9, t.s * 0.9, t.s * 0.35, 'rgba(0,0,0,0.35)');
+      ctx.fillStyle = '#2a1a10';
+      ctx.fillRect(t.x - 1, t.y, 2, t.s * 0.7);
+      ell(ctx, t.x, t.y - t.s * 0.2, t.s * 0.85, t.s, dark, 1, 'rgba(10,14,8,0.9)');
+      ell(ctx, t.x - t.s * 0.25, t.y - t.s * 0.5, t.s * 0.45, t.s * 0.45, lit);
+    };
+
+    if (style === 4) {
+      // Frosthang: verschneite Gipfel und Tannenwälder
+      const peaks: { x: number; y: number; s: number }[] = [];
+      for (let k = 0; k < 2600 && peaks.length < 110; k++) {
+        const x = R(w),
+          y = R(h);
+        if (H(x, y) < 0.58 || !free(x, y, 18)) continue;
+        peaks.push({ x, y, s: 10 + R(12) + (H(x, y) - 0.58) * 40 });
+      }
+      peaks.sort((a, b) => a.y - b.y);
+      for (const p of peaks) {
+        mountain(ctx, p.x, p.y, p.s, rng);
+        const top = p.y - p.s * 1.3;
+        poly(ctx, [p.x - p.s * 0.45, top + p.s * 0.6, p.x, top, p.x + p.s * 0.4, top + p.s * 0.55], 'rgba(236,242,248,0.9)', 0);
+      }
+      forest(700, 0.54, (t) => pineAt(t.x, t.y, t.s, true));
+    } else if (style === 5) {
+      // Totenfelder: Hügelgräber, Schwerter im Boden, tote Bäume
+      for (let k = 0; k < 400; k++) {
+        const x = R(w),
+          y = R(h);
+        if (!free(x, y, 14)) continue;
+        if (k % 4 === 0) {
+          ell(ctx, x + 2, y + 2, 12, 5, 'rgba(0,0,0,0.3)');
+          ell(ctx, x, y, 11, 5, '#4a4636', 1, 'rgba(14,12,8,0.8)');
+          line(ctx, [x, y - 3, x, y - 11], '#8a8678', 2);
+        } else if (k % 4 === 1) {
+          line(ctx, [x, y, x, y - 8], '#8a8a88', 1.4);
+          line(ctx, [x - 3, y - 6, x + 3, y - 6], '#5a4a30', 1.4);
+        } else if (k % 9 === 2) {
+          deadTree(ctx, x, y, 10 + R(8), rng);
+        }
+      }
+      for (let k = 0; k < 24; k++) info.mists.push({ x: R(w), y: R(h) });
+    } else if (style === 6) {
+      // Sengende Ebene: Grashalme, einzelne Bäume, ausgetrocknetes Flussbett, Zeltlager
+      for (let k = 0; k < 2400; k++) {
+        const x = R(w),
+          y = R(h);
+        if (!free(x, y, 4)) continue;
+        line(ctx, [x, y, x + (fl() - 0.5) * 3, y - 3 - R(4)], k % 2 ? 'rgba(200,170,90,0.5)' : 'rgba(120,96,46,0.5)', 1);
+      }
+      const bx = w * (0.3 + fl() * 0.4);
+      const pts: number[] = [];
+      for (let y = -10; y <= h + 10; y += 12) pts.push(bx + Math.sin(y / 90) * 50 + (detail(y / 90, 3) - 0.5) * 140, y);
+      line(ctx, pts, 'rgba(60,40,20,0.5)', 6);
+      line(ctx, pts, 'rgba(170,140,90,0.4)', 2);
+      for (let k = 0; k < 40; k++) {
+        const x = R(w),
+          y = R(h);
+        if (!free(x, y, 10)) continue;
+        leafTree({ x, y, s: 5 + R(3) }, '#4a4a20', 'rgba(120,120,50,0.7)');
+      }
+      for (let k = 0; k < 5; k++) {
+        const x = 60 + R(w - 120),
+          y = 80 + R(h - 140);
+        if (!free(x, y, 24)) continue;
+        for (let j = 0; j < 3; j++) tent(ctx, x + j * 12 - 12, y + (j % 2) * 6, 0.8, '#a88a5a', '#6a5232');
+      }
+    } else if (style === 7) {
+      // Flussland: breiter Fluss, Auwälder, Schilf, Höfe
+      for (let r2 = 0; r2 < 2; r2++) {
+        const bx = w * (0.25 + r2 * 0.45 + fl() * 0.1);
+        const pts: number[] = [];
+        for (let y = -10; y <= h + 10; y += 12) pts.push(bx + Math.sin(y / 80 + r2) * 50 + (detail(y / 90, 3 + r2) - 0.5) * 120, y);
+        line(ctx, pts, 'rgba(14,22,26,0.85)', 12);
+        line(ctx, pts, 'rgba(56,90,104,0.95)', 8);
+        line(ctx, pts, 'rgba(150,180,190,0.3)', 2);
+        for (let k = 0; k < pts.length; k += 6) info.mists.push({ x: pts[k], y: pts[k + 1] });
+      }
+      forest(800, 0.52, (t) => leafTree(t, '#1e3418', 'rgba(80,120,52,0.7)'));
+      for (let k = 0; k < 6; k++) {
+        const x = 60 + R(w - 120),
+          y = 80 + R(h - 140);
+        if (!free(x, y, 24)) continue;
+        for (let j = 0; j < 2 + R(2); j++) house(ctx, x + j * 13 - 8, y + (j % 2) * 6, 0.45);
+      }
+    } else if (style === 8) {
+      // Brennender Forst: verkohlte Stämme, Brandherde, Rauch
+      forest(900, 0.48, (t) => {
+        line(ctx, [t.x, t.y, t.x, t.y - t.s * 1.3], '#120a06', 2);
+        line(ctx, [t.x, t.y - t.s * 0.8, t.x - t.s * 0.4, t.y - t.s * 1.1], '#120a06', 1);
+      });
+      ctx.save();
+      ctx.shadowColor = '#ff5a10';
+      ctx.shadowBlur = 12;
+      for (let k = 0; k < 400 && info.embers.length < 30; k++) {
+        const x = R(w),
+          y = R(h);
+        if (!free(x, y, 14)) continue;
+        ell(ctx, x, y, 6 + R(6), 3 + R(3), 'rgba(255,110,30,0.85)');
+        ell(ctx, x, y, 3, 1.5, 'rgba(255,220,140,0.9)');
+        info.embers.push({ x, y });
+      }
+      ctx.restore();
+    } else if (style === 0) {
       // Bach quer durchs Land
       const bx = w * (0.35 + fl() * 0.3);
       const pts: number[] = [];
@@ -740,9 +900,41 @@ export function ensureNodeTextures(scene: Phaser.Scene) {
   });
 }
 
-/** Kleines Landschaftsbild für die Regionsübersicht (Wald, Moor, Berge). */
+/** Kleines Landschaftsbild für die Regionsübersicht (Wald, Moor, Berge …). */
 export function drawRegionIcon(g: Phaser.GameObjects.Graphics, x: number, y: number, style: number, alpha = 1) {
-  if (style === 0) {
+  if (style === 4) {
+    // verschneite Gipfel
+    g.fillStyle(0x46505a, alpha).fillTriangle(x - 13, y + 5, x - 3, y - 10, x + 7, y + 5);
+    g.fillStyle(0xe4ecf2, alpha).fillTriangle(x - 7, y - 4, x - 3, y - 10, x + 1, y - 4);
+    g.fillStyle(0x3a4450, alpha).fillTriangle(x - 2, y + 5, x + 6, y - 6, x + 14, y + 5);
+    g.fillStyle(0xe4ecf2, alpha).fillTriangle(x + 3, y - 2, x + 6, y - 6, x + 9, y - 2);
+  } else if (style === 5) {
+    // Grabhügel mit Stein und Schwert
+    g.fillStyle(0x4a4636, alpha).fillEllipse(x, y + 4, 26, 9);
+    g.fillStyle(0x8a8678, alpha).fillRect(x - 6, y - 8, 4, 10);
+    g.lineStyle(1.5, 0xb0b0b0, alpha).lineBetween(x + 6, y + 2, x + 6, y - 9);
+    g.lineStyle(1.5, 0x6a5030, alpha).lineBetween(x + 3, y - 6, x + 9, y - 6);
+  } else if (style === 6) {
+    // Sonne über der Ebene
+    g.fillStyle(0xffd070, alpha).fillCircle(x + 4, y - 4, 6);
+    g.lineStyle(2, 0xa08644, alpha).lineBetween(x - 13, y + 6, x + 13, y + 6);
+    g.lineStyle(1, 0xc8ae5a, alpha);
+    for (const dx of [-10, -5, 0, 6, 11]) g.lineBetween(x + dx, y + 6, x + dx + 1, y + 1);
+  } else if (style === 7) {
+    // Fluss mit Baum
+    g.fillStyle(0x385a68, alpha).fillEllipse(x, y + 5, 28, 6);
+    g.fillStyle(0x2a1a10, alpha).fillRect(x - 6, y - 2, 2, 6);
+    g.fillStyle(0x3e6428, alpha).fillCircle(x - 5, y - 5, 6);
+    g.fillStyle(0x6e9a3e, alpha * 0.8).fillCircle(x - 7, y - 7, 3);
+  } else if (style === 8) {
+    // brennende Stämme
+    g.lineStyle(2, 0x120a06, alpha)
+      .lineBetween(x - 7, y + 5, x - 7, y - 9)
+      .lineBetween(x + 1, y + 5, x + 1, y - 11)
+      .lineBetween(x + 8, y + 5, x + 8, y - 7);
+    g.fillStyle(0xff7a24, alpha).fillEllipse(x, y + 5, 22, 5);
+    g.fillStyle(0xffd080, alpha).fillEllipse(x, y + 5, 10, 2);
+  } else if (style === 0) {
     for (const [dx, s] of [
       [-7, 7],
       [6, 8],

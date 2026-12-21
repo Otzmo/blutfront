@@ -1,21 +1,26 @@
 // Sichtbare Texte zur Kampagne (Regionen, Orte, Rivale, Ergebnisse) aus den Sprachdateien.
-import { BAL, doctrineOf, nodeAt, REGIONS_BY, regionsOf, rivalKnown, type BossRule } from '../core/campaign';
+import { BAL, CAMPAIGN_REGIONS, doctrineOf, nodeAt, REGIONS_BY, regionsOf, rivalKnown, type BossRule } from '../core/campaign';
 import { CAMPAIGN_DISCOUNT_PCT } from '../core/run';
+import { FIRE_PCT } from '../core/terrain';
 import type { CampaignState, NodeType, RunState } from '../core/run';
 import type { Faction } from '../content/ids';
 import type { Wave } from '../core/waves';
 import { t, tList } from '../i18n';
 import { bannerName, bannerText, bonusText, condName, doctrineName, doctrineText } from './names';
 
-export const regionName = (run: RunState, i: number) => regionNameOf(run.faction, i);
-export const regionNameOf = (f: Faction, i: number) => t(`region.${REGIONS_BY[f][i].id}.name`);
+export const regionName = (run: RunState, i: number) => t(`region.${regionsOf(run)[i].id}.name`);
+/** Name einer Region ohne Spielstand (Endbildschirm); `id` fehlt bei alten Ergebnissen: feste Reihenfolge. */
+export const regionNameOf = (f: Faction, i: number, id?: string) => t(`region.${id ?? REGIONS_BY[f][i].id}.name`);
 export function regionLand(run: RunState, i: number): string {
   const id = regionsOf(run)[i].id;
-  const orkKey = `region.${id}.landOrks`;
-  return run.faction === 'orks' && id !== 'schwarzmoor' ? t(orkKey) : t(`region.${id}.land`);
+  // Für die Orks heißen Grenzmark und Aschberge anders (Menschenland, Heimat der Clans).
+  return run.faction === 'orks' && (id === 'grenzmark' || id === 'aschberge') ? t(`region.${id}.landOrks`) : t(`region.${id}.land`);
 }
-export const bossName = (f: Faction, i: number) => tList(`boss.${f}`)[i] ?? '';
-export const bossRuleText = (r: BossRule) => t(`bossRule.${r}`);
+/** Name der Festung: im letzten Kapitel die Feste des Rivalen, sonst je Region. */
+export function bossName(run: RunState, i: number): string {
+  return i === CAMPAIGN_REGIONS - 1 ? t(`boss.final.${run.faction}`) : t(`boss.${regionsOf(run)[i].id}`);
+}
+export const bossRuleText = (r: BossRule) => t(`bossRule.${r}`, { pct: FIRE_PCT });
 export const nodeName = (n: NodeType) => t(`node.${n}.name`);
 export function nodeDesc(n: NodeType): string {
   return t(`node.${n}.desc`, {
@@ -25,7 +30,7 @@ export function nodeDesc(n: NodeType): string {
   });
 }
 export const terrainName = (id: number) => t(`terrain.${id}.name`);
-export const terrainLines = (id: number) => tList(`terrain.${id}.lines`);
+export const terrainLines = (id: number) => tList(`terrain.${id}.lines`).map((l) => l.replace('{pct}', String(FIRE_PCT)));
 export const formationName = (id: string) => t(`formation.${id}.name`);
 export const formationText = (id: string) => t(`formation.${id}.text`);
 
@@ -49,7 +54,7 @@ export function battleLabel(run: RunState): string {
   if (!c) return t('wave.label', { n: run.wave });
   const [stage, node] = c.target ?? [0, 0];
   const nd = nodeAt(c, stage, node);
-  return nd.t === 'boss' ? bossName(run.faction, c.region) : `${nodeName(nd.t)} · ${regionName(run, c.region)}`;
+  return nd.t === 'boss' ? bossName(run, c.region) : `${nodeName(nd.t)} · ${regionName(run, c.region)}`;
 }
 
 /** Bekannte Angaben über den Rivalen als Zeilen; Unbekanntes als „?“. */

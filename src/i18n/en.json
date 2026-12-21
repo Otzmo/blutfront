@@ -216,6 +216,10 @@
     "glatteis": {
       "name": "Black Ice",
       "text": "Cavalry −15 % melee damage."
+    },
+    "staubsturm": {
+      "name": "Dust storm",
+      "text": "Ranged units −15 % damage and −1 tile range."
     }
   },
   "doctrine": {
@@ -405,16 +409,51 @@
       "name": "The Ash Mountains",
       "land": "Orc country",
       "landOrks": "Home of the clans"
+    },
+    "frosthang": {
+      "name": "The Frost Slopes",
+      "land": "Passes and glaciers"
+    },
+    "totenfelder": {
+      "name": "The Fields of the Dead",
+      "land": "Old battlefields"
+    },
+    "steppe": {
+      "name": "The Scorched Plain",
+      "land": "Steppe and drought"
+    },
+    "flussland": {
+      "name": "The Riverlands",
+      "land": "Meadows and fords"
+    },
+    "brandforst": {
+      "name": "The Burning Forest",
+      "land": "Forests in flames"
     }
   },
   "boss": {
-    "menschen": ["The Raid on Wolfsbridge", "The Crow's Ford", "The Rival's Stronghold"],
-    "orks": ["The Raid at Ash Pass", "The Crow's Ford", "The Rival's Castle"]
+    "final": {
+      "menschen": "The Rival's Stronghold",
+      "orks": "The Rival's Castle"
+    },
+    "grenzmark": "The Raid on Wolfsbridge",
+    "schwarzmoor": "The Crow's Ford",
+    "aschberge": "The Raid at Ash Pass",
+    "frosthang": "The Ice Gorge",
+    "totenfelder": "The Barrow of the Ancients",
+    "steppe": "The Wagon Fort at Drybrook",
+    "flussland": "The Twin Fords",
+    "brandforst": "The Ember Wood"
   },
   "bossRule": {
     "verstaerkung": "After 20 seconds, reinforcements arrive at the edge.",
     "fluss": "A river splits the field, only two fords lead across.",
-    "palisade": "A palisade with two gaps protects the enemy; catapults smash it."
+    "palisade": "A palisade with two gaps protects the enemy; catapults smash it.",
+    "schlucht": "Rock walls block the field, only a narrow gorge leads through.",
+    "grabhuegel": "Burial mounds are scattered across no man's land and give cover like ruins.",
+    "wagenburg": "A wagon fort protects the enemy, with openings only at the far edges; catapults smash the wagons.",
+    "zweifluss": "Two rivers split the field, each with only two fords.",
+    "feuer": "Burning strips in no man's land: anyone walking through loses {pct} % health every second."
   },
   "node": {
     "schlacht": {
@@ -498,6 +537,22 @@
     "7": {
       "name": "Palisade",
       "lines": ["Impassable, only through the gaps", "Behind it: −50 % ranged damage", "Catapults smash it"]
+    },
+    "8": {
+      "name": "Rock wall",
+      "lines": ["Impassable, only through the gorge", "Ranged units shoot over it"]
+    },
+    "9": {
+      "name": "Wagon",
+      "lines": ["Impassable, only through the openings", "Behind it: −50 % ranged damage", "Catapults smash it"]
+    },
+    "10": {
+      "name": "Burial mound",
+      "lines": ["Strong cover: −50 % ranged damage", "Foot troops −25 % speed", "Cavalry and engines −65 % speed"]
+    },
+    "11": {
+      "name": "Fire",
+      "lines": ["Every second −{pct} % health for each figure inside"]
     }
   },
   "formation": {
@@ -852,14 +907,28 @@
   "map": {
     "story": {
       "menschen": {
-        "0": "The orcs are burning the villages of the Borderlands. {leader} gathers everyone who can hold a sword and marches against them.",
-        "1": "Beyond the border lies the Blackmoor: fog, swamp and dead forests. The only way on is across the Crow Ford.",
-        "2": "The Ash Mountains, home of the clans. Smoke rises from the cracks, and somewhere up there {rival} is waiting."
+        "start": "{leader} gathers everyone who can hold a sword and marches against the orcs.",
+        "grenzmark": "The orcs are burning the villages of the Borderlands. Smoke hangs over the forests.",
+        "schwarzmoor": "The Blackmoor: fog, swamp and dead forests. The only way on is across the Crow Ford.",
+        "aschberge": "The Ash Mountains, home of the clans. Smoke rises from the cracks.",
+        "frosthang": "An icy wind howls across the Frost Slopes. The way leads through a narrow gorge.",
+        "totenfelder": "Whole armies once fell on the Fields of the Dead. The enemy waits among the burial mounds.",
+        "steppe": "The Scorched Plain lies flat and bare under the sun. Riders can be seen from far away.",
+        "flussland": "Rich meadows lie between two rivers in the Riverlands. Whoever holds the fords holds the land.",
+        "brandforst": "The forest has been burning for days. The army must pass through embers and smoke.",
+        "final": "Somewhere here, {rival} is waiting."
       },
       "orks": {
-        "0": "In the Ash Mountains {leader} calls the clans together. Whoever does not follow gets eaten. Whoever follows gets loot.",
-        "1": "The Blackmoor separates the clans from the land of men. The Crow Ford must fall.",
-        "2": "The land of men: fat villages, high walls. And behind the walls, {rival}."
+        "start": "{leader} calls the clans together. Whoever does not follow gets eaten. Whoever follows gets loot.",
+        "grenzmark": "The land of men: fat villages, high walls.",
+        "schwarzmoor": "The Blackmoor separates the clans from the land of men. The Crow Ford must fall.",
+        "aschberge": "The Ash Mountains, home of the clans. Smoke rises from the cracks.",
+        "frosthang": "An icy wind howls across the Frost Slopes. The way leads through a narrow gorge.",
+        "totenfelder": "The bones of old armies lie on the Fields of the Dead. Good loot for those still alive.",
+        "steppe": "The Scorched Plain: flat, dry, endless. Here the wolf riders hunt.",
+        "flussland": "The herds of men graze in the Riverlands. Whoever holds the fords holds the land.",
+        "brandforst": "The forest is burning. Good. Through embers and smoke it goes.",
+        "final": "And beyond, {rival} is waiting."
       }
     },
     "start": "Departure",

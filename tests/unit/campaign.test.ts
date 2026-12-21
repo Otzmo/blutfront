@@ -251,6 +251,7 @@ describe('Kampagne', () => {
     expect(run.enemyFaction).toBe('menschen');
     const c = run.campaign!;
     expect(c.map[0][6][0].cond).toBe(c.rival.weather);
+    c.regions = ['grenzmark', 'schwarzmoor', 'aschberge']; // Region mit Verstärkung in der Festung
     c.target = [6, 0];
     c.battleNo = 5; // wie bei einem echten Lauf, sonst reicht das Gold nicht für Verstärkung
     const w = campaignWave(run);

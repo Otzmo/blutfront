@@ -1,5 +1,6 @@
 // Weltkarte: Landschaft, Wege, Orte, Heerfigur und Übersicht zeichnen.
 import Phaser from 'phaser';
+import { isAsh, isWet } from '../../gfx/regionStyle';
 import { sfx } from '../../audio/sfx';
 import { drawCrown, drawFlag } from '../../gfx/campaignMarks';
 import { W } from '../../gfx/iso';
@@ -104,7 +105,7 @@ export function drawRegion(scene: MapScene) {
   ];
   P.forEach((row, s) => row.forEach((p) => avoid.push({ x: p.x - MX, y: p.y - MAP_TOP, r: s === BOSS_STAGE ? 76 : 42 })));
   for (const l of scene.roads) for (let k = 0; k < l.pts.length; k += 2) avoid.push({ x: l.pts[k].x - MX, y: l.pts[k].y - MAP_TOP, r: 9 });
-  const landKey = `mapland_${scene.run.seed}_${scene.run.faction}_${r}`;
+  const landKey = `mapland_${scene.run.seed}_${scene.run.faction}_${r}_${scene.regions[r].id}`;
   const land = paintLand(scene, landKey, st, hashInts(scene.run.seed, r, 0x1a4d), MW, MH, avoid);
   scene.L(scene.add.image(MX, MAP_TOP, landKey).setOrigin(0));
 
@@ -121,8 +122,8 @@ export function drawRegion(scene: MapScene) {
     const y = MAP_TOP + 60 + ((k * 151) % (MH - 80));
     scene.ticks.push((t) => cl.setPosition(MX - 400 + ((t * speed + off) % (MW + 800)), y + Math.sin(t / 9000 + k) * 20));
   }
-  // Moornebel
-  if (st === 1) {
+  // Nebel über Moor, Wasser und Gräbern
+  if (st === 1 || st === 5 || st === 7) {
     land.mists.slice(0, 10).forEach((p, k) => {
       const f = scene.L(
         scene.add
@@ -193,7 +194,7 @@ export function drawRegion(scene: MapScene) {
         const col = BANNERS[c.rival.banner].color;
         drawFlag(fg, p.x - 6, p.y - 62, col, 34, true);
         drawCrown(fg, p.x + 4, p.y - 104, 0xd0483a);
-        scene.L(label(scene, p.x, p.y + 30, bossName(scene.run.faction, r), '#e0a090'));
+        scene.L(label(scene, p.x, p.y + 30, bossName(scene.run, r), '#e0a090'));
       }
       if (nd.cond && !was) {
         const bx = p.x + (boss ? 50 : 28),
@@ -304,7 +305,7 @@ export function drawRegion(scene: MapScene) {
   }
 
   // Glut der Aschberge
-  if (st === 2 && land.embers.length) {
+  if (isAsh(st) && land.embers.length) {
     const pts = land.embers;
     let n = 0;
     scene.L(
@@ -398,7 +399,7 @@ export function drawRegion(scene: MapScene) {
     hg.fillStyle(0x0c0806, 0.75).fillRoundedRect(W / 2 - ht.width / 2 - 18, MAP_BOTTOM - 36, ht.width + 36, 28, 14);
     hg.lineStyle(1, 0xc9a45c, 0.5).strokeRoundedRect(W / 2 - ht.width / 2 - 18, MAP_BOTTOM - 36, ht.width + 36, 28, 14);
   }
-  sfx.ambience(st === 0 ? 'wind' : st === 1 ? 'moor' : 'ash');
+  sfx.ambience(isAsh(st) ? 'ash' : isWet(st) || st === 5 ? 'moor' : 'wind');
 }
 
 /** Beschriftung mit dunklem Schatten, gut lesbar auf der Landschaft. */
@@ -496,7 +497,7 @@ export function nodeLife(scene: MapScene, t: string, p: Pt, sc: number, st: numb
         .setScale(0.8),
     );
     scene.ticks.push((time) => glow.setAlpha(0.45 + 0.25 * Math.sin(time / 500 + p.x)));
-  } else if (t === 'boss' && st === 2) {
+  } else if (t === 'boss' && isAsh(st)) {
     const glow = scene.L(
       scene.add
         .image(p.x, gy - 30, 'map_glow')

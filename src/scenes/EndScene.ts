@@ -25,7 +25,7 @@ export class EndScene extends Phaser.Scene {
   create(data: {
     wave: number;
     faction: Faction;
-    campaign?: { won: boolean; gaveUp?: boolean; fame: number; battles: number; region: number };
+    campaign?: { won: boolean; gaveUp?: boolean; fame: number; battles: number; region: number; regionId?: string };
   }) {
     sfx.music('main');
     menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
@@ -58,7 +58,7 @@ export class EndScene extends Phaser.Scene {
         262,
         c.won
           ? t('end.campaign.won')
-          : t(c.gaveUp ? 'end.campaign.gaveUp' : 'end.campaign.fallen', { region: regionNameOf(data.faction, c.region) }),
+          : t(c.gaveUp ? 'end.campaign.gaveUp' : 'end.campaign.fallen', { region: regionNameOf(data.faction, c.region, c.regionId) }),
         22,
         INK,
         { fontStyle: 'italic' },
