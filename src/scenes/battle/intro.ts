@@ -7,7 +7,6 @@ import { CONDITIONS, type ConditionId } from '../../content/effects';
 import { MOBILE } from '../../gfx/mobile';
 import { condName, condText } from '../../gfx/names';
 import { t } from '../../i18n';
-import { sfx } from '../../audio/sfx';
 import { ensureWarBanner } from '../../gfx/battleFx';
 import { addWeather } from '../../gfx/atmosphere';
 import type { BattleScene } from '../BattleScene';
@@ -61,7 +60,6 @@ export function playIntro(scene: BattleScene) {
   scene.tweens.add({ targets: place, alpha: 1, scale: 1, duration: 600, delay: 150, ease: 'Cubic.easeOut' });
   scene.tweens.add({ targets: [foe, rule], alpha: 1, duration: 500, delay: 550 });
   scene.tweens.add({ targets: weather, alpha: 1, duration: 500, delay: 850 });
-  scene.time.delayedCall(250, () => sfx.play('horn'));
   scene.time.delayedCall(dur - 450, () => endIntro(scene));
   scene.input.once('pointerdown', () => endIntro(scene));
 }
@@ -88,7 +86,6 @@ export function endIntro(scene: BattleScene) {
     .setDepth(DEPTH_UI + 9);
   scene.tweens.add({ targets: banner, alpha: 1, scale: 1, duration: 260, ease: 'Back.easeOut' });
   scene.tweens.add({ targets: banner, alpha: 0, duration: 300, delay: 900, onComplete: () => banner.destroy() });
-  sfx.play('horn');
 }
 
 /** Bedingung der Schlacht: Anzeige oben und ein Schleier über dem Feld. */

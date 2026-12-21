@@ -503,13 +503,11 @@ export class BattleScene extends Phaser.Scene {
       .setAlpha(0)
       .setDepth(DEPTH_UI + 9);
     this.tweens.add({ targets: t, alpha: 1, duration: 250, yoyo: true, hold: 1600, onComplete: () => t.destroy() });
-    sfx.play('horn');
   }
 
   showResult() {
     const r = this.res!;
     const win = r.winner === 0;
-    sfx.play(win ? 'victory' : 'defeat');
     const D = DEPTH_UI + 12;
     this.add
       .rectangle(0, 0, W, H, 0x000000, 0.6)

@@ -1,6 +1,5 @@
 // Weltkarte: Kapitelbeginn mit Erzähltext und Kameraflug.
 import Phaser from 'phaser';
-import { sfx } from '../../audio/sfx';
 import { DEPTH_UI } from '../../gfx/field';
 import { H, W } from '../../gfx/iso';
 import { MOBILE } from '../../gfx/mobile';
@@ -118,7 +117,6 @@ export function intro(scene: MapScene) {
     scene.tweens.add({ targets: o, alpha: 1, duration: 900, delay: 300 + k * 320 });
   });
   scene.tweens.add({ targets: deco, alpha: 1, duration: 900, delay: 700 });
-  sfx.play('horn');
   let done = false;
   const finish = () => {
     if (done) return;
