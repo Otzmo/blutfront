@@ -12,9 +12,7 @@ export async function loadLangFonts(lang: Lang): Promise<void> {
   const sample = SAMPLE[lang];
   if (!sample) return;
   try {
-    await Promise.all(
-      ['400 18px "EB Garamond"', '600 18px "EB Garamond"'].map((f) => document.fonts.load(f, sample)),
-    );
+    await Promise.all(['400 18px "EB Garamond"', '600 18px "EB Garamond"'].map((f) => document.fonts.load(f, sample)));
   } catch (e) {
     logWarn(`Schriftteile für ${lang} nicht geladen: ${String(e)}`);
   }
