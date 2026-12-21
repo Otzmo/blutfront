@@ -648,7 +648,7 @@
     "gaveUp": "ABANDONADA",
     "fallen": "CAÍDO",
     "campaign": {
-      "won": "El rival ha muerto, los Montes de Ceniza arden. La Marca Fronteriza es libre.",
+      "won": "El rival ha muerto, su fortaleza arde. La tierra es tuya.",
       "gaveUp": "Terminaste la campaña en {region}.",
       "fallen": "Tu campaña terminó en {region}.",
       "stats": "{n} batallas ganadas · Gloria +{fame}",
@@ -712,8 +712,8 @@
       "orks": "Campaña de los Orcos"
     },
     "intro": {
-      "menschen": "Los orcos invaden la Marca Fronteriza. Hazlos retroceder y lleva la guerra a los Montes de Ceniza.",
-      "orks": "Los clanes se reúnen en los Montes de Ceniza. Atraviesa el Pantano Negro y quema la Marca Fronteriza."
+      "menschen": "Los orcos invaden el país. Hazlos retroceder y lleva la guerra hasta su última fortaleza.",
+      "orks": "Los clanes se reúnen para la guerra. Invade las tierras de los hombres y quema su última fortaleza."
     },
     "heroInfo": "Tu héroe lucha en cada batalla y no debe caer.",
     "otherName": "Otro nombre",

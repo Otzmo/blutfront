@@ -644,7 +644,7 @@
     "gaveUp": "ABANDONED",
     "fallen": "FALLEN",
     "campaign": {
-      "won": "The rival is dead, the Ash Mountains burn. The Borderlands are free.",
+      "won": "The rival is dead, his fortress burns. The land is yours.",
       "gaveUp": "You ended the campaign in {region}.",
       "fallen": "Your campaign ended in {region}.",
       "stats": "{n} battles won · Fame +{fame}",
@@ -708,8 +708,8 @@
       "orks": "Campaign of the Orcs"
     },
     "intro": {
-      "menschen": "The orcs are pouring over the Borderlands. Drive them back and carry the war into the Ash Mountains.",
-      "orks": "The clans gather in the Ash Mountains. Break through the Blackmoor and burn the Borderlands."
+      "menschen": "The orcs are invading. Drive them back and carry the war to their last fortress.",
+      "orks": "The clans gather for war. Break into the lands of men and burn their last fortress."
     },
     "heroInfo": "Your hero fights in every battle and must not fall.",
     "otherName": "Other name",

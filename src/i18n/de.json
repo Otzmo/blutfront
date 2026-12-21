@@ -644,7 +644,7 @@
     "gaveUp": "AUFGEGEBEN",
     "fallen": "GEFALLEN",
     "campaign": {
-      "won": "Der Rivale ist tot, die Aschberge brennen. Die Grenzmark ist frei.",
+      "won": "Der Rivale ist tot, seine Festung brennt. Das Land gehört dir.",
       "gaveUp": "Du hast den Feldzug in {region} beendet.",
       "fallen": "Dein Feldzug endete in {region}.",
       "stats": "{n} Schlachten gewonnen · Ruhm +{fame}",
@@ -708,8 +708,8 @@
       "orks": "Kampagne der Orks"
     },
     "intro": {
-      "menschen": "Die Orks brechen über die Grenzmark herein. Wirf sie zurück und trage den Krieg in die Aschberge.",
-      "orks": "Die Clans sammeln sich in den Aschbergen. Brich durch das Schwarzmoor und brenne die Grenzmark nieder."
+      "menschen": "Die Orks brechen ins Land ein. Wirf sie zurück und trage den Krieg bis vor ihre letzte Festung.",
+      "orks": "Die Clans sammeln sich zum Krieg. Brich ins Menschenland ein und brenne ihre letzte Festung nieder."
     },
     "heroInfo": "Dein Held kämpft in jeder Schlacht mit und darf nicht fallen.",
     "otherName": "Anderer Name",

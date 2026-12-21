@@ -648,7 +648,7 @@
     "gaveUp": "ABANDON",
     "fallen": "TOMBÉ",
     "campaign": {
-      "won": "Le rival est mort, les Monts de cendre brûlent. La Marche frontière est libre.",
+      "won": "Le rival est mort, sa forteresse brûle. Le pays est à vous.",
       "gaveUp": "Vous avez mis fin à la campagne dans {region}.",
       "fallen": "Votre campagne a pris fin dans {region}.",
       "stats": "{n} batailles gagnées · Gloire +{fame}",
@@ -712,8 +712,8 @@
       "orks": "Campagne des Orques"
     },
     "intro": {
-      "menschen": "Les orques déferlent sur la Marche frontière. Repoussez-les et portez la guerre jusque dans les Monts de cendre.",
-      "orks": "Les clans se rassemblent dans les Monts de cendre. Percez à travers le Marais noir et brûlez la Marche frontière."
+      "menschen": "Les orques envahissent le pays. Repoussez-les et portez la guerre jusqu'à leur dernière forteresse.",
+      "orks": "Les clans se rassemblent. Envahissez les terres des hommes et brûlez leur dernière forteresse."
     },
     "heroInfo": "Votre héros combat à chaque bataille et ne doit pas tomber.",
     "otherName": "Autre nom",
