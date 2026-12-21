@@ -12,6 +12,7 @@ import { archetypeOf } from '../../core/archetypes';
 import {
   campaignWave,
   enemyGold,
+  playerWorth,
   isBattle,
   missingPermille,
   nodeAt,
@@ -211,11 +212,15 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
   if (nd.t === 'boss') lines.push({ t: bossRuleText(BOSS_RULES[r]), color: '#e0c27a', size: 15 });
   if (isBattle(nd.t)) {
     const prev = c.target;
+    const prevWorth = c.targetWorth;
+    const worth = playerWorth(scene.run);
     c.target = [stage, node];
+    c.targetWorth = worth;
     const w = campaignWave(scene.run);
     c.target = prev;
+    c.targetWorth = prevWorth;
     lines.push({
-      t: t('map.strength', { skulls: '☠'.repeat(skulls(nd.str ?? 100)), gold: enemyGold(c, nd), n: w.squads.length }),
+      t: t('map.strength', { skulls: '☠'.repeat(skulls(nd.str ?? 100)), gold: enemyGold(c, nd, worth), n: w.squads.length }),
       color: '#e0705f',
     });
     const task = taskOf(nd);

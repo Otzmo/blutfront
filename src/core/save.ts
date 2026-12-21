@@ -51,6 +51,7 @@ const CampaignSchema = z.object({
   node: int,
   path: z.array(z.tuple([int, int, int])),
   target: z.tuple([int, int]).optional(),
+  targetWorth: int.optional(),
   battleNo: int,
   discount: z.boolean().optional(),
   fame: int,

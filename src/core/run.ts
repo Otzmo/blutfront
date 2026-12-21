@@ -1,6 +1,6 @@
 import type { BannerId, ConditionId } from '../content/effects';
 // Spielstand eines Feldzugs: Gold, Trupps (Archetypen), aktuelle Welle.
-import { HERO_BONUSES } from '../content/campaign';
+import { HERO_BONUSES, MAX_SAME_ARCH } from '../content/campaign';
 import { hashInts } from './rng';
 import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
@@ -77,6 +77,8 @@ export interface CampaignState {
   path: [number, number, number][];
   /** Gewählte Schlacht, die gerade geschlagen wird. */
   target?: [number, number];
+  /** Wert des eigenen Heeres beim Vormerken der Schlacht (Untergrenze fürs Gegnergold, bleibt im Feldlager fest). */
+  targetWorth?: number;
   /** Anzahl geschlagener Schlachten im Lauf. */
   battleNo: number;
   /** Dorf besucht: nächstes Anwerben billiger. */
@@ -159,9 +161,19 @@ export function newRun(faction: Faction, seed: number): RunState {
 const refund = (v: number) => Math.floor((v * REFUND_PCT) / 100);
 
 /** Archetyp anwerben: feste Ausrüstung und Grundbefehle. */
+/**
+ * Kampagne: höchstens `MAX_SAME_ARCH` Trupps je Truppart; der Held zählt nicht mit (Wunsch des Nutzers Dezember 2026).
+ * Alte Spielstände mit mehr Trupps behalten sie, werben aber keine weiteren an.
+ */
+export function archFull(run: RunState, unit: Loadout): boolean {
+  if (!run.campaign) return false;
+  const id = archetypeOf(unit)?.id;
+  return !!id && run.squads.filter((q) => !q.leader && archetypeOf(q.unit)?.id === id).length >= MAX_SAME_ARCH;
+}
+
 export function recruitArchetype(run: RunState, a: ArchetypeDef): Squad | null {
   const cost = recruitPrice(run, a);
-  if (run.gold < cost || run.squads.length >= maxSquads(run)) return null;
+  if (run.gold < cost || run.squads.length >= maxSquads(run) || archFull(run, a.unit)) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...a.unit }, cx: null, cy: null };
   if (cost !== loadoutCost(a.unit)) sq.paid = cost;
@@ -181,7 +193,7 @@ export function duplicatePrice(run: RunState, src: Squad): number {
 /** Trupp derselben Art mit gleichen Befehlen nochmal anwerben. */
 export function duplicate(run: RunState, src: Squad): Squad | null {
   const cost = duplicatePrice(run, src);
-  if (run.gold < cost || run.squads.length >= maxSquads(run)) return null;
+  if (run.gold < cost || run.squads.length >= maxSquads(run) || archFull(run, src.unit)) return null;
   run.gold -= cost;
   const sq: Squad = { id: run.nextId++, unit: { ...src.unit }, cx: null, cy: null };
   if (run.campaign) {
