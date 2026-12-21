@@ -49,9 +49,9 @@ export function playSound(s: Synth, name: SoundName, t: number, dest: AudioNode)
     case 'clash': {
       // Klinge trifft: heller Rechteck-Ping mit Tonfall, Metall, Knirschen
       const f = 1500 * r(0.2);
-      s.tone(t, 'square', f, f * 0.7, 0.07, 0.09, out, 0.001);
-      s.metal(t, f * 0.4, 0.22 * r(), 0.1, out);
-      s.noiseBurst(t, 0.05, 'highpass', 3000, 0.7, 0.3, out);
+      s.tone(t, 'square', f, f * 0.7, 0.07, 0.13, out, 0.001);
+      s.metal(t, f * 0.4, 0.22 * r(), 0.15, out);
+      s.noiseBurst(t, 0.05, 'highpass', 3000, 0.7, 0.45, out);
       break;
     }
     case 'bow':
@@ -61,7 +61,7 @@ export function playSound(s: Synth, name: SoundName, t: number, dest: AudioNode)
       break;
     case 'whoosh':
       // Wurf: Rauschen, das schnell nach oben streicht
-      s.noiseBurst(t, 0.22 * r(), 'bandpass', 500, 2, 0.3, out, 2600, 0.04);
+      s.noiseBurst(t, 0.22 * r(), 'bandpass', 500, 2, 0.45, out, 2600, 0.04);
       break;
     case 'boom': {
       // Einschlag: tiefer Rechteck-Fall und grobes Rauschen, wie eine Konsolen-Explosion
@@ -84,15 +84,15 @@ export function playSound(s: Synth, name: SoundName, t: number, dest: AudioNode)
     case 'hex': {
       // Zauber: schnelles, schimmerndes Arpeggio nach oben mit Schweben
       const base = 330 * r(0.08);
-      [1, 1.2, 1.5, 1.8, 2.4].forEach((k, i) => s.tone(t + i * 0.05, 'square', base * k, base * k * 1.01, 0.18, 0.05, out, 0.002));
-      s.tone(t, 'sine', base * 2, base * 2.06, 0.6, 0.1, out, 0.08);
+      [1, 1.2, 1.5, 1.8, 2.4].forEach((k, i) => s.tone(t + i * 0.05, 'square', base * k, base * k * 1.01, 0.18, 0.07, out, 0.002));
+      s.tone(t, 'sine', base * 2, base * 2.06, 0.6, 0.15, out, 0.08);
       s.noiseBurst(t, 0.4, 'bandpass', 4000, 6, 0.06, out, 2000, 0.05);
       break;
     }
     case 'death':
       // Fall eines Kriegers: kurzer, abwärts rutschender Ton und ein dumpfer Aufschlag
-      s.tone(t, 'square', 420 * r(0.25), 90, 0.22 * r(), 0.07, out, 0.002);
-      s.noiseBurst(t + 0.12, 0.12, 'lowpass', 500, 1, 0.22, out, 120);
+      s.tone(t, 'square', 420 * r(0.25), 90, 0.22 * r(), 0.13, out, 0.002);
+      s.noiseBurst(t + 0.12, 0.12, 'lowpass', 500, 1, 0.4, out, 120);
       break;
     case 'horn':
       // Kriegshorn: zwei Töne in der Quinte, dazu ein Rechteck für den Konsolenklang
@@ -137,18 +137,18 @@ export function playSound(s: Synth, name: SoundName, t: number, dest: AudioNode)
     }
     case 'click':
       // Knopf: kurzer Rechteck-Blip
-      s.tone(t, 'square', 1250 * r(0.03), 1250, 0.03, 0.06, out, 0.001);
+      s.tone(t, 'square', 1250 * r(0.03), 1250, 0.03, 0.12, out, 0.001);
       break;
     case 'step':
       // Marschschritt: weicher Schlag
-      s.tone(t, 'triangle', 110, 60, 0.12, 0.35, out, 0.002);
-      s.noiseBurst(t, 0.06, 'lowpass', 600, 1, 0.12, out);
+      s.tone(t, 'triangle', 110, 60, 0.12, 0.8, out, 0.002);
+      s.noiseBurst(t, 0.06, 'lowpass', 600, 1, 0.25, out);
       break;
     case 'pick':
       // Trupp gewählt: zwei Töne nach oben und ein kurzes Klirren
-      s.tone(t, 'square', 880, 880, 0.05, 0.05, out, 0.001);
-      s.tone(t + 0.06, 'square', 1320, 1320, 0.07, 0.05, out, 0.001);
-      s.metal(t + 0.02, 900 * r(0.1), 0.18, 0.04, out);
+      s.tone(t, 'square', 880, 880, 0.05, 0.09, out, 0.001);
+      s.tone(t + 0.06, 'square', 1320, 1320, 0.07, 0.09, out, 0.001);
+      s.metal(t + 0.02, 900 * r(0.1), 0.18, 0.07, out);
       break;
   }
 }
