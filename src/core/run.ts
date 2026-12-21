@@ -6,7 +6,8 @@ import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
 import { DEFAULT_ORDERS, GRID, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
 
-export const START_GOLD = 500;
+/** Startgold im Wellen-Modus (Dezember 2026 wie in der Kampagne 600, vorher 500). */
+export const START_GOLD = 600;
 export const GOLD_PER_WIN = 250;
 /** Beim Entlassen gibt es diesen Anteil zurück (Prozent). */
 export const REFUND_PCT = 100;
@@ -162,11 +163,10 @@ const refund = (v: number) => Math.floor((v * REFUND_PCT) / 100);
 
 /** Archetyp anwerben: feste Ausrüstung und Grundbefehle. */
 /**
- * Kampagne: höchstens `MAX_SAME_ARCH` Trupps je Truppart; der Held zählt nicht mit (Wunsch des Nutzers Dezember 2026).
+ * Höchstens `MAX_SAME_ARCH` Trupps je Truppart, in Kampagne und Wellen-Modus; der Held zählt nicht mit (Wunsch des Nutzers Dezember 2026).
  * Alte Spielstände mit mehr Trupps behalten sie, werben aber keine weiteren an.
  */
 export function archFull(run: RunState, unit: Loadout): boolean {
-  if (!run.campaign) return false;
   const id = archetypeOf(unit)?.id;
   return !!id && run.squads.filter((q) => !q.leader && archetypeOf(q.unit)?.id === id).length >= MAX_SAME_ARCH;
 }

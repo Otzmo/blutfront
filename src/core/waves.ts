@@ -5,7 +5,9 @@ import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAI
 import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from './types';
 import { loadoutCost, unitDef, type Faction, type Loadout, type Role } from './units';
 import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
-import { GOLD_PER_WIN, START_GOLD, type RunState } from './run';
+import { armyValue, GOLD_PER_WIN, START_GOLD, type RunState } from './run';
+import { MAX_SAME_ARCH } from '../content/campaign';
+import { archetypeOf } from './archetypes';
 
 /** Art des Gegnerheers im Wellen-Modus (Name: Sprachdatei `waveKind.<art>`). */
 export type WaveKind = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
@@ -167,6 +169,9 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
       if (c > left) return false;
       if (l.base === 'geraet' && machines >= maxMachines) return false;
       if (l.base === 'reiter' && wave < 2) return false;
+      // höchstens 3 Trupps je Truppart (wie beim Spieler)
+      const id = archetypeOf(l)?.id;
+      if (id && chosen.filter((q) => archetypeOf(q)?.id === id).length >= MAX_SAME_ARCH) return false;
       return true;
     });
     if (avail.length === 0) break;
@@ -376,7 +381,12 @@ export function placeAsPlayer(
   });
 }
 
-/** Die Welle, gegen die der Feldzug als Nächstes kämpft. */
+/**
+ * Die Welle, gegen die der Feldzug als Nächstes kämpft. Das Gegnergold ist nie kleiner als der Wert
+ * des eigenen Heeres plus ungenutztes Gold (wie in der Kampagne, Wunsch des Nutzers Dezember 2026).
+ * Anwerben und Entlassen tauschen nur Gold gegen Trupps, der Wert und damit die Welle bleiben gleich.
+ */
 export function currentWave(run: RunState): Wave {
-  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted);
+  const budget = Math.max(enemyBudget(run.wave), armyValue(run) + run.gold);
+  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, { budget });
 }
