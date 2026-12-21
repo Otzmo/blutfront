@@ -160,18 +160,19 @@ export class MenuScene extends Phaser.Scene {
         const px = side === 0 ? x : W - x;
         this.add
           .image(px, y, `teamring${side}`)
-          .setScale(RING_SCALE[l.base] * 1.6)
+          .setScale(RING_SCALE[l.base] * 2.2)
           .setDepth(DEPTH_UI - 1 + y / 1000);
-        unitImage(this, f, l, px, y, side, 1.6).setDepth(DEPTH_UI - 1 + y / 1000 + 0.0001);
+        unitImage(this, f, l, px, y, side, 2.2).setDepth(DEPTH_UI - 1 + y / 1000 + 0.0001);
       }
     };
     const army = (front: Loadout, mid: Loadout, back: Loadout, horse: Loadout, mach: Loadout): [Loadout, number, number][] => {
       // Schmal und weit außen, damit nichts unter den Karten in der Mitte steht.
-      const out: [Loadout, number, number][] = [[mach, 40, 606]];
-      for (let i = 0; i < 5; i++) out.push([back, 84 + i * 28, 624 - i * 3]);
-      for (let i = 0; i < 5; i++) out.push([mid, 68 + i * 28, 658 - i * 3]);
-      for (let i = 0; i < 5; i++) out.push([front, 52 + i * 28, 692 - i * 3]);
-      out.push([horse, 226, 642], [horse, 240, 680]);
+      // Größer und zur Mitte gerückt; unter den Karten ist Platz.
+      const out: [Loadout, number, number][] = [[mach, 56, 578]];
+      for (let i = 0; i < 5; i++) out.push([back, 118 + i * 38, 590 - i * 4]);
+      for (let i = 0; i < 5; i++) out.push([mid, 100 + i * 38, 636 - i * 4]);
+      for (let i = 0; i < 5; i++) out.push([front, 82 + i * 38, 684 - i * 4]);
+      out.push([horse, 340, 610], [horse, 364, 668]);
       return out;
     };
     // Beide Heere nur aus den 9 Trupparten (Orks haben dieselben Einheiten, Regel 8).
@@ -188,16 +189,16 @@ export class MenuScene extends Phaser.Scene {
       .setDepth(DEPTH_UI - 1);
     // Kriegsbanner hinter beiden Heeren
     for (const [f, x, flip] of [
-      ['menschen', 236, false],
-      ['orks', W - 236, true],
-      ['menschen', 30, false],
-      ['orks', W - 30, true],
+      ['menschen', 316, false],
+      ['orks', W - 316, true],
+      ['menschen', 40, false],
+      ['orks', W - 40, true],
     ] as const) {
       const g = this.add.graphics().setDepth(DEPTH_UI - 1 + 0.5);
-      g.lineStyle(4, 0x050303, 1).lineBetween(x, 520, x, 640);
-      g.lineStyle(2.5, f === 'menschen' ? 0x6a4a2a : 0x3a2a1c, 1).lineBetween(x, 520, x, 640);
+      g.lineStyle(4, 0x050303, 1).lineBetween(x, 490, x, 620);
+      g.lineStyle(2.5, f === 'menschen' ? 0x6a4a2a : 0x3a2a1c, 1).lineBetween(x, 490, x, 620);
       const b = this.add
-        .image(x, 522, ensureWarBanner(this, f))
+        .image(x, 492, ensureWarBanner(this, f))
         .setOrigin(0.5, 0.03)
         .setScale(0.42)
         .setFlipX(flip)
@@ -214,9 +215,9 @@ export class MenuScene extends Phaser.Scene {
     }
 
     this.drawTitle();
-    text(this, W / 2, 130, t('menu.subtitle'), 26, '#c8a890', { fontStyle: 'italic' })
+    text(this, W / 2, 130, t('menu.subtitle'), 30, '#e0c4a8', { fontStyle: 'italic' })
       .setOrigin(0.5)
-      .setShadow(0, 2, '#000', 6, true, true);
+      .setShadow(0, 2, '#000', 8, true, true);
 
     this.faction = PLAYABLE[0];
     const profile = loadProfile();

@@ -74,24 +74,36 @@ export function ensureMenuBackdrop(scene: Phaser.Scene): string {
     [1, 'rgba(255,160,80,0)'],
   ]);
   ctx.fillRect(0, 0, W, HZ + 40);
-  // Wolkenbänder, von unten angeleuchtet
-  for (let i = 0; i < 46; i++) {
-    const y = 40 + r() * (HZ - 70);
-    const x = r() * W;
-    const w = 120 + r() * 340;
-    const h = 6 + r() * 16;
-    const near = y / HZ;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.fillStyle = `rgba(${18 + near * 30},${8 + near * 8},${12},${0.55 + r() * 0.3})`;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, w / 2, h, 0, 0, 7);
-    ctx.fill();
-    ctx.fillStyle = `rgba(${200 + r() * 50},${70 + near * 60},${30},${0.12 + near * 0.25})`;
-    ctx.beginPath();
-    ctx.ellipse(r() * 20 - 10, h * 0.45, w / 2.3, h * 0.35, 0, 0, 7);
-    ctx.fill();
-    ctx.restore();
+  // Licht hinter dem Titel: zieht den Blick nach oben
+  ctx.fillStyle = radial(ctx, W / 2, 86, 330, [
+    [0, 'rgba(255,120,50,0.42)'],
+    [0.35, 'rgba(200,50,20,0.22)'],
+    [1, 'rgba(90,10,10,0)'],
+  ]);
+  ctx.fillRect(0, 0, W, HZ);
+  // Rauchwolken: weiche Ballen in Schichten, unten vom Feuer angeleuchtet
+  for (let i = 0; i < 26; i++) {
+    const cy = 30 + r() * (HZ - 90);
+    const cx = r() * W;
+    const cw = 160 + r() * 260;
+    const near = cy / HZ;
+    for (let k = 0; k < 14; k++) {
+      const bx = cx + (r() - 0.5) * cw;
+      const by = cy + (r() - 0.6) * cw * 0.12;
+      const br = cw * (0.1 + r() * 0.12);
+      ctx.fillStyle = radial(ctx, bx, by, br, [
+        [0, `rgba(${22 + near * 26},${10 + near * 8},12,${0.5 + r() * 0.25})`],
+        [0.7, `rgba(${22 + near * 26},${10 + near * 8},12,0.25)`],
+        [1, 'rgba(20,8,10,0)'],
+      ]);
+      ctx.fillRect(bx - br, by - br, br * 2, br * 2);
+      // Unterkante glüht
+      ctx.fillStyle = radial(ctx, bx, by + br * 0.55, br * 0.7, [
+        [0, `rgba(${210 + r() * 40},${70 + near * 60},30,${0.1 + near * 0.22})`],
+        [1, 'rgba(200,60,20,0)'],
+      ]);
+      ctx.fillRect(bx - br, by - br * 0.2, br * 2, br * 1.5);
+    }
   }
   // Sterne ganz oben
   for (let i = 0; i < 120; i++) {
@@ -234,10 +246,10 @@ export function ensureMenuBackdrop(scene: Phaser.Scene): string {
 
   // Ebene mit Dunst, nach vorn dunkler
   const plain = ctx.createLinearGradient(0, HZ, 0, H);
-  plain.addColorStop(0, '#2a1410');
-  plain.addColorStop(0.15, '#1a0e0b');
-  plain.addColorStop(0.6, '#110a08');
-  plain.addColorStop(1, '#070504');
+  plain.addColorStop(0, '#3a1a12');
+  plain.addColorStop(0.2, '#2a150f');
+  plain.addColorStop(0.6, '#1e100b');
+  plain.addColorStop(1, '#120a07');
   ctx.fillStyle = plain;
   ctx.fillRect(0, HZ + 18, W, H - HZ);
   // Licht der Sonne auf der Ebene
@@ -250,6 +262,17 @@ export function ensureMenuBackdrop(scene: Phaser.Scene): string {
   ctx.scale(1, 0.25);
   ctx.translate(0, -(HZ + 30));
   ctx.fillRect(0, 0, W, H * 2);
+  ctx.restore();
+  // Roter Schein über dem Feld zwischen den Heeren
+  ctx.fillStyle = radial(ctx, W / 2, H - 120, 520, [
+    [0, 'rgba(170,50,20,0.3)'],
+    [1, 'rgba(90,20,10,0)'],
+  ]);
+  ctx.save();
+  ctx.translate(W / 2, H - 120);
+  ctx.scale(1, 0.4);
+  ctx.translate(-W / 2, -(H - 120));
+  ctx.fillRect(0, H - 120 - 600, W, 1200);
   ctx.restore();
   // Bodenstruktur: Furchen, Steine, Gras
   for (let i = 0; i < 2200; i++) {
@@ -273,14 +296,14 @@ export function ensureMenuBackdrop(scene: Phaser.Scene): string {
     }
   }
   // Zeichen früherer Schlachten: steckende Speere und zerrissene Fahnen in der Mitte
-  for (let i = 0; i < 16; i++) {
-    const x = 470 + r() * 340;
-    const y = HZ + 40 + r() * 120;
+  for (let i = 0; i < 20; i++) {
+    const x = 330 + r() * (W - 660);
+    const y = HZ + 30 + Math.pow(r(), 0.8) * (H - HZ - 50);
     const d = (y - HZ) / (H - HZ);
-    const len = (30 + r() * 30) * (0.5 + d);
-    const a = -Math.PI / 2 + (r() - 0.5) * 0.7;
+    const len = (22 + r() * 18) * (0.5 + d);
+    const a = -Math.PI / 2 + (r() - 0.5) * 0.5;
     ctx.strokeStyle = 'rgba(8,5,5,0.9)';
-    ctx.lineWidth = 1 + d * 1.5;
+    ctx.lineWidth = 1 + d * 2.5;
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
@@ -291,10 +314,10 @@ export function ensureMenuBackdrop(scene: Phaser.Scene): string {
       ctx.fillStyle = r() < 0.5 ? 'rgba(90,16,12,0.85)' : 'rgba(30,26,20,0.85)';
       ctx.beginPath();
       ctx.moveTo(tx, ty);
-      ctx.lineTo(tx + 14 * (0.5 + d), ty + 3);
-      ctx.lineTo(tx + 9 * (0.5 + d), ty + 8);
-      ctx.lineTo(tx + 13 * (0.5 + d), ty + 13);
-      ctx.lineTo(tx, ty + 11);
+      ctx.lineTo(tx + 22 * (0.5 + d), ty + 4);
+      ctx.lineTo(tx + 14 * (0.5 + d), ty + 12 * (0.5 + d));
+      ctx.lineTo(tx + 20 * (0.5 + d), ty + 20 * (0.5 + d));
+      ctx.lineTo(tx, ty + 17 * (0.5 + d));
       ctx.fill();
     }
   }
@@ -308,12 +331,12 @@ export function ensureMenuBackdrop(scene: Phaser.Scene): string {
   // dunkler Vordergrund und Ränder
   const fg = ctx.createLinearGradient(0, H - 200, 0, H);
   fg.addColorStop(0, 'rgba(0,0,0,0)');
-  fg.addColorStop(1, 'rgba(0,0,0,0.75)');
+  fg.addColorStop(1, 'rgba(0,0,0,0.45)');
   ctx.fillStyle = fg;
   ctx.fillRect(0, H - 200, W, 200);
   const vg = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.4, W / 2, H * 0.45, W * 0.75);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(1, 'rgba(0,0,0,0.75)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.6)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, W, H);
   tex.refresh();
