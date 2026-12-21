@@ -3,7 +3,7 @@ import type { BannerId, ConditionId } from '../content/effects';
 import { HERO_BONUSES } from '../content/campaign';
 import { hashInts } from './rng';
 import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
-import { DEFAULT_ORDERS, GRID, MAX_SQUADS, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
+import { DEFAULT_ORDERS, GRID, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
 
 export const START_GOLD = 500;
@@ -93,6 +93,7 @@ export interface CampaignState {
   cheap?: { arch: string; pct: number };
 }
 
+/** Höchstzahl eigener Trupps, in Kampagne und Wellen-Modus (Wunsch des Nutzers). */
 export const CAMPAIGN_MAX_SQUADS = 12;
 export const CAMPAIGN_DISCOUNT_PCT = 25;
 export const CAMPAIGN_SELL_PCT = 50;
@@ -120,7 +121,7 @@ export interface RunState {
 
 /** Höchstzahl der Trupps im Heer. */
 export function maxSquads(run: RunState): number {
-  if (!run.campaign) return MAX_SQUADS;
+  if (!run.campaign) return CAMPAIGN_MAX_SQUADS;
   // Heldenbonus „Feldherr“: mehr Trupps
   const extra = run.campaign.leader.bonuses.reduce((n, id) => n + (HERO_BONUSES.find((b) => b.id === id)?.squadsAdd ?? 0), 0);
   return CAMPAIGN_MAX_SQUADS + extra;

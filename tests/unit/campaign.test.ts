@@ -20,7 +20,7 @@ import {
   reachable,
 } from '../../src/core/campaign';
 import { saveProfile } from '../../src/core/profile';
-import { CAMPAIGN_MAX_SQUADS, maxSquads, recruitArchetype } from '../../src/core/run';
+import { CAMPAIGN_MAX_SQUADS, duplicate, maxSquads, newRun, recruitArchetype } from '../../src/core/run';
 import { emptyProfile } from '../../src/core/save';
 import { BANNERS } from '../../src/content/effects';
 import { autoPlace } from '../../src/core/autoplace';
@@ -330,5 +330,16 @@ describe('Kampagne', () => {
     expect(rankOf(sq)).toBe(2);
     expect(promoteCost(sq)).toBe(0);
     expect(buyPromotion(run, sq)).toBe(false);
+  });
+});
+
+describe('Wellen-Modus', () => {
+  it('auch hier höchstens 12 eigene Trupps', () => {
+    const run = newRun('menschen', 3);
+    run.gold = 100000;
+    expect(maxSquads(run)).toBe(12);
+    for (let i = 0; i < 20; i++) recruitArchetype(run, ARCHETYPES[i % ARCHETYPES.length]);
+    expect(run.squads).toHaveLength(12);
+    expect(duplicate(run, run.squads[0])).toBeNull();
   });
 });
