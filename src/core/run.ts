@@ -222,12 +222,20 @@ export function dismissAll(run: RunState): number {
 /** Erstattung beim Entlassen: Wellen-Modus voll, Kampagne die Hälfte der lebenden Kraft. */
 export function dismissValue(sq: Squad, run?: RunState): number {
   if (sq.leader) return 0;
+  // Veteranenränge zählen mit (Wunsch des Nutzers Dezember 2026): Rang-Gold geht beim Entlassen nicht verloren.
+  const value = rankedValue(sq);
   if (run?.campaign) {
     const size = sq.hp ? Math.max(sq.hp.length, 1) : 1;
-    const full = sq.hp ? Math.floor((squadValue(sq) * strengthPermille(sq, squadSizeOf(sq, size))) / 1000) : squadValue(sq);
+    const full = sq.hp ? Math.floor((value * strengthPermille(sq, squadSizeOf(sq, size))) / 1000) : value;
     return Math.floor((full * CAMPAIGN_SELL_PCT) / 100);
   }
-  return refund(squadValue(sq));
+  return refund(value);
+}
+
+/** Wert eines Trupps mit Veteranenrängen: Preis plus je Rang der Rangpreis (`BAL.promotePct`). Anführer ohne Rang-Aufschlag. */
+export function rankedValue(sq: Squad): number {
+  const v = squadValue(sq);
+  return sq.leader ? v : v + rankOf(sq) * Math.floor((v * BAL.promotePct) / 100);
 }
 
 function squadSizeOf(sq: Squad, fallback: number): number {
@@ -253,7 +261,7 @@ export function rankOf(sq: Squad): number {
 
 /** Wert des Heeres: Preis aller Trupps, je Veteranenrang + `BAL.promotePct` (gekaufte Ränge zählen mit). */
 export function armyValue(run: RunState): number {
-  return run.squads.reduce((sum, s) => sum + Math.floor((squadValue(s) * (100 + BAL.promotePct * (s.leader ? 0 : rankOf(s)))) / 100), 0);
+  return run.squads.reduce((sum, s) => sum + rankedValue(s), 0);
 }
 
 export function placements(run: RunState): SquadPlacement[] {
