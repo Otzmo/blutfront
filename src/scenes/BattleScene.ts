@@ -30,6 +30,7 @@ import { spawnEvent, kill, createEmitters } from './battle/effects';
 import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
 import { startPlayback, updateProjectiles, persistOutcome } from './battle/playback';
+import { showReport } from './battle/report';
 
 /** So lange nach eigenem Zoomen oder Verschieben folgt die Kamera nicht. */
 const FOLLOW_PAUSE_MS = 4000;
@@ -661,6 +662,20 @@ export class BattleScene extends Phaser.Scene {
       { primary: true, size: 19 },
     );
     b.container.setDepth(DEPTH_UI + 13);
+    const rb = button(
+      this,
+      W / 2 - PW / 2 + 110,
+      top + PH - 40,
+      170,
+      40,
+      t('report.open'),
+      () => {
+        sfx.play('pick');
+        showReport(this);
+      },
+      { size: 15 },
+    );
+    rb.container.setDepth(DEPTH_UI + 13);
     if (MOBILE) {
       const k = Math.min(MOBILE_PANEL_SCALE, (H - 12) / PH, (W - 12) / PW);
       wrapScaled(

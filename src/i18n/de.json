@@ -1101,5 +1101,46 @@
       "name": "Blutfront",
       "desc": "Gegner haben {pct} % Gold. Nur für erfahrene Heerführer."
     }
+  },
+  "report": {
+    "title": "Auswertung der Schlacht",
+    "tab": {
+      "overview": "Übersicht",
+      "mine": "Dein Heer",
+      "foes": "Feinde"
+    },
+    "mine": "Dein Heer",
+    "foes": "Feinde",
+    "row": {
+      "squads": "Trupps",
+      "warriors": "Krieger",
+      "lost": "Gefallen",
+      "dealt": "Schaden verteilt",
+      "kills": "Feinde getötet",
+      "value": "Wert der Trupps (Gold)"
+    },
+    "duration": "Dauer: {s} s",
+    "turn": "Wendepunkt: ab Sekunde {s} lag der Sieger vorn",
+    "turnMark": "Wende",
+    "chart": "Kräfteverlauf (Leben in %)",
+    "hints": "Hinweise",
+    "hint": {
+      "bestValue": "Bester Wert fürs Gold: {name} ({n} Schaden je 100 Gold)",
+      "worstValue": "Schwächster Wert fürs Gold: {name} ({n} Schaden je 100 Gold)",
+      "wiped": "{n} Trupp(s) ganz aufgerieben",
+      "topFoe": "Gefährlichster Feind: {name} ({n} Schaden)",
+      "ratio": "Dein Schaden im Vergleich zum Feind: {pct} %"
+    },
+    "col": {
+      "squad": "Trupp",
+      "lost": "Verluste",
+      "dealt": "Schaden",
+      "taken": "Erlitten",
+      "kills": "Getötet",
+      "per100": "je 100 Gold"
+    },
+    "per100Note": "„je 100 Gold“: Schaden des Trupps geteilt durch seinen Preis. So siehst du, welche Truppart ihr Gold wert war.",
+    "open": "Auswertung ▸",
+    "ledAll": "Der Sieger lag die ganze Schlacht vorn"
   }
 }

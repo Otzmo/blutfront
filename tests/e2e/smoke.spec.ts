@@ -113,3 +113,63 @@ test('Kampagne: Veteranenrang im Feldlager kaufen', async ({ page }) => {
   expect(after.gold).toBeLessThan(2000);
   expect(errors).toEqual([]);
 });
+
+test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page }) => {
+  const errors = await freshStart(page);
+  await page.waitForTimeout(1500);
+  await clickText(page, 'Neuer Feldzug');
+  await waitForScene(page, 'Deploy');
+  await page.waitForTimeout(800);
+  await page.evaluate(() => {
+    type DS = { run: { squads: unknown[]; nextId: number }; changed(): void };
+    const s = (window as unknown as { __game: { scene: { getScene(k: string): unknown } } }).__game.scene.getScene('Deploy') as DS;
+    const unit = { base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true };
+    for (const [cx, cy] of [
+      [4, 9],
+      [5, 9],
+      [6, 9],
+    ])
+      s.run.squads.push({ id: s.run.nextId++, unit, cx, cy });
+    s.changed();
+  });
+  await clickText(page, 'Zum Kampf!');
+  await waitForScene(page, 'Battle');
+  await page.waitForTimeout(1000);
+  await clickText(page, 'Überspringen');
+  // warten, bis das Ergebnis mit dem Knopf da ist
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          type S = { children: { list: { type: string; text?: string; list?: unknown[] }[] } };
+          const s = (window as unknown as { __game: { scene: { getScene(k: string): S } } }).__game.scene.getScene('Battle');
+          const walk = (l: { type: string; text?: string; list?: unknown[] }[]): boolean =>
+            l.some((o) => (o.type === 'Text' && o.text === 'Auswertung ▸') || (o.list ? walk(o.list as typeof l) : false));
+          return walk(s.children.list);
+        }),
+      { timeout: 30000 },
+    )
+    .toBe(true);
+  await clickText(page, 'Auswertung ▸');
+  await page.waitForTimeout(400);
+  const hasText = (label: string) =>
+    page.evaluate((label) => {
+      type O = { type: string; text?: string; visible?: boolean; list?: unknown[] };
+      const s = (window as unknown as { __game: { scene: { getScene(k: string): { children: { list: O[] } } } } }).__game.scene.getScene(
+        'Battle',
+      );
+      const walk = (l: O[]): boolean =>
+        l.some((o) => (o.type === 'Text' && o.visible && o.text === label) || (o.list ? walk(o.list as O[]) : false));
+      return walk(s.children.list);
+    }, label);
+  expect(await hasText('Kräfteverlauf (Leben in %)')).toBe(true);
+  await clickText(page, 'Feinde', 'Übersicht'); // der Reiter, nicht die gleichnamige Spaltenüberschrift
+  await page.waitForTimeout(300);
+  expect(await hasText('je 100 Gold')).toBe(true);
+  expect(await hasText('Kräfteverlauf (Leben in %)')).toBe(false);
+  await clickText(page, '×');
+  await page.waitForTimeout(300);
+  expect(await hasText('je 100 Gold')).toBe(false);
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});

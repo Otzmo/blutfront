@@ -1101,5 +1101,46 @@
       "name": "Blood Front",
       "desc": "Enemies have {pct}% gold. For seasoned commanders only."
     }
+  },
+  "report": {
+    "title": "Battle report",
+    "tab": {
+      "overview": "Overview",
+      "mine": "Your army",
+      "foes": "Enemies"
+    },
+    "mine": "Your army",
+    "foes": "Enemies",
+    "row": {
+      "squads": "Squads",
+      "warriors": "Warriors",
+      "lost": "Fallen",
+      "dealt": "Damage dealt",
+      "kills": "Enemies killed",
+      "value": "Squad value (gold)"
+    },
+    "duration": "Duration: {s} s",
+    "turn": "Turning point: from second {s} the winner was ahead",
+    "turnMark": "Turn",
+    "chart": "Strength over time (health in %)",
+    "hints": "Notes",
+    "hint": {
+      "bestValue": "Best value for gold: {name} ({n} damage per 100 gold)",
+      "worstValue": "Weakest value for gold: {name} ({n} damage per 100 gold)",
+      "wiped": "{n} squad(s) wiped out",
+      "topFoe": "Most dangerous enemy: {name} ({n} damage)",
+      "ratio": "Your damage compared to the enemy: {pct} %"
+    },
+    "col": {
+      "squad": "Squad",
+      "lost": "Losses",
+      "dealt": "Damage",
+      "taken": "Taken",
+      "kills": "Kills",
+      "per100": "per 100 gold"
+    },
+    "per100Note": "“per 100 gold”: the squad's damage divided by its price. It shows which squad type was worth its gold.",
+    "open": "Report ▸",
+    "ledAll": "The winner was ahead for the whole battle"
   }
 }
