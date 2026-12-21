@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { battlePlacements, buyPromotion, campaignPlacements, newCampaign, promote } from '../../src/core/campaign';
 import { loadProfile, saveProfile } from '../../src/core/profile';
-import { armyValue, newRun, recruitArchetype, squadValue } from '../../src/core/run';
+import { armyValue, dismiss, dismissValue, newRun, recruitArchetype, squadValue } from '../../src/core/run';
 import { emptyProfile, parseProfile, parseRun } from '../../src/core/save';
 import { availableSpecs, canChooseSpec, chooseSpec, specBonus, specsOf, unlockedSpecs, unlockSpec } from '../../src/core/specs';
 import { ARCHETYPES } from '../../src/core/archetypes';
@@ -102,6 +102,27 @@ describe('Spezialisierungen (Richtungen)', () => {
     expect(before).toBe(squadValue(sq));
     promote(sq);
     expect(armyValue(run)).toBe(Math.floor((squadValue(sq) * (100 + BAL.promotePct)) / 100));
+  });
+
+  it('Entlassen erstattet auch das Gold der gekauften Ränge (Wellen-Modus voll)', () => {
+    const run = newRun('menschen', 1);
+    run.gold = 10000;
+    const start = run.gold;
+    const sq = recruitArchetype(run, arch('ritter'))!;
+    expect(buyPromotion(run, sq)).toBe(true);
+    expect(buyPromotion(run, sq)).toBe(true);
+    dismiss(run, sq);
+    expect(run.gold).toBe(start);
+  });
+
+  it('Kampagne: Entlassen bringt die Hälfte, Ränge eingerechnet', () => {
+    const camp = newCampaign('menschen', { name: 'Test', arch: 'bogen', bonuses: ['ruestung', 'leben'] }, 7, NAMES);
+    camp.gold = 10000;
+    const sq = recruitArchetype(camp, arch('ritter'))!;
+    const plain = dismissValue(sq, camp);
+    promote(sq);
+    expect(dismissValue(sq, camp)).toBe(Math.floor(((squadValue(sq) + Math.floor((squadValue(sq) * BAL.promotePct) / 100)) * 50) / 100));
+    expect(dismissValue(sq, camp)).toBeGreaterThan(plain);
   });
 
   it('Richtung und Freischaltungen überstehen Speichern und Laden', () => {
