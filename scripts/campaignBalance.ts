@@ -21,12 +21,15 @@ import {
   promote,
   reachable,
   missingPermille,
+  randomRival,
+  rivalArmy,
 } from '../src/core/campaign';
-import { archFull, battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/core/run';
+import { archFull, type RivalDef, battleSeed, maxSquads, recruitArchetype, recruitPrice, type RunState } from '../src/core/run';
 import { autoPlace } from '../src/core/autoplace';
 import { placeAsPlayer } from '../src/core/waves';
 import { Rng, hashInts } from '../src/core/rng';
-import { ARCHETYPES } from '../src/core/archetypes';
+import { archetypeOf } from '../src/core/archetypes';
+import type { Loadout } from '../src/core/units';
 import { ARCH_STATS } from '../src/content/archetypes';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES } from '../src/content/campaign';
 
@@ -53,12 +56,20 @@ if (args[2])
 
 const RIVAL_NAMES = ['Rivale A', 'Rivale B', 'Rivale C'];
 
-function shop(run: RunState, rng: Rng) {
-  for (;;) {
-    // höchstens 3 je Truppart (wie im Spiel)
-    const avail = ARCHETYPES.filter((a) => recruitPrice(run, a) <= run.gold && !archFull(run, a.unit));
-    if (!avail.length || run.squads.length >= maxSquads(run)) break;
-    recruitArchetype(run, avail[rng.int(avail.length)]);
+/**
+ * Kaufen mit derselben KI wie der Gegner (`rivalArmy`, Wunsch des Nutzers): eine zufällige Kriegsordnung,
+ * die Truppart des Helden als Lieblingstruppe, ergänzt das vorhandene Heer, höchstens 3 je Truppart.
+ */
+function shop(run: RunState, rng: Rng, plan: RivalDef) {
+  const free = maxSquads(run) - run.squads.length;
+  if (free > 0) {
+    const prior = run.squads.filter((q) => !q.leader).map((q) => q.unit);
+    const price = (l: Loadout) => recruitPrice(run, archetypeOf(l)!);
+    const picks = rivalArmy(rng, run.gold, free, plan, price, run.campaign!.battleNo, prior);
+    for (const l of picks) {
+      const a = archetypeOf(l)!;
+      if (!archFull(run, a.unit)) recruitArchetype(run, a);
+    }
   }
   placeBot(run, rng);
 }
@@ -109,6 +120,7 @@ for (let r = 0; r < RUNS; r++) {
   const rng = new Rng(hashInts(9001, r));
   const run = newCampaign('menschen', { name: 'Bot', arch: HERO_ARCHS[r % HERO_ARCHS.length], bonuses: [] }, 5000 + r, RIVAL_NAMES, LEVEL);
   const c0 = run.campaign!;
+  const plan: RivalDef = { ...randomRival(RIVAL_NAMES, 7000 + r), arch: run.campaign!.leader.arch };
   let alive = true;
   while (alive && !run.campaign!.won) {
     const c = run.campaign!;
@@ -132,7 +144,7 @@ for (let r = 0; r < RUNS; r++) {
       }
     }
     // Einmal kaufen und aufstellen, dann kämpfen: kein Vorwissen über den Ausgang.
-    shop(run, rng);
+    shop(run, rng, plan);
     const res = fight(run);
     const out = applyCampaignResult(run, res);
     if (!out.win) {
