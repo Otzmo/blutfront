@@ -20,7 +20,6 @@ import {
   bankFame,
   heroBonuses,
   archetypeById,
-  BOSS_RULES,
   BANNER_VALUE,
   bannerPool,
   chooseBanner,
@@ -153,7 +152,7 @@ export function buildBar(scene: MapScene) {
       fadeTo(scene, 'End', {
         wave: 0,
         faction: scene.run.faction,
-        campaign: { won: false, gaveUp: true, fame: c.fame, battles: c.battleNo, region: c.region },
+        campaign: { won: false, gaveUp: true, fame: c.fame, battles: c.battleNo, region: c.region, regionId: scene.regions[c.region]?.id },
       });
     },
     { size: M ? 17 : 15 },
@@ -212,7 +211,7 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
   }
   const nd = nodeAt(c, stage, node);
   const lines: { t: string; size?: number; color?: string; title?: boolean }[] = [
-    { t: nd.t === 'boss' ? bossName(scene.run.faction, r) : nodeName(nd.t), title: true, color: isBattle(nd.t) ? '#e0a090' : COLOR.gold },
+    { t: nd.t === 'boss' ? bossName(scene.run, r) : nodeName(nd.t), title: true, color: isBattle(nd.t) ? '#e0a090' : COLOR.gold },
   ];
   lines.push({ t: nodeDesc(nd.t) });
   if (nd.cond)
@@ -221,7 +220,7 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
       color: '#a8d8f0',
       size: 15,
     });
-  if (nd.t === 'boss') lines.push({ t: bossRuleText(BOSS_RULES[r]), color: '#e0c27a', size: 15 });
+  if (nd.t === 'boss') lines.push({ t: bossRuleText(scene.regions[r].boss), color: '#e0c27a', size: 15 });
   if (isBattle(nd.t)) {
     const prev = c.target;
     const prevWorth = c.targetWorth;

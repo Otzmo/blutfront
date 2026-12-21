@@ -14,8 +14,20 @@ export const T_RIVER = 5;
 export const T_FORD = 6;
 /** Palisade: unpassierbar, Deckung für die Seite dahinter, Steinschleudern zerstören sie. */
 export const T_PALISADE = 7;
-export type TerrainId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
-export const isBlocked = (t: TerrainId) => t === T_RIVER || t === T_PALISADE;
+/** Felswand (Schlucht): unpassierbar, nicht zerstörbar. */
+export const T_CLIFF = 8;
+/** Wagen der Wagenburg: wie die Palisade (unpassierbar, Deckung, Steinschleudern zerstören sie). */
+export const T_WAGON = 9;
+/** Grabhügel: Deckung wie Ruinen. */
+export const T_BARROW = 10;
+/** Brennender Boden: begehbar, kostet aber jede Sekunde Leben (`FIRE_PCT`). */
+export const T_FIRE = 11;
+export type TerrainId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+/** Zerstörbare Sperren mit Deckung für die Seite dahinter. */
+export const isWall = (t: TerrainId) => t === T_PALISADE || t === T_WAGON;
+export const isBlocked = (t: TerrainId) => t === T_RIVER || t === T_CLIFF || isWall(t);
+/** Schaden durch Feuer: Prozent des vollen Lebens je Sekunde für jede Figur im brennenden Feld. */
+export const FIRE_PCT = 5;
 
 export interface TerrainDef {
   id: TerrainId;
@@ -105,6 +117,43 @@ export const TERRAIN: Record<TerrainId, TerrainDef> = {
     rangePct: 100,
     noCharge: true,
   },
+  8: {
+    id: 8,
+    speedFoot: 0,
+    speedMounted: 0,
+    rangedTaken: 100,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: true,
+  },
+  9: {
+    id: 9,
+    speedFoot: 0,
+    speedMounted: 0,
+    rangedTaken: 100,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: true,
+  },
+  // Grabhügel: dieselben Werte wie Ruinen.
+  10: {
+    id: 10,
+    speedFoot: 75,
+    speedMounted: 35,
+    rangedTaken: 50,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: false,
+  },
+  11: {
+    id: 11,
+    speedFoot: 100,
+    speedMounted: 100,
+    rangedTaken: 100,
+    meleeTaken: 100,
+    rangePct: 100,
+    noCharge: false,
+  },
 };
 /** Lebenspunkte eines Palisadenstücks. */
 export const PALISADE_HP = 200;
@@ -132,6 +181,80 @@ export function addPalisade(t: TerrainId[], seed: number): TerrainId[] {
   const b = GRID - 3 - rng.int(2);
   for (let x = 0; x < GRID; x++) out[row * GRID + x] = x === a || x === b ? T_PLAIN : T_PALISADE;
   for (let x = 0; x < GRID; x++) if (out[4 * GRID + x] !== T_PLAIN && out[4 * GRID + x] !== T_HILL) out[4 * GRID + x] = T_PLAIN;
+  return out;
+}
+
+/** Ufer und Lücken frei von bremsendem Gelände halten. */
+function clearRow(out: TerrainId[], row: number) {
+  if (row < 0 || row >= GRID) return;
+  for (let x = 0; x < GRID; x++) if (out[row * GRID + x] === T_SWAMP || out[row * GRID + x] === T_RUINS) out[row * GRID + x] = T_PLAIN;
+}
+
+/** Festung Frosthang: eine Schlucht, Felswände in zwei Reihen, nur ein Durchgang von 3–4 Feldern. */
+export function addCanyon(t: TerrainId[], seed: number): TerrainId[] {
+  const rng = new Rng(hashInts(seed, 0xca4));
+  const out = [...t];
+  const w = 3 + rng.int(2);
+  const a = Math.floor((GRID - w) / 2) - 1 + rng.int(3);
+  for (const row of [5, 6]) for (let x = 0; x < GRID; x++) out[row * GRID + x] = x >= a && x < a + w ? T_PLAIN : T_CLIFF;
+  clearRow(out, 4);
+  clearRow(out, 7);
+  return out;
+}
+
+/** Festung Flussland: zwei Flüsse mit je zwei Furten. */
+export function addTwoRivers(t: TerrainId[], seed: number): TerrainId[] {
+  const rng = new Rng(hashInts(seed, 0x2f1));
+  const out = [...t];
+  for (const row of [4, 7]) {
+    const a = 1 + rng.int(3);
+    const b = GRID - 3 - rng.int(3);
+    for (let x = 0; x < GRID; x++) out[row * GRID + x] = x === a || x === a + 1 || x === b || x === b + 1 ? T_FORD : T_RIVER;
+  }
+  for (const row of [3, 5, 6, 8]) clearRow(out, row);
+  return out;
+}
+
+/** Festung Sengende Ebene: Wagenburg vor dem Feind, Durchgänge nur ganz außen. */
+export function addWagons(t: TerrainId[], seed: number): TerrainId[] {
+  const rng = new Rng(hashInts(seed, 0x3a9));
+  const out = [...t];
+  const row = 3;
+  // links oder rechts ein Durchgang von zwei Feldern, auf der anderen Seite einer
+  const wide = rng.int(2);
+  for (let x = 0; x < GRID; x++) {
+    const gap = x === 0 || x === GRID - 1 || (wide === 0 ? x === 1 : x === GRID - 2);
+    out[row * GRID + x] = gap ? T_PLAIN : T_WAGON;
+  }
+  for (let x = 0; x < GRID; x++) if (out[4 * GRID + x] !== T_PLAIN && out[4 * GRID + x] !== T_HILL) out[4 * GRID + x] = T_PLAIN;
+  return out;
+}
+
+/** Festung Totenfelder: sechs Grabhügel verstreut im Niemandsland, nie nebeneinander. */
+export function addBarrows(t: TerrainId[], seed: number): TerrainId[] {
+  const rng = new Rng(hashInts(seed, 0xb44));
+  const out = [...t];
+  const placed: [number, number][] = [];
+  for (let k = 0; k < 60 && placed.length < 6; k++) {
+    const x = rng.int(GRID);
+    const y = 3 + rng.int(6);
+    if (placed.some(([px, py]) => Math.abs(px - x) <= 1 && Math.abs(py - y) <= 1)) continue;
+    placed.push([x, y]);
+    out[y * GRID + x] = T_BARROW;
+  }
+  return out;
+}
+
+/** Festung Brennender Forst: drei brennende Streifen von je drei Feldern quer im Niemandsland. */
+export function addFire(t: TerrainId[], seed: number): TerrainId[] {
+  const rng = new Rng(hashInts(seed, 0xf14e));
+  const out = [...t];
+  const rows = [4, 6, 7];
+  rows.forEach((row, k) => {
+    // die Streifen liegen links, in der Mitte und rechts, damit immer ein Weg drumherum bleibt
+    const x0 = k * 4 + rng.int(2);
+    for (let x = x0; x < x0 + 3; x++) out[row * GRID + x] = T_FIRE;
+  });
   return out;
 }
 

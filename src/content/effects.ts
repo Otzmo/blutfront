@@ -2,7 +2,7 @@
 // Beim Laden mit Zod geprüft.
 import { z } from 'zod';
 
-export const ConditionIdSchema = z.enum(['regen', 'nebel', 'nacht', 'glutsommer', 'frost', 'schlamm', 'glatteis']);
+export const ConditionIdSchema = z.enum(['regen', 'nebel', 'nacht', 'glutsommer', 'frost', 'schlamm', 'glatteis', 'staubsturm']);
 export type ConditionId = z.infer<typeof ConditionIdSchema>;
 
 const ConditionDefSchema = z.object({
@@ -19,6 +19,7 @@ export const CONDITIONS: Record<ConditionId, ConditionDef> = z.record(ConditionI
   frost: { id: 'frost', icon: '❄' },
   schlamm: { id: 'schlamm', icon: '≈' },
   glatteis: { id: 'glatteis', icon: '✱' },
+  staubsturm: { id: 'staubsturm', icon: '≀' },
 });
 export const CONDITION_IDS = Object.keys(CONDITIONS) as ConditionId[];
 

@@ -216,6 +216,10 @@
     "glatteis": {
       "name": "Glatteis",
       "text": "Reiter −15 % Nahkampfschaden."
+    },
+    "staubsturm": {
+      "name": "Staubsturm",
+      "text": "Schützen −15 % Schaden und −1 Feld Reichweite."
     }
   },
   "doctrine": {
@@ -405,16 +409,51 @@
       "name": "Die Aschberge",
       "land": "Orkland",
       "landOrks": "Heimat der Clans"
+    },
+    "frosthang": {
+      "name": "Der Frosthang",
+      "land": "Pässe und Gletscher"
+    },
+    "totenfelder": {
+      "name": "Die Totenfelder",
+      "land": "Alte Schlachtfelder"
+    },
+    "steppe": {
+      "name": "Die Sengende Ebene",
+      "land": "Steppe und Dürre"
+    },
+    "flussland": {
+      "name": "Das Flussland",
+      "land": "Weiden und Furten"
+    },
+    "brandforst": {
+      "name": "Der Brennende Forst",
+      "land": "Wälder in Flammen"
     }
   },
   "boss": {
-    "menschen": ["Der Überfall auf Wolfsbrück", "Die Krähenfurt", "Die Feste des Rivalen"],
-    "orks": ["Der Überfall am Aschpass", "Die Krähenfurt", "Die Burg des Rivalen"]
+    "final": {
+      "menschen": "Die Feste des Rivalen",
+      "orks": "Die Burg des Rivalen"
+    },
+    "grenzmark": "Der Überfall auf Wolfsbrück",
+    "schwarzmoor": "Die Krähenfurt",
+    "aschberge": "Der Überfall am Aschpass",
+    "frosthang": "Die Eisklamm",
+    "totenfelder": "Das Hügelgrab der Alten",
+    "steppe": "Die Wagenburg am Dürrbach",
+    "flussland": "Die Zwillingsfurten",
+    "brandforst": "Der Glutwald"
   },
   "bossRule": {
     "verstaerkung": "Nach 20 Sekunden trifft Verstärkung am Rand ein.",
     "fluss": "Ein Fluss teilt das Feld, nur zwei Furten führen hinüber.",
-    "palisade": "Eine Palisade mit zwei Lücken schützt den Feind; Steinschleudern zerschlagen sie."
+    "palisade": "Eine Palisade mit zwei Lücken schützt den Feind; Steinschleudern zerschlagen sie.",
+    "schlucht": "Felswände sperren das Feld, nur eine enge Schlucht führt hindurch.",
+    "grabhuegel": "Grabhügel liegen verstreut im Niemandsland und geben Deckung wie Ruinen.",
+    "wagenburg": "Eine Wagenburg schützt den Feind, Durchgänge nur ganz außen; Steinschleudern zerschlagen die Wagen.",
+    "zweifluss": "Zwei Flüsse teilen das Feld, über jeden führen nur zwei Furten.",
+    "feuer": "Brennende Streifen im Niemandsland: Wer hindurchgeht, verliert jede Sekunde {pct} % Leben."
   },
   "node": {
     "schlacht": {
@@ -498,6 +537,22 @@
     "7": {
       "name": "Palisade",
       "lines": ["Unpassierbar, nur durch die Lücken", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
+    },
+    "8": {
+      "name": "Felswand",
+      "lines": ["Unpassierbar, nur durch die Schlucht", "Schützen schießen darüber hinweg"]
+    },
+    "9": {
+      "name": "Wagen",
+      "lines": ["Unpassierbar, nur durch die Durchgänge", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
+    },
+    "10": {
+      "name": "Grabhügel",
+      "lines": ["Starke Deckung: −50 % Fernkampfschaden", "Fußtruppen −25 % Tempo", "Reiter und Gerät −65 % Tempo"]
+    },
+    "11": {
+      "name": "Feuer",
+      "lines": ["Jede Sekunde −{pct} % Leben für jede Figur darin"]
     }
   },
   "formation": {
@@ -852,14 +907,28 @@
   "map": {
     "story": {
       "menschen": {
-        "0": "Die Orks brennen die Dörfer der Grenzmark nieder. {leader} sammelt jeden, der ein Schwert halten kann, und zieht ihnen entgegen.",
-        "1": "Hinter der Grenze liegt das Schwarzmoor: Nebel, Sumpf und tote Wälder. Nur über die Krähenfurt geht es weiter.",
-        "2": "Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten, und irgendwo dort oben wartet {rival}."
+        "start": "{leader} sammelt jeden, der ein Schwert halten kann, und zieht den Orks entgegen.",
+        "grenzmark": "Die Orks brennen die Dörfer der Grenzmark nieder. Rauch hängt über den Wäldern.",
+        "schwarzmoor": "Das Schwarzmoor: Nebel, Sumpf und tote Wälder. Nur über die Krähenfurt geht es weiter.",
+        "aschberge": "Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten.",
+        "frosthang": "Eisiger Wind pfeift über den Frosthang. Der Weg führt durch eine enge Schlucht.",
+        "totenfelder": "Auf den Totenfeldern fielen einst ganze Heere. Zwischen den Grabhügeln wartet der Feind.",
+        "steppe": "Die Sengende Ebene liegt flach und schutzlos unter der Sonne. Reiter sieht man hier schon von Weitem.",
+        "flussland": "Im Flussland liegen fette Weiden zwischen zwei Flüssen. Wer die Furten hält, hält das Land.",
+        "brandforst": "Der Wald brennt seit Tagen. Durch Glut und Rauch muss das Heer hindurch.",
+        "final": "Irgendwo hier wartet {rival}."
       },
       "orks": {
-        "0": "In den Aschbergen ruft {leader} die Clans zusammen. Wer nicht folgt, wird gefressen. Wer folgt, bekommt Beute.",
-        "1": "Das Schwarzmoor trennt die Clans vom Menschenland. Die Krähenfurt muss fallen.",
-        "2": "Das Menschenland: fette Dörfer, hohe Mauern. Und hinter den Mauern {rival}."
+        "start": "{leader} ruft die Clans zusammen. Wer nicht folgt, wird gefressen. Wer folgt, bekommt Beute.",
+        "grenzmark": "Das Menschenland: fette Dörfer, hohe Mauern.",
+        "schwarzmoor": "Das Schwarzmoor trennt die Clans vom Menschenland. Die Krähenfurt muss fallen.",
+        "aschberge": "Die Aschberge, Heimat der Clans. Rauch steigt aus den Spalten.",
+        "frosthang": "Eisiger Wind pfeift über den Frosthang. Der Weg führt durch eine enge Schlucht.",
+        "totenfelder": "Auf den Totenfeldern liegen die Knochen alter Heere. Gute Beute für die, die noch leben.",
+        "steppe": "Die Sengende Ebene: flach, trocken, endlos. Hier jagen die Wolfsreiter.",
+        "flussland": "Im Flussland grasen die Herden der Menschen. Wer die Furten hält, hält das Land.",
+        "brandforst": "Der Wald brennt. Gut so. Durch Glut und Rauch geht es weiter.",
+        "final": "Und dahinter wartet {rival}."
       }
     },
     "start": "Aufbruch",

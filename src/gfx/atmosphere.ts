@@ -7,6 +7,7 @@ import type { GroundStyle } from './groundArt';
 import { FIELD_BOTTOM, H, ORIGIN_X, ORIGIN_Y, PX, W } from './iso';
 import { FIELD } from '../core/types';
 import { ensureNodeTextures } from './mapArt';
+import { isAsh, isWet } from './regionStyle';
 
 type Ctx = CanvasRenderingContext2D;
 const FX0 = ORIGIN_X;
@@ -146,6 +147,94 @@ function ensureTextures(scene: Phaser.Scene) {
       ctx.fillRect(0, 0, W, H);
     }
   });
+  make(scene, 'light_s4', W, H, (ctx) => {
+    // Frosthang: kaltes, helles Licht von oben, bläulicher Dunst
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(200,220,255,0.20)');
+    g.addColorStop(0.5, 'rgba(120,150,200,0.06)');
+    g.addColorStop(1, 'rgba(40,60,110,0.20)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, W * 0.5, -60, 560, [
+      [0, 'rgba(230,240,255,0.22)'],
+      [1, 'rgba(200,220,255,0)'],
+    ]);
+    ctx.fillRect(0, 0, W, H);
+  });
+  make(scene, 'light_s5', W, H, (ctx) => {
+    // Totenfelder: fahles, grünlich-graues Licht
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(120,130,110,0.20)');
+    g.addColorStop(0.6, 'rgba(60,70,50,0.06)');
+    g.addColorStop(1, 'rgba(30,34,24,0.24)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, W * 0.8, 0, 400, [
+      [0, 'rgba(200,220,180,0.12)'],
+      [1, 'rgba(0,0,0,0)'],
+    ]);
+    ctx.fillRect(0, 0, W, H);
+  });
+  make(scene, 'light_s6', W, H, (ctx) => {
+    // Sengende Ebene: gleißende Mittagssonne, warmer Schleier
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(255,230,160,0.24)');
+    g.addColorStop(0.5, 'rgba(255,200,110,0.06)');
+    g.addColorStop(1, 'rgba(120,70,20,0.14)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, W * 0.35, -80, 620, [
+      [0, 'rgba(255,245,200,0.30)'],
+      [1, 'rgba(255,220,140,0)'],
+    ]);
+    ctx.fillRect(0, 0, W, H);
+  });
+  make(scene, 'light_s7', W, H, (ctx) => {
+    // Flussland: weiches Morgenlicht von links, Dunst über dem Wasser
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, 'rgba(255,230,190,0.18)');
+    g.addColorStop(0.5, 'rgba(200,220,210,0.05)');
+    g.addColorStop(1, 'rgba(40,70,70,0.16)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = radial(ctx, -40, H * 0.1, 520, [
+      [0, 'rgba(255,240,210,0.24)'],
+      [1, 'rgba(255,220,180,0)'],
+    ]);
+    ctx.fillRect(0, 0, W, H);
+  });
+  make(scene, 'light_s8', W, H, (ctx) => {
+    // Brennender Forst: Feuerschein von allen Seiten, schwarzer Rauch oben
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(20,10,8,0.34)');
+    g.addColorStop(0.55, 'rgba(160,50,10,0.06)');
+    g.addColorStop(1, 'rgba(220,70,10,0.24)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    for (const [x, y, r] of [
+      [W * 0.02, H * 0.6, 320],
+      [W * 0.98, H * 0.5, 300],
+      [W * 0.5, H * 1.05, 380],
+    ] as const) {
+      ctx.fillStyle = radial(ctx, x, y, r, [
+        [0, 'rgba(255,110,30,0.26)'],
+        [1, 'rgba(255,60,0,0)'],
+      ]);
+      ctx.fillRect(0, 0, W, H);
+    }
+  });
+  // Staub für den Staubsturm: weiche, gelbliche Schwaden
+  make(scene, 'fx_dustcloud', 128, 64, (ctx) => {
+    ctx.save();
+    ctx.scale(2, 1);
+    ctx.fillStyle = radial(ctx, 32, 32, 32, [
+      [0, 'rgba(210,170,110,0.75)'],
+      [0.6, 'rgba(190,150,90,0.3)'],
+      [1, 'rgba(180,140,80,0)'],
+    ]);
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.restore();
+  });
   // Raureif am Bildrand
   make(scene, 'fx_frost', W, H, (ctx) => {
     const r = rnd(17);
@@ -230,23 +319,27 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
     const cl = scene.add
       .image(-300, 120 + i * 200, 'map_cloud')
       .setScale(3.2 + i * 0.5, 2.4)
-      .setAlpha(style === 2 ? 0.26 : 0.18)
+      .setAlpha(isAsh(style) ? 0.26 : style === 6 ? 0.1 : 0.18)
       .setDepth(DEPTH_FX + 9);
-    if (style === 2) cl.setTint(0x402020);
+    if (isAsh(style)) cl.setTint(0x402020);
     const dur = 70000 + i * 15000;
     scene.tweens.add({ targets: cl, x: W + 300, duration: dur, repeat: -1, delay: -i * 22000 });
     cl.x = -300 + ((i * 520) % (W + 600));
   }
   // Treibender Nebel, im Moor dichter und grünlich
-  const fogN = style === 1 ? 12 : 7;
+  const fogN = isWet(style) || style === 5 ? 12 : style === 6 ? 3 : 7;
   for (let i = 0; i < fogN; i++) {
     const fog = scene.add
       .image(Phaser.Math.Between(0, W), Phaser.Math.Between(120, H), 'fog')
       .setDepth(DEPTH_FX + 10)
       .setScale(Phaser.Math.FloatBetween(1.5, 3))
-      .setAlpha(Phaser.Math.FloatBetween(style === 1 ? 0.3 : 0.18, style === 1 ? 0.55 : 0.4));
+      .setAlpha(Phaser.Math.FloatBetween(isWet(style) || style === 5 ? 0.3 : 0.18, isWet(style) || style === 5 ? 0.55 : 0.4));
     if (style === 1) fog.setTint(0x9ab0a0);
-    if (style === 2) fog.setTint(0x806060);
+    if (style === 7) fog.setTint(0xe0ece8);
+    if (style === 5) fog.setTint(0xa0a890);
+    if (style === 4) fog.setTint(0xd0e0f0);
+    if (style === 6) fog.setTint(0xd8b880);
+    if (isAsh(style)) fog.setTint(0x806060);
     scene.tweens.add({
       targets: fog,
       x: fog.x + Phaser.Math.Between(-260, 260),
@@ -289,7 +382,68 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
         blendMode: 'ADD',
       })
       .setDepth(DEPTH_FX + 11);
-  } else if (style === 2) {
+  } else if (style === 4) {
+    // leichter Schneefall
+    scene.add
+      .particles(0, 0, 'fx_snow', {
+        x: { min: -100, max: W + 50 },
+        y: -10,
+        lifespan: 11000,
+        speedY: { min: 20, max: 40 },
+        speedX: { min: 5, max: 20 },
+        scale: { min: 0.3, max: 0.7 },
+        alpha: 0.6,
+        frequency: 160,
+      })
+      .setDepth(DEPTH_FX + 11);
+  } else if (style === 5) {
+    // fahle Seelenlichter über den Gräbern
+    scene.add
+      .particles(0, 0, 'spark', {
+        x: { min: FX0, max: FX1 },
+        y: { min: ORIGIN_Y + 40, max: FIELD_BOTTOM - 20 },
+        lifespan: { min: 5000, max: 8000 },
+        speedX: { min: -6, max: 6 },
+        speedY: { min: -14, max: -4 },
+        scale: { start: 0.2, end: 0.45 },
+        alpha: { start: 0, end: 0.55, ease: 'Sine.easeInOut' },
+        frequency: 1100,
+        tint: 0xd8f0d0,
+        blendMode: 'ADD',
+      })
+      .setDepth(DEPTH_FX + 11);
+  } else if (style === 6) {
+    // Staub weht über die Ebene
+    scene.add
+      .particles(0, 0, 'dust', {
+        x: -40,
+        y: { min: ORIGIN_Y, max: FIELD_BOTTOM },
+        lifespan: 9000,
+        speedX: { min: 60, max: 120 },
+        speedY: { min: -6, max: 6 },
+        scale: { start: 1, end: 2.5 },
+        alpha: { start: 0.18, end: 0 },
+        frequency: 500,
+        tint: 0xd8b070,
+      })
+      .setDepth(DEPTH_FX + 11);
+  } else if (style === 7) {
+    // Pollen und Mücken im Morgenlicht
+    scene.add
+      .particles(0, 0, 'ember', {
+        x: { min: 0, max: W },
+        y: { min: 0, max: H },
+        lifespan: { min: 5000, max: 9000 },
+        speedX: { min: 2, max: 10 },
+        speedY: { min: -6, max: 6 },
+        scale: { start: 0.5, end: 0.2 },
+        alpha: { start: 0, end: 0.45, ease: 'Sine.easeInOut' },
+        frequency: 320,
+        tint: 0xfff4c8,
+        blendMode: 'ADD',
+      })
+      .setDepth(DEPTH_FX + 11);
+  } else if (isAsh(style)) {
     // Asche fällt, Glut steigt, Rauch an den Rändern
     scene.add
       .particles(0, 0, 'fx_ash', {
@@ -305,8 +459,12 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
       .setDepth(DEPTH_FX + 11);
     smokeColumn(scene, FX0 - 20, 240, 1);
     smokeColumn(scene, FX1 + 30, 90, 0.8);
+    if (style === 8) {
+      smokeColumn(scene, FX0 + 60, 60, 0.9);
+      smokeColumn(scene, FX1 - 40, 300, 1.1);
+    }
   }
-  if (style !== 2) {
+  if (!isAsh(style)) {
     // Glut steigt auf (in der Wellenschlacht wie bisher, sonst seltener)
     scene.add
       .particles(0, 0, 'ember', {
@@ -317,7 +475,7 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
         speedX: { min: -12, max: 18 },
         scale: { start: 1, end: 0.2 },
         alpha: { start: 0.9, end: 0 },
-        frequency: style === 3 ? 160 : 480,
+        frequency: style === 3 ? 160 : style === 4 || style === 7 ? 1400 : 480,
         blendMode: 'ADD',
       })
       .setDepth(DEPTH_FX + 11);
@@ -336,7 +494,8 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
       })
       .setDepth(DEPTH_FX + 11);
   }
-  if (style !== 2) crows(scene);
+  if (!isAsh(style) && style !== 4) crows(scene);
+  if (style === 5) crows(scene);
   scene.add
     .image(0, 0, style === 3 ? 'light' : `light_s${style}`)
     .setOrigin(0)
@@ -437,6 +596,7 @@ export function addWeather(scene: Phaser.Scene, id: ConditionId, k = 1) {
     frost: [0xb0d0f0, 0.16],
     schlamm: [0x3a2812, 0.2],
     glatteis: [0xc0e0ff, 0.18],
+    staubsturm: [0xb08850, 0.24],
   };
   const [col, a] = tint[id];
   scene.add
@@ -547,6 +707,40 @@ export function addWeather(scene: Phaser.Scene, id: ConditionId, k = 1) {
         .setScrollFactor(0)
         .setDepth(D);
     }
+  }
+  if (id === 'staubsturm') {
+    // Sandschwaden jagen quer über das Feld
+    for (let i = 0; i < 14; i++) {
+      const f = scene.add
+        .image(Phaser.Math.Between(-200, W), Phaser.Math.Between(40, H - 120), 'fx_dustcloud')
+        .setScale(Phaser.Math.FloatBetween(3, 6), Phaser.Math.FloatBetween(1.5, 3))
+        .setAlpha(Phaser.Math.FloatBetween(0.25, 0.5) * k)
+        .setScrollFactor(0)
+        .setDepth(D + (i % 2));
+      const dur = Phaser.Math.Between(5000, 9000);
+      // erst vom Startplatz zum Rand, dann immer wieder von links nach rechts
+      scene.tweens.add({
+        targets: f,
+        x: W + 300,
+        duration: (dur * (W + 300 - f.x)) / (W + 600),
+        onComplete: () => {
+          if (f.active) scene.tweens.add({ targets: f, x: { from: -300, to: W + 300 }, duration: dur, repeat: -1 });
+        },
+      });
+    }
+    scene.add
+      .particles(0, 0, 'fx_ash', {
+        x: -20,
+        y: { min: 0, max: H },
+        lifespan: 4000,
+        speedX: { min: 260, max: 420 },
+        speedY: { min: -20, max: 30 },
+        tint: 0xd8b878,
+        alpha: { start: 0.8 * k, end: 0.2 * k },
+        frequency: 18,
+      })
+      .setScrollFactor(0)
+      .setDepth(D + 1);
   }
   if (id === 'glutsommer') {
     // Hitzeflimmern über dem Feld (WebGL) und flirrende Luft

@@ -11,7 +11,7 @@ import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { setupDeployZoom } from './deploy/zoom';
 import { squadImages } from '../gfx/units';
 import { drawFlag, squadMarks } from '../gfx/campaignMarks';
-import { battleWave, RIVAL_ID, BOSS_RULES, nodeAt } from '../core/campaign';
+import { battleWave, RIVAL_ID, nodeAt, regionsOf } from '../core/campaign';
 import { BANNERS, CONDITIONS } from '../content/effects';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
@@ -172,7 +172,7 @@ export class DeployScene extends Phaser.Scene {
       notes.push(`${cd.icon} ${condName(cd.id)}: ${condText(cd.id)}`);
     }
     const cc = run.campaign;
-    if (cc?.target && nodeAt(cc, cc.target[0], cc.target[1]).t === 'boss') notes.push(bossRuleText(BOSS_RULES[cc.region]));
+    if (cc?.target && nodeAt(cc, cc.target[0], cc.target[1]).t === 'boss') notes.push(bossRuleText(regionsOf(this.run)[cc.region].boss));
     if (notes.length)
       text(this, W / 2, 8, notes.join('   ·   '), MOBILE ? 17 : 14, '#a8d8f0', { backgroundColor: '#0a0c10cc', padding: { x: 10, y: 4 } })
         .setOrigin(0.5, 0)

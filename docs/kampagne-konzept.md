@@ -139,7 +139,7 @@ Rost-, Wolfs-, Mauer- und Fluchbanner sowie die Banner einzelner Trupparten kame
 - Freischaltbar: Eiserne Linie, Blutbanner, Sturmbanner, Wolkenschild, Pfahlwall, Falkenauge, Rabenbanner, Wetterfahne sowie (Vorschlag) Kriegstrommel (−10 % Nachladezeit), Schreckensbanner (Feinde −10 % Tempo), Banner der Rache (fällt ein Trupp im Umkreis, +15 % Schaden für die übrigen), Feldscherbanner (Trupps im Umkreis heilen langsam).
 
 ## Bossschlachten
-Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Kombinationen).
+Die Region bestimmt Ort und Sonderregel (seit Dezember 2026, siehe „Acht Regionen“ unten), das Kapitel die Stärke (Kapitel 3: Feste des Rivalen, Kampf bis zum Tod), der Rivale Heer, Banner und Wetter.
 
 **Anführer auf dem Feld**
 - Die **Anführer-Figur ist ein Trupp des Archetyps, den sein Bonus stärkt** (sein Bonus gilt auch für ihn). Gilt ebenso für den Rivalen.
@@ -151,6 +151,8 @@ Kapitel bestimmt Ort und Sonderregel, der Rivale Heer, Banner und Wetter (9 Komb
 - Eigener Anführer: wird vom Spieler aufgestellt; jeder eigene Trupp kann ihm als Leibwache zugeteilt werden.
 - Kapitel 1 und 2: Verliert der Rivale die Hälfte seines Lebens, flieht er → Sieg.
 - Kapitel 3: Kampf bis zum Tod; Sieg erst mit dem Fall des Rivalen.
+
+Ursprüngliche Reihenfolge (gilt weiter für alte Spielstände ohne `regions`):
 
 | Kapitel | Schlacht | Sonderregel |
 |---|---|---|
@@ -245,3 +247,24 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 ## Wellen-Modus ohne Relikte, Ereignisse und Banner (Dezember 2026, Wunsch des Nutzers)
 - Der Wellen-Modus hat keine Relikte, keine Ereignisse und keine Banner. Er bleibt bei Gold, Anwerben, Veteranenrängen und Richtungen.
 - Alte Wellen-Spielstände: vorhandene Relikte bleiben im Spielstand, wirken aber nicht; eine offene Relikt-Wahl oder ein offenes Ereignis wird nicht mehr gezeigt.
+
+## Acht Regionen (Dezember 2026, Wunsch des Nutzers)
+- Jede Kampagne zieht **3 von 8 Regionen** zufällig (`pickRegions` in `src/core/campaign.ts`, Vorrat `REGION_POOL`), festgehalten in `CampaignState.regions` (optional, ohne Versionswechsel). Alte Spielstände ohne Angabe behalten Grenzmark, Schwarzmoor, Aschberge (`campaignRegions`).
+- Jede Region hat Geländestücke, Wetter und eine eigene **Festung** (`RegionDef.boss`, Gelände über `bossTerrain`). Die Stärke der Festung hängt weiter vom Kapitel ab (`BAL.bossStr`), im letzten Kapitel ist es immer die Feste des Rivalen (Kampf bis zum Tod).
+- Festungsnamen: Kapitel 1 und 2 je Region (`boss.<region>`), Kapitel 3 `boss.final.<fraktion>`. Erzähltext: Auftakt (`map.story.<fraktion>.start`), Text der Region, im letzten Kapitel der Rivale (`…final`).
+
+| Region | Gelände | Wetter | Festung |
+|---|---|---|---|
+| Grenzmark | Wald, Wald, Hügel, Sumpf | Regen, Nebel, Nacht, Frost, Glatteis | Verstärkung nach 20 s |
+| Schwarzmoor | Sumpf, Sumpf, Wald, Ruinen | Regen, Nebel, Schlamm, Nacht | Fluss mit zwei Furten |
+| Aschberge | Hügel, Hügel, Ruinen, Ruinen | Glutsommer, Nacht, Nebel, Frost, Glatteis | Palisade mit zwei Lücken |
+| Frosthang | Hügel, Hügel, Wald, Ruinen | Frost, Glatteis, Nebel, Nacht | Schlucht: Felswände in zwei Reihen, ein Durchgang von 3–4 Feldern (`addCanyon`, `T_CLIFF`) |
+| Totenfelder | Ruinen, Ruinen, Sumpf, Hügel | Nebel, Nacht, Regen | 6 Grabhügel verstreut im Niemandsland, Deckung wie Ruinen (`addBarrows`, `T_BARROW`) |
+| Sengende Ebene | Hügel, Ruinen (fast offen) | Glutsommer, Staubsturm, Nacht | Wagenburg vor dem Feind, Durchgänge nur ganz außen, Steinschleudern zerschlagen Wagen (`addWagons`, `T_WAGON`) |
+| Flussland | Sumpf, Sumpf, Wald, Wald | Regen, Schlamm, Nebel | Zwei Flüsse mit je zwei Furten (`addTwoRivers`) |
+| Brennender Forst | Wald, Wald, Wald, Ruinen | Nacht, Glutsommer, Nebel | Drei brennende Streifen à 3 Felder: jede Sekunde 5 % des vollen Lebens (`addFire`, `T_FIRE`, `FIRE_PCT`) |
+
+- Neues Wetter **Staubsturm**: Schützen −15 % Schaden und −1 Feld Reichweite (auch als Rivalenwetter möglich).
+- Diese Werte (Feuer 5 %, Staubsturm −15 % / −1 Feld) sind Spielregeln der neuen Festungen, nicht nachgemessen; Balancing nur auf Auftrag.
+- Darstellung: Bildstil je Region `src/gfx/regionStyle.ts` (0–2 alt, 3 Wellen-Modus, 4–8 neu): Boden `groundArt.ts`, Licht und Wetter `atmosphere.ts`, Kartenlandschaft `paintLand`/`drawRegionIcon` in `mapArt.ts`, Requisiten (Fels, Wagen, Grabstein, Flammen) `regionProps.ts`.
+- Tests `tests/unit/regions.test.ts`, `tests/e2e/regions.spec.ts`.

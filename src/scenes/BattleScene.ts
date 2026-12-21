@@ -23,7 +23,7 @@ import { sfx, type SoundName } from '../audio/sfx';
 import { battleSeed, type RunState } from '../core/run';
 import { getSettings, loadRun } from '../platform/save';
 import { currentWave } from '../core/waves';
-import { battlePlacements, battleWave, type CampaignOutcome } from '../core/campaign';
+import { battlePlacements, battleWave, regionsOf, type CampaignOutcome } from '../core/campaign';
 import { breathPuff } from '../gfx/atmosphere';
 import { PLAY_SPEED, LUNGE_MS, SHOT_MS, Proj, shortName } from './battle/shared';
 import { spawnEvent, kill, createEmitters } from './battle/effects';
@@ -662,7 +662,13 @@ export class BattleScene extends Phaser.Scene {
             fadeTo(this, 'End', {
               wave: this.run.wave,
               faction: this.run.faction,
-              campaign: { won: !!this.outcome?.campaignWon, fame: camp.fame, battles: camp.battleNo, region: camp.region },
+              campaign: {
+                won: !!this.outcome?.campaignWon,
+                fame: camp.fame,
+                battles: camp.battleNo,
+                region: camp.region,
+                regionId: regionsOf(this.run)[camp.region]?.id,
+              },
             });
           return;
         }

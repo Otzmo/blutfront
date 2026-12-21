@@ -2,7 +2,22 @@
 import { MOBILE, MOBILE_PANEL_SCALE } from './mobile';
 import Phaser from 'phaser';
 import { CELL, GRID } from '../core/types';
-import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_PLAIN, T_RIVER, T_RUINS, T_SWAMP, type TerrainId } from '../core/terrain';
+import {
+  T_BARROW,
+  T_CLIFF,
+  T_FIRE,
+  T_FORD,
+  T_FOREST,
+  T_HILL,
+  T_PALISADE,
+  T_PLAIN,
+  T_RIVER,
+  T_RUINS,
+  T_SWAMP,
+  T_WAGON,
+  type TerrainId,
+} from '../core/terrain';
+import { ensureRegionProps } from './regionProps';
 import { cellCorners, toScreen } from './iso';
 import { DEPTH_GROUND } from './field';
 import { fpx } from './ui';
@@ -22,7 +37,7 @@ const KEY: Record<number, string> = {
 /** Palisadenstücke der zuletzt gezeichneten Karte (Zelle → Bilder), damit die Schlacht sie zerstören kann. */
 export const wallImages = new Map<number, Phaser.GameObjects.Image[]>();
 
-/** Ein Palisadenstück wird zerschlagen: Pfähle weg, Splitter hin. */
+/** Ein Palisadenstück oder Wagen wird zerschlagen: Pfähle weg, Splitter hin. */
 export function breakWall(scene: Phaser.Scene, cell: number) {
   const imgs = wallImages.get(cell);
   if (!imgs) return;
@@ -83,6 +98,7 @@ export function drawTerrain(
   const talls: Phaser.GameObjects.Image[] = [];
   wallImages.clear();
   if (!terrain) return objs;
+  ensureRegionProps(scene);
   const rt =
     ground ??
     scene.add
@@ -110,6 +126,78 @@ export function drawTerrain(
           list.push(img);
         }
         wallImages.set(cy * GRID + cx, list);
+        continue;
+      }
+      if (t === T_WAGON) {
+        // ein Wagen je Feld, quer zur Front
+        const p = toScreen(cx * CELL + 1, cy * CELL + 1);
+        const img = scene.add
+          .image(p.x, p.y, 'prop_wagon')
+          .setOrigin(0.5, 0.88)
+          .setDepth(p.y - 1)
+          .setFlipX(hash(cx, cy, 5) % 2 === 1);
+        objs.push(img);
+        wallImages.set(cy * GRID + cx, [img]);
+        continue;
+      }
+      if (t === T_CLIFF) {
+        for (let i = 0; i < 3; i++) {
+          const h = hash(cx, cy, 20 + i);
+          const p = toScreen(cx * CELL + 0.25 + i * 0.7 + ((h % 20) - 10) / 100, cy * CELL + 0.4 + ((h >>> 7) % 120) / 100);
+          const key = `prop_crag${style === 4 ? '_snow' : ''}${h % 2}`;
+          objs.push(
+            scene.add
+              .image(p.x, p.y, key)
+              .setOrigin(0.5, 0.92)
+              .setDepth(p.y - 1),
+          );
+        }
+        continue;
+      }
+      if (t === T_BARROW) {
+        const p = toScreen(cx * CELL + 1, cy * CELL + 1);
+        objs.push(
+          scene.add
+            .image(p.x + ((hash(cx, cy, 7) % 9) - 4), p.y, 'prop_menhir')
+            .setOrigin(0.5, 0.9)
+            .setDepth(p.y - 1),
+        );
+        continue;
+      }
+      if (t === T_FIRE) {
+        const p = toScreen(cx * CELL + 1, cy * CELL + 1);
+        objs.push(
+          scene.add
+            .image(p.x, p.y + 4, 'prop_charlog')
+            .setDepth(p.y - 2)
+            .setFlipX(hash(cx, cy, 9) % 2 === 1),
+        );
+        // Flammen und Rauch über dem brennenden Feld
+        objs.push(
+          scene.add
+            .particles(p.x, p.y, 'fire', {
+              x: { min: -16, max: 16 },
+              y: { min: -6, max: 6 },
+              lifespan: { min: 350, max: 750 },
+              speedY: { min: -55, max: -25 },
+              speedX: { min: -6, max: 6 },
+              scale: { start: 0.7, end: 0 },
+              frequency: 55,
+              blendMode: 'ADD',
+            })
+            .setDepth(p.y),
+          scene.add
+            .particles(p.x, p.y - 10, 'smoke', {
+              lifespan: { min: 3000, max: 5000 },
+              speedY: { min: -26, max: -12 },
+              speedX: { min: 4, max: 14 },
+              scale: { start: 0.5, end: 2.4 },
+              alpha: { start: 0.4, end: 0 },
+              frequency: 420,
+              tint: 0x1a1214,
+            })
+            .setDepth(p.y + 1),
+        );
         continue;
       }
       const n =

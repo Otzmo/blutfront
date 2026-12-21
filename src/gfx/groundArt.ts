@@ -2,7 +2,21 @@
 // Hügel mit echtem Relief, Niemandsland zertrampelt. Nur Darstellung, keine Spielregeln.
 import Phaser from 'phaser';
 import { CELL, ENEMY_ROWS, FIELD, GRID, PLAYER_ROWS } from '../core/types';
-import { T_FORD, T_FOREST, T_HILL, T_PALISADE, T_RIVER, T_RUINS, T_SWAMP, type TerrainId } from '../core/terrain';
+import {
+  T_BARROW,
+  T_CLIFF,
+  T_FIRE,
+  T_FORD,
+  T_FOREST,
+  T_HILL,
+  T_PALISADE,
+  T_RIVER,
+  T_RUINS,
+  T_SWAMP,
+  T_WAGON,
+  type TerrainId,
+} from '../core/terrain';
+import { isAsh, isWet, styleOfRegion, type RegionStyle } from './regionStyle';
 import { PX, PY } from './iso';
 import { makeNoise } from './mapArt';
 import { Rng } from '../core/rng';
@@ -15,8 +29,9 @@ export const GH = FIELD * PY;
 const NML0 = (Math.max(...ENEMY_ROWS) + 1) * CELL;
 const NML1 = Math.min(...PLAYER_ROWS) * CELL;
 
-/** Bodenstil: 0 Grenzmark (Gras), 1 Moor, 2 Asche, 3 Schlachtfeld in der Dämmerung (Wellen-Modus). */
-export type GroundStyle = 0 | 1 | 2 | 3;
+/** Bodenstil: 0 Grenzmark (Gras), 1 Moor, 2 Asche, 3 Schlachtfeld in der Dämmerung (Wellen-Modus), 4–8 weitere Regionen
+ *  (`src/gfx/regionStyle.ts`). */
+export type GroundStyle = RegionStyle;
 
 const PAL: Record<GroundStyle, { ground: [number, number][]; mud: number; grass: string[]; litter: number }> = {
   0: {
@@ -63,6 +78,66 @@ const PAL: Record<GroundStyle, { ground: [number, number][]; mud: number; grass:
     grass: ['#76703c', '#8a7c42', '#605a32'],
     litter: 0x241e16,
   },
+  // Frosthang: gefrorener Boden, Schnee wird darübergelegt
+  4: {
+    ground: [
+      [0.2, 0x2c343a],
+      [0.45, 0x3c464c],
+      [0.65, 0x4e585c],
+      [0.85, 0x60686a],
+    ],
+    mud: 0x34302a,
+    grass: ['#6a7468', '#7a8478', '#58625a'],
+    litter: 0x262c30,
+  },
+  // Totenfelder: grau, ausgelaugt
+  5: {
+    ground: [
+      [0.2, 0x24221c],
+      [0.45, 0x332f26],
+      [0.65, 0x423d31],
+      [0.85, 0x4e4a3c],
+    ],
+    mud: 0x2a2620,
+    grass: ['#5a5a3e', '#6a6648', '#4a4a34'],
+    litter: 0x201e18,
+  },
+  // Sengende Ebene: trockenes, gelbes Gras
+  6: {
+    ground: [
+      [0.2, 0x4a3c1e],
+      [0.45, 0x5e4c26],
+      [0.65, 0x725e30],
+      [0.85, 0x84703a],
+    ],
+    mud: 0x4a3620,
+    grass: ['#b09a50', '#c8ae5a', '#8a7a40'],
+    litter: 0x3a2e18,
+  },
+  // Flussland: sattes Grün
+  7: {
+    ground: [
+      [0.2, 0x1e3018],
+      [0.45, 0x2c4220],
+      [0.65, 0x3a5228],
+      [0.85, 0x4a5e30],
+    ],
+    mud: 0x302a1a,
+    grass: ['#5a8a34', '#6e9a3e', '#46702a'],
+    litter: 0x1a2414,
+  },
+  // Brennender Forst: Asche und Holzkohle
+  8: {
+    ground: [
+      [0.2, 0x1a1410],
+      [0.45, 0x261d16],
+      [0.65, 0x33281e],
+      [0.85, 0x403226],
+    ],
+    mud: 0x201812,
+    grass: ['#4a3a22', '#3a2e1c', '#5a4628'],
+    litter: 0x16100c,
+  },
 };
 
 /** Helligkeit und Farbkraft des Bodens (das Feld soll klar lesbar sein, nicht matschig dunkel). */
@@ -93,8 +168,8 @@ function ramp(stops: [number, number][], h: number): number[] {
 export function groundStyleFor(run: RunState | null | undefined): GroundStyle {
   const c = run?.campaign;
   if (!run || !c) return 3;
-  const id = regionsOf(run)[c.region]?.id;
-  return id === 'grenzmark' ? 0 : id === 'schwarzmoor' ? 1 : 2;
+  const R = regionsOf(run)[c.region];
+  return R ? styleOfRegion(R) : 3;
 }
 
 /** Bildpunkt im Bodenbild -> Welt (Felder). */
@@ -179,7 +254,8 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   const deep = [14, 30, 40];
   const ford = [34, 52, 52];
   const earth = [60, 44, 28];
-  const ash = style === 2;
+  const ash = isAsh(style);
+  const snow = style === 4;
   for (let py = 0; py < sh; py++) {
     for (let px = 0; px < sw; px++) {
       const { wx, wy } = toWorld(px * S, py * S);
@@ -220,16 +296,49 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
           const bank = Math.max(weight(T_RIVER, wx, wy, 0.12, 0.2, 0.42), weight(T_FORD, wx, wy, 0.12, 0.2, 0.42)) * (1 - Math.max(wv, wd));
           c = mix(c, [22, 20, 14], bank * 0.7);
         }
-        const wp = has(T_PALISADE) ? weight(T_PALISADE, wx, wy, 0.15) : 0;
+        const wp = has(T_PALISADE) || has(T_WAGON) ? Math.max(weight(T_PALISADE, wx, wy, 0.15), weight(T_WAGON, wx, wy, 0.15)) : 0;
         if (wp) c = mix(c, mix(earth, [40, 30, 20], dN(wx * 3, wy * 3, 2)), wp * 0.8);
+        // Felswand der Schlucht: grauer Fels mit dunklen Spalten
+        const wc = has(T_CLIFF) ? weight(T_CLIFF, wx, wy, 0.22, 0.3, 0.55) : 0;
+        if (wc) {
+          const rock = mix([96, 94, 90], [58, 56, 54], dN(wx * 2.2, wy * 2.2, 3));
+          const crack = sstep(0.62, 0.68, dN(wx * 3.5 + 11, wy * 3.5, 2));
+          c = mix(c, mix(rock, [20, 18, 16], crack * 0.7), wc);
+        }
+        // Grabhügel: grasbewachsene Erdhügel
+        const wb = has(T_BARROW) ? weight(T_BARROW, wx, wy, 0.12, 0.2, 0.75) : 0;
+        if (wb) {
+          // gewölbt: oben links hell, unten rechts dunkel, dazu Grasflecken
+          const u = (wx / CELL) % 1,
+            v = (wy / CELL) % 1;
+          const lit = Math.max(-1, Math.min(1, (0.5 - u + (v - 0.5)) * 1.6));
+          const base = mix([78, 72, 46], [60, 70, 38], dN(wx * 3, wy * 3, 2));
+          const rim = sstep(0.2, 0.45, wb) * (1 - sstep(0.45, 0.7, wb));
+          c = mix(c, mix(base, lit > 0 ? [116, 108, 74] : [34, 30, 20], Math.abs(lit) * 0.5), wb * 0.9);
+          c = mix(c, [26, 22, 16], rim * 0.35);
+        }
+        // Brennender Boden: Holzkohle mit Glutnestern
+        const wfi = has(T_FIRE) ? weight(T_FIRE, wx, wy, 0.25, 0.3, 0.6) : 0;
+        if (wfi) {
+          const glow = sstep(0.58, 0.7, dN(wx * 2.5 + 30, wy * 2.5, 2));
+          c = mix(c, mix([24, 16, 12], [230, 90, 20], glow), wfi);
+        }
       }
       if (hill) {
         const d = Math.hypot((wx - hill.cx) / hill.r, (wy - hill.cy) / hill.r);
-        c = mix(c, style === 2 ? [100, 86, 70] : [100, 96, 56], Math.max(0, 1 - d) * 0.4);
+        c = mix(c, ash ? [100, 86, 70] : snow ? [170, 180, 190] : style === 6 ? [140, 120, 70] : [100, 96, 56], Math.max(0, 1 - d) * 0.4);
+      }
+      if (snow) {
+        // Schneedecke in Flecken, im zertrampelten Niemandsland dünner
+        const cover =
+          sstep(0.4, 0.56, hN(wx / 2 + 13, wy / 2, 3)) *
+          (1 - band * 0.6) *
+          (1 - (terrain && has(T_CLIFF) ? weight(T_CLIFF, wx, wy) : 0) * 0.5);
+        c = mix(c, [168, 178, 190], cover * 0.85);
       }
       if (ash) {
         const crack = sstep(0.495, 0.5, dN(wx * 0.9, wy * 0.9, 3)) * (1 - sstep(0.5, 0.506, dN(wx * 0.9, wy * 0.9, 3)));
-        c = mix(c, [150, 50, 14], crack * 0.6 * (1 - band * 0.5));
+        c = mix(c, style === 8 ? [190, 80, 20] : [150, 50, 14], crack * 0.6 * (1 - band * 0.5));
       }
       const grain = (dN(wx * 6, wy * 6, 2) - 0.5) * 0.22;
       const k = Math.max(0.55, Math.min(1.45, 1 + shade + grain)) * LIFT;
@@ -260,7 +369,12 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
     return wy >= NML0 - 0.5 && wy < NML1 + 0.5;
   };
   const blocked = (x: number, y: number) =>
-    wAt(T_RIVER, x, y) > 0.3 || wAt(T_FORD, x, y) > 0.3 || wAt(T_SWAMP, x, y) > 0.5 || wAt(T_RUINS, x, y) > 0.5;
+    wAt(T_RIVER, x, y) > 0.3 ||
+    wAt(T_FORD, x, y) > 0.3 ||
+    wAt(T_SWAMP, x, y) > 0.5 ||
+    wAt(T_RUINS, x, y) > 0.5 ||
+    wAt(T_CLIFF, x, y) > 0.3 ||
+    wAt(T_FIRE, x, y) > 0.3;
 
   // Fahrspuren und Hufabdrücke im Niemandsland (quer über das Feld, in der Tiefe)
   for (let k = 0; k < 5; k++) {
@@ -290,7 +404,7 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
     ctx.fill();
   }
   // Pfützen
-  for (let k = 0; k < (style === 1 ? 40 : 14); k++) {
+  for (let k = 0; k < (isWet(style) ? 40 : style === 6 ? 0 : 14); k++) {
     const x = R(GW),
       y = R(GH);
     if (blocked(x, y)) continue;
@@ -312,7 +426,7 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
     if (blocked(x, y)) continue;
     const { wx, wy } = toWorld(x, y);
     const dens = hN(wx / 3 + 70, wy / 3, 2);
-    if (dens < (inBand(x) ? 0.62 : 0.42)) continue;
+    if (dens < (inBand(x) ? 0.62 : style === 6 ? 0.3 : 0.42)) continue;
     const col = P.grass[k % P.grass.length];
     ctx.strokeStyle = col;
     ctx.lineWidth = 1;
@@ -347,7 +461,7 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
       const w = wAt(T_FOREST, x, y);
       if (w < 0.5) continue;
       if (k % 5 === 0) {
-        ctx.strokeStyle = style === 2 ? '#2a2018' : '#2e4020';
+        ctx.strokeStyle = isAsh(style) ? '#2a2018' : '#2e4020';
         ctx.lineWidth = 1;
         for (let j = -2; j <= 2; j++) {
           ctx.beginPath();
@@ -494,6 +608,80 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
     }
     ctx.restore();
   }
+  // Totenfelder: Knochen, Schädel und rostige Klingen überall
+  if (style === 5) {
+    for (let k = 0; k < 160; k++) {
+      const x = R(GW),
+        y = R(GH);
+      if (blocked(x, y)) continue;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(fl() * Math.PI);
+      if (k % 4 === 0) {
+        // Schädel
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath();
+        ctx.ellipse(1, 1, 3, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(214,204,176,0.85)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 3, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(30,24,18,0.8)';
+        ctx.fillRect(-1.6, -0.6, 1.1, 1.1);
+        ctx.fillRect(0.5, -0.6, 1.1, 1.1);
+      } else if (k % 4 === 1) {
+        // rostige Klinge
+        ctx.strokeStyle = 'rgba(110,64,36,0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(6, 0);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(50,36,24,0.9)';
+        ctx.beginPath();
+        ctx.moveTo(-6, -2);
+        ctx.lineTo(-6, 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(206,196,168,0.75)';
+        ctx.fillRect(-3, -0.6, 6, 1.2);
+        ctx.beginPath();
+        ctx.arc(-3, 0, 1.1, 0, Math.PI * 2);
+        ctx.arc(3, 0, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+  // Frosthang: Schneeglitzern; Brennender Forst: Glutnester
+  if (style === 4 || style === 8) {
+    for (let k = 0; k < 700; k++) {
+      const x = R(GW),
+        y = R(GH);
+      if (blocked(x, y)) continue;
+      ctx.fillStyle = style === 4 ? `rgba(240,248,255,${0.25 + fl() * 0.4})` : `rgba(255,${90 + R(60)},20,${0.15 + fl() * 0.35})`;
+      ctx.fillRect(x, y, 1 + R(2), 1);
+    }
+  }
+  // Grabhügel: Steinkranz um den Fuß
+  if (has(T_BARROW)) {
+    for (let k = 0; k < 900; k++) {
+      const x = R(GW),
+        y = R(GH);
+      const w = wAt(T_BARROW, x, y);
+      if (w < 0.2 || w > 0.45) continue;
+      const sz = 1.5 + fl() * 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(x + 0.8, y + 0.8, sz, sz * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(${120 + R(30)},${116 + R(20)},${104},0.9)`;
+      ctx.beginPath();
+      ctx.ellipse(x, y, sz, sz * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
   // Rand: Gras-Lippe oben und weicher Schatten nach innen
   const edge = ctx.createLinearGradient(0, 0, 0, 14);
   edge.addColorStop(0, 'rgba(0,0,0,0.5)');
@@ -522,7 +710,7 @@ export function paintCliff(scene: Phaser.Scene, style: GroundStyle): string {
   const rng = new Rng(77 + style);
   const R = (n: number) => rng.int(n);
   const g = ctx.createLinearGradient(0, 0, 0, D);
-  g.addColorStop(0, style === 2 ? '#3a2c24' : '#3a2c1e');
+  g.addColorStop(0, isAsh(style) ? '#3a2c24' : style === 4 ? '#3a3c40' : '#3a2c1e');
   g.addColorStop(0.5, '#2a2018');
   g.addColorStop(1, '#120e0a');
   ctx.fillStyle = g;
@@ -567,7 +755,10 @@ export function paintCliff(scene: Phaser.Scene, style: GroundStyle): string {
     ctx.stroke();
   }
   // Graskante
-  const lip = style === 2 ? '#4a3e30' : style === 1 ? '#3a4628' : '#4a5428';
+  const lip: string =
+    ({ 1: '#3a4628', 2: '#4a3e30', 4: '#b8c4d0', 5: '#4a4836', 6: '#8a7a40', 7: '#3e6428', 8: '#2a2018' } as Record<number, string>)[
+      style
+    ] ?? '#4a5428';
   ctx.fillStyle = lip;
   ctx.fillRect(0, 0, GW, 3);
   ctx.strokeStyle = lip;
@@ -636,7 +827,7 @@ export function ensureTrees(scene: Phaser.Scene) {
   leaf('tree_leaf1', 9, ['#64743a', '#3a4a22', '#1c2612']);
   leaf('tree_autumn0', 5, ['#a0642a', '#6a3a1a', '#2e1a0c']);
   leaf('tree_autumn1', 11, ['#8a7030', '#5a4218', '#2a1e0c']);
-  const pine = (key: string, h: number) =>
+  const pine = (key: string, h: number, snowy = false) =>
     mk(key, 40, h, (ctx) => {
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
@@ -665,10 +856,23 @@ export function ensureTrees(scene: Phaser.Scene) {
         ctx.lineTo(20 + w, y0);
         ctx.closePath();
         ctx.fill();
+        if (snowy) {
+          // Schnee auf den Zweigen: helle Kappe auf der Lichtseite
+          ctx.fillStyle = 'rgba(232,240,250,0.92)';
+          ctx.beginPath();
+          ctx.moveTo(20 - w * 0.85, y0 - 2);
+          ctx.lineTo(20, y0 - (h - 18) / 2.6 + 1);
+          ctx.lineTo(20 + w * 0.2, y0 - (h - 18) / 4);
+          ctx.lineTo(20 - w * 0.3, y0 - 3);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
     });
   pine('tree_pine0', 70);
   pine('tree_pine1', 60);
+  pine('tree_snow0', 72, true);
+  pine('tree_snow1', 58, true);
   const dead = (key: string, seed: number, h: number, moss: boolean, ember: boolean) =>
     mk(key, 50, h, (ctx) => {
       const rng = new Rng(seed);
@@ -753,11 +957,16 @@ export function ensureTrees(scene: Phaser.Scene) {
 
 /** Baumarten je Bodenstil. */
 export function treeKeys(style: GroundStyle): string[] {
-  return style === 0
-    ? ['tree_leaf0', 'tree_pine0', 'tree_leaf1', 'tree_pine1']
-    : style === 1
-      ? ['tree_moss0', 'tree_pine1', 'tree_moss1', 'tree_dead0']
-      : style === 2
-        ? ['tree_char0', 'tree_char1', 'tree_dead1', 'tree_char0']
-        : ['tree_autumn0', 'tree_dead0', 'tree_autumn1', 'tree_leaf1'];
+  const keys: Record<RegionStyle, string[]> = {
+    0: ['tree_leaf0', 'tree_pine0', 'tree_leaf1', 'tree_pine1'],
+    1: ['tree_moss0', 'tree_pine1', 'tree_moss1', 'tree_dead0'],
+    2: ['tree_char0', 'tree_char1', 'tree_dead1', 'tree_char0'],
+    3: ['tree_autumn0', 'tree_dead0', 'tree_autumn1', 'tree_leaf1'],
+    4: ['tree_snow0', 'tree_snow1', 'tree_snow0', 'tree_dead1'],
+    5: ['tree_dead0', 'tree_dead1', 'tree_moss1', 'tree_dead0'],
+    6: ['tree_autumn1', 'tree_dead1', 'tree_autumn0', 'tree_dead1'],
+    7: ['tree_leaf0', 'tree_leaf1', 'tree_moss0', 'tree_pine0'],
+    8: ['tree_char0', 'tree_char1', 'tree_char0', 'tree_dead1'],
+  };
+  return keys[style];
 }

@@ -46,6 +46,7 @@ const CampaignSchema = z.object({
   leader: HeroSchema,
   rival: RivalSchema,
   rivalKnown: int.optional(),
+  regions: z.array(z.string()).optional(),
   map: z.array(z.array(z.array(MapNodeSchema))),
   region: int,
   stage: int,

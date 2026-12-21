@@ -1,13 +1,14 @@
 // Weltkarte: gemeinsame Typen, Maße und Hilfsfunktionen.
 import Phaser from 'phaser';
 import { W } from '../../gfx/iso';
-import { BOSS_STAGE, type RegionDef } from '../../core/campaign';
+import { BOSS_STAGE, CAMPAIGN_REGIONS, regionsOf } from '../../core/campaign';
+import { STYLE_COLOR, styleOfRegion } from '../../gfx/regionStyle';
 import { type RunState } from '../../core/run';
 import { t } from '../../i18n';
 
-/** Landschaftsstil: 0 Grenzmark (Wald), 1 Schwarzmoor (Sumpf), 2 Aschberge (Berge). */
-export const styleOf = (R: RegionDef) => (R.id === 'grenzmark' ? 0 : R.id === 'schwarzmoor' ? 1 : 2);
-export const STYLE_COLOR = [0x2c3a22, 0x1c2c2a, 0x3a2620];
+/** Landschaftsstil der Region (`src/gfx/regionStyle.ts`). */
+export const styleOf = styleOfRegion;
+export { STYLE_COLOR };
 export const MAP_TOP = 64;
 /** Flaggenfarbe des eigenen Helden. */
 export const HERO_FLAG = 0xc8a040;
@@ -32,7 +33,11 @@ export function story(run: RunState, r: number): string {
   const c = run.campaign!;
   const L = c.leader.name;
   const R = c.rival.name;
-  return t(`map.story.${run.faction}.${r}`, { leader: L, rival: R });
+  const id = regionsOf(run)[r].id;
+  const parts = [t(`map.story.${run.faction}.${id}`)];
+  if (r === 0) parts.unshift(t(`map.story.${run.faction}.start`, { leader: L }));
+  if (r === CAMPAIGN_REGIONS - 1) parts.push(t(`map.story.${run.faction}.final`, { rival: R }));
+  return parts.join(' ');
 }
 
 /** Gestrichelte Linie entlang einer Punktfolge. */

@@ -6,7 +6,7 @@ import { formation } from './formation';
 import { Rng } from './rng';
 import { BANNER_IDS, BANNER_RADIUS, BANNERS, type BannerId } from '../content/effects';
 import { archetypeOf } from './archetypes';
-import { isBlocked, PALISADE_HP, speedPctOn, TERRAIN, T_PALISADE, T_PLAIN, type TerrainId } from './terrain';
+import { FIRE_PCT, isBlocked, isWall, PALISADE_HP, speedPctOn, TERRAIN, T_FIRE, T_PLAIN, type TerrainId } from './terrain';
 import {
   CELL,
   EV_CLEAVE,
@@ -309,19 +309,20 @@ export function simulate(setup: BattleSetup): BattleResult {
       for (let x = 0; x < GRID; x++) {
         const tt = terrain[r * GRID + x];
         if (isBlocked(tt)) b = true;
-        if (tt === T_PALISADE) p = true;
+        if (isWall(tt)) p = true;
       }
       if (b) barrierRows.push(r);
       if (p) palRows.push(r);
     }
   }
   const wallHp = new Int32Array(GRID * GRID).fill(PALISADE_HP);
+  const hasFire = !!terrain && terrain.includes(T_FIRE);
   /** Steht `v` für den Schützen `a` hinter einer heilen Palisade? Gibt die Zelle zurück, sonst -1. */
   const covered = (a: number, v: number): number => {
     for (const r of palRows) {
       if (rowOf(ys[v]) < r && rowOf(ys[a]) > r) {
         const c = r * GRID + colOf(xs[v]);
-        if (terrain![c] === T_PALISADE) return c;
+        if (isWall(terrain![c])) return c;
       }
     }
     return -1;
@@ -527,6 +528,13 @@ export function simulate(setup: BattleSetup): BattleResult {
         case 'glatteis':
           if (rider || d.base === 'geraet') mNoCharge[q] = 1;
           if (rider) mDmgM[q] -= 15;
+          break;
+        case 'staubsturm':
+          // Sand in den Augen: Schützen treffen schlechter und sehen nicht so weit.
+          if (ranged) {
+            mDmgR[q] -= 15;
+            mRange[q] -= 1000;
+          }
           break;
       }
     }
@@ -928,7 +936,7 @@ export function simulate(setup: BattleSetup): BattleResult {
           hit(pr.attacker, j, computeDamage(pr.attacker, j, pr.dmg, true));
         }
       } else {
-        if (pr.wall !== undefined && pr.wall >= 0 && terrain && terrain[pr.wall] === T_PALISADE) {
+        if (pr.wall !== undefined && pr.wall >= 0 && terrain && isWall(terrain[pr.wall])) {
           wallHp[pr.wall] -= pr.dmg;
           if (wallHp[pr.wall] <= 0) {
             terrain[pr.wall] = T_PLAIN;
@@ -948,6 +956,15 @@ export function simulate(setup: BattleSetup): BattleResult {
         }
       }
     }
+
+    // Brennender Boden: jede Sekunde ein Teil des vollen Lebens.
+    if (hasFire && t % 20 === 0)
+      for (let i = 0; i < n; i++)
+        if (alive[i] && terrainAt(xs[i], ys[i]) === T_FIRE) {
+          const f = Math.max(1, idiv(maxHps[i] * FIRE_PCT, 100));
+          dmgAcc[i] += f;
+          squadInfo[squadOf[i]].taken += f;
+        }
 
     // Schaden gleichzeitig anwenden, damit keine Seite durch die Reihenfolge bevorzugt wird.
     for (let i = 0; i < n; i++) {
