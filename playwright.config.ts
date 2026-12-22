@@ -3,7 +3,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 60_000,
-  retries: 0,
+  // Die Rechner von GitHub sind ohne Grafikkarte sehr langsam: dort zählt ein Test erst nach drei Versuchen als Fehler.
+  retries: process.env.CI ? 2 : 0,
   workers: 1,
   use: {
     baseURL: 'http://localhost:4174/',

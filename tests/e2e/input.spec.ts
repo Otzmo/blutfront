@@ -16,11 +16,25 @@ async function fakePad(page: Page) {
     navigator.getGamepads = () => [w.__pad];
   });
 }
-async function padPress(page: Page, b: number) {
-  await page.evaluate((b) => ((window as unknown as { __pad: { buttons: { pressed: boolean }[] } }).__pad.buttons[b].pressed = true), b);
-  await page.waitForTimeout(150);
-  await page.evaluate((b) => ((window as unknown as { __pad: { buttons: { pressed: boolean }[] } }).__pad.buttons[b].pressed = false), b);
-  await page.waitForTimeout(250);
+/** Wartet, bis das Spiel mindestens `ms` und drei Bilder weiter ist (langsame Rechner zeichnen selten). */
+async function settle(page: Page, ms: number) {
+  await page.waitForTimeout(ms);
+  await page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise((next) => requestAnimationFrame(next));
+  });
+}
+async function padPress(page: Page, button: number) {
+  const hold = (pressed: boolean) =>
+    page.evaluate(
+      ([button, pressed]) => {
+        (window as unknown as { __pad: { buttons: { pressed: boolean }[] } }).__pad.buttons[button].pressed = pressed;
+      },
+      [button, pressed] as const,
+    );
+  await hold(true);
+  await settle(page, 150);
+  await hold(false);
+  await settle(page, 250);
 }
 
 test('Menü und Kampagnenstart nur mit der Tastatur', async ({ page }) => {
@@ -49,15 +63,15 @@ test('Controller: Knopf startet, Zurück schließt die Hilfe, Stick zeigt den Ze
         .getScene('Menu')
         .children.list.some((o) => (o as Phaser.GameObjects.Text).text === 'Kriegshandbuch'),
     );
-  expect(await helpOpen()).toBe(true);
+  await expect.poll(helpOpen).toBe(true);
   await padPress(page, 1); // B = Zurück
-  expect(await helpOpen()).toBe(false);
+  await expect.poll(helpOpen).toBe(false);
   // Nach dem Schließen der Hilfe ist der Fokus schon sichtbar („Neuer Feldzug“); rechts daneben „Neue Kampagne“
   await padPress(page, 15);
   await padPress(page, 0); // A: „Neue Kampagne“
   await waitForScene(page, 'CampaignSetup');
   await page.evaluate(() => ((window as unknown as { __pad: { axes: number[] } }).__pad.axes = [0.9, 0, 0, 0]));
-  await page.waitForTimeout(400);
+  await settle(page, 400);
   await page.evaluate(() => ((window as unknown as { __pad: { axes: number[] } }).__pad.axes = [0, 0, 0, 0]));
   const cursor = await page.evaluate(() =>
     [...document.querySelectorAll('div[aria-hidden="true"]')].some((d) => (d as HTMLElement).style.display === 'block'),
