@@ -5,8 +5,6 @@ import type { Synth } from './synth';
 
 export type SoundName = 'clash' | 'bow' | 'whoosh' | 'boom' | 'thud' | 'fire' | 'hex' | 'death' | 'click' | 'pick' | 'step';
 
-export const SOUND_NAMES: SoundName[] = ['clash', 'bow', 'whoosh', 'boom', 'thud', 'fire', 'hex', 'death', 'click', 'pick', 'step'];
-
 /** Anteil im Hall je Geräusch (Raumgefühl): kurze Bedienklänge trocken, Hörner und Explosionen weit. */
 export const SOUND_WET: Record<SoundName, number> = {
   clash: 0.25,

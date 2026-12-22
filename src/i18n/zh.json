@@ -313,81 +313,64 @@
   },
   "base": {
     "fuss": {
-      "name": "步兵队",
-      "desc": "9 名步行战士。廉价、全能，是每支军队的骨干。"
+      "name": "步兵队"
     },
     "reiter": {
-      "name": "骑兵",
-      "desc": "3 名骑手：快速且强力，但价格昂贵。"
+      "name": "骑兵"
     },
     "geraet": {
-      "name": "战争器械",
-      "desc": "一台战争器械及其操作人员。"
+      "name": "战争器械"
     }
   },
   "weapon": {
     "axt": {
       "name": "斧",
-      "desc": "沉重打击。对步兵有加成。",
       "plural": "斧"
     },
     "schwert": {
       "name": "剑",
-      "desc": "标准武器，无加成。",
       "plural": "剑"
     },
     "speer": {
       "name": "长矛",
-      "desc": "让骑兵无法靠近。",
       "plural": "长矛"
     },
     "schleuder": {
-      "name": "投石索",
-      "desc": "非常便宜。用石雨打击轻甲目标。"
+      "name": "投石索"
     },
     "langbogen": {
-      "name": "弓",
-      "desc": "所有射手中射程最远。以箭雨压制步兵。"
+      "name": "弓"
     },
     "armbrust": {
-      "name": "弩",
-      "desc": "强力的单发射击：铠甲对它的削弱小于大量轻击。"
+      "name": "弩"
     },
     "saebel": {
       "name": "马刀",
-      "desc": "轻快的冲锋。",
       "plural": "马刀"
     },
     "lanze": {
       "name": "骑枪",
-      "desc": "沉重的刺击，伤害远高于马刀。",
       "plural": "骑枪"
     },
     "reiterbogen": {
       "name": "骑弓",
-      "desc": "移动中射击，并躲避近战士兵。",
       "move": "躲避近战士兵，边后撤边射击"
     },
     "reiterarmbrust": {
       "name": "骑弩",
-      "desc": "在马上强力射击，远离近战。",
       "move": "骑行至射程内后停下"
     },
     "steinschleuder": {
-      "name": "投石机",
-      "desc": "射程最远。巨石造成大范围伤害，但无法攻击近处目标。"
+      "name": "投石机"
     },
     "speerschleuder": {
-      "name": "弩炮",
-      "desc": "巨大的弩箭贯穿整排敌人。"
+      "name": "弩炮"
     },
     "kriegswagen": {
-      "name": "战车堡垒",
-      "desc": "生命值很高的移动堡垒。射手从护墙上齐射，可击中多个敌人。"
+      "name": "战车堡垒"
     },
     "streitwagen": {
-      "name": "镰刀战车",
-      "desc": "装有镰刀的快速战车。每次攻击击中多个敌人，冲锋会打击周围所有敌人。"
+      "name": "镰刀战车"
     }
   },
   "armor": {
@@ -495,10 +478,7 @@
     "withShield": "{weapon}与盾",
     "twoOf": "双{weapons}",
     "withOffhand": "{weapon}与{offhand}",
-    "machineShod": "{name}（包铁）",
-    "melee": "近战",
-    "fieldsRange": "{min}–{max} 格",
-    "fields": "{n} 格"
+    "machineShod": "{name}（包铁）"
   },
   "terrain": {
     "0": {
@@ -568,15 +548,7 @@
       "text": "全部步兵在前，横贯整个宽度"
     }
   },
-  "waveKind": {
-    "horde": "突击部落",
-    "schuetzen": "弓手阵线",
-    "sturm": "骑兵冲锋",
-    "gemischt": "战团",
-    "geschuetz": "攻城队"
-  },
   "wave": {
-    "veterans": "{name}（老兵 +{pct} %）",
     "label": "第 {n} 波"
   },
   "rival": {
@@ -1417,7 +1389,6 @@
     "cancel": "稍后"
   },
   "event": {
-    "title": "事件",
     "cost": "花费：{n} 金币",
     "or": " · ",
     "chance": "{pct} %：{fx}",

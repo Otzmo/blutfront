@@ -4,7 +4,6 @@ import { CAMPAIGN_DISCOUNT_PCT } from '../core/run';
 import { FIRE_PCT } from '../core/terrain';
 import type { CampaignState, NodeType, RunState } from '../core/run';
 import type { Faction } from '../content/ids';
-import type { Wave } from '../core/waves';
 import { t, tList } from '../i18n';
 import { bannerName, bannerText, bonusText, condName, doctrineName, doctrineText } from './names';
 
@@ -32,13 +31,6 @@ export const terrainName = (id: number) => t(`terrain.${id}.name`);
 export const terrainLines = (id: number) => tList(`terrain.${id}.lines`).map((l) => l.replace('{pct}', String(FIRE_PCT)));
 export const formationName = (id: string) => t(`formation.${id}.name`);
 export const formationText = (id: string) => t(`formation.${id}.text`);
-
-/** Name eines Gegnerheers: Wellen-Art mit Veteranen-Zuschlag bzw. der Rivale in seiner Festung. */
-export function waveName(w: Wave): string {
-  if (w.leaderName) return w.leaderName;
-  const base = t(`waveKind.${w.kind}`);
-  return w.vet > 0 ? t('wave.veterans', { name: base, pct: w.vet }) : base;
-}
 
 /** Kurzer Titel für die Leiste unten. */
 export function campaignShort(run: RunState): string {

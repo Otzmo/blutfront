@@ -116,10 +116,6 @@ export function removeDoc(name: string) {
   }
 }
 
-export function hasDoc(name: string): boolean {
-  return backend.names().includes(name);
-}
-
 /** Rohen Text lesen (nur für die Übernahme alter Einstellungen ohne JSON). */
 export function readRaw(name: string): string | null {
   try {

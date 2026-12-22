@@ -110,8 +110,11 @@ export function squadValue(sq: Squad): number {
   return sq.paid ?? loadoutCost(sq.unit);
 }
 
+/** Version des Spielstands (Format und Migrationen: `save.ts`). */
+export const RUN_VERSION = 4;
+
 export interface RunState {
-  version: 4;
+  version: typeof RUN_VERSION;
   faction: Faction;
   enemyFaction: Faction;
   seed: number;
@@ -161,7 +164,7 @@ export function strengthPermille(sq: Squad, size: number): number {
 /** Neuer Lauf im Wellen-Modus. `seed` bestimmt alle Zufälle des Laufs. */
 export function newRun(faction: Faction, seed: number): RunState {
   return {
-    version: 4,
+    version: RUN_VERSION,
     faction,
     enemyFaction: otherFaction(faction),
     seed,

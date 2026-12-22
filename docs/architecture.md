@@ -1,6 +1,6 @@
 # Architektur
 
-Gehört nach `docs/architecture.md`. Ergänzt die Regeln in `CLAUDE.md`.
+Ergänzt die Regeln in `CLAUDE.md`. Was es im Spiel gibt und wo es steht: `docs/stand.md`.
 Bei Widersprüchen gilt `CLAUDE.md`. Änderungen an dieser Architektur als Entscheidung in `docs/decisions/` festhalten.
 
 ## 1. Ziel
@@ -17,65 +17,53 @@ Kommerzielles 2D-Spiel für Steam. Anforderungen, die von Anfang an gelten:
 
 | Schicht | Ordner | Aufgabe | Darf nutzen |
 |---|---|---|---|
-| Core | `src/core/` | Regeln, Zustand, Berechnungen, Simulation | nur sich selbst, `src/content/` (Typen) |
+| Core | `src/core/` | Regeln, Zustand, Berechnungen, Simulation | nur sich selbst, `src/content/`, Zod |
 | Content | `src/content/` | Spieldaten + Zod-Schemas | Zod |
-| Presentation | `src/scenes/` | Phaser-Szenen, Sprites, Animation, Kamera, Effekte | Core, Content, Input, Assets |
-| UI | `src/ui/` | Menüs, HUD, Einstellungen, Dialoge (HTML/CSS) | Core (lesend), Input, i18n |
+| Szenen | `src/scenes/` | Bildschirme: Ablauf, Bedienung, Animation | alle anderen Ordner |
+| Grafik | `src/gfx/` | Gemalte Bilder, Oberfläche (Knöpfe, Fenster), Texte zu Spieldaten | alles außer Szenen |
+| Ton | `src/audio/` | Musik und Geräusche, im Programm erzeugt | Browser-APIs |
+| UI | `src/ui/` | Fehlerbildschirm (HTML) | Platform |
 | Input | `src/input/` | Tastatur, Maus, Controller → Spielaktionen | Browser-APIs |
-| Platform | `src/platform/` | Speichern, Einstellungen, Logging, Steam | Electron-Bridge, Zod |
+| Platform | `src/platform/` | Speichern, Einstellungen, Logging, Steam, Rechen-Worker | Core, Electron-Brücke, Zod |
 | i18n | `src/i18n/` | Übersetzungen und Textzugriff | – |
 
-Abhängigkeiten zeigen nur nach innen: Presentation/UI → Core, nie umgekehrt.
-Core meldet Ereignisse (z. B. `unitDied`, `levelCompleted`), Presentation und UI reagieren darauf.
+Abhängigkeiten zeigen nur nach innen: Szenen und Grafik → Core, nie umgekehrt.
+Die Simulation berechnet eine Schlacht im Voraus und liefert den ganzen Verlauf samt Ereignissen; die Szene spielt ihn ab.
+Die wichtigsten Grenzen prüft `tests/unit/architecture.test.ts`.
 
 ## 3. Ordnerstruktur
 
 ```text
 /
-├── CLAUDE.md
+├── CLAUDE.md                 # Arbeitsregeln
 ├── docs/
-│   ├── architecture.md
-│   └── decisions/            # Architekturentscheidungen (ADR)
-├── electron/
-│   ├── main.ts               # Electron-Hauptprozess, Fenster, Steam-Init
-│   └── preload.ts            # sichere Brücke zwischen Spiel und System
-├── public/assets/
-│   ├── images/
-│   ├── audio/
-│   └── fonts/
-├── assets-licenses.md        # Herkunft und Lizenz jeder fremden Datei
-├── src/
-│   ├── core/
-│   ├── content/
-│   ├── scenes/
-│   ├── ui/
-│   ├── input/
-│   ├── platform/
-│   ├── i18n/
-│   │   ├── de.json
-│   │   ├── en.json
-│   │   ├── fr.json, es.json, ru.json
-│   │   └── zh.json
-│   └── main.ts
+│   ├── architecture.md       # diese Datei
+│   ├── stand.md              # jedes System: Verhalten, Wünsche, Dateien
+│   ├── kampagne-konzept.md
+│   └── decisions/            # Entscheidungen mit Begründung
+├── electron/                 # Desktop-App: Fenster, Dateien, Brücke zum Spiel
+├── public/                   # Icons und App-Beschreibung (keine weiteren Bild- oder Tondateien)
+├── scripts/                  # Messungen (Balance, Gegner-KI)
+├── src/                      # siehe Tabelle oben, Start in main.ts
 └── tests/
-    ├── unit/                 # optional, sonst Tests neben dem Code (*.test.ts)
-    ├── fixtures/savegames/   # alte Beispiel-Spielstände je Version
-    └── e2e/                  # Playwright
+    ├── unit/                 # Regeltests (Vitest)
+    ├── fixtures/             # alte Spielstände je Version, Beispiel-Schlachten
+    └── e2e/                  # Tests im echten Browser (Playwright)
 ```
 
 Neue Ordner nur, wenn ein bestehender eindeutig nicht passt.
 
 ## 4. Spielschleife
 
-- Logik läuft mit festem Takt: 60 Updates pro Sekunde (Fixed Timestep), unabhängig von der Bildrate.
-- Darstellung interpoliert zwischen Logik-Schritten.
-- Ein zentraler, seedbarer Zufallsgenerator in `src/core/random.ts`. `Math.random()` ist im Core verboten.
+- Die Simulation rechnet mit festem Takt: 20 Schritte pro Sekunde, unabhängig von der Bildrate (`docs/decisions/002-simulationstakt.md`).
+- Die Darstellung interpoliert zwischen den Schritten und läuft mit der Bildrate des Geräts.
+- Ein zentraler, seedbarer Zufallsgenerator in `src/core/rng.ts`. `Math.random()` ist im Core verboten.
 - Gleicher Seed + gleiche Eingaben = gleiches Ergebnis. Darauf bauen Tests und Fehlersuche auf.
 
 ## 5. Phaser
 
 - Standard für Spiele mit Echtzeit-Spielfeld, Animationen, Kamera oder Physik.
-- Für rein menü-, karten- oder textbasierte Spiele: nur HTML/CSS bzw. Canvas. Entscheidung zu Projektbeginn in `docs/decisions/001-darstellung.md` festhalten.
+- Auch Menüs und Anzeigen sind in Phaser gebaut (`docs/decisions/001-darstellung.md`).
 - Phaser-Physik nur für Darstellung und einfache Kollisionen. Spielentscheidende Regeln (Schaden, Treffer, Siegbedingungen) liegen im Core.
 
 ## 6. Eingabe

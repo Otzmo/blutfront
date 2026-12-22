@@ -10,7 +10,7 @@ import { BAL, MAX_SAME_ARCH } from '../content/campaign';
 import { archetypeOf } from './archetypes';
 import { withEventPct } from './events';
 
-/** Art des Gegnerheers im Wellen-Modus (Name: Sprachdatei `waveKind.<art>`). */
+/** Art des Gegnerheers im Wellen-Modus (bestimmt, welche Truppen er bevorzugt). */
 export type WaveKind = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
 type Archetype = WaveKind;
 
@@ -47,11 +47,6 @@ export function enemyBudget(wave: number): number {
   let b = START_GOLD;
   for (let k = 1; k < wave; k++) b += Math.floor((GOLD_PER_WIN * (100 + 4 * k)) / 100);
   return b;
-}
-
-/** So viel Gold hat der Spieler insgesamt erhalten, wenn er Welle `wave` beginnt. */
-export function playerIncome(wave: number): number {
-  return START_GOLD + (wave - 1) * GOLD_PER_WIN;
 }
 
 /** Anteile im gesichteten Heer des Spielers (0..100). */

@@ -31,6 +31,7 @@ import {
   type NodeType,
   type RunState,
   type Squad,
+  RUN_VERSION,
 } from './run';
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
 import { addBonus, offerRelics, relicBonus, relicSum } from './relics';
@@ -66,12 +67,7 @@ export * from '../content/campaign';
 
 // ---------- Zahlen ----------
 export const CAMPAIGN_START_GOLD = BAL.startGold;
-export const GOLD_BATTLE = BAL.goldBattle;
-export const GOLD_HARD = BAL.goldHard; // ohne freie Banner
-export const GOLD_HARD_BANNER = BAL.goldHardBanner;
 export const BOSS_STAGE = STAGES;
-export const GOLD_BOSS = BAL.goldBoss;
-export const HEAL_PCT = BAL.healPct;
 // ---------- Anführer und Rivalen ----------
 export const BONUS_BY_ID = new Map(HERO_BONUSES.map((b) => [b.id, b]));
 /** Trupparten, die ein Held führen kann: alle Archetypen. */
@@ -277,17 +273,6 @@ export function campaignRegions(faction: Faction, c?: CampaignState): RegionDef[
 export function regionsOf(run: RunState): RegionDef[] {
   return campaignRegions(run.faction, run.campaign);
 }
-/** Bildzeichen der Ortsarten (Namen und Beschreibungen: Sprachdateien `node.<art>`). */
-export const NODE_ICON: Record<NodeType, string> = {
-  schlacht: '⚔',
-  schwer: '☠',
-  relikt: '✦',
-  ereignis: '?',
-  dorf: '⌂',
-  lager: '▲',
-  schmiede: '⚒',
-  boss: '♜',
-};
 
 export const isBattle = (t: NodeType) => t === 'schlacht' || t === 'schwer' || t === 'relikt' || t === 'boss';
 
@@ -395,12 +380,12 @@ export function generateRegion(seed: number, region: number, def: RegionDef = RE
   return [...stages, [boss]];
 }
 
-/** Neue Kampagne. `rivalNames`: mögliche Namen des Rivalen (aus der Sprachdatei seiner Fraktion). */
 /** Stufe einer Kampagne (alte Spielstände ohne Angabe: Knappe). */
 export function difficultyOf(c: CampaignState): Difficulty {
   return DIFFICULTIES.find((d) => d.id === c.difficulty) ?? DIFFICULTIES[0];
 }
 
+/** Neue Kampagne. `rivalNames`: mögliche Namen des Rivalen (aus der Sprachdatei seiner Fraktion). */
 export function newCampaign(
   faction: Faction,
   hero: HeroDef,
@@ -431,7 +416,7 @@ export function newCampaign(
   const cheap = heroBonuses(leader.bonuses).find((b) => b.pricePct);
   if (cheap) c.cheap = { arch: '*', pct: cheap.pricePct! };
   const run: RunState = {
-    version: 4,
+    version: RUN_VERSION,
     faction,
     enemyFaction: otherFaction(faction),
     seed,
@@ -509,11 +494,6 @@ export function healAll(run: RunState) {
   for (const q of run.squads) heal(q);
 }
 
-/** Lebende Figuren eines Trupps. */
-export function aliveFigures(sq: Squad): number {
-  return sq.hp ? sq.hp.length : squadSize(sq);
-}
-
 // ---------- Boni ----------
 type StatBonus = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'chargePct' | 'splashPct' | 'cdPct' | 'rangeAdd'>;
 const STAT_KEYS = ['armorAdd', 'dmgPct', 'hpPct', 'speedPct', 'cdPct'] as const;
@@ -558,7 +538,7 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
 /** Aufstellung für die nächste Schlacht, je Modus. */
 export function battlePlacements(run: RunState): SquadPlacement[] {
   if (run.campaign) return campaignPlacements(run);
-  // Wellen-Modus: gekaufte Veteranenränge, Relikte und Spezialisierung
+  // Wellen-Modus: gekaufte Veteranenränge und Spezialisierung (Relikte wirken nur in der Kampagne)
   const byId = new Map(run.squads.map((q) => [q.id, q]));
   return placements(run).map((p) => {
     const sq = byId.get(p.id!)!;
@@ -578,7 +558,7 @@ export function playerWorth(run: RunState): number {
 
 /**
  * Gegnergold einer Schlacht: (Grundwert + Zuwachs × Nummer der Schlacht) × Stärke × Stufe,
- * aber nie weniger als der Wert des eigenen Heeres × Stufe (Wunsch des Nutzers Dezember 2026).
+ * aber nie weniger als `BAL.floorPct` Prozent vom Wert des eigenen Heeres × Stufe (Wunsch des Nutzers Dezember 2026).
  */
 export function enemyGold(c: CampaignState, nd: MapNode, worth = 0, eventPct = 0): number {
   const f = nd.t === 'boss' ? BAL.bossStr[c.region] : nd.t === 'schwer' ? BAL.hardStr : (nd.str ?? 100);
@@ -739,7 +719,6 @@ export interface CampaignOutcome {
   win: boolean;
   gold: number;
   fame: number;
-  /** Trupps, die aufgestiegen sind. */
   /** Aufgestiegene Trupps: Archetyp und neuer Rang. */
   promoted: { arch: string; rank: number }[];
   /** Vernichtete Trupps. */
@@ -984,7 +963,6 @@ export function chooseBanner(run: RunState, id: BannerId) {
   delete c.bannerChoice;
 }
 
-/** Ruhmeshalle: Banner mit Ruhm freischalten. */
 /** In der Ruhmeshalle freigeschaltete Heldenboni (die freien immer dabei). */
 export function unlockedBonuses(f: Faction): string[] {
   const have = new Set(loadProfile().heroBonuses?.[f] ?? []);

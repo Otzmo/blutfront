@@ -244,9 +244,8 @@ interface Pose {
   a: number;
   ph?: number;
 }
-/** Bilder je Laufzyklus und Angriff (Namen `w0`…, `a0`…). */
+/** Bilder je Laufzyklus (Namen `w0`…); die Angriffsbilder `a0`… stehen in `ATTACK_A`. */
 export const WALK_FRAMES = 6;
-export const ATTACK_FRAMES = 4;
 const ATTACK_A = [-0.55, 0.35, 1.05, 0.7];
 export const POSES: Record<string, Pose> = { idle: { s: 0, a: 0 } };
 for (let k = 0; k < WALK_FRAMES; k++) {
