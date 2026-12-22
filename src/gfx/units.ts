@@ -10,7 +10,7 @@ import { ensureUnitTexture, UNIT_ORIGIN_Y, UNIT_SCALE } from './unitArt';
  * Aschberge rote Glut, Wellen-Modus neutral. Gesetzt von `drawField`, genutzt von `unitImage` und nach Trefferblitzen.
  */
 // Frosthang kühl, Totenfelder fahl, Ebene warm-hell, Flussland weich, Brennender Forst Feuerschein.
-const LIGHT = [0xfff0dc, 0xdce4f4, 0xffdccc, 0xffffff, 0xe4ecff, 0xe2e6d4, 0xfff4dc, 0xf4f8ec, 0xffd0b4];
+const LIGHT = [0xfff0dc, 0xdce4f4, 0xfff0e8, 0xffffff, 0xe4ecff, 0xe2e6d4, 0xfff4dc, 0xf4f8ec, 0xffece0];
 const sceneLight = new WeakMap<Phaser.Scene, number>();
 export function setUnitLight(scene: Phaser.Scene, style: number) {
   sceneLight.set(scene, LIGHT[style] ?? 0xffffff);

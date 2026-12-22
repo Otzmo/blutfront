@@ -138,6 +138,49 @@ export function createBattleFxTextures(scene: Phaser.Scene) {
     ctx.fillStyle = '#a07a4a';
     ctx.fillRect(0, 0, 8, 1);
   });
+  // Erdbrocken beim Einschlag eines Felsens
+  make(scene, 'fx_clod', 7, 6, (ctx) => {
+    ctx.fillStyle = '#2a1e14';
+    ctx.beginPath();
+    ctx.moveTo(1, 3);
+    ctx.lineTo(3, 0.5);
+    ctx.lineTo(6, 1.5);
+    ctx.lineTo(6.5, 4);
+    ctx.lineTo(3, 5.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#6a5036';
+    ctx.fillRect(2.4, 1.4, 2.6, 1.6);
+  });
+  // Spur eines Hiebs: Sichel, nach rechts offen geschlagen
+  make(scene, 'fx_slash', 30, 36, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 0, 36);
+    g.addColorStop(0, 'rgba(255,250,235,0)');
+    g.addColorStop(0.45, 'rgba(255,250,235,0.75)');
+    g.addColorStop(0.8, 'rgba(255,250,235,0.95)');
+    g.addColorStop(1, 'rgba(255,250,235,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(4, 1);
+    ctx.quadraticCurveTo(38, 10, 14, 35);
+    ctx.quadraticCurveTo(29, 13, 4, 1);
+    ctx.fill();
+  });
+  // Spur eines Stoßes: schmaler Strich mit Spitze
+  make(scene, 'fx_thrust', 34, 8, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 34, 0);
+    g.addColorStop(0, 'rgba(255,250,235,0)');
+    g.addColorStop(0.8, 'rgba(255,250,235,0.9)');
+    g.addColorStop(1, 'rgba(255,250,235,1)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(27, 2);
+    ctx.lineTo(34, 4);
+    ctx.lineTo(27, 6);
+    ctx.closePath();
+    ctx.fill();
+  });
   make(scene, 'fx_wreck', 46, 22, (ctx) => {
     const r = rnd(9);
     ctx.fillStyle = 'rgba(0,0,0,0.35)';

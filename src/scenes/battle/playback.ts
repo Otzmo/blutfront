@@ -14,6 +14,7 @@ import { unlockAchievement } from '../../platform/steam';
 import { crash, impale } from './effects';
 import { playIntro, endIntro } from './intro';
 import { unitScreen } from './hud';
+import { createSpread } from './spread';
 import type { BattleScene } from '../BattleScene';
 
 // Ergebnis sofort speichern, damit ein Neuladen eine Niederlage nicht ungeschehen macht.
@@ -56,10 +57,13 @@ export function startPlayback(scene: BattleScene, r: BattleResult) {
   scene.dead = new Uint8Array(n);
   scene.prevX = new Float32Array(n);
   scene.flashUntil = new Float64Array(n);
-  scene.lunge = new Float64Array(n);
+  scene.flashImg = new Array(n).fill(null);
+  scene.blowTick = new Float64Array(n).fill(-1e9);
+  scene.blow = new Array(n).fill(null);
+  scene.spread = createSpread(n);
+  for (let i = 0; i < n; i++) scene.spread.size[i] = r.units[i].unit.base === 'fuss' ? 1 : r.units[i].unit.base === 'reiter' ? 1.5 : 2;
   scene.lungeDX = new Float32Array(n);
   scene.lungeDY = new Float32Array(n);
-  scene.atkUntil = new Float64Array(n);
   scene.meleeMode = new Uint8Array(n);
   scene.totals = [0, 0];
   scene.hidden = new Uint8Array(n);
@@ -165,7 +169,7 @@ export function skip(scene: BattleScene) {
     p.shadow?.destroy();
   }
   scene.projs = [];
-  scene.evIdx = scene.res.events.length / EV_STRIDE;
+  scene.evIdx = scene.blowIdx = scene.res.events.length / EV_STRIDE;
 }
 
 /** Schützen zeigen im Nahkampf ihre Nahkampfwaffe. */

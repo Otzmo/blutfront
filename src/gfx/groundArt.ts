@@ -177,6 +177,9 @@ const toWorld = (px: number, py: number) => ({ wx: py / PY, wy: FIELD - px / PX 
 /** Welt (Felder) -> Bildpunkt im Bodenbild. */
 const toPix = (wx: number, wy: number) => ({ x: (FIELD - wy) * PX, y: wx * PY });
 
+/** Schlüssel der gemalten Böden, älteste zuerst. */
+const painted: string[] = [];
+
 /** Malt das Bodenbild und gibt seinen Schlüssel zurück (Zwischenspeicher je Stil und Gelände). */
 export function paintGround(scene: Phaser.Scene, style: GroundStyle, terrain: TerrainId[] | undefined, seed = 7): string {
   const tkey = terrain ? terrain.join('') : 'none';
@@ -184,6 +187,12 @@ export function paintGround(scene: Phaser.Scene, style: GroundStyle, terrain: Te
   for (let i = 0; i < tkey.length; i++) th = Math.imul(th ^ tkey.charCodeAt(i), 16777619);
   const key = `ground_${style}_${(th >>> 0).toString(36)}_${seed}`;
   if (scene.textures.exists(key)) return key;
+  // nur die letzten Böden behalten (je Bild bis 10 MB)
+  painted.push(key);
+  while (painted.length > 3) {
+    const old = painted.shift()!;
+    if (scene.textures.exists(old)) scene.textures.remove(old);
+  }
   const tex = scene.textures.createCanvas(key, GW, GH)!;
   const ctx = tex.getContext();
   ctx.lineCap = 'round';
@@ -191,6 +200,33 @@ export function paintGround(scene: Phaser.Scene, style: GroundStyle, terrain: Te
   paint(ctx, style, terrain, seed);
   tex.refresh();
   return key;
+}
+
+/** Feines Korn (Erde, Sand) in voller Auflösung über dem weich gemalten Grund: So bleibt der Boden beim Vergrößern scharf. */
+function grain(ctx: Ctx, seed: number) {
+  const N = 256;
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = N;
+  const c = tile.getContext('2d')!;
+  const rng = new Rng(seed * 13 + 1);
+  const fl = () => rng.next() / 4294967296;
+  for (let k = 0; k < 9000; k++) {
+    const light = k % 2 === 0;
+    const s = 0.5 + fl() * fl() * 1.3;
+    c.fillStyle = light ? `rgba(255,236,200,${0.02 + fl() * 0.06})` : `rgba(0,0,0,${0.03 + fl() * 0.08})`;
+    c.beginPath();
+    c.ellipse(fl() * N, fl() * N, s * 1.3, s * 0.7, fl() * 3, 0, Math.PI * 2);
+    c.fill();
+  }
+  const pattern = ctx.createPattern(tile, 'repeat');
+  if (!pattern) return;
+  ctx.save();
+  // Muster in echten Bildpunkten legen, nicht mitvergrößern
+  const k = ctx.getTransform().a;
+  ctx.scale(1 / k, 1 / k);
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, GW * k, GH * k);
+  ctx.restore();
 }
 
 function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, seed: number) {
@@ -201,9 +237,10 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   const at = (cx: number, cy: number) => (terrain && cx >= 0 && cy >= 0 && cx < GRID && cy < GRID ? terrain[cy * GRID + cx] : -1);
   const has = (t: number) => !!terrain && terrain.includes(t as TerrainId);
   /** Weicher Anteil einer Geländeart an einer Stelle (Zellen bilinear, Ränder verrauscht). */
-  const weight = (t: number, wx: number, wy: number, jit = 0.32, lo = 0.38, hi = 0.62) => {
-    const u = wx / CELL - 0.5 + (jN(wx / 3, wy / 3, 2) - 0.5) * jit * 2;
-    const v = wy / CELL - 0.5 + (jN(wx / 3 + 40, wy / 3, 2) - 0.5) * jit * 2;
+  const weight = (t: number, wx: number, wy: number, jit = 1.05, lo = 0.4, hi = 0.56) => {
+    // zwei Wellenlängen: große Buchten und kleine Zacken, damit nirgends eine gerade Zellkante stehen bleibt
+    const u = wx / CELL - 0.5 + ((jN(wx / 2.4, wy / 2.4, 2) - 0.5) * 1.5 + (jN(wx * 1.4 + 20, wy * 1.4, 2) - 0.5) * 0.5) * jit;
+    const v = wy / CELL - 0.5 + ((jN(wx / 2.4 + 40, wy / 2.4, 2) - 0.5) * 1.5 + (jN(wx * 1.4 + 60, wy * 1.4, 2) - 0.5) * 0.5) * jit;
     const x0 = Math.floor(u),
       y0 = Math.floor(v);
     const fx = u - x0,
@@ -213,33 +250,69 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
       I(x0, y0) * (1 - fx) * (1 - fy) + I(x0 + 1, y0) * fx * (1 - fy) + I(x0, y0 + 1) * (1 - fx) * fy + I(x0 + 1, y0 + 1) * fx * fy;
     return sstep(lo, hi, val);
   };
-  // Hügel: Mittelpunkt und Größe des Blocks
-  let hill: { cx: number; cy: number; r: number } | null = null;
-  if (has(T_HILL)) {
+  /** Anteil einer Geländeart ohne harte Schwelle (0…1), Zellen bilinear. */
+  const soft = (t: number, wx: number, wy: number) => weight(t, wx, wy, 0.3, 0, 1);
+  /** Wasserlauf: Fluss und Furt zusammen, mit leicht geschwungenen Ufern. */
+  const stream = (wx: number, wy: number) => {
+    const u = wx / CELL - 0.5;
+    const v = wy / CELL - 0.5 + (jN(wx / 2.2, wy / 6, 2) - 0.5) * 0.55 + (jN(wx * 1.2, wy, 2) - 0.5) * 0.16;
+    const x0 = Math.floor(u),
+      y0 = Math.floor(v);
+    const fx = u - x0,
+      fy = v - y0;
+    const I = (cx: number, cy: number) => {
+      const q = at(Math.max(0, Math.min(GRID - 1, cx)), Math.max(0, Math.min(GRID - 1, cy)));
+      return q === T_RIVER || q === T_FORD ? 1 : 0;
+    };
+    return I(x0, y0) * (1 - fx) * (1 - fy) + I(x0 + 1, y0) * fx * (1 - fy) + I(x0, y0 + 1) * (1 - fx) * fy + I(x0 + 1, y0 + 1) * fx * fy;
+  };
+  // Hügel: Mittelpunkt und Größe je zusammenhängendem Block (auf Festungskarten gibt es mehrere)
+  const hills: { cx: number; cy: number; r: number }[] = [];
+  const seen = new Set<number>();
+  for (let c0 = 0; c0 < GRID * GRID; c0++) {
+    if (terrain?.[c0] !== T_HILL || seen.has(c0)) continue;
+    const todo = [c0];
+    seen.add(c0);
     let x0 = GRID,
       y0 = GRID,
       x1 = -1,
       y1 = -1;
-    for (let cy = 0; cy < GRID; cy++)
-      for (let cx = 0; cx < GRID; cx++)
-        if (at(cx, cy) === T_HILL) {
-          x0 = Math.min(x0, cx);
-          y0 = Math.min(y0, cy);
-          x1 = Math.max(x1, cx);
-          y1 = Math.max(y1, cy);
-        }
-    hill = { cx: ((x0 + x1 + 1) * CELL) / 2, cy: ((y0 + y1 + 1) * CELL) / 2, r: (Math.max(x1 - x0, y1 - y0) + 1) * CELL * 0.55 };
+    while (todo.length) {
+      const c = todo.pop()!;
+      const cx = c % GRID,
+        cy = Math.floor(c / GRID);
+      x0 = Math.min(x0, cx);
+      y0 = Math.min(y0, cy);
+      x1 = Math.max(x1, cx);
+      y1 = Math.max(y1, cy);
+      for (const [nx, ny] of [
+        [cx - 1, cy],
+        [cx + 1, cy],
+        [cx, cy - 1],
+        [cx, cy + 1],
+      ]) {
+        const k = ny * GRID + nx;
+        if (at(nx, ny) !== T_HILL || seen.has(k)) continue;
+        seen.add(k);
+        todo.push(k);
+      }
+    }
+    hills.push({ cx: ((x0 + x1 + 1) * CELL) / 2, cy: ((y0 + y1 + 1) * CELL) / 2, r: (Math.max(x1 - x0, y1 - y0) + 1) * CELL * 0.55 });
   }
+  /** Der Hügel, in dessen Bereich die Stelle liegt. */
+  const hillAt = (wx: number, wy: number) => hills.find((q) => Math.hypot(wx - q.cx, wy - q.cy) < q.r * 1.7);
   const height = (wx: number, wy: number) => {
     let h = hN(wx / 7, wy / 7, 4) * 0.6;
+    const hill = hillAt(wx, wy);
     if (hill) {
-      const d = Math.hypot((wx - hill.cx) / hill.r, (wy - hill.cy) / hill.r);
-      h += Math.max(0, 1 - d * d) * 1.1 + (hN(wx / 2, wy / 2, 2) - 0.5) * 0.1 * Math.max(0, 1 - d);
+      // Kuppe: weicher Fuß, steiler Hang, flache Höhe; der Rand folgt dem Rauschen statt einem Kreis
+      const d = Math.hypot((wx - hill.cx) / hill.r, (wy - hill.cy) / hill.r) + (jN(wx / 2, wy / 2, 3) - 0.5) * 0.35;
+      h += (1 - sstep(0.3, 1.12, d)) * 1.15 + (hN(wx / 1.6, wy / 1.6, 3) - 0.5) * 0.22 * (1 - sstep(0.6, 1.1, d));
     }
     return h;
   };
 
-  // 1. Grundfarbe mit Hangschatten in halber Auflösung
+  // 1. Grundfarbe mit Hangschatten in halber Auflösung (feines Korn kommt darüber, siehe unten)
   const S = 2;
   const sw = Math.ceil(GW / S),
     sh = Math.ceil(GH / S);
@@ -250,7 +323,6 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   const img = sctx.createImageData(sw, sh);
   const mud = hex(P.mud);
   const litter = hex(P.litter);
-  const water = [22, 44, 50];
   const deep = [14, 30, 40];
   const ford = [34, 52, 52];
   const earth = [60, 44, 28];
@@ -261,7 +333,17 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
       const { wx, wy } = toWorld(px * S, py * S);
       const h = height(wx, wy);
       const e = 0.08;
-      const shade = (height(wx - e, wy + e) - height(wx + e, wy - e)) * 4.2;
+      // Licht von oben links (hinten auf der Spielerseite), wie bei den Figuren: Hänge nach unten rechts liegen im Schatten
+      let shade = (height(wx + e, wy - e) - height(wx - e, wy + e)) * 3.4;
+      const hill = hillAt(wx, wy);
+      if (hill) {
+        // Hang des Hügels deutlich hell bzw. dunkel, damit er als Erhebung zu lesen ist
+        const rx = (wx - hill.cx) / hill.r,
+          ry = (wy - hill.cy) / hill.r;
+        const d = Math.hypot(rx, ry) || 1;
+        const band = sstep(0.25, 0.7, d) * (1 - sstep(0.85, 1.15, d + (jN(wx / 2, wy / 2, 3) - 0.5) * 0.35));
+        shade += ((ry - rx) / d) * 0.71 * band * 0.34;
+      }
       let c = ramp(P.ground, hN(wx / 5 + 9, wy / 5, 3) * 0.6 + h * 0.4);
       // Niemandsland: zertrampelte Erde
       const band = sstep(NML0 - 1.2, NML0 + 0.8, wy) * (1 - sstep(NML1 - 0.8, NML1 + 1.2, wy));
@@ -273,27 +355,34 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
         if (wf) c = mix(c, mix(mix(litter, FOREST_FLOOR, 0.6), [44, 34, 20], dN(wx * 2, wy * 2, 2) * 0.5), wf * 0.9);
         const ws = has(T_SWAMP) ? weight(T_SWAMP, wx, wy) : 0;
         if (ws) {
-          const pool = sstep(0.48, 0.56, dN(wx * 1.3 + 20, wy * 1.3, 3));
-          c = mix(c, mix([40, 50, 34], water, pool), ws);
+          // nasser, dunkler Saum, dann Morast mit Grasinseln und trüben Tümpeln
+          const pool = sstep(0.46, 0.55, dN(wx * 1.3 + 20, wy * 1.3, 3)) * sstep(0.35, 0.9, ws);
+          const shore = sstep(0.4, 0.46, dN(wx * 1.3 + 20, wy * 1.3, 3)) * (1 - pool);
+          c = mix(c, mix(mix([42, 48, 30], [26, 26, 18], shore * 0.7), [34, 42, 34], pool), ws * 0.95);
         }
         const wr = has(T_RUINS) ? weight(T_RUINS, wx, wy) : 0;
         if (wr) {
           const sx = (wy * 3.1) % 1,
             sy = (wx * 2.4 + (Math.floor(wy * 3.1) % 2) * 0.5) % 1;
           const mortar = sx < 0.1 || sy < 0.12 ? 1 : 0;
-          const missing = dN(wx * 1.7, wy * 1.7 + 50, 2) < 0.4 ? 1 : 0;
+          // zum Rand hin fehlen immer mehr Platten, dort wächst Gras durch
+          const missing = dN(wx * 1.7, wy * 1.7 + 50, 2) < 0.36 + (1 - weight(T_RUINS, wx, wy, 1.05, 0.45, 0.95)) * 0.3 ? 1 : 0;
           const stone = mix([88, 84, 76], [66, 62, 58], dN(Math.floor(wx * 2.4), Math.floor(wy * 3.1), 1));
-          c = mix(c, missing ? mix(c, [44, 40, 34], 0.6) : mortar ? [28, 24, 22] : stone, wr * 0.92);
+          c = mix(c, missing ? mix(c, [52, 46, 36], 0.4) : mortar ? mix(c, [30, 26, 22], 0.7) : mix(c, stone, 0.82), wr);
         }
-        const wv = has(T_RIVER) || has(T_FORD) ? weight(T_RIVER, wx, wy, 0.12, 0.42, 0.58) : 0;
-        const wd = has(T_FORD) ? weight(T_FORD, wx, wy, 0.12, 0.42, 0.58) : 0;
-        if (wv || wd) {
+        const wet = has(T_RIVER) || has(T_FORD) ? stream(wx, wy) : 0;
+        if (wet > 0.05) {
+          // Fluss und Furt sind ein Gewässer; an der Furt wird es allmählich flach und kiesig
+          const flat = has(T_FORD) ? sstep(0.2, 0.75, soft(T_FORD, wx, wy)) : 0;
+          const inWater = sstep(0.42, 0.56, wet);
+          const wv = inWater * (1 - flat);
+          const wd = inWater * flat;
           const flow = dN(wx * 0.6, wy * 3, 2);
           const deepC = mix(deep, [30, 60, 70], sstep(0.55, 0.75, flow) * 0.6);
           c = mix(c, deepC, wv);
-          c = mix(c, mix(ford, [70, 76, 70], sstep(0.55, 0.65, dN(wx * 4, wy * 4, 1))), wd);
+          c = mix(c, mix(ford, [74, 74, 62], sstep(0.45, 0.65, dN(wx * 3, wy * 3, 3)) * 0.8), wd);
           // nasse, dunkle Ufer
-          const bank = Math.max(weight(T_RIVER, wx, wy, 0.12, 0.2, 0.42), weight(T_FORD, wx, wy, 0.12, 0.2, 0.42)) * (1 - Math.max(wv, wd));
+          const bank = sstep(0.18, 0.4, wet) * (1 - inWater);
           c = mix(c, [22, 20, 14], bank * 0.7);
         }
         const wp = has(T_PALISADE) || has(T_WAGON) ? Math.max(weight(T_PALISADE, wx, wy, 0.15), weight(T_WAGON, wx, wy, 0.15)) : 0;
@@ -326,14 +415,19 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
       }
       if (hill) {
         const d = Math.hypot((wx - hill.cx) / hill.r, (wy - hill.cy) / hill.r);
-        c = mix(c, ash ? [100, 86, 70] : snow ? [170, 180, 190] : style === 6 ? [140, 120, 70] : [100, 96, 56], Math.max(0, 1 - d) * 0.4);
+        const top = 1 - sstep(0.25, 0.95, d);
+        c = mix(c, ash ? [100, 86, 70] : snow ? [170, 180, 190] : style === 6 ? [140, 120, 70] : [96, 98, 54], top * 0.42);
+        // Schlagschatten am Fuß, unten rechts
+        const ds = Math.hypot((wx - hill.cx - hill.r * 0.2) / hill.r, (wy - hill.cy + hill.r * 0.2) / hill.r);
+        c = mix(c, [16, 14, 12], (1 - sstep(0.75, 1.15, ds)) * sstep(0.85, 1.1, d) * 0.45);
       }
       if (snow) {
         // Schneedecke in Flecken, im zertrampelten Niemandsland dünner
         const cover =
           sstep(0.4, 0.56, hN(wx / 2 + 13, wy / 2, 3)) *
           (1 - band * 0.6) *
-          (1 - (terrain && has(T_CLIFF) ? weight(T_CLIFF, wx, wy) : 0) * 0.5);
+          (1 - (terrain && has(T_CLIFF) ? weight(T_CLIFF, wx, wy) : 0) * 0.5) *
+          (1 - (has(T_RUINS) ? weight(T_RUINS, wx, wy) : 0) * 0.65);
         c = mix(c, [168, 178, 190], cover * 0.85);
       }
       if (ash) {
@@ -355,6 +449,7 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
   sctx.putImageData(img, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(small, 0, 0, GW, GH);
+  grain(ctx, seed);
 
   // 2. Kleinkram in voller Auflösung
   const rng = new Rng(seed * 101 + style);

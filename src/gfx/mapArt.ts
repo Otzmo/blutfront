@@ -157,8 +157,8 @@ export function paintLand(
         [0.25, 0x2a323a],
         [0.45, 0x46505a],
         [0.58, 0x6a7480],
-        [0.7, 0xb8c4cc],
-        [0.85, 0xdce4ea],
+        [0.7, 0x93a0aa],
+        [0.85, 0xb4c0c8],
       ],
       // Totenfelder: grau, ausgelaugt
       5: [
@@ -354,7 +354,7 @@ export function paintLand(
       });
       ctx.save();
       ctx.shadowColor = '#ff5a10';
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 12 * ctx.getTransform().a;
       for (let k = 0; k < 400 && info.embers.length < 30; k++) {
         const x = R(w),
           y = R(h);
@@ -449,7 +449,7 @@ export function paintLand(
       // Glutspalten in den Senken
       ctx.save();
       ctx.shadowColor = '#ff5a10';
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 10 * ctx.getTransform().a;
       for (let k = 0; k < 400 && info.embers.length < 26; k++) {
         let x = R(w),
           y = R(h);
@@ -694,7 +694,7 @@ export function ensureNodeTextures(scene: Phaser.Scene) {
     poly(ctx, [cx - 9, gy - 8, cx - 9, gy - 26, cx, gy - 34, cx + 9, gy - 26, cx + 9, gy - 8], '#3a3440', 1.3);
     ctx.save();
     ctx.shadowColor = '#ffd870';
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 12 * ctx.getTransform().a;
     ell(ctx, cx, gy - 19, 4.5, 5.5, '#ffe39a');
     ctx.restore();
     line(ctx, [cx, gy - 26, cx, gy - 12], '#7a5a20', 1);
@@ -719,7 +719,7 @@ export function ensureNodeTextures(scene: Phaser.Scene) {
     line(ctx, [cx, gy - 52, cx + 8, gy - 56, cx + 8, gy - 50], '#3a2412', 1.5);
     ctx.save();
     ctx.shadowColor = '#ffd060';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 10 * ctx.getTransform().a;
     poly(ctx, [cx + 5, gy - 50, cx + 11, gy - 50, cx + 12, gy - 42, cx + 4, gy - 42], '#ffd870', 1);
     ctx.restore();
   });
@@ -766,7 +766,7 @@ export function ensureNodeTextures(scene: Phaser.Scene) {
     poly(ctx, [cx + 8, gy - 2, cx + 8, gy - 20, cx + 28, gy - 20, cx + 28, gy - 2], '#5a524c', 1.3);
     ctx.save();
     ctx.shadowColor = '#ff6a10';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 10 * ctx.getTransform().a;
     ell(ctx, cx + 18, gy - 12, 6, 4, '#ff8a2a');
     ctx.restore();
     // Amboss auf Stumpf

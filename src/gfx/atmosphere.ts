@@ -131,9 +131,9 @@ function ensureTextures(scene: Phaser.Scene) {
   make(scene, 'light_s2', W, H, (ctx) => {
     // Aschberge: Glut von unten, rauchiger Himmel
     const g = ctx.createLinearGradient(0, H, 0, 0);
-    g.addColorStop(0, 'rgba(200,50,10,0.26)');
-    g.addColorStop(0.5, 'rgba(120,30,10,0.08)');
-    g.addColorStop(1, 'rgba(40,20,20,0.22)');
+    g.addColorStop(0, 'rgba(200,50,10,0.10)');
+    g.addColorStop(0.5, 'rgba(120,30,10,0.02)');
+    g.addColorStop(1, 'rgba(40,20,20,0.12)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     for (const [x, y, r] of [
@@ -141,7 +141,7 @@ function ensureTextures(scene: Phaser.Scene) {
       [W * 0.92, H * 0.75, 260],
     ] as const) {
       ctx.fillStyle = radial(ctx, x, y, r, [
-        [0, 'rgba(255,90,20,0.22)'],
+        [0, 'rgba(255,90,20,0.12)'],
         [1, 'rgba(255,60,0,0)'],
       ]);
       ctx.fillRect(0, 0, W, H);
@@ -206,9 +206,9 @@ function ensureTextures(scene: Phaser.Scene) {
   make(scene, 'light_s8', W, H, (ctx) => {
     // Brennender Forst: Feuerschein von allen Seiten, schwarzer Rauch oben
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, 'rgba(20,10,8,0.34)');
-    g.addColorStop(0.55, 'rgba(160,50,10,0.06)');
-    g.addColorStop(1, 'rgba(220,70,10,0.24)');
+    g.addColorStop(0, 'rgba(20,10,8,0.2)');
+    g.addColorStop(0.55, 'rgba(160,50,10,0.0)');
+    g.addColorStop(1, 'rgba(220,70,10,0.10)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     for (const [x, y, r] of [
@@ -217,7 +217,7 @@ function ensureTextures(scene: Phaser.Scene) {
       [W * 0.5, H * 1.05, 380],
     ] as const) {
       ctx.fillStyle = radial(ctx, x, y, r, [
-        [0, 'rgba(255,110,30,0.26)'],
+        [0, 'rgba(255,110,30,0.13)'],
         [1, 'rgba(255,60,0,0)'],
       ]);
       ctx.fillRect(0, 0, W, H);
@@ -321,7 +321,7 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
       .setScale(3.2 + i * 0.5, 2.4)
       .setAlpha(isAsh(style) ? 0.26 : style === 6 ? 0.1 : 0.18)
       .setDepth(DEPTH_FX + 9);
-    if (isAsh(style)) cl.setTint(0x402020);
+    if (isAsh(style)) cl.setTint(0x302c2c);
     const dur = 70000 + i * 15000;
     scene.tweens.add({ targets: cl, x: W + 300, duration: dur, repeat: -1, delay: -i * 22000 });
     cl.x = -300 + ((i * 520) % (W + 600));
@@ -339,7 +339,7 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
     if (style === 5) fog.setTint(0xa0a890);
     if (style === 4) fog.setTint(0xd0e0f0);
     if (style === 6) fog.setTint(0xd8b880);
-    if (isAsh(style)) fog.setTint(0x806060);
+    if (isAsh(style)) fog.setTint(0x808080);
     scene.tweens.add({
       targets: fog,
       x: fog.x + Phaser.Math.Between(-260, 260),

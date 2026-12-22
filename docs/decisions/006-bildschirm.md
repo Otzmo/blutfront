@@ -16,8 +16,25 @@ Fläche von 1280×720 (16:9) gezeichnet; Felder, Fenster und Leisten sind darauf
   dass die Spielfläche ganz sichtbar, mittig und 16:9 ist, und legt Bilder unter `test-results/` ab; ein weiterer
   Test schaltet Vollbild ein und aus.
 
+## Ergänzung Dezember 2026: Bild in echter Bildschirmauflösung
+
+Bis dahin wurde das Bild mit 1280×720 gemalt und vergrößert; auf Full HD war alles unscharf.
+
+- Die Logik bleibt bei 1280×720. Nur die Zeichenfläche dahinter hat jetzt so viele Bildpunkte wie die Anzeige:
+  Faktor 1 bis 2 (höchstens 2560×1440), auf dem Handy bis 1,5. Berechnung `src/gfx/hiresMath.ts`, Umsetzung
+  `src/gfx/hires.ts` (`installHires` vor dem Start, `fitHires` bei jeder Größenänderung).
+- Phaser 3 kann das nicht selbst. Der Faktor wird zwischen Phaser und WebGL eingeschoben (`viewport`, `scissor`,
+  `bindFramebuffer`), damit keine Szene etwas davon wissen muss. Bei einem Phaser-Update ist diese Datei zu prüfen.
+- Texte bekommen den Faktor als `resolution`. Gemalte Bilder (`createCanvas`) sind doppelt so fein, wenn der Bildschirm
+  breiter als 1280 Bildpunkte ist; ihre Maße melden sie weiter in Spielpunkten. Ausnahmen (Figuren mit eigener
+  Auflösung, weiche Lichtflächen) stehen in `COARSE`. `ctx.shadowBlur` misst in echten Bildpunkten und muss mit
+  `ctx.getTransform().a` malgenommen werden.
+- `preFX` auf einzelnen Objekten verträgt sich damit nicht (Bild wird abgeschnitten); stattdessen fertig gemalte Bilder nutzen.
+- Läuft das Spiel 5 Sekunden lang unter 38 Bildern je Sekunde, sinkt der Faktor stufenweise (`watchHires`, Protokolleintrag).
+
 ## Alternativen
 
+- Alle Szenen auf 1920×1080 umrechnen: jede Zahl im Layout müsste sich ändern, und auf dem Steam Deck wäre es zu fein.
 - Spielfläche an das Seitenverhältnis anpassen (mehr Feld bei 21:9): jede Szene müsste ihr Layout neu berechnen.
 - Ränder mit Bild füllen statt schwarz: später möglich, ändert nichts an der Logik.
 

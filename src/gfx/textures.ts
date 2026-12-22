@@ -203,16 +203,20 @@ export function createTextures(scene: Phaser.Scene) {
   });
   // Heerfarbe: Ring unter jeder Figur (0 = eigenes Heer, 1 = Feind)
   for (const [k, rgb] of [
-    ['teamring0', '224,186,96'],
-    ['teamring1', '210,60,44'],
+    ['teamring0', '255,214,110'],
+    ['teamring1', '236,56,40'],
   ] as const) {
     make(scene, k, 32, 16, (ctx) => {
       ctx.beginPath();
       ctx.ellipse(16, 8, 14, 6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb},0.28)`;
+      ctx.fillStyle = `rgba(${rgb},0.3)`;
       ctx.fill();
+      // dunkler Saum, damit der Ring auch auf rötlichem oder hellem Boden klar bleibt
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(8,5,4,0.6)';
+      ctx.stroke();
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = `rgba(${rgb},0.85)`;
+      ctx.strokeStyle = `rgba(${rgb},1)`;
       ctx.stroke();
     });
   }
@@ -427,84 +431,7 @@ function makeTerrainTextures(scene: Phaser.Scene) {
   }
 
   // Hügel: eine Erhebung über einem 3×3-Block (6×6 Felder)
-  const HW = PX * CELL * 3;
-  const HH = PY * CELL * 3;
-  make(scene, 'hill_mound', HW, HH + 12, (ctx) => {
-    const rnd = rng(4711);
-    const cx = HW / 2;
-    const cy = HH / 2 + 12;
-    const lit = (a: number, b: number) => {
-      const g = ctx.createLinearGradient(cx - HW * 0.4, cy - HH / 2, cx + HW * 0.4, cy + HH / 2);
-      g.addColorStop(0, `rgba(${a},${a - 12},${a - 28},1)`);
-      g.addColorStop(1, `rgba(${b},${b - 8},${b - 16},1)`);
-      return g;
-    };
-    // Fuß des Hügels: abgerundetes Rechteck des Blocks, damit nichts über den Kartenrand ragt
-    ctx.beginPath();
-    ctx.roundRect(0, 12, HW, HH, 18);
-    ctx.fillStyle = lit(70, 34);
-    ctx.fill();
-    // Kuppe: weiche Ellipsen, nach oben versetzt
-    const rx = HW * 0.46;
-    const ry = HH * 0.44;
-    const dome = (k: number, lift: number, fill: CanvasGradient) => {
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - lift, rx * k, ry * k, 0, 0, Math.PI * 2);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    };
-    dome(0.92, 3, lit(82, 40));
-    dome(0.68, 7, lit(94, 48));
-    dome(0.44, 10, lit(106, 56));
-    dome(0.22, 12, lit(116, 64));
-    // Höhenlinien
-    ctx.strokeStyle = 'rgba(20,14,10,0.35)';
-    ctx.lineWidth = 1;
-    for (const [k, lift] of [
-      [0.92, 3],
-      [0.68, 7],
-      [0.44, 10],
-    ]) {
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - lift, rx * k, ry * k, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    // Gras und Steinchen
-    for (let i = 0; i < 300; i++) {
-      const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd());
-      const x = cx + Math.cos(a) * rx * 0.95 * r;
-      const y = cy + Math.sin(a) * ry * 0.95 * r - (1 - r) * 10;
-      ctx.fillStyle = rnd() < 0.5 ? `rgba(${70 + rnd() * 40},${74 + rnd() * 30},${44},0.45)` : `rgba(20,16,12,${0.3 + rnd() * 0.3})`;
-      ctx.fillRect(x, y, 2 + rnd() * 2, 1 + rnd());
-    }
-  });
-
   // Requisiten
-  const tree = (key: string, seed: number, h: number) =>
-    make(scene, key, 40, h, (ctx) => {
-      const rnd = rng(seed);
-      const c = '#14110e';
-      line(ctx, 20, h - 2, 20 + (rnd() - 0.5) * 4, h * 0.35, c, 4);
-      const top = h * 0.35;
-      for (let i = 0; i < 5; i++) {
-        const y = top + rnd() * h * 0.35;
-        const dir = i % 2 ? 1 : -1;
-        const x2 = 20 + dir * (6 + rnd() * 12);
-        const y2 = y - 6 - rnd() * 10;
-        line(ctx, 20, y, x2, y2, c, 2);
-        line(ctx, x2, y2, x2 + dir * 4, y2 - 5, c, 1);
-      }
-      line(ctx, 20, top, 21, 2, c, 1.5);
-    });
-  tree('prop_tree0', 7, 56);
-  tree('prop_tree1', 19, 48);
-  tree('prop_tree2', 31, 62);
-  make(scene, 'prop_stump', 16, 12, (ctx) => {
-    ell(ctx, 8, 9, 6, 2.5, '#1a1410', 1);
-    rect(ctx, 3, 4, 10, 5, '#2a2018', 1.2);
-    ell(ctx, 8, 4, 5, 2, '#4a3a2a', 1);
-  });
   make(scene, 'prop_reeds', 20, 22, (ctx) => {
     for (let i = 0; i < 7; i++) {
       const x = 3 + i * 2.3;
@@ -512,11 +439,6 @@ function makeTerrainTextures(scene: Phaser.Scene) {
     }
     ell(ctx, 9, 6, 1.2, 3, '#3a2818', 0.5);
     ell(ctx, 14, 9, 1.2, 3, '#3a2818', 0.5);
-  });
-  make(scene, 'prop_bog', 24, 14, (ctx) => {
-    ell(ctx, 12, 8, 10, 4, 'rgba(10,20,16,0.9)', 0);
-    ell(ctx, 9, 7, 2, 1.5, 'rgba(140,170,120,0.35)', 0);
-    ell(ctx, 15, 9, 1.4, 1, 'rgba(140,170,120,0.35)', 0);
   });
   make(scene, 'prop_boulder', 26, 18, (ctx) => {
     poly(ctx, [2, 16, 4, 8, 11, 3, 20, 4, 24, 11, 22, 16], grad(ctx, 2, 3, 24, 16, '#6a625a', '#2a2624'), 1.5);

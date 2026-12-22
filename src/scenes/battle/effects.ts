@@ -4,12 +4,14 @@ import { DEPTH_CORPSE, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../../gfx/field';
 import { H, milliToScreen, W } from '../../gfx/iso';
 import { breakWall } from '../../gfx/terrainView';
 import { CELL as CELL_F, GRID as GRID_N, SCALE as SCALE_M } from '../../core/types';
-import { EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_WALL, PROJ_CODES, type Side } from '../../core/types';
+import { EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, EV_STRIDE, EV_WALL, PROJ_CODES, type Side } from '../../core/types';
 import { t } from '../../i18n';
 import { droppedWeapon } from '../../gfx/battleFx';
 import { setMeleeMode } from './playback';
 import type { BattleScene } from '../BattleScene';
-import { LUNGE_MS, PROJ_KEY, PROJ_ARC, SHOT_MS } from './shared';
+import { PROJ_KEY, PROJ_ARC } from './shared';
+import { blowStyle, MAX_LEAD, SHOT } from './blowMath';
+import { unitLight } from '../../gfx/units';
 import { unitScreen } from './hud';
 
 export function createEmitters(scene: BattleScene) {
@@ -37,6 +39,15 @@ export function createEmitters(scene: BattleScene) {
       scale: { start: 1.3, end: 0 },
       blendMode: 'ADD',
       gravityY: -40,
+    }),
+    clod: scene.add.particles(0, 0, 'fx_clod', {
+      ...base,
+      lifespan: { min: 420, max: 760 },
+      speed: { min: 60, max: 170 },
+      angle: { min: 215, max: 325 },
+      gravityY: 420,
+      rotate: { min: 0, max: 360 },
+      scale: { min: 0.5, max: 1.2 },
     }),
     smoke: scene.add.particles(0, 0, 'smoke', {
       ...base,
@@ -69,7 +80,75 @@ export function createEmitters(scene: BattleScene) {
     .setDepth(DEPTH_FX);
 }
 
-export function spawnEvent(scene: BattleScene, o: number, time: number) {
+/** Dauer des hellen Abdrucks bei einem Treffer. */
+export const FLASH_MS = 110;
+
+/** Treffer: Die Figur leuchtet kurz hell auf (Abdruck in ihrer Form, blendet aus). */
+export function flashHit(scene: BattleScene, i: number) {
+  if (scene.skipping) return;
+  const s = scene.sprites[i];
+  let f = scene.flashImg[i];
+  if (!f) {
+    f = scene.add.image(s.x, s.y, s.texture.key, s.frame.name).setOrigin(s.originX, s.originY).setTintFill(0xfff2dc);
+    scene.flashImg[i] = f;
+  }
+  if (f.texture !== s.texture) f.setTexture(s.texture.key, s.frame.name);
+  f.setScale(s.scaleX).setAlpha(0).setVisible(true);
+}
+
+/** Hiebe und Schüsse beginnen so früh, dass Schwung und Schaden zusammenfallen (Blick voraus in die Ereignisse). */
+export function startBlows(scene: BattleScene) {
+  const r = scene.res!;
+  const ev = r.events;
+  const count = ev.length / EV_STRIDE;
+  while (scene.blowIdx < count && ev[scene.blowIdx * EV_STRIDE] - MAX_LEAD <= scene.simTick) {
+    const o = scene.blowIdx++ * EV_STRIDE;
+    const att = ev[o + 1];
+    const type = ev[o + 2];
+    if (type === EV_WALL) continue;
+    const melee = type === EV_MELEE || type === EV_CLEAVE;
+    const u = r.units[att].unit;
+    scene.blow[att] = melee ? blowStyle(u.weapon, u.base) : SHOT;
+    scene.blowTick[att] = ev[o];
+    setMeleeMode(scene, att, melee);
+    const from = unitScreen(scene, att);
+    // Ziel: beim Hieb und beim Bogenschuss in Milli-Feldern bzw. als Figur
+    const tp = !melee && type < EV_LOB ? unitScreen(scene, ev[o + 3]) : milliToScreen(ev[o + 3], ev[o + 4]);
+    const d = Math.hypot(tp.x - from.x, tp.y - from.y) || 1;
+    scene.lungeDX[att] = (tp.x - from.x) / d;
+    scene.lungeDY[att] = (tp.y - from.y) / d;
+  }
+}
+
+/** Spur der Waffe beim Treffer: Bogen bei Schwert, Säbel und Axt, Strich bei Speer und Lanze. */
+function weaponTrail(scene: BattleScene, att: number, x: number, y: number) {
+  const kind = scene.blow[att]?.trail ?? 'none';
+  if (kind === 'none' || scene.skipping || scene.trails > 60) return;
+  const dir = scene.lungeDX[att] < 0 ? -1 : 1;
+  const thrust = kind === 'thrust';
+  const big = kind === 'bigarc';
+  const img = scene.add
+    .image(x + dir * (thrust ? 9 : 6), y - 13, thrust ? 'fx_thrust' : 'fx_slash')
+    .setDepth(y + 1)
+    .setFlipX(dir < 0)
+    .setScale(big ? 0.85 : 0.65)
+    .setAlpha(0.85);
+  if (thrust) img.setRotation(Math.atan2(scene.lungeDY[att], Math.abs(scene.lungeDX[att])) * dir * 0.6);
+  scene.trails++;
+  scene.tweens.add({
+    targets: img,
+    alpha: 0,
+    scale: big ? 1.15 : 0.85,
+    x: img.x + dir * (thrust ? 8 : 3),
+    duration: big ? 190 : 130,
+    onComplete: () => {
+      scene.trails--;
+      img.destroy();
+    },
+  });
+}
+
+export function spawnEvent(scene: BattleScene, o: number) {
   const ev = scene.res!.events;
   const tick = ev[o];
   const att = ev[o + 1];
@@ -98,10 +177,7 @@ export function spawnEvent(scene: BattleScene, o: number, time: number) {
   if (type === EV_MELEE || type === EV_CLEAVE) {
     setMeleeMode(scene, att, true);
     const tp = milliToScreen(tx, ty);
-    const d = Math.hypot(tp.x - from.x, tp.y - from.y) || 1;
-    scene.lunge[att] = time + LUNGE_MS;
-    scene.lungeDX[att] = (tp.x - from.x) / d;
-    scene.lungeDY[att] = (tp.y - from.y) / d;
+    weaponTrail(scene, att, from.x, from.y);
     if (!scene.skipping) {
       const base = scene.res!.units[att].unit.base;
       if (!scene.firstClash) {
@@ -152,7 +228,6 @@ export function spawnEvent(scene: BattleScene, o: number, time: number) {
   }
 
   setMeleeMode(scene, att, false);
-  scene.atkUntil[att] = time + SHOT_MS;
   const lob = type >= EV_LOB;
   const kind = PROJ_CODES[type - (lob ? EV_LOB : EV_SHOT)] ?? 'stone';
   const img = scene.add.image(from.x, from.y + heightOff, PROJ_KEY[kind]).setDepth(DEPTH_FX - 3);
@@ -192,8 +267,8 @@ export function spawnEvent(scene: BattleScene, o: number, time: number) {
 
 /** Felsbrocken der Steinschleuder schlägt ein. */
 export function crash(scene: BattleScene, x: number, y: number) {
-  scene.emit.dust.explode(12, x, y - 4);
-  scene.emit.smoke.explode(3, x, y - 6);
+  // Stein auf Erde: Staubwolke, Erdbrocken und Splitter, kein Feuer
+  scene.emit.dust.explode(18, x, y - 4);
   const ring = scene.add
     .image(x, y, 'ring')
     .setDepth(DEPTH_FX - 2)
@@ -201,21 +276,34 @@ export function crash(scene: BattleScene, x: number, y: number) {
     .setAlpha(0.8);
   scene.tweens.add({ targets: ring, scale: 2.2, alpha: 0, duration: 480, onComplete: () => ring.destroy() });
   if (!scene.skipping) {
-    scene.emit.fire.explode(4, x, y - 6);
-    scene.emit.smoke.explode(4, x, y - 10);
+    scene.emit.clod.explode(16, x, y - 4);
+    // aufsteigende Staubwolke, erdfarben
+    for (let k = 0; k < 3; k++) {
+      const c = scene.add
+        .image(x + Phaser.Math.Between(-10, 10), y - 6, 'dust')
+        .setDepth(DEPTH_FX - 1)
+        .setTint(0xd8c0a0)
+        .setScale(0.8)
+        .setAlpha(0.9);
+      scene.tweens.add({
+        targets: c,
+        y: y - Phaser.Math.Between(20, 38),
+        x: c.x + Phaser.Math.Between(-12, 12),
+        scale: Phaser.Math.FloatBetween(2, 2.8),
+        alpha: 0,
+        duration: Phaser.Math.Between(700, 1000),
+        ease: 'Quad.easeOut',
+        onComplete: () => c.destroy(),
+      });
+    }
   }
-  scene.add
-    .image(x, y, 'scorch')
-    .setDepth(DEPTH_DECAL + y)
-    .setScale(Phaser.Math.FloatBetween(0.6, 0.9))
-    .setAlpha(0.6);
   scene.add
     .image(x, y + 1, 'fx_crater')
     .setDepth(DEPTH_DECAL + y + 1)
     .setScale(Phaser.Math.FloatBetween(0.75, 1))
     .setFlipX(Math.random() < 0.5);
   if (!scene.skipping) {
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 8; k++) {
       const d = scene.add
         .image(x, y - 4, 'debris')
         .setDepth(DEPTH_FX - 1)
@@ -257,6 +345,8 @@ export function kill(scene: BattleScene, i: number, x: number, y: number) {
   const s = scene.sprites[i];
   const u = scene.res!.units[i];
   const mech = u.unit.base === 'geraet';
+  scene.flashImg[i]?.destroy();
+  scene.flashImg[i] = null;
   const g = scene.glows[i];
   if (g) {
     scene.tweens.killTweensOf(g);
@@ -303,13 +393,13 @@ export function kill(scene: BattleScene, i: number, x: number, y: number) {
         .setDepth(DEPTH_DECAL + 2000 + y)
         .setAlpha(0.95);
     }
-    if (!scene.skipping) scene.emit.blood.explode(6, x, y - 10);
+    if (!scene.skipping) scene.emit.blood.explode(4, x, y - 10);
     scene.add
       .image(x, y, 'blood')
       .setDepth(DEPTH_DECAL + y)
-      .setScale(Phaser.Math.FloatBetween(0.5, 0.9))
+      .setScale(Phaser.Math.FloatBetween(0.45, 0.75))
       .setFlipX(Math.random() < 0.5)
-      .setAlpha(0.85);
+      .setAlpha(0.7);
   }
   if (!mech && i % 3 === 0) scene.sfxAt('death', x, 0.5);
   if (!scene.skipping && scene.finalTick >= 0 && Math.abs(scene.simTick - scene.finalTick) < 1.5) {
@@ -335,14 +425,14 @@ export function kill(scene: BattleScene, i: number, x: number, y: number) {
   // fällt nach hinten (vom Gegner weg)
   const back = s.flipX ? 1 : -1;
   const fall = mech ? 0 : back * -84;
-  const dark = mech ? 0x3a3030 : 0x6a4040;
+  const dark = mech ? 0x3a3030 : 0x5c4c48;
   if (scene.simTick >= scene.res!.ticks || scene.skipping) {
     s.setAngle(mech ? 4 : fall)
       .setAlpha(0.75)
       .setTint(dark)
       .setPosition(x, y + 2);
   } else {
-    s.setTint(0xb07060);
+    s.setTint(unitLight(scene));
     scene.tweens.chain({
       targets: s,
       tweens: [
