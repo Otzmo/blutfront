@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { blowFrame, blowPose, blowProgress, blowStyle, lead, MAX_LEAD, SHOT } from '../../src/scenes/battle/blowMath';
 import { createSpread, SPREAD_MAX_X, SPREAD_MAX_Y, stepSpread } from '../../src/scenes/battle/spread';
-import { capScale, pickScale, stepDown } from '../../src/gfx/hiresMath';
+import { pickScale } from '../../src/gfx/hiresMath';
+import { capScale, nextQuality, particleShare, stepDown, thin } from '../../src/gfx/qualityMath';
 import { ARCH_STATS } from '../../src/content/archetypes';
 
 const styles = ARCH_STATS.map((a) => blowStyle(a.unit.weapon, a.unit.base));
@@ -66,12 +67,32 @@ describe('Bildschärfe', () => {
   it('folgt dem Bildschirm in festen Grenzen', () => {
     expect(pickScale(1280, 1280, 2)).toBe(1);
     expect(pickScale(1920, 1280, 2)).toBe(1.5);
-    expect(pickScale(3840, 1280, capScale(false))).toBe(2);
-    expect(pickScale(2400, 1280, capScale(true))).toBe(1.5);
+    expect(pickScale(3840, 1280, capScale('hoch', false))).toBe(2);
+    expect(pickScale(2400, 1280, capScale('hoch', true))).toBe(1.5);
     expect(pickScale(800, 1280, 2)).toBe(1);
     expect(pickScale(0, 1280, 2)).toBe(1);
   });
-  it('sinkt stufenweise bis zur Grundgröße', () => {
-    expect([2, 1.5, 1.25, 1].map(stepDown)).toEqual([1.5, 1.25, 1, 1]);
+});
+
+describe('Grafikstufen', () => {
+  it('sinken bis niedrig und lassen sich reihum wählen', () => {
+    expect(stepDown('hoch')).toBe('mittel');
+    expect(stepDown('mittel')).toBe('niedrig');
+    expect(stepDown('niedrig')).toBe('niedrig');
+    expect(nextQuality('niedrig')).toBe('hoch');
+  });
+  it('jede Stufe malt weniger als die vorige', () => {
+    for (const mobile of [true, false]) {
+      expect(capScale('hoch', mobile)).toBeGreaterThan(capScale('mittel', mobile));
+      expect(capScale('mittel', mobile)).toBeGreaterThan(capScale('niedrig', mobile));
+    }
+    expect(capScale('niedrig', false)).toBe(1);
+    expect(particleShare('mittel')).toBeGreaterThan(particleShare('niedrig'));
+  });
+  it('kürzt Teilchen im Schnitt auf den Anteil', () => {
+    let n = 0;
+    for (let i = 0; i < 100; i++) n += thin(1, 0.35, (i + 0.5) / 100);
+    expect(n).toBe(35);
+    expect(thin(10, 0.6, 0)).toBe(6);
   });
 });

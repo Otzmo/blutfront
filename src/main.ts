@@ -20,6 +20,7 @@ import { getSettings } from './platform/save';
 import { setTextSize } from './gfx/ui';
 import { getLanguage, setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
 import { fitHires, installHires, watchHires } from './gfx/hires';
+import { installParticleShare, setQuality } from './gfx/quality';
 import { installCjkWrap, loadLangFonts } from './gfx/langSupport';
 import { setNoticeText } from './platform/storage';
 import { installErrorHandlers } from './ui/errorScreen';
@@ -43,7 +44,9 @@ setNoticeText((n) => t(`notice.${n}`));
 setBindings(mergeBindings(getSettings().keys));
 setTextSize(getSettings().textSize ?? 100);
 installCjkWrap();
+setQuality(getSettings().quality ?? 'hoch');
 installHires();
+installParticleShare();
 
 async function start() {
   try {

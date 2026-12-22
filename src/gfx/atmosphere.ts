@@ -7,6 +7,7 @@ import type { GroundStyle } from './groundArt';
 import { FIELD_BOTTOM, H, ORIGIN_X, ORIGIN_Y, PX, W } from './iso';
 import { FIELD } from '../core/types';
 import { ensureNodeTextures } from './mapArt';
+import { deco, getQuality, onQuality } from './quality';
 import { isAsh, isWet } from './regionStyle';
 
 type Ctx = CanvasRenderingContext2D;
@@ -322,6 +323,7 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
       .setAlpha(isAsh(style) ? 0.26 : style === 6 ? 0.1 : 0.18)
       .setDepth(DEPTH_FX + 9);
     if (isAsh(style)) cl.setTint(0x302c2c);
+    deco(cl, 'mittel');
     const dur = 70000 + i * 15000;
     scene.tweens.add({ targets: cl, x: W + 300, duration: dur, repeat: -1, delay: -i * 22000 });
     cl.x = -300 + ((i * 520) % (W + 600));
@@ -340,6 +342,7 @@ export function addAmbience(scene: Phaser.Scene, style: GroundStyle = 3) {
     if (style === 4) fog.setTint(0xd0e0f0);
     if (style === 6) fog.setTint(0xd8b880);
     if (isAsh(style)) fog.setTint(0x808080);
+    deco(fog, i % 2 ? 'hoch' : 'mittel');
     scene.tweens.add({
       targets: fog,
       x: fog.x + Phaser.Math.Between(-260, 260),
@@ -539,7 +542,7 @@ export function menuCrows(scene: Phaser.Scene) {
 /** Ab und zu zieht ein Krähenschwarm über das Feld. */
 function crows(scene: Phaser.Scene) {
   const flock = () => {
-    if (!scene.sys.isActive()) return;
+    if (!scene.sys.isActive() || getQuality() === 'niedrig') return;
     const n = Phaser.Math.Between(3, 6);
     const y0 = Phaser.Math.Between(60, H - 200);
     const ltr = Math.random() < 0.5;
@@ -746,7 +749,18 @@ export function addWeather(scene: Phaser.Scene, id: ConditionId, k = 1) {
     // Hitzeflimmern über dem Feld (WebGL) und flirrende Luft
     const cam = scene.cameras.main;
     if (scene.game.renderer.type === Phaser.WEBGL && cam.postFX) {
-      const fx = cam.postFX.addDisplacement('fx_heat', 0.002 * k, 0.003 * k);
+      let fx: Phaser.FX.Displacement | null = null;
+      // kostet ein zweites Bild in voller Größe: auf der niedrigsten Stufe aus
+      const update = () => {
+        const on = getQuality() !== 'niedrig';
+        if (on && !fx) fx = cam.postFX.addDisplacement('fx_heat', 0.002 * k, 0.003 * k);
+        else if (!on && fx) {
+          cam.postFX.remove(fx);
+          fx = null;
+        }
+      };
+      update();
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, onQuality(update));
       scene.tweens.addCounter({
         from: 0,
         to: Math.PI * 2,
@@ -754,6 +768,7 @@ export function addWeather(scene: Phaser.Scene, id: ConditionId, k = 1) {
         repeat: -1,
         onUpdate: (tw) => {
           const v = tw.getValue() ?? 0;
+          if (!fx) return;
           fx.x = Math.sin(v) * 0.0025 * k;
           fx.y = Math.cos(v * 2) * 0.003 * k;
         },

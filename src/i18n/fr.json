@@ -1151,6 +1151,13 @@
     "sfx": "Effets et ambiance",
     "sound": "Son",
     "language": "Langue",
+    "quality": "Graphismes",
+    "q": {
+      "hoch": "Élevés",
+      "mittel": "Moyens",
+      "niedrig": "Bas"
+    },
+    "qualityLowered": "Graphismes réduits automatiquement car l’image saccadait.",
     "fullscreen": "Plein écran",
     "shake": "Secousses de caméra en bataille",
     "controls": "Commandes",

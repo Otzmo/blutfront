@@ -1,4 +1,4 @@
-// Fenster „Einstellungen“: Lautstärken, Ton, Sprache, Schriftgröße, Vollbild, Kamerawackeln, Steuerung, Hilfe.
+// Fenster „Einstellungen“: Lautstärken, Ton, Sprache, Schriftgröße, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe.
 // Jede Änderung gilt sofort und wird gespeichert. Werte werden in den Zeilen aktualisiert (kein Neuaufbau),
 // damit der Fokus beim Controller auf dem Knopf bleibt.
 import Phaser from 'phaser';
@@ -11,6 +11,8 @@ import { openControls } from './controls';
 import { openHelp } from './help';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
+import { getQuality, onQuality, setQuality, wasLowered } from './quality';
+import { nextQuality } from './qualityMath';
 import { button, COLOR, getTextSize, panel, setTextSize, text, TEXT_SIZES, title } from './ui';
 
 /** `onRebuild`: Bildschirm neu aufbauen, wenn Sprache oder Schriftgröße geändert wurden (beim Schließen). */
@@ -30,7 +32,7 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
     if (rebuild && !toSub) opts.onRebuild?.();
   };
 
-  const ROWS = 10;
+  const ROWS = 11;
   const ROW = 44;
   const PW = 640;
   const PH = 110 + ROWS * ROW;
@@ -122,9 +124,23 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
     note.setText(t(opts.onRebuild ? 'settings.textOnClose' : 'settings.langLater'));
   });
 
+  // Grafik: gilt sofort; senkt das Spiel sie selbst, steht der Grund unten
+  label(6, 'settings.quality');
+  const gq = btn(colCtl, rowY(6), 214, t(`settings.q.${getQuality()}`), () => {
+    const next = nextQuality(getQuality());
+    setQuality(next);
+    updateSettings({ quality: next });
+  });
+  const showQuality = () => {
+    gq.setLabel(t(`settings.q.${getQuality()}`));
+    note.setText(wasLowered() ? t('settings.qualityLowered') : '');
+  };
+  showQuality();
+  offs.push(onQuality(showQuality));
+
   // Vollbild
-  label(6, 'settings.fullscreen');
-  const fs = btn(colCtl, rowY(6), 214, onOff(isFullscreen()), () => {
+  label(7, 'settings.fullscreen');
+  const fs = btn(colCtl, rowY(7), 214, onOff(isFullscreen()), () => {
     const on = !isFullscreen();
     setFullscreen(on);
     updateSettings({ fullscreen: on });
@@ -133,23 +149,23 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   offs.push(onFullscreenChange(() => fs.setLabel(onOff(isFullscreen()))));
 
   // Kamerawackeln
-  label(7, 'settings.shake');
-  const shake = btn(colCtl, rowY(7), 214, onOff(getSettings().shake !== false), () => {
+  label(8, 'settings.shake');
+  const shake = btn(colCtl, rowY(8), 214, onOff(getSettings().shake !== false), () => {
     const on = getSettings().shake === false;
     updateSettings({ shake: on });
     shake.setLabel(onOff(on));
   });
 
   // Steuerung
-  label(8, 'settings.controls');
-  btn(colCtl, rowY(8), 214, t('settings.customize'), () => {
+  label(9, 'settings.controls');
+  btn(colCtl, rowY(9), 214, t('settings.customize'), () => {
     close(true);
     openControls(scene);
   });
 
   // Hilfe: Kriegshandbuch
-  label(9, 'settings.help');
-  btn(colCtl, rowY(9), 214, t('settings.openHelp'), () => {
+  label(10, 'settings.help');
+  btn(colCtl, rowY(10), 214, t('settings.openHelp'), () => {
     close(true);
     // Mit der Maus erst nach dem Loslassen öffnen, sonst schließt das Loslassen das Handbuch gleich wieder
     const open = () => scene.time.delayedCall(0, () => openHelp(scene));
