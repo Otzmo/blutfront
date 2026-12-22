@@ -311,7 +311,8 @@ export class MenuScene extends Phaser.Scene {
         CW - 30,
         M ? 50 : 46,
       );
-      text(this, x + CW / 2, CY + (M ? 156 : 150), stats, M ? 19 : 16, COLOR.gold, { fontFamily: FONT_TITLE }).setOrigin(0.5);
+      const st = text(this, x + CW / 2, CY + (M ? 156 : 150), stats, M ? 19 : 16, COLOR.gold, { fontFamily: FONT_TITLE }).setOrigin(0.5);
+      st.setScale(Math.min(1, (CW - 24) / st.width));
     };
 
     // Wellen-Modus: kleine Schlachtreihe als Bild
@@ -327,14 +328,15 @@ export class MenuScene extends Phaser.Scene {
     // Kampagne: Banner und Krone des Rivalen
     const fame = profile.fame?.[f] ?? 0;
     const wins = profile.wins?.[f] ?? 0;
-    const wonLevels = DIFFICULTIES.filter((d) => profile.wonDifficulty?.[f]?.includes(d.id)).map((d) => t(`difficulty.${d.id}.name`));
+    // Nur die höchste gewonnene Schwierigkeit, damit die Zeile auf die Karte passt (alle stehen in den Erfolgen)
+    const topWon = DIFFICULTIES.filter((d) => profile.wonDifficulty?.[f]?.includes(d.id)).at(-1);
     card(
       RX,
       t('menu.campaign.title'),
       t('menu.campaign.desc'),
       t('menu.campaign.fame', { n: fame }) +
         (wins ? ` · ${t(wins > 1 ? 'menu.campaign.winsN' : 'menu.campaign.wins1', { n: wins })}` : '') +
-        (wonLevels.length ? ` (${wonLevels.join(', ')})` : ''),
+        (topWon ? ` (${t(`difficulty.${topWon.id}.name`)})` : ''),
     );
     // Dein Held gegen den Rivalen (mit Krone), dazwischen ein Banner
     const duel: [Faction, number, boolean][] = [
