@@ -1,5 +1,6 @@
 // Fenster „Steuerung“: Tastenbelegung ansehen und ändern, Controller-Knöpfe anzeigen.
 import Phaser from 'phaser';
+import { dimScreen } from './modal';
 import { ACTIONS, DEFAULT_KEYS, diffBindings, padGlyph, rebind } from '../input/actions';
 import { captureKey, currentPadLayout, getBindings, setBindings } from '../input/hub';
 import { keyLabel } from './glyphs';
@@ -32,7 +33,7 @@ export function openControls(scene: Phaser.Scene) {
   const PH = 150 + ACTIONS.length * ROW;
   const x0 = (W - PW) / 2;
   const y0 = (H - PH) / 2;
-  add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setDepth(D).setInteractive());
+  add(dimScreen(scene, D));
   add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
   add(
     scene.add

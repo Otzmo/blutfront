@@ -24,6 +24,8 @@ export class EndScene extends Phaser.Scene {
 
   create(data: {
     wave: number;
+    /** Wellen-Modus: Bestmarke übertroffen. */
+    record?: boolean;
     faction: Faction;
     campaign?: { won: boolean; gaveUp?: boolean; fame: number; battles: number; region: number; regionId?: string };
   }) {
@@ -70,14 +72,13 @@ export class EndScene extends Phaser.Scene {
     } else {
       const profile = loadProfile();
       const best = profile.best[data.faction] ?? 0;
-      const record = data.wave >= best;
       const big = title(this, W / 2, 120, t('end.fallen'), 88, '#b3241b')
         .setOrigin(0.5)
         .setDepth(12);
       this.punch(big);
       line(258, t('end.waves.fell', { faction: factionName(data.faction), n: data.wave }), 22, INK);
       line(296, t('end.waves.survived', { n: data.wave - 1 }), 18, '#5a4028', { fontStyle: 'italic' });
-      if (record) line(338, t('end.waves.record'), 28, '#7a4a0a', { fontFamily: FONT_TITLE, fontStyle: '700' });
+      if (data.record) line(338, t('end.waves.record'), 28, '#7a4a0a', { fontFamily: FONT_TITLE, fontStyle: '700' });
       else line(338, t('end.waves.best', { faction: factionName(data.faction), n: best }), 18, INK);
       line(384, t('end.waves.crows'), 17, '#5a4028', { fontStyle: 'italic' });
     }

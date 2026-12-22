@@ -9,6 +9,7 @@ import { unitDef, type Loadout } from '../../core/units';
 import { applyWaveWin } from '../../core/waves';
 import { clearRun, loadProfile, saveProfile, saveRun } from '../../platform/save';
 import { applyCampaignResult, bankFame } from '../../core/campaign';
+import { raiseBest } from '../../core/profile';
 import { recordBattle } from '../../core/achievements';
 import { unlockAchievement } from '../../platform/steam';
 import { crash, impale } from './effects';
@@ -35,7 +36,7 @@ export function persistOutcome(scene: BattleScene, r: BattleResult) {
     return;
   }
   const profile = loadProfile();
-  profile.best[run.faction] = Math.max(profile.best[run.faction] ?? 0, run.wave);
+  scene.newRecord = raiseBest(profile, run.faction, run.wave);
   const win = r.winner === 0;
   scene.newAchievements = recordBattle(profile, { win, r, run, ...(win ? { waveWon: run.wave } : {}) });
   if (win) {

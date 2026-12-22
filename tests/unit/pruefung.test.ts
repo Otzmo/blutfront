@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { recordBattle } from '../../src/core/achievements';
 import { archetypeById, applyCampaignResult, BOSS_STAGE, enterNode, generateRegion, newCampaign, useForge } from '../../src/core/campaign';
-import { loadProfile, memoryProfileStore, useProfileStore } from '../../src/core/profile';
+import { emptyProfile, loadProfile, memoryProfileStore, raiseBest, useProfileStore } from '../../src/core/profile';
 import { parseRun } from '../../src/core/save';
 import { simulate } from '../../src/core/simulate';
 import type { BattleResult, SquadPlacement } from '../../src/core/types';
@@ -70,4 +70,14 @@ describe('Schmiede', () => {
 
 it('Enter am Ziffernblock gilt wie Enter', () => {
   expect(keyOf({ code: 'NumpadEnter', ctrlKey: false, metaKey: false })).toBe('Enter');
+});
+
+it('Rekord: nur übertreffen zählt, einstellen nicht', () => {
+  const p = emptyProfile();
+  expect(raiseBest(p, 'menschen', 4)).toBe(true);
+  expect(raiseBest(p, 'menschen', 3)).toBe(false);
+  expect(raiseBest(p, 'menschen', 4)).toBe(false);
+  expect(p.best.menschen).toBe(4);
+  expect(raiseBest(p, 'menschen', 5)).toBe(true);
+  expect(p.best.menschen).toBe(5);
 });

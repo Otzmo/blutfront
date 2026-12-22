@@ -43,8 +43,14 @@ export class CampaignSetupScene extends Phaser.Scene {
     super('CampaignSetup');
   }
 
-  init(data: { faction?: Faction }) {
+  /** `hero`, `difficulty`: getroffene Wahl nach einem Neuaufbau (neue Sprache oder Schriftgröße). */
+  init(data: { faction?: Faction; hero?: HeroDef; difficulty?: string }) {
     this.faction = data?.faction ?? 'menschen';
+    if (data?.hero && data.difficulty) {
+      this.hero = data.hero;
+      this.difficulty = data.difficulty;
+      return;
+    }
     const open = new Set(unlockedBonuses(this.faction));
     const prof = loadProfile();
     const last = prof.lastHero?.[this.faction];
@@ -78,7 +84,9 @@ export class CampaignSetupScene extends Phaser.Scene {
         blendMode: 'ADD',
       })
       .setDepth(-38000);
-    menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
+    menuButton(this, W - 34, 34, MOBILE ? 48 : 40, () =>
+      this.scene.restart({ faction: own, hero: this.hero, difficulty: this.difficulty }),
+    );
     title(this, W / 2, 34, t('setup.title'), 34, COLOR.gold).setOrigin(0.5);
     text(this, W / 2, 66, t('setup.intro'), 17, COLOR.dim, { fontStyle: 'italic' }).setOrigin(0.5);
 
