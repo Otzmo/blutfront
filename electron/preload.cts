@@ -22,6 +22,12 @@ contextBridge.exposeInMainWorld('blutfrontDesktop', {
   readLog: () => call<string>('bf:readLog'),
   setFullscreen: (on: boolean) => call<void>('bf:setFullscreen', on),
   isFullscreen: () => call<boolean>('bf:isFullscreen'),
+  onFullscreenChange: (fn: () => void) => {
+    const channel: Channel = 'bf:fullscreenChanged';
+    const listener = () => fn();
+    ipcRenderer.on(channel, listener);
+    return () => void ipcRenderer.removeListener(channel, listener);
+  },
   quit: () => call<void>('bf:quit'),
   steam: {
     available: call<boolean>('bf:steamAvailable'),

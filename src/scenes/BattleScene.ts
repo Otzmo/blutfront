@@ -631,7 +631,6 @@ export class BattleScene extends Phaser.Scene {
       return [...m.values()].sort((x, y) => y.dealt - x.dealt);
     };
     const mine = agg(0);
-    const foes = agg(1);
     const y0 = top + tableY;
     const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
     const cols0 = ['squad', 'lost', 'dealt', 'taken', 'kills'].map((k) => t(`battle.table.${k}`));
@@ -676,12 +675,14 @@ export class BattleScene extends Phaser.Scene {
     });
     const yb = y0 + 32 + rows.length * 34 + 10;
     const notes: string[] = [];
+    // Hier zählt der einzelne Trupp wie in der Auswertung, nicht die ganze Truppart
+    const single = (side: Side) => r.squads.filter((q) => q.side === side);
     if (mine.length) {
-      const best = [...mine].sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
+      const best = single(0).sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
       notes.push(t(win ? 'battle.hero' : 'battle.bravest', { name: unitName(best.unit, this.run.faction), n: best.kills }));
     }
-    if (foes.length) {
-      const worst = foes[0];
+    const worst = single(1).sort((a, b) => b.dealt - a.dealt)[0];
+    if (worst) {
       notes.push(t('battle.worst', { name: unitName(worst.unit, this.run.enemyFaction), dealt: worst.dealt, n: worst.kills }));
     }
     text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 })

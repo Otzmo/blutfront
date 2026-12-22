@@ -52,3 +52,31 @@ test('Desktop-App: Spielstand als Datei, bleibt nach Neustart', async () => {
     fs.rmSync(userData, { recursive: true, force: true });
   }
 });
+
+test('Desktop-App: Vollbild mit F11 wird gespeichert', async () => {
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-desktop-'));
+  try {
+    const app = await launch(userData);
+    const page = await app.firstWindow();
+    await waitForScene(page, 'Menu');
+    await settle(page, 1500);
+    const saved = () => {
+      const dir = path.join(userData, 'saves');
+      const file = fs.existsSync(dir) && fs.readdirSync(dir).find((f) => f.startsWith('settings') && !/bak|tmp/.test(f));
+      return file ? (JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as { fullscreen?: boolean }).fullscreen : undefined;
+    };
+    // Ohne Bildschirm kennt Electron kein Vollbild: Dort meldet der Test den Wechsel selbst, gespeichert wird dann „aus“.
+    const real = HEADLESS.length === 0;
+    await app.evaluate(({ BrowserWindow }, real) => {
+      const win = BrowserWindow.getAllWindows()[0];
+      if (real) win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'F11' });
+      else win.emit('enter-full-screen');
+    }, real);
+    await expect.poll(saved).toBe(real);
+    await app.close();
+    // Das Schließen der App ändert die Einstellung nicht
+    expect(saved()).toBe(real);
+  } finally {
+    fs.rmSync(userData, { recursive: true, force: true });
+  }
+});

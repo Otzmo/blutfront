@@ -10,6 +10,8 @@ export interface DesktopBridge {
   readLog(): string;
   setFullscreen(on: boolean): void;
   isFullscreen(): boolean;
+  /** Meldet jeden Wechsel des Vollbilds; gibt die Abmeldung zurück. */
+  onFullscreenChange(fn: () => void): () => void;
   quit(): void;
   steam: { available: boolean; unlock(id: string): void };
 }

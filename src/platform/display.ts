@@ -18,8 +18,9 @@ export function setFullscreen(on: boolean): void {
   req.catch((e: unknown) => logError('Vollbild nicht umschaltbar', e));
 }
 
-/** Ruft `fn` auf, wenn sich das Vollbild ändert (auch durch F11 oder Esc im Browser). */
+/** Ruft `fn` auf, wenn sich das Vollbild ändert (in der Desktop-App auch durch F11 oder Alt+Enter, im Browser durch Esc). */
 export function onFullscreenChange(fn: () => void): () => void {
+  if (desktop) return desktop.onFullscreenChange(fn);
   document.addEventListener('fullscreenchange', fn);
   return () => document.removeEventListener('fullscreenchange', fn);
 }

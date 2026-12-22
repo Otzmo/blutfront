@@ -175,3 +175,24 @@ test('Schrift 130 %: das Trupp-Profil endet über der Leiste', async ({ page }) 
   for (const y of lowest) expect(y).toBeLessThan(652);
   expect(errors).toEqual([]);
 });
+
+test('Aufgeben: die Rückfrage verfällt, und ein laufender Marsch belebt den Feldzug nicht wieder', async ({ page }) => {
+  const r = run();
+  delete r.campaign.target;
+  const errors = await openMap(page, r);
+  await clickText(page, 'Aufgeben');
+  await expect.poll(() => findText(page, 'Wirklich?')).not.toBeNull();
+  // Die Spieluhr läuft auf Rechnern ohne Grafikkarte langsamer als die echte
+  await expect.poll(() => findText(page, 'Aufgeben'), { timeout: 30_000 }).not.toBeNull();
+  // Ankunft genau während des Vorhangs nach dem Aufgeben
+  await clickText(page, 'Aufgeben');
+  await clickText(page, 'Wirklich?');
+  await page.evaluate(() => {
+    type M = { run: { campaign: { stage: number } }; arrive(stage: number, node: number): void };
+    const s = (window as unknown as { __game: { scene: { getScene(k: string): unknown } } }).__game.scene.getScene('Map') as M;
+    s.arrive(s.run.campaign.stage + 1, 0);
+  });
+  await waitForScene(page, 'End');
+  expect(await page.evaluate(() => localStorage.getItem('blutfront.campaign.v1'))).toBeNull();
+  expect(errors).toEqual([]);
+});

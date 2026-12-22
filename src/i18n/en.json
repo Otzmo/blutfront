@@ -751,7 +751,7 @@
         "Start: You build your hero: name, unit type (one of the 9 unit types; its price is taken from the starting gold) and two bonuses that apply to all your squads. You unlock further bonuses in the Hall of Fame with fame. The rival is created at random: unit type, doctrine, two bonuses, banner and the weather of his fortresses. Every battle you win reveals one fact about him, before his fortress you know everything (map: “Hero and rival ▸”). His bonuses only apply in his fortresses. All his armies follow his doctrine (shares of infantry, archers, cavalry and siege); his own unit type makes up about a quarter, no unit type appears more than 3 times. He does not adapt to your army. Every battle on the map shows the enemy army’s task (⚔ main army, 🐎 vanguard with many riders, 🏹 archer post, ⚙ baggage train with catapults), so you can choose your path accordingly. He also lines up in a different battle order every time (wedge, strong flanks, deep ranks, wide line).",
         "Map: Choose the next place on one of the paths: battle ⚔, hard battle ☠, relic site ✦ (battle for a relic), event ? (an encounter with a choice), village ⌂ (archetypes 25 % cheaper at the next recruitment), camp ▲ (everything healed for free), forge ⚒ (one squad gains a rank). At the end of every region the fortress ♜ awaits with the rival. In regions 1 and 2 he flees at half health, in region 3 he fights to the death. A rest follows the fortress, and you choose a relic.",
         "Leader: He fights in every battle as his own squad (crown), is healed afterwards and must not fall, or the war march is lost.",
-        "Army: Only archetypes, at most 12 squads (13 with the extra-squad bonus). Fallen figures are missing, wounded stay wounded. Healing costs gold (click a squad or ☰ → “Heal all”), in camp it is free. Dismissing brings half of the living strength.",
+        "Army: Only archetypes, at most 12 squads (13 with the extra-squad bonus). Fallen figures are missing, wounded stay wounded. Healing costs gold (click a squad or “Heal all” at the bottom), in camp it is free. Dismissing brings half of the living strength.",
         "Veterans: After surviving 2 battles a squad becomes a veteran (+10 % health and damage), after 5 elite (+20 %). Chevrons above the squad show the rank.",
         "Conditions: Many battles have weather or ground (symbol at the place), hard battles and fortresses always. They apply to both sides: rain (ranged −25 %), fog (archers 4 fields), night (archers −2 fields), scorching summer, frost, mud, black ice, dust storm (archers −15 % damage, −1 field).",
         "Fortresses: Every region has its own fortress, the place window names the rule: reinforcements after 20 s, a river with two fords, a palisade with two gaps, a gorge between rock walls, burial mounds as cover, a wagon fort, two rivers or burning strips. Archers behind palisade and wagons take −50 % ranged damage, catapults smash both.",
@@ -951,7 +951,7 @@
     "bannersNone": "No banners yet. Unlock them with fame in the Hall of Fame: then hard battles and fortresses drop them as loot.",
     "bannerLoot": "Possible loot (hard battle, fortress)",
     "lootBanners": "Possible banner loot: {list}",
-    "lootNoBanner": "All available banners are already taken: more gold instead.",
+    "lootNoBanner": "No new banner to win: more gold instead.",
     "lootRelics": "Possible relics: {list}",
     "lootNoRelic": "No relic left to find: {gold} gold instead."
   },

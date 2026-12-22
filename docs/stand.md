@@ -89,6 +89,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Schmiede: `enterNode` merkt die offene Wahl in `CampaignState.forge` (optional, ohne Versionswechsel), `useForge` löst sie ein; nach dem Neuladen erscheint das Fenster wieder.
 - Fällt ein Anführer als letzte Figur seiner Seite, steht auch das in `leaderEnd` (`simEnd.ts`; Erfolg „Kopf der Schlange“, Text der Niederlage).
 - Szenen `CampaignSetupScene` (Wahl) und `MapScene` (Weltkarte, Dorf, Feldlager, Schmiede, Aufgeben); Wege erzeugt `generateRegion`.
+- Aufgeben während eines Marsches setzt `gaveUp`: Die Ankunft speichert dann nichts mehr. Das Ortsfenster verspricht Ersatzgold für fehlende Banner nur in schweren Schlachten.
 - Kartengrafik `src/gfx/mapArt.ts`: gemalte Landschaft je Region (`makeNoise`/`paintLand`), Bilder der Ortsarten `mn_*`, Nebel, Wolken, Krähen.
 - `MapScene` legt alles Kartige in den Container `layer` (Maske aufs Kartenrechteck, zoomt im Kameraflug). Wege geschwungen (`curve`), die Heerfigur marschiert (`go` → `arrive`), Nebel nach Entfernung.
 - Kapitelbeginn: Erzähltext vor der dunkel durchscheinenden Landschaft und Kameraflug (`intro`/`flyover`, gemerkt unter `blutfront.chapterSeen`).
@@ -240,6 +241,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 - Schutz (`main.cts`): `CONTENT_POLICY` erlaubt nur mitgelieferte Dateien und keine Verbindung ins Netz; Wechsel auf fremde Seiten wird blockiert und protokolliert.
 - Desktop: Electron in `electron/` (`main.cts` Fenster, Protokoll `app://game/`, F11/Alt+Enter; `preload.cts` Brücke `DesktopBridge` aus `src/platform/desktop.ts`, synchron, nur `electron` importieren; `files.cts` Spielstände in `<userData>/saves` atomar, Protokoll `<userData>/logs` rotierend).
+- Vollbild durch F11 oder Alt+Enter meldet der Hauptprozess (`bf:fullscreenChanged`, `onFullscreenChange` in `platform/display.ts`); das Spiel speichert es und zeigt es in den Einstellungen.
 - Übersetzt nach `dist-electron/` (`tsconfig.electron.json`).
 - Steam nur Platzhalter (`src/platform/steam.ts`, im Hauptprozess `steam.available = false`), steamworks.js noch nicht eingebunden.
 - Pakete mit electron-builder (`electron-builder.yml`): `npm run electron:build` legt Ordner und Zip für Linux und Windows in `release/` ab
@@ -327,6 +329,8 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 - Oberflächenstil (`src/gfx/ui.ts`): `panel()` als dunkles Holz mit Brettern, Eisenrahmen, Eckbeschlägen und Nieten
 - `button()` als Holz bzw. rot lackiert (primary) mit Eisenkante und Nieten
+- Farbverläufe nur über `fillVertical`: ohne Grafikbeschleunigung (Canvas) malt Phaser Verläufe schwarz, dort ersetzen sie Streifen.
+- Rückfrage auf dem Knopf selbst („Wirklich?“, „Alten verwerfen?“): `askTwice`, verfällt nach 4 Sekunden.
 - Symbole `icon(scene, 'gold'|'fame'|'troops'|'orders', …)` (Feldlager-Gold, Kartenleiste, Kräfteanzeige der Schlacht, Reiter „Befehle“)
 - Ereignisse einer Szene (`update` usw.) immer über `whileActive` (`gfx/sceneEvents.ts`) anmelden: Phaser räumt sie beim Neuaufbau nicht selbst weg.
 - Während des Vorhangs ist die Eingabe der alten Szene aus (`fadeTo`), damit kein Knopf mehrfach wirkt.
@@ -345,6 +349,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Q/E bzw. LB/RB wechseln in der offenen Auswertung den Reiter (`scene.reportTab`); Zoom und Verschieben der Schlacht ruhen so lange, einmal Zurück schließt sie.
 - Rechnung in `src/core/battleReport.ts` (`battleReport`, Verlauf aus `frames` mit `TIMELINE_POINTS` Messpunkten).
 - Nach einer Niederlage heißt der beste Trupp „Tapferster Trupp“.
+- „Held der Schlacht“, „Tapferster Trupp“ und „Gefährlichster Feind“ im Ergebnisfenster zählen den einzelnen Trupp, wie in der Auswertung; nur die Tabelle fasst Trupparten zusammen.
 - Grund des Ausgangs im Ergebnisfenster: `battle/resultText.ts`. Endet die Schlacht nach 90 Sekunden durch Zeitablauf (`r.timeout`), sagt der Text das und behauptet nicht, der Rivale sei gefallen oder das Heer vernichtet; auch der Endbildschirm nennt dann nicht seinen Tod. Die Zeitregel steht im Kriegshandbuch unter Kampf.
 - Das Geländefenster zeigt in der Schlacht nur echtes Gelände (`terrainInfo(..., onlySpecial)`).
 

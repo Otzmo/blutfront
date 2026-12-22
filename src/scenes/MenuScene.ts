@@ -8,7 +8,7 @@ import { ensureWarBanner } from '../gfx/battleFx';
 import { drawCrown, drawFlag } from '../gfx/campaignMarks';
 import { menuCrows } from '../gfx/atmosphere';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, fitBox } from '../gfx/ui';
+import { askTwice, button, COLOR, fadeTo, FONT_TITLE, panel, text, title, fitBox } from '../gfx/ui';
 import { renderScale } from '../gfx/hires';
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
@@ -379,18 +379,7 @@ export class MenuScene extends Phaser.Scene {
       }
       const sec: [string, () => void][] = [];
       if (hasSave) {
-        let confirm = false;
-        sec.push([
-          newLabel,
-          () => {
-            if (!confirm) {
-              confirm = true;
-              b0?.setLabel(t('menu.discardOld'));
-              return;
-            }
-            fresh();
-          },
-        ]);
+        sec.push([newLabel, askTwice(this, newLabel, t('menu.discardOld'), (label) => b0?.setLabel(label), fresh)]);
       }
       if (extra) sec.push(extra);
       let b0: ReturnType<typeof button> | undefined;
