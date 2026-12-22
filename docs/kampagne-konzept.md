@@ -33,10 +33,10 @@ Der Held wählt 2 von 12 Boni (`HERO_BONUSES` in `src/content/campaign.ts`); 3 s
 | Leben | alle Trupps +15 % Leben | frei |
 | Schaden | alle Trupps +15 % Schaden | frei |
 | Tempo | alle Trupps +15 % Tempo | 4 |
-| Eifer | alle Trupps greifen 15 % schneller an | 8 |
-| Berserker | alle Trupps +25 % Schaden, −10 % Leben | 10 |
-| Heldentruppart | Truppart des Helden +20 % Schaden, +1 Rüstung | 10 |
-| Nähe des Helden | eigene Trupps im Umkreis des Heldentrupps (wie ein Banner) +10 % Schaden, solange er lebt | 5 |
+| Eifer | alle Trupps greifen 25 % schneller an | 12 |
+| Berserker | alle Trupps +40 % Schaden, −10 % Leben | 14 |
+| Heldentruppart | Truppart des Helden +30 % Schaden, +1 Rüstung | 10 |
+| Nähe des Helden | eigene Trupps im Umkreis des Heldentrupps (wie ein Banner) +20 % Schaden, solange er lebt | 5 |
 | Sold | Anwerben 15 % billiger | 8 |
 | Beutejäger | +20 % Gold aus jeder Schlacht | 8 |
 | Wundarzt | Heilen 30 % billiger | 6 |
@@ -237,19 +237,23 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 - Der Anführer (Held), Gegner und Bots haben nie eine Richtung. Alte Spielstände: Veteranen und Elite-Trupps wählen ihre Richtung später im Trupp-Fenster.
 
 ## Messung der Freischaltungen (22. Dezember 2026, Auftrag des Nutzers)
-Siegquote des Bots je 400 Kampagnen (± etwa 5 Punkte). Anfänger: zwei freie Heldenboni, drei freie Relikte, Ereignisse, gekaufte Ränge. Alles: dazu alle Relikte, Richtungen und Banner, zufällig gewählt.
+Ziel des Nutzers: mit allen Freischaltungen +20 Punkte Siegquote gegenüber einem Anfänger. Der Nutzer hat dafür erlaubt, Ruhmpreis und Stärke aller Freischaltungen zu ändern (Relikte, Banner, Richtungen, Heldenboni).
 
-| Stufe | Gegnergold | Anfänger | alles freigeschaltet |
-|---|---|---|---|
-| Knappe | 100 % | 59 % | 73 % |
-| Kriegsherr | 120 % | 29 % | 45 % |
-| Blutfront | 140 % | 8 % | 20 % |
+Siegquote des Bots je 400 Kampagnen (jede Zahl ± etwa 5 Punkte). Anfänger: Boni Schaden und Leben, drei freie Relikte, Ereignisse, gekaufte Ränge. Alles: Boni Eifer und Berserker, dazu alle Relikte, Richtungen und Banner, zufällig gewählt.
 
-- Ziel des Nutzers: mit allen Freischaltungen +20 Punkte. Erreicht sind +12 bis +16. Kluge statt zufälliger Wahl ändert daran nichts Messbares, mehr Gold für schwere Schlachten mit Banner (400 oder 550 statt 250) auch nicht.
-- Richtungen (drei Elite-Trupps, je 1200 Schlachten, Zuwachs in Punkten): Eisenreiter 50, Brandschleuder 40, Schnelllader 36, Bollwerk 32, Speerwall 32, Setzschild 31, Leibreiter 28, Schnellschütze 26, Henker 25, Sattelkrieger 23, Schwere Lanze 21, Weitschütze 16, Panzerbrecher 14, Steppenauge 13, Speerläufer 12, Sturmschild 8, Berserker 6, Plünderer 5.
-- Ruhmpreise danach: Eisenreiter 14; Brandschleuder, Schnelllader 10; Bollwerk, Speerwall, Setzschild 9; Plünderer, Berserker, Sturmschild 4; übrige 6.
-- Heldenboni: Eifer 25, Schaden 24, Berserker 23, Leben 22, Rüstung 17, Heldentruppart 10, Nähe des Helden 5, Tempo 4.
-- Relikte: Kriegssanduhr 15, Knochenamulett 12, Himmelspfeil 10, Goldhufeisen 8, Kettenhemd 8, Rußzahnrad 7, Blutkelch 6, Ahnenschild 4, Pilgerstab 4, Wolfszahn 4.
+| Stufe | Gegnergold | Anfänger | alles freigeschaltet | Unterschied |
+|---|---|---|---|---|
+| Knappe | 100 % | 54 % | 69 % | +15 |
+| Kriegsherr | 120 % | 28 % | 52 % | +24 |
+| Blutfront | 140 % | 7 % | 29 % | +22 |
+
+- Der Zuwachs kommt vor allem aus den Heldenboni. Mit den freien Boni Schaden und Leben statt Eifer und Berserker lag er vorher nur bei +12 bis +16.
+- Stärkere Relikte und Richtungen allein änderten an der ganzen Kampagne nichts Messbares, mehr Gold für schwere Schlachten mit Banner (400 oder 550 statt 250) auch nicht.
+- Eifer (Tempo der Angriffe 15 → 25 %), Berserker (Schaden 25 → 40 %), Heldentruppart (Schaden 20 → 30 %) und Nähe des Helden (10 → 20 %) gelten auch für gegnerische Anführer, die sie ziehen.
+- Einzeln gemessen (1200 Schlachten bei den alten, 1920 bei den neuen Werten, Zuwachs in Punkten; Richtungen auf drei Elite-Trupps):
+  - Richtungen: Eisenreiter 50 → 42 (jetzt +1 Rüstung, +10 % Leben), Brandschleuder 39, Schnelllader 36, Leibreiter 34, Bollwerk 32, Speerwall 30, Setzschild 30, Weitschütze 16 → 30, Schnellschütze 23, Sattelkrieger 23, Steppenauge 13 → 23, Schwere Lanze 20, Henker 20, Plünderer 5 → 17, Panzerbrecher 14 → 17, Sturmschild 8 → 15, Speerläufer 12 → 15, Berserker 6 → 6.
+  - Relikte: Kriegssanduhr 15 → 24, Goldhufeisen 8 → 17, Himmelspfeil 10 → 16, Knochenamulett 12, Rußzahnrad 7 → 12, Kettenhemd 8 → 12, Wolfszahn 4 → 10, Ahnenschild 4 → 8, Blutkelch 6, Pilgerstab 4.
+- Ruhmpreise danach: Richtungen Eisenreiter 14; Brandschleuder, Schnelllader 10; Bollwerk, Speerwall, Setzschild, Weitschütze, Leibreiter 9; Berserker 4; übrige 6. Relikte Kriegssanduhr 12, Goldhufeisen 10, Himmelspfeil 8. Boni Berserker 14, Eifer 12.
 
 ## Ereignisse (Dezember 2026, Wunsch des Nutzers)
 - Zwischen den Schlachten passiert etwas: ein kurzer Text mit Zeichen und 2–3 Wahlmöglichkeiten (`src/content/events.ts`, Regeln `src/core/events.ts`, Fenster `src/gfx/eventUi.ts`). Jede Wahl zeigt vorher ihre Folgen, bei Risiko mit Wahrscheinlichkeit („60 %: ein Relikt · 40 %: nichts“). Manche Wahlen kosten Gold und sind ohne Gold gesperrt.

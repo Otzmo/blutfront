@@ -267,10 +267,10 @@
     "leben": "All squads +15 % health",
     "schaden": "All squads +15 % damage",
     "tempo": "All squads +15 % speed",
-    "eifer": "All squads attack 15 % faster (shooters only with their ranged weapon)",
-    "berserker": "All squads +25% damage, −10% health",
-    "heldenart": "Hero's unit type +20% damage, +1 armor",
-    "heldennah": "Squads near the hero +10% damage",
+    "eifer": "All squads attack 25 % faster (shooters only with their ranged weapon)",
+    "berserker": "All squads +40% damage, −10% health",
+    "heldenart": "Hero's unit type +30% damage, +1 armor",
+    "heldennah": "Squads near the hero +20% damage",
     "sold": "All squads cost 15 % less",
     "beute": "+20% gold from every battle",
     "wundarzt": "Healing costs 30% less",
@@ -667,10 +667,10 @@
     "leben": "+15 % health",
     "schaden": "+15 % damage",
     "tempo": "+15 % speed",
-    "eifer": "attack 15 % faster",
-    "berserker": "+25% damage, −10% health",
+    "eifer": "attack 25 % faster",
+    "berserker": "+40% damage, −10% health",
     "heldenart": "Hero unit type stronger",
-    "heldennah": "+10% damage near hero",
+    "heldennah": "+20% damage near hero",
     "sold": "cost 15 % less",
     "beute": "+20% gold",
     "wundarzt": "Healing 30% cheaper",
@@ -1289,39 +1289,39 @@
     },
     "kettenhemd": {
       "name": "Blessed Mail",
-      "text": "Melee squads: +1 armour."
+      "text": "Melee squads: +2 armour."
     },
     "wolfszahn": {
       "name": "Wolf Fang",
-      "text": "Melee squads deal 12 % more damage."
+      "text": "Melee squads deal 25 % more damage."
     },
     "himmelspfeil": {
       "name": "Sky Arrow Shard",
-      "text": "Ranged squads deal 15 % more damage."
+      "text": "Ranged squads deal 25 % more damage."
     },
     "ahnenschild": {
       "name": "Ancestor Shield",
-      "text": "Ranged squads have 15 % more health."
+      "text": "Ranged squads have 30 % more health."
     },
     "goldhufeisen": {
       "name": "Golden Horseshoe",
-      "text": "Cavalry: 15 % faster and 10 % more damage."
+      "text": "Cavalry: 20 % faster and 20 % more damage."
     },
     "russzahnrad": {
       "name": "Sooty Cogwheel",
-      "text": "War machines deal 20 % more damage."
+      "text": "War machines deal 30 % more damage."
     },
     "pilgerstab": {
       "name": "Pilgrim Staff",
-      "text": "All squads move 8 % faster."
+      "text": "All squads move 15 % faster."
     },
     "kriegssanduhr": {
       "name": "War Hourglass",
-      "text": "All squads attack 8 % faster (shooters only with their ranged weapon)."
+      "text": "All squads attack 12 % faster (shooters only with their ranged weapon)."
     },
     "salbentopf": {
       "name": "Salve Pot",
-      "text": "Healing costs 30 % less (campaign only)."
+      "text": "Healing costs 50 % less (campaign only)."
     }
   },
   "spec": {

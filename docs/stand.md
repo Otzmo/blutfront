@@ -60,7 +60,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Wahl im rechten Teil von `CampaignSetupScene` (letzte Wahl `Profile.lastDifficulty`), Anzeige in der Kartenleiste (`map.status`), gewonnene Stufen `Profile.wonDifficulty` im Hauptmenü.
 - Startgold 600 (Wunsch des Nutzers Dezember 2026).
 - Balancing Dezember 2026 nur über das Gegnergold. Ziel des Nutzers: Knappe 30 %, Kriegsherr 20 %, Blutfront 10 %; gemessen mit je 400 Kampagnen: 31 / 19 / 9 % (Stufen 100 / 108 / 115 %, Bot ganz ohne Boni).
-- Neues Balancing 22. Dezember 2026 mit Freischaltungen: Stufen 100 / 120 / 140 %, Ruhmpreise der Richtungen gestaffelt. Zahlen und offenes Ziel (+20 Punkte durch alle Freischaltungen): `docs/kampagne-konzept.md`, Abschnitt „Messung der Freischaltungen“.
+- Neues Balancing 22. Dezember 2026 mit Freischaltungen: Stufen 100 / 120 / 140 %, Ruhmpreise der Richtungen gestaffelt. Danach Freischaltungen verstärkt (Heldenboni, Relikte, Richtungen), Ziel +20 Punkte durch alle Freischaltungen im Schnitt erreicht (+15 / +24 / +22): `docs/kampagne-konzept.md`, Abschnitt „Messung der Freischaltungen“.
 - Kampagnen-Bot `npx vite-node scripts/campaignBalance.ts -- <Läufe> [BAL] [Preise] --stufe=…`, Standard 100 Läufe.
 - Der Bot spielt immer ohne Heldenboni und ohne Banner. Er kauft und stellt mit derselben KI auf wie die Gegner (`rivalArmy` mit zufälliger Kriegsordnung und der Heldentruppart als Lieblingstruppe; `placeAsPlayer` in `waves.ts`, Feld gespiegelt, auch der Held) und kämpft ohne Vorwissen über den Ausgang (Wünsche des Nutzers).
 - `scripts/sideFairness.ts` prüft die Fairness der Seiten (gleiche KI, Seiten getauscht: 47 %, Spiegelkämpfe 51 %).

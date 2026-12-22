@@ -267,10 +267,10 @@
     "leben": "Alle Trupps +15 % Leben",
     "schaden": "Alle Trupps +15 % Schaden",
     "tempo": "Alle Trupps +15 % Tempo",
-    "eifer": "Alle Trupps greifen 15 % schneller an (Schützen nur mit der Fernwaffe)",
-    "berserker": "Alle Trupps +25 % Schaden, −10 % Leben",
-    "heldenart": "Heldentruppart +20 % Schaden, +1 Rüstung",
-    "heldennah": "Trupps nahe beim Helden +10 % Schaden",
+    "eifer": "Alle Trupps greifen 25 % schneller an (Schützen nur mit der Fernwaffe)",
+    "berserker": "Alle Trupps +40 % Schaden, −10 % Leben",
+    "heldenart": "Heldentruppart +30 % Schaden, +1 Rüstung",
+    "heldennah": "Trupps nahe beim Helden +20 % Schaden",
     "sold": "Alle Trupps kosten 15 % weniger",
     "beute": "+20 % Gold aus jeder Schlacht",
     "wundarzt": "Heilen kostet 30 % weniger",
@@ -667,10 +667,10 @@
     "leben": "+15 % Leben",
     "schaden": "+15 % Schaden",
     "tempo": "+15 % Tempo",
-    "eifer": "greifen 15 % schneller an",
-    "berserker": "+25 % Schaden, −10 % Leben",
+    "eifer": "greifen 25 % schneller an",
+    "berserker": "+40 % Schaden, −10 % Leben",
     "heldenart": "Heldentruppart stärker",
-    "heldennah": "+10 % Schaden nahe Held",
+    "heldennah": "+20 % Schaden nahe Held",
     "sold": "kosten 15 % weniger",
     "beute": "+20 % Gold",
     "wundarzt": "Heilen 30 % billiger",
@@ -1289,39 +1289,39 @@
     },
     "kettenhemd": {
       "name": "Geweihtes Kettenhemd",
-      "text": "Nahkampf-Trupps: +1 Rüstung."
+      "text": "Nahkampf-Trupps: +2 Rüstung."
     },
     "wolfszahn": {
       "name": "Wolfszahn",
-      "text": "Nahkampf-Trupps verursachen 12 % mehr Schaden."
+      "text": "Nahkampf-Trupps verursachen 25 % mehr Schaden."
     },
     "himmelspfeil": {
       "name": "Splitter des Himmelspfeils",
-      "text": "Fernkampf-Trupps verursachen 15 % mehr Schaden."
+      "text": "Fernkampf-Trupps verursachen 25 % mehr Schaden."
     },
     "ahnenschild": {
       "name": "Ahnenschild",
-      "text": "Fernkampf-Trupps haben 15 % mehr Leben."
+      "text": "Fernkampf-Trupps haben 30 % mehr Leben."
     },
     "goldhufeisen": {
       "name": "Goldenes Hufeisen",
-      "text": "Reiter: 15 % schneller und 10 % mehr Schaden."
+      "text": "Reiter: 20 % schneller und 20 % mehr Schaden."
     },
     "russzahnrad": {
       "name": "Rußiges Zahnrad",
-      "text": "Kriegsgerät verursacht 20 % mehr Schaden."
+      "text": "Kriegsgerät verursacht 30 % mehr Schaden."
     },
     "pilgerstab": {
       "name": "Pilgerstab",
-      "text": "Alle Trupps sind 8 % schneller."
+      "text": "Alle Trupps sind 15 % schneller."
     },
     "kriegssanduhr": {
       "name": "Kriegssanduhr",
-      "text": "Alle Trupps greifen 8 % schneller an (Schützen nur mit der Fernwaffe)."
+      "text": "Alle Trupps greifen 12 % schneller an (Schützen nur mit der Fernwaffe)."
     },
     "salbentopf": {
       "name": "Salbentopf",
-      "text": "Heilen kostet 30 % weniger (nur Kampagne)."
+      "text": "Heilen kostet 50 % weniger (nur Kampagne)."
     }
   },
   "spec": {

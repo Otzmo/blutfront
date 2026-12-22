@@ -286,9 +286,9 @@ describe('Kampagne', () => {
   });
   it('Heldenboni wirken: Truppart des Helden, Nähe, Gold, Heilen, Truppzahl', () => {
     const hero = { name: 'Test', arch: 'schildwall', bonuses: ['heldenart', 'heldennah'] };
-    expect(heroSquadBonus(hero, A('schildwall'), false)).toMatchObject({ dmgPct: 20, armorAdd: 1 });
+    expect(heroSquadBonus(hero, A('schildwall'), false)).toMatchObject({ dmgPct: 30, armorAdd: 1 });
     expect(heroSquadBonus(hero, A('bogen'), false)).toEqual({});
-    expect(heroSquadBonus(hero, A('schildwall'), true).auraDmgPct).toBe(10);
+    expect(heroSquadBonus(hero, A('schildwall'), true).auraDmgPct).toBe(20);
     const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['feldherr', 'wundarzt'] }, 7, NAMES);
     expect(maxSquads(run)).toBe(CAMPAIGN_MAX_SQUADS + 1);
     const sq = { ...run.squads[0], hp: [500, 500, 500, 500, 500, 500, 500, 500, 500] };
