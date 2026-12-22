@@ -42,7 +42,7 @@ export const COLOR = {
   blood: '#b3241b',
   bloodHex: 0x8a1a12,
   text: '#d8cdb8',
-  dim: '#8a8070',
+  dim: '#ab9f8a',
   panel: 0x120e0e,
   panelEdge: 0x5a4630,
   good: '#7fbf5a',

@@ -6,12 +6,10 @@ import {
   T_BARROW,
   T_CLIFF,
   T_FIRE,
-  T_FORD,
   T_FOREST,
   T_HILL,
   T_PALISADE,
   T_PLAIN,
-  T_RIVER,
   T_RUINS,
   T_SWAMP,
   T_WAGON,
@@ -19,20 +17,9 @@ import {
 } from '../core/terrain';
 import { ensureRegionProps } from './regionProps';
 import { cellCorners, toScreen } from './iso';
-import { DEPTH_GROUND } from './field';
 import { fpx } from './ui';
 import { treeKeys, type GroundStyle } from './groundArt';
 import { terrainLines, terrainName } from './campaignText';
-
-const KEY: Record<number, string> = {
-  [T_FOREST]: 'ter_forest',
-  [T_SWAMP]: 'ter_swamp',
-  [T_HILL]: 'ter_hill',
-  [T_RUINS]: 'ter_ruins',
-  [T_RIVER]: 'ter_river',
-  [T_FORD]: 'ter_ford',
-  [T_PALISADE]: 'ter_palisade',
-};
 
 /** Palisadenstücke der zuletzt gezeichneten Karte (Zelle → Bilder), damit die Schlacht sie zerstören kann. */
 export const wallImages = new Map<number, Phaser.GameObjects.Image[]>();
@@ -85,34 +72,18 @@ function fadeOverUnits(scene: Phaser.Scene, props: Phaser.GameObjects.Image[], f
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, tick));
 }
 
-/** Gelände auf das Feld setzen. Mit `style` ist der Boden bereits gemalt (groundArt): dann nur noch Requisiten. */
-export function drawTerrain(
-  scene: Phaser.Scene,
-  terrain: TerrainId[] | undefined,
-  ground?: Phaser.GameObjects.RenderTexture,
-  style?: GroundStyle,
-) {
-  const painted = style !== undefined;
-  const trees = treeKeys(style ?? 3);
+/** Requisiten des Geländes auf das Feld setzen (der Boden darunter ist schon gemalt: groundArt). */
+export function drawTerrain(scene: Phaser.Scene, terrain: TerrainId[] | undefined, style: GroundStyle) {
+  const trees = treeKeys(style);
   const objs: Phaser.GameObjects.GameObject[] = [];
   const talls: Phaser.GameObjects.Image[] = [];
   wallImages.clear();
   if (!terrain) return objs;
   ensureRegionProps(scene);
-  const rt =
-    ground ??
-    scene.add
-      .renderTexture(0, 0, scene.scale.width, scene.scale.height)
-      .setOrigin(0)
-      .setDepth(DEPTH_GROUND + 0.5);
-  if (!ground) objs.push(rt);
   for (let cy = 0; cy < GRID; cy++) {
     for (let cx = 0; cx < GRID; cx++) {
       const t = terrain[cy * GRID + cx];
       if (t === T_PLAIN) continue;
-      const top = toScreen(cx * CELL, (cy + 1) * CELL); // linke obere Ecke der Zelle
-      const v = hash(cx, cy, 1) % 2;
-      if (!painted) rt.draw(`${KEY[t]}${v}`, top.x, top.y);
       // Requisiten
       if (t === T_PALISADE) {
         const list: Phaser.GameObjects.Image[] = [];
@@ -200,8 +171,7 @@ export function drawTerrain(
         );
         continue;
       }
-      const n =
-        t === T_FOREST ? 3 : t === T_SWAMP ? (painted ? 2 : 3) : t === T_RUINS ? 2 : t === T_HILL ? (hash(cx, cy, 3) % 3 === 0 ? 1 : 0) : 0;
+      const n = t === T_FOREST ? 3 : t === T_SWAMP ? 2 : t === T_RUINS ? 2 : t === T_HILL ? (hash(cx, cy, 3) % 3 === 0 ? 1 : 0) : 0;
       for (let i = 0; i < n; i++) {
         const h = hash(cx, cy, 10 + i);
         const wx = cx * CELL + 0.3 + (h % 140) / 100;
@@ -209,14 +179,12 @@ export function drawTerrain(
         const p = toScreen(wx, wy);
         let key = '';
         let alpha = 1;
-        let ground2 = false;
         switch (t) {
           case T_FOREST:
-            key = i < 2 ? (painted ? trees[h % trees.length] : `prop_tree${h % 3}`) : painted ? 'bush0' : 'prop_stump';
+            key = i < 2 ? trees[h % trees.length] : 'bush0';
             break;
           case T_SWAMP:
-            key = painted ? (i === 0 ? 'prop_reeds' : trees[h % 2 ? 0 : 2]) : i === 0 ? 'prop_bog' : 'prop_reeds';
-            ground2 = !painted && i === 0;
+            key = i === 0 ? 'prop_reeds' : trees[h % 2 ? 0 : 2];
             break;
           case T_RUINS:
             key = i === 0 ? (h % 2 ? 'prop_wall' : 'prop_pillar') : 'prop_rubble';
@@ -227,45 +195,22 @@ export function drawTerrain(
             break;
         }
         if (!key) continue;
-        if (ground2) {
-          rt.draw(key, p.x - scene.textures.getFrame(key).width / 2, p.y - scene.textures.getFrame(key).height / 2);
-        } else {
-          const tall = (t === T_FOREST && i < 2) || (painted && t === T_SWAMP && i === 1);
-          if (tall) alpha = 0.88;
-          const img = scene.add
-            .image(p.x, p.y, key)
-            .setOrigin(0.5, 0.92)
-            .setDepth(p.y - 1)
-            .setAlpha(alpha);
-          if (tall) {
-            img.setScale(painted ? 0.72 : 0.75);
-            talls.push(img);
-          }
-          objs.push(img);
+        const tall = (t === T_FOREST && i < 2) || (t === T_SWAMP && i === 1);
+        if (tall) alpha = 0.88;
+        const img = scene.add
+          .image(p.x, p.y, key)
+          .setOrigin(0.5, 0.92)
+          .setDepth(p.y - 1)
+          .setAlpha(alpha);
+        if (tall) {
+          img.setScale(0.72);
+          talls.push(img);
         }
+        objs.push(img);
       }
     }
   }
-  // Hügel als Erhebung über den ganzen Block
-  let x0 = GRID;
-  let y0 = GRID;
-  let x1 = -1;
-  let y1 = -1;
-  for (let cy = 0; cy < GRID; cy++)
-    for (let cx = 0; cx < GRID; cx++) {
-      if (terrain[cy * GRID + cx] !== T_HILL) continue;
-      x0 = Math.min(x0, cx);
-      y0 = Math.min(y0, cy);
-      x1 = Math.max(x1, cx);
-      y1 = Math.max(y1, cy);
-    }
   if (talls.length) fadeOverUnits(scene, talls, 0.88);
-  if (x1 >= 0 && !painted) {
-    const c = toScreen(((x0 + x1 + 1) * CELL) / 2, ((y0 + y1 + 1) * CELL) / 2);
-    const k = Math.max(x1 - x0 + 1, y1 - y0 + 1) / 3;
-    const f = scene.textures.getFrame('hill_mound');
-    rt.draw('hill_mound', c.x - (f.width / 2) * k, c.y - (f.height / 2 + 6) * k, 1);
-  }
   return objs;
 }
 

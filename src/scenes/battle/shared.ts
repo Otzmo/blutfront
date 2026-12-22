@@ -7,10 +7,6 @@ import { unitName } from '../../gfx/names';
 export type ProjName = (typeof PROJ_CODES)[number];
 /** Grundtempo der Wiedergabe: 1× zeigt die Schlacht doppelt so schnell wie in Echtzeit. */
 export const PLAY_SPEED = 2;
-/** Dauer einer Nahkampfbewegung (Ausholen und Stoß) in ms. */
-export const LUNGE_MS = 230;
-/** Dauer der Schussbewegung (Spannen, Abschuss, Nachladen) in der Darstellung. */
-export const SHOT_MS = 260;
 export const PROJ_KEY: Record<ProjName, string> = {
   none: 'p_stone',
   arrow: 'p_arrow',

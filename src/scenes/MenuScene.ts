@@ -9,6 +9,7 @@ import { drawCrown, drawFlag } from '../gfx/campaignMarks';
 import { menuCrows } from '../gfx/atmosphere';
 import { H, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, fitBox } from '../gfx/ui';
+import { renderScale } from '../gfx/hires';
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { otherFaction, type Faction, type Loadout } from '../core/units';
@@ -178,9 +179,17 @@ export class MenuScene extends Phaser.Scene {
     grad.addColorStop(0.58, '#a3231a');
     grad.addColorStop(1, '#5a0a06');
     tt.setFill(grad);
-    // pulsierendes Glühen (WebGL)
-    const fx = tt.preFX?.addGlow(0xff3010, 2, 0, false, 0.1, 12);
-    if (fx) this.tweens.add({ targets: fx, outerStrength: 5, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // pulsierendes Glühen: roter Schein hinter dem Titel (als Bild, damit er in jeder Auflösung passt)
+    const glow = this.add
+      .text(tt.x, tt.y, tt.text, { fontFamily: tt.style.fontFamily, fontSize: tt.style.fontSize, fontStyle: tt.style.fontStyle })
+      .setOrigin(0.5)
+      .setColor('#ff3010')
+      .setStroke('#ff3010', 14)
+      .setPadding(40, 40, 40, 40)
+      .setDepth(DEPTH_UI + 1.4)
+      .setAlpha(0.35);
+    glow.setShadow(0, 0, '#ff3010', 22 * renderScale(), true, true);
+    this.tweens.add({ targets: glow, alpha: 0.85, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // Blutstropfen unter den Buchstaben
     const drip = ensureDrip(this);
     const x0 = W / 2 - tt.width / 2 + 30;

@@ -67,7 +67,8 @@ export function unitScreen(scene: BattleScene, i: number) {
   const b0 = (f0 * n + i) * 3;
   const b1 = (f1 * n + i) * 3;
   const p = milliToScreen(r.frames[b0] + (r.frames[b1] - r.frames[b0]) * a, r.frames[b0 + 1] + (r.frames[b1 + 1] - r.frames[b0 + 1]) * a);
-  p.x += scene.shiftX[i];
+  p.x += scene.shiftX[i] + scene.spread.ox[i];
+  p.y += scene.spread.oy[i];
   return p;
 }
 

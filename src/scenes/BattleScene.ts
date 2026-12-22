@@ -5,8 +5,8 @@ import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
 import { button, COLOR, fadeTo, markObjects, panel, text, title, wrapScaled, type Button } from '../gfx/ui';
-import { RING_DEPTH, unitLight } from '../gfx/units';
-import { ATTACK_FRAMES, ensureUnitTexture, WALK_FRAMES } from '../gfx/unitArt';
+import { RING_DEPTH } from '../gfx/units';
+import { ensureUnitTexture, WALK_FRAMES } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
 import { terrainInfo } from '../gfx/terrainView';
 import { CONDITIONS, type ConditionId } from '../content/effects';
@@ -25,8 +25,10 @@ import { getSettings, loadRun } from '../platform/save';
 import { currentWave } from '../core/waves';
 import { battlePlacements, battleWave, regionsOf, type CampaignOutcome } from '../core/campaign';
 import { breathPuff } from '../gfx/atmosphere';
-import { PLAY_SPEED, LUNGE_MS, SHOT_MS, Proj, shortName } from './battle/shared';
-import { spawnEvent, kill, createEmitters } from './battle/effects';
+import { PLAY_SPEED, Proj, shortName } from './battle/shared';
+import { blowFrame, blowPose, blowProgress, type BlowStyle } from './battle/blowMath';
+import { stepSpread, type SpreadState } from './battle/spread';
+import { spawnEvent, startBlows, flashHit, FLASH_MS, kill, createEmitters } from './battle/effects';
 import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
 import { startPlayback, updateProjectiles, persistOutcome } from './battle/playback';
@@ -55,10 +57,15 @@ export class BattleScene extends Phaser.Scene {
   /** Waagrechter Versatz je Figur (versetzte Glieder, nur Darstellung, `rankShift`). */
   shiftX!: Float32Array;
   flashUntil!: Float64Array;
-  lunge!: Float64Array;
+  /** Heller Abdruck der Figur bei einem Treffer (je Figur einer, entsteht beim ersten Treffer). */
+  flashImg: (Phaser.GameObjects.Image | null)[] = [];
+  /** Takt, in dem der laufende Hieb oder Schuss trifft, und seine Bewegungsart. */
+  blowTick!: Float64Array;
+  blow: (BlowStyle | null)[] = [];
+  /** Auseinanderrücken im Gedränge (nur Darstellung). */
+  spread!: SpreadState;
   lungeDX!: Float32Array;
   lungeDY!: Float32Array;
-  atkUntil!: Float64Array;
   /** 1 = Schütze kämpft gerade mit der Nahkampfwaffe (andere Textur). */
   meleeMode!: Uint8Array;
   /** Ausgewählter Trupp (Index in res.squads) oder -1. */
@@ -69,10 +76,12 @@ export class BattleScene extends Phaser.Scene {
   simTick = 0;
   speed = 1;
   evIdx = 0;
+  /** Wie `evIdx`, läuft aber voraus: So beginnt das Ausholen vor dem Treffer. */
+  blowIdx = 0;
   projs: Proj[] = [];
   ended = false;
   skipping = false;
-  emit!: Record<'blood' | 'spark' | 'fire' | 'smoke' | 'dust', Phaser.GameObjects.Particles.ParticleEmitter>;
+  emit!: Record<'blood' | 'spark' | 'fire' | 'smoke' | 'dust' | 'clod', Phaser.GameObjects.Particles.ParticleEmitter>;
   bars!: Phaser.GameObjects.Graphics;
   hudX: [number, number] = [345, 860];
   hudY = 0;
@@ -100,6 +109,8 @@ export class BattleScene extends Phaser.Scene {
   /** Lebende Figuren je Anführer-Trupp (eigener Anführer bzw. Rivale). */
   leaderAlive = new Map<number, number>();
   decals = 0;
+  /** Gerade sichtbare Waffenspuren. */
+  trails = 0;
   stuck = 0;
   splinter!: Phaser.GameObjects.Particles.ParticleEmitter;
   introInfo = { place: '', foe: '', weather: '' };
@@ -128,6 +139,7 @@ export class BattleScene extends Phaser.Scene {
     this.simTick = 0;
     this.speed = 1;
     this.evIdx = 0;
+    this.blowIdx = 0;
     this.ended = false;
     this.skipping = false;
     this.speedBtns = [];
@@ -147,6 +159,7 @@ export class BattleScene extends Phaser.Scene {
     this.cond = null;
     this.leaderAlive = new Map();
     this.decals = 0;
+    this.trails = 0;
     this.stuck = 0;
     this.cameras.main.fadeIn(300, 0, 0, 0);
     sfx.music('main');
@@ -292,10 +305,9 @@ export class BattleScene extends Phaser.Scene {
    * bzw. des Schusses, im Gehen ein Laufzyklus aus WALK_FRAMES Bildern, sonst Stand.
    */
   unitFrame(i: number, time: number, moving: boolean): string {
-    let t = -1;
-    if (this.lunge[i] > time) t = 1 - (this.lunge[i] - time) / LUNGE_MS;
-    else if (this.atkUntil[i] > time) t = 1 - (this.atkUntil[i] - time) / SHOT_MS;
-    if (t >= 0) return `a${Math.min(ATTACK_FRAMES - 1, Math.floor(t * ATTACK_FRAMES))}`;
+    const b = this.blow[i];
+    const t = b ? blowProgress(b, this.blowTick[i], this.simTick) : -1;
+    if (b && t >= 0) return `a${blowFrame(b, t)}`;
     if (!moving) return 'idle';
     // ein Zyklus wie früher zwei Schritte (480 ms bei 1×), schneller mit dem Tempo, höchstens dreifach
     const cycle = 480 / Math.min(3, this.speed * PLAY_SPEED);
@@ -367,6 +379,15 @@ export class BattleScene extends Phaser.Scene {
     const a = this.simTick - f0;
     const fr = r.frames;
     const alive: [number, number] = [0, 0];
+    startBlows(this);
+    const sp = this.spread;
+    for (let i = 0; i < n; i++) {
+      if (this.dead[i]) continue;
+      const p = milliToScreen(fr[(f0 * n + i) * 3], fr[(f0 * n + i) * 3 + 1]);
+      sp.x[i] = p.x + this.shiftX[i];
+      sp.y[i] = p.y;
+    }
+    stepSpread(sp, (i) => !this.dead[i] && !this.hidden[i], Math.min(3, delta / 16.7));
 
     for (let i = 0; i < n; i++) {
       if (this.dead[i]) continue;
@@ -392,7 +413,8 @@ export class BattleScene extends Phaser.Scene {
       const x = fr[b0] + (fr[b1] - fr[b0]) * a;
       const y = fr[b0 + 1] + (fr[b1 + 1] - fr[b0 + 1]) * a;
       const p = milliToScreen(x, y);
-      p.x += this.shiftX[i];
+      p.x += this.shiftX[i] + sp.ox[i];
+      p.y += sp.oy[i];
       const dx = p.x - this.prevX[i];
       if (Math.abs(dx) > 0.15) s.setFlipX(dx < 0);
       const moving = Math.abs(fr[b1] - fr[b0]) + Math.abs(fr[b1 + 1] - fr[b0 + 1]) > 5;
@@ -401,13 +423,14 @@ export class BattleScene extends Phaser.Scene {
       let ang = 0;
       let sy = 1;
       const face = s.flipX ? -1 : 1;
-      if (this.lunge[i] > time) {
-        // Ausholen (kurz zurück und nach hinten lehnen), dann Stoß nach vorn
-        const t = 1 - (this.lunge[i] - time) / LUNGE_MS;
-        const f = t < 0.35 ? -(t / 0.35) * 0.6 : Math.sin(((t - 0.35) / 0.65) * Math.PI) * 1.5;
-        ox += this.lungeDX[i] * 3.2 * f;
-        oy += this.lungeDY[i] * 3.2 * f;
-        ang = f * 6 * face;
+      const b = this.blow[i];
+      const bt = b ? blowProgress(b, this.blowTick[i], this.simTick) : -1;
+      if (b && bt >= 0) {
+        // Ausholen, Schwung, Treffer: je Waffe eigener Rhythmus (blowMath)
+        const pose = blowPose(b, bt);
+        ox += this.lungeDX[i] * pose.step;
+        oy += this.lungeDY[i] * pose.step - pose.lift;
+        ang = pose.lean * face;
       } else if (!moving) {
         // Atmen im Stand
         sy = 1 + Math.sin(time / 520 + i * 1.7) * 0.022;
@@ -450,11 +473,11 @@ export class BattleScene extends Phaser.Scene {
       if (hp < this.lastHp[i]) {
         this.flashUntil[i] = time + 90;
         this.hitUntil[i] = time + 130;
-        s.setTint(0xff6a5a);
+        flashHit(this, i);
         if (!this.skipping && r.units[i].unit.base !== 'geraet') {
-          this.emit.blood.explode(2, p.x, p.y - 10);
+          if ((i + f0) % 2 === 0) this.emit.blood.explode(1, p.x, p.y - 10);
           // bleibende Blutspritzer am Boden
-          if (this.decals < 500 && Math.random() < 0.18) {
+          if (this.decals < 500 && Math.random() < 0.12) {
             this.decals++;
             this.add
               .image(p.x + Phaser.Math.Between(-7, 7), p.y + Phaser.Math.Between(-2, 3), `fx_splat${this.decals % 3}`)
@@ -470,9 +493,17 @@ export class BattleScene extends Phaser.Scene {
         kill(this, i, p.x, p.y);
         continue;
       }
-      if (this.flashUntil[i] && this.flashUntil[i] < time) {
-        s.setTint(unitLight(this));
-        this.flashUntil[i] = 0;
+      const fl = this.flashImg[i];
+      if (fl?.visible) {
+        const left = this.flashUntil[i] - time;
+        if (left <= 0) fl.setVisible(false);
+        else
+          fl.setPosition(s.x, s.y)
+            .setFrame(s.frame.name)
+            .setFlipX(s.flipX)
+            .setAngle(s.angle)
+            .setDepth(s.depth + 0.01)
+            .setAlpha((left / FLASH_MS) * 0.6);
       }
       alive[r.units[i].side]++;
     }
@@ -481,7 +512,7 @@ export class BattleScene extends Phaser.Scene {
     const ev = r.events;
     const evCount = ev.length / EV_STRIDE;
     while (this.evIdx < evCount && ev[this.evIdx * EV_STRIDE] <= f0) {
-      spawnEvent(this, this.evIdx * EV_STRIDE, time);
+      spawnEvent(this, this.evIdx * EV_STRIDE);
       this.evIdx++;
     }
     updateProjectiles(this);

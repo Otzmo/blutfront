@@ -38,3 +38,22 @@ for (const [w, h] of SIZES) {
     expect(errors).toEqual([]);
   });
 }
+
+test('Bild in echter Bildschirmauflösung, Klicks und Vergrößern des Fensters passen', async ({ page }) => {
+  const backing = (n: number) => page.waitForFunction((n) => document.querySelector('canvas')?.width === n, n, { timeout: 30000 });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const errors = await freshStart(page);
+  await backing(1280);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await backing(1920);
+  // die Schrift zieht mit
+  await page.waitForFunction(() => {
+    const g = (window as unknown as { __game: Phaser.Game }).__game;
+    return g.scene.getScene('Menu').children.list.some((o) => o.type === 'Text' && (o as Phaser.GameObjects.Text).style.resolution === 1.5);
+  });
+  await clickText(page, 'Neuer Feldzug');
+  await waitForScene(page, 'Deploy');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await backing(1280);
+  expect(errors).toEqual([]);
+});

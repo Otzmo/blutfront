@@ -343,6 +343,12 @@ export function ensureHallBackdrop(scene: Phaser.Scene): string {
 }
 
 /** Kleines Zeichen je Banner (auf dem Tuch). */
+/** Bannerfarbe, zur Hälfte mit hellem Grau gemischt (verhülltes Banner). */
+function mixGrey(color: number): string {
+  const m = (sh: number) => Math.round(((color >> sh) & 255) * 0.5 + 150 * 0.5);
+  return `rgb(${m(16)},${m(8)},${m(0)})`;
+}
+
 function emblem(ctx: Ctx, id: BannerId, c: string) {
   ctx.fillStyle = c;
   ctx.strokeStyle = c;
@@ -610,9 +616,16 @@ export function ensureHallBanner(scene: Phaser.Scene, id: BannerId, color: numbe
       ctx.strokeStyle = '#8a7050';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(4, 30);
-      ctx.quadraticCurveTo(30, 40, 56, 30);
+      ctx.moveTo(4, 14);
+      ctx.quadraticCurveTo(30, 22, 56, 14);
       ctx.stroke();
+      // Zeichen des Banners als Prägung in seiner Farbe: verhüllt, aber zu unterscheiden
+      ctx.save();
+      ctx.translate(30.8, 40.8);
+      emblem(ctx, id, 'rgba(0,0,0,0.6)');
+      ctx.translate(-0.8, -0.8);
+      emblem(ctx, id, mixGrey(color));
+      ctx.restore();
     }
   });
 }

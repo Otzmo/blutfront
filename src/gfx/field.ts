@@ -36,9 +36,12 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
   drawSides(scene, style);
   drawCliffs(scene, style);
 
-  const rt = scene.add.renderTexture(0, 0, W, H).setOrigin(0).setDepth(DEPTH_GROUND);
-  rt.draw(paintGround(scene, style, opts.terrain), ORIGIN_X, ORIGIN_Y);
-  drawTerrain(scene, opts.terrain, rt, style);
+  // direkt als Bild (nicht über eine Zwischenfläche), damit der Boden auch vergrößert seine volle Auflösung zeigt
+  scene.add
+    .image(ORIGIN_X, ORIGIN_Y, paintGround(scene, style, opts.terrain))
+    .setOrigin(0)
+    .setDepth(DEPTH_GROUND);
+  drawTerrain(scene, opts.terrain, style);
 
   const g = scene.add.graphics().setDepth(DEPTH_GROUND + 1);
   const c = [toScreen(0, 0), toScreen(FIELD, 0), toScreen(FIELD, FIELD), toScreen(0, FIELD)];
@@ -58,7 +61,6 @@ export function drawField(scene: Phaser.Scene, opts: { ambient?: boolean; dim?: 
       .rectangle(0, 0, W, H, 0x000000, opts.dim)
       .setOrigin(0)
       .setDepth(DEPTH_FX + 50);
-  return rt;
 }
 
 /** Vorderwand unter der Karte: Erdschichten, Steine, Wurzeln und Graskante. */

@@ -813,6 +813,28 @@ function hand(ctx: Ctx, P: Pal, armor: ArmorId, x: number, y: number) {
   );
 }
 
+/** Schild der Speerträger: kleiner, rund und hell, damit man sie auf einen Blick vom Schildwall unterscheidet. */
+function spearShield(ctx: Ctx, P: Pal, x: number, y: number) {
+  const [l, m, d] = P.orc ? ['#c8b48a', '#94805a', '#4e4028'] : ['#f2e8cc', '#d2c4a0', '#8a7a58'];
+  ell(ctx, x, y, 7.2, 7.8, grad(ctx, x - 6, y - 7, x + 6, y + 7, l, m, d));
+  within(ctx, [x - 8, y - 8, x + 8, y - 8, x + 8, y + 8, x - 8, y + 8], () => {
+    if (P.orc) {
+      // gespanntes Fell mit zwei Streifen
+      line(ctx, x - 6, y - 4, x + 5, y + 5, '#5a2a18', 1.6, false);
+      line(ctx, x - 4, y - 6.5, x + 6.5, y + 2.5, '#5a2a18', 1.2, false);
+    } else {
+      line(ctx, x, y - 7, x, y + 7, P.cloth, 2.2, false);
+      line(ctx, x - 6.5, y, x + 6.5, y, P.cloth, 2.2, false);
+    }
+  });
+  ctx.beginPath();
+  ctx.ellipse(x, y, 6.9, 7.5, 0, 0, Math.PI * 2);
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = P.metal;
+  ctx.stroke();
+  ell(ctx, x, y, 2, 2, P.metalL, 0.7);
+}
+
 function shield(ctx: Ctx, P: Pal, x: number, y: number) {
   if (P.orc) {
     // Rundschild aus Planken, Eisenrand, roter Handabdruck
@@ -1120,7 +1142,15 @@ function drawFoot(ctx: Ctx, P: Pal, l: Loadout, p: Pose) {
     if (P.orc) orcHead(ctx, P, l.armor, 31, 22);
     else humanHead(ctx, P, l.armor, 25.5, 20);
     pauldron(ctx, P, l.armor, P.orc ? 29 : 28, P.orc ? 28.5 : 30);
-    if (l.shield) shield(ctx, P, 14, 38);
+    if (l.shield && l.weapon === 'speer') spearShield(ctx, P, 14, 38);
+    else if (l.shield) {
+      // Schildwall: großer Schild, deckt den ganzen Körper
+      ctx.save();
+      ctx.translate(14, 39);
+      ctx.scale(1.28, 1.32);
+      shield(ctx, P, 0, 0);
+      ctx.restore();
+    }
     if (l.offhand && !l.ranged) offWeapon(ctx, P, l.offhand, 14, 40, p.a);
     footWeapon(ctx, P, l.armor, l.ranged ?? l.weapon, p.a + (l.ranged ? 0 : p.s * 0.07));
   });
@@ -1815,7 +1845,7 @@ export function unitTextureKey(faction: Faction, l: Loadout, variant = 0): strin
 }
 
 const SIZE: Record<Loadout['base'], [number, number]> = { fuss: [48, 64], reiter: [76, 64], geraet: [84, 64] };
-export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.44 / UNIT_RES, reiter: 0.5 / UNIT_RES, geraet: 0.7 / UNIT_RES };
+export const UNIT_SCALE: Record<Loadout['base'], number> = { fuss: 0.51 / UNIT_RES, reiter: 0.57 / UNIT_RES, geraet: 0.76 / UNIT_RES };
 export const UNIT_ORIGIN_Y: Record<Loadout['base'], number> = { fuss: 60 / 64, reiter: 60 / 64, geraet: 58 / 64 };
 
 function groundShadow(ctx: Ctx, base: Loadout['base']) {

@@ -19,6 +19,7 @@ import { logError, logStart, logWarn } from './platform/logging';
 import { getSettings } from './platform/save';
 import { setTextSize } from './gfx/ui';
 import { getLanguage, setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
+import { fitHires, installHires, watchHires } from './gfx/hires';
 import { installCjkWrap, loadLangFonts } from './gfx/langSupport';
 import { setNoticeText } from './platform/storage';
 import { installErrorHandlers } from './ui/errorScreen';
@@ -42,6 +43,7 @@ setNoticeText((n) => t(`notice.${n}`));
 setBindings(mergeBindings(getSettings().keys));
 setTextSize(getSettings().textSize ?? 100);
 installCjkWrap();
+installHires();
 
 async function start() {
   try {
@@ -89,8 +91,12 @@ async function start() {
     box.style.top = `${Math.round(vv?.offsetTop ?? 0)}px`;
     box.style.left = `${Math.round(vv?.offsetLeft ?? 0)}px`;
     game.scale.refresh();
+    fitHires(game);
   };
   refit();
+  // Phaser misst nach dem Start noch einmal nach und setzt dabei die Fläche zurück
+  game.events.once(Phaser.Core.Events.READY, refit);
+  watchHires(game);
   window.visualViewport?.addEventListener('resize', refit);
   window.visualViewport?.addEventListener('scroll', refit);
   window.addEventListener('resize', refit);
