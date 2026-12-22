@@ -6,7 +6,7 @@ import { DEPTH_UI } from '../../gfx/field';
 import { menuButton } from '../../gfx/settings';
 import { H, W } from '../../gfx/iso';
 import { MOBILE } from '../../gfx/mobile';
-import { button, COLOR, fadeTo, icon, markObjects, panel, text, title } from '../../gfx/ui';
+import { askTwice, button, COLOR, fadeTo, fitBox, icon, markObjects, panel, text, title } from '../../gfx/ui';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { archetypeOf } from '../../core/archetypes';
 import {
@@ -63,9 +63,12 @@ export function buildBar(scene: MapScene) {
   const M = MOBILE;
   icon(scene, 'gold', 28, T + 19, M ? 22 : 19);
   const gold = title(scene, 42, T + 8, t('map.gold', { n: run.gold }), M ? 20 : 17, '#e0c27a');
-  text(scene, 42 + gold.displayWidth + 10, T + 11, t(`difficulty.${difficultyOf(c).id}.name`), 14, COLOR.dim);
+  // Die Zeilen links enden vor der ersten Figur (dem Helden)
+  const x0 = 276;
+  const fit = (o: Phaser.GameObjects.Text) => o.setScale(Math.min(1, (x0 - o.x) / o.width));
+  fit(text(scene, 42 + gold.displayWidth + 10, T + 11, t(`difficulty.${difficultyOf(c).id}.name`), 14, COLOR.dim));
   icon(scene, 'fame', 27, T + 43, 17);
-  text(
+  const status = text(
     scene,
     40,
     T + 34,
@@ -78,9 +81,9 @@ export function buildBar(scene: MapScene) {
     14,
     COLOR.dim,
   );
+  fit(status);
   button(scene, 122, T + 76, 216, M ? 30 : 26, t('map.heroRival'), () => heroInfo(scene), { size: M ? 15 : 13, font: 'body' });
   // Heer: Figuren mit Rang, Banner und Lebensbalken
-  const x0 = 236;
   const n = run.squads.length;
   // Feste Plätze für das ganze Heer: freie Plätze als blasse Ringe, damit die Leiste nicht leer wirkt
   const slots = Math.max(n, maxSquads(run));
@@ -141,23 +144,32 @@ export function buildBar(scene: MapScene) {
     bw,
     bhh,
     t('map.giveUp'),
-    () => {
-      if (!scene.confirmQuit) {
-        scene.confirmQuit = true;
-        quit.setLabel(t('map.really'));
-        return;
-      }
-      bankFame(scene.run);
-      clearRun();
-      fadeTo(scene, 'End', {
-        wave: 0,
-        faction: scene.run.faction,
-        campaign: { won: false, gaveUp: true, fame: c.fame, battles: c.battleNo, region: c.region, regionId: scene.regions[c.region]?.id },
-      });
-    },
+    askTwice(
+      scene,
+      t('map.giveUp'),
+      t('map.really'),
+      (label) => quit.setLabel(label),
+      () => {
+        // Ein laufender Marsch endet hier, sonst speichert die Ankunft den beendeten Feldzug wieder
+        scene.gaveUp = true;
+        bankFame(scene.run);
+        clearRun();
+        fadeTo(scene, 'End', {
+          wave: 0,
+          faction: scene.run.faction,
+          campaign: {
+            won: false,
+            gaveUp: true,
+            fame: c.fame,
+            battles: c.battleNo,
+            region: c.region,
+            regionId: scene.regions[c.region]?.id,
+          },
+        });
+      },
+    ),
     { size: M ? 17 : 15 },
   );
-  void quit;
 }
 
 /** Eigener Held und was man über den Rivalen weiß. */
@@ -264,11 +276,13 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
     }
     if (nd.t === 'schwer' || (nd.t === 'boss' && r < 2)) {
       const pool = bannerPool(scene.run);
-      lines.push({
-        t: pool.length ? t('map.lootBanners', { list: pool.map(bannerName).join(', ') }) : t('map.lootNoBanner'),
-        size: 14,
-        color: '#e0c27a',
-      });
+      // Ersatzgold gibt es nur in schweren Schlachten, nicht in Festungen
+      const loot = pool.length
+        ? t('map.lootBanners', { list: pool.map(bannerName).join(', ') })
+        : nd.t === 'schwer'
+          ? t('map.lootNoBanner')
+          : '';
+      if (loot) lines.push({ t: loot, size: 14, color: '#e0c27a' });
     }
     if (nd.t === 'boss')
       lines.push({
@@ -315,7 +329,18 @@ export function barPanel(scene: MapScene, x: number, y: number, w: number, h: nu
 }
 
 /** Karte eines Banners: Bannerbild, Name, Wirkung und eine Zeile darunter. */
-function bannerCard(scene: MapScene, x: number, y: number, w: number, h: number, id: BannerId, note: string, dim: boolean, big = false) {
+function bannerCard(
+  scene: MapScene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  id: BannerId,
+  note: string,
+  dim: boolean,
+  big = false,
+  sell = false,
+) {
   const D = DEPTH_UI + 11;
   const g = scene.add.graphics().setDepth(D);
   g.fillStyle(0x000000, dim ? 0.22 : 0.32).fillRoundedRect(x, y, w, h, 6);
@@ -328,9 +353,19 @@ function bannerCard(scene: MapScene, x: number, y: number, w: number, h: number,
     .setDepth(D);
   const tx = x + 24 + 60 * sc;
   const tw = w - (tx - x) - 10;
-  title(scene, tx, y + 8, bannerName(id), big ? 20 : 16, dim ? '#c8b080' : COLOR.gold).setDepth(D);
-  text(scene, tx, y + (big ? 38 : 30), bannerText(id), big ? 15 : 13, COLOR.text, { wordWrap: { width: tw }, lineSpacing: -2 }).setDepth(D);
-  if (note) text(scene, tx, y + h - (big ? 28 : 20), note, 13, POP_DIM).setDepth(D);
+  const nm = title(scene, tx, y + 8, bannerName(id), big ? 20 : 16, dim ? '#c8b080' : COLOR.gold).setDepth(D);
+  nm.setScale(Math.min(1, tw / nm.width));
+  // Die Notiz sitzt am unteren Rand (mit `sell` links neben dem Knopf „Verkaufen“), der Text füllt den Platz dazwischen
+  const nt = note
+    ? text(scene, tx, y + h - 6, note, 13, POP_DIM)
+        .setOrigin(0, 1)
+        .setDepth(D)
+    : null;
+  nt?.setScale(Math.min(1, (sell ? tw - 130 : tw) / nt.width));
+  const ty = y + 8 + nm.displayHeight - (big ? 0 : 3);
+  const room = (nt ? nt.y - nt.displayHeight : y + h - 6) - ty;
+  const body = text(scene, tx, ty, bannerText(id), big ? 15 : 13, COLOR.text, { wordWrap: { width: tw }, lineSpacing: -2 }).setDepth(D);
+  fitBox(body, tw, room, 0.55);
   return { tx, tw };
 }
 
@@ -423,7 +458,7 @@ export function bannerList(scene: MapScene, page = 0) {
         ? t('map.carriedBy', { arch: archName(archetypeOf(holder.unit)?.id ?? '', run.faction) })
         : t('map.notCarried')
       : t('map.bannerLoot');
-    bannerCard(scene, x, y, cw, ch, id, note, !own);
+    bannerCard(scene, x, y, cw, ch, id, note, !own, false, own);
     if (own)
       button(
         scene,

@@ -42,32 +42,30 @@ export function showReport(scene: BattleScene) {
     return o;
   };
   const tabs: Record<Tab, Button> = {} as Record<Tab, Button>;
+  const order: Tab[] = ['overview', 'mine', 'foes'];
+  let current: Tab = 'overview';
+  const pick = (k: Tab) => {
+    sfx.play('pick');
+    show(k);
+  };
+  // Q/E bzw. LB/RB wechseln den Reiter, solange die Auswertung offen ist
+  scene.reportTab = (d) => pick(order[(order.indexOf(current) + d + order.length) % order.length]);
   const show = (tab: Tab, part = 0) => {
+    current = tab;
     for (const o of page) o.destroy();
     page = [];
     for (const k of Object.keys(tabs) as Tab[]) tabs[k].setActive(k === tab);
     if (tab === 'overview') overview(scene, rep, pageKeep);
     else squadPage(scene, rep, tab === 'mine' ? 0 : 1, part, pageKeep, (p) => show(tab, p));
   };
-  (['overview', 'mine', 'foes'] as Tab[]).forEach((k, i) => {
-    tabs[k] = button(
-      scene,
-      W / 2 + (i - 1) * 200,
-      Y0 + 82,
-      190,
-      32,
-      t(`report.tab.${k}`),
-      () => {
-        sfx.play('pick');
-        show(k);
-      },
-      { size: 15 },
-    );
+  order.forEach((k, i) => {
+    tabs[k] = button(scene, W / 2 + (i - 1) * 200, Y0 + 82, 190, 32, t(`report.tab.${k}`), () => pick(k), { size: 15 });
     tabs[k].container.setDepth(D + 3);
     all.push(tabs[k].container);
   });
   const close = button(scene, X0 + PW - 28, Y0 + 26, 34, 34, '×', () => {
     sfx.play('pick');
+    scene.reportTab = null;
     for (const o of page) o.destroy();
     for (const o of all) o.destroy();
   });

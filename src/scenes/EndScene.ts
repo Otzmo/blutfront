@@ -4,7 +4,7 @@ import { ensureWarBanner } from '../gfx/battleFx';
 import { H, W } from '../gfx/iso';
 import { ensureMenuBackdrop, MENU_HORIZON } from '../gfx/menuArt';
 import { ensureScroll } from '../gfx/sceneArt';
-import { button, COLOR, FONT_TITLE, fadeTo, text, title } from '../gfx/ui';
+import { button, COLOR, FONT_TITLE, fadeTo, fillVertical, text, title } from '../gfx/ui';
 import { menuButton } from '../gfx/settings';
 import { MOBILE } from '../gfx/mobile';
 import { type Faction, type Loadout } from '../core/units';
@@ -27,7 +27,7 @@ export class EndScene extends Phaser.Scene {
     /** Wellen-Modus: Bestmarke übertroffen. */
     record?: boolean;
     faction: Faction;
-    campaign?: { won: boolean; gaveUp?: boolean; fame: number; battles: number; region: number; regionId?: string };
+    campaign?: { won: boolean; byTime?: boolean; gaveUp?: boolean; fame: number; battles: number; region: number; regionId?: string };
   }) {
     sfx.music('main');
     menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
@@ -59,7 +59,8 @@ export class EndScene extends Phaser.Scene {
       line(
         262,
         c.won
-          ? Phaser.Utils.Array.GetRandom(tList('end.campaign.won'))
+          ? // Der erste Text meldet den Tod des Rivalen; bei einem Sieg nach Zeit lebt er noch.
+            Phaser.Utils.Array.GetRandom(tList('end.campaign.won').slice(c.byTime ? 1 : 0))
           : t(c.gaveUp ? 'end.campaign.gaveUp' : 'end.campaign.fallen', { region: regionNameOf(data.faction, c.region, c.regionId) }),
         22,
         INK,
@@ -139,7 +140,7 @@ export class EndScene extends Phaser.Scene {
         });
       }
       const shade = this.add.graphics().setDepth(19);
-      shade.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0, 0, 0.6, 0.6).fillRect(0, H - 120, W, 120);
+      fillVertical(shade, [0x000000, 0x000000], [0, 0.6], 0, H - 120, W, 120);
       for (let k = 0; k < 11; k++) {
         const ray = this.add
           .image(W / 2, MENU_HORIZON, 'fx_ray')

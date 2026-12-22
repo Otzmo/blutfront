@@ -193,36 +193,25 @@ function unitCards(a: Area, lead: string) {
     orc.setScale(hum.scale * 0.85);
     const tx = x + pic * 1.45 + 12;
     const tw = cw - (tx - x) - 8;
+    const wrap = { wordWrap: { width: tw }, lineSpacing: -1 };
     const name = a.add(title(a.scene, tx, y + 6, archName(arch.id, 'menschen'), fs + 2, GOLD_TXT));
-    if (name.width > tw) name.setScale(tw / name.width);
     const sub = a.add(
-      text(
-        a.scene,
-        tx,
-        name.y + name.height - 2,
-        t('help.units.card', { orc: archName(arch.id, 'orks'), cost: loadoutCost(arch.unit) }),
-        fs - 1,
-        COLOR.dim,
-      ),
+      text(a.scene, tx, 0, t('help.units.card', { orc: archName(arch.id, 'orks'), cost: loadoutCost(arch.unit) }), fs - 1, COLOR.dim),
     );
-    const desc = a.add(
-      text(a.scene, tx, sub.y + sub.height + 2, archDesc(arch.id), fs, COLOR.text, { wordWrap: { width: tw }, lineSpacing: -1 }),
-    );
+    const desc = a.add(text(a.scene, tx, 0, archDesc(arch.id), fs, COLOR.text, wrap));
     const vs = a.add(
-      text(
-        a.scene,
-        tx,
-        desc.y + desc.height + 2,
-        t('help.units.vs', { strong: archStrong(arch.id), weak: archWeak(arch.id) }),
-        fs - 1,
-        '#b8c890',
-        {
-          wordWrap: { width: tw },
-          lineSpacing: -1,
-        },
-      ),
+      text(a.scene, tx, 0, t('help.units.vs', { strong: archStrong(arch.id), weak: archWeak(arch.id) }), fs - 1, '#b8c890', wrap),
     );
-    void vs;
+    // Untereinander setzen; reicht die Karte nicht (große Schrift), schrumpft der Text gemeinsam
+    const place = (k: number) => {
+      for (const o of [name, sub]) o.setScale(Math.min(k, tw / o.width));
+      for (const o of [desc, vs]) o.setScale(k).setWordWrapWidth(tw / k);
+      sub.setY(name.y + name.displayHeight - 2);
+      desc.setY(sub.y + sub.displayHeight + 2);
+      vs.setY(desc.y + desc.displayHeight + 2);
+      return vs.y + vs.displayHeight <= y + ch - 4;
+    };
+    for (let k = 1; !place(k) && k > 0.5; k -= 0.04);
   });
 }
 

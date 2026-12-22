@@ -25,7 +25,8 @@ export class MapScene extends Phaser.Scene {
   view = 0;
   mapObjs: Phaser.GameObjects.GameObject[] = [];
   popObjs: Phaser.GameObjects.GameObject[] = [];
-  confirmQuit = false;
+  /** Feldzug aufgegeben: nichts mehr speichern. */
+  gaveUp = false;
   layer!: Phaser.GameObjects.Container;
   ticks: ((time: number) => void)[] = [];
   token: Phaser.GameObjects.Container | null = null;
@@ -58,7 +59,7 @@ export class MapScene extends Phaser.Scene {
     this.token = null;
     this.busy = false;
     this.roadLimit = Infinity;
-    this.confirmQuit = false;
+    this.gaveUp = false;
     ensureNodeTextures(this);
     sfx.music('main');
     this.events.once('shutdown', () => sfx.ambience(null));
@@ -131,6 +132,8 @@ export class MapScene extends Phaser.Scene {
             .setOrigin(0.5, 0)
             .setDepth(DEPTH_UI + 11),
     );
+    // Titel (lange Namen, große Schrift) enden vor dem Schließen-Knopf
+    for (const o of texts) if (o && o.width > PW - 100 && !o.style.wordWrapWidth) o.setScale((PW - 100) / o.width);
     const lh = texts.reduce((s, o) => s + (o ? o.height + 8 : 32), 0);
     const PH = 46 + lh + (buttons.length ? 64 : 10);
     const px = W / 2 - PW / 2;
@@ -203,6 +206,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   arrive(stage: number, node: number) {
+    if (this.gaveUp) return;
     const run = this.run;
     const c = run.campaign!;
     const nd = nodeAt(c, stage, node);

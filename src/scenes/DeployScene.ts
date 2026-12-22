@@ -288,6 +288,7 @@ export class DeployScene extends Phaser.Scene {
         {
           size: 13,
           font: 'body',
+          padLeft: 24,
           onHover: (on) => explain(on ? moveText(m) : undefined),
         },
       );

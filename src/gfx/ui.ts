@@ -21,10 +21,11 @@ export function getTextSize(): TextSize {
 }
 /**
  * Text in einen Kasten einpassen, wenn die Schrift größer eingestellt ist: verkleinert ihn schrittweise (Umbruch
- * passend), aber nie unter die normale Größe. In Normalgröße bleibt alles wie gebaut.
+ * passend), aber nie unter die normale Größe. In Normalgröße bleibt alles wie gebaut. Mit `min` darf der Text bis zu
+ * diesem Maßstab schrumpfen, auch in Normalgröße (Stellen, an denen er sonst über Knöpfe liefe).
  */
-export function fitBox<T extends Phaser.GameObjects.Text>(t: T, w: number, h: number): T {
-  const floor = 100 / textPct;
+export function fitBox<T extends Phaser.GameObjects.Text>(t: T, w: number, h: number, min = 100 / textPct): T {
+  const floor = min;
   const wrap = t.style.wordWrapWidth;
   for (let s = 1; ; s = Math.max(floor, s - 0.05)) {
     if (wrap) t.setWordWrapWidth(w / s);
@@ -80,6 +81,65 @@ export function title(scene: Phaser.Scene, x: number, y: number, str: string, si
       shadow: { offsetX: 0, offsetY: 2, color: '#000', blur: 8, fill: true },
     })
     .setDepth(DEPTH_UI + 2);
+}
+
+/** So lange wartet eine Rückfrage auf dem Knopf („Wirklich?“), danach gilt wieder die normale Beschriftung. */
+const ASK_MS = 4000;
+
+/** Klick-Antwort mit Rückfrage auf dem Knopf selbst: Erst der zweite Klick innerhalb von `ASK_MS` führt `yes` aus. */
+export function askTwice(
+  scene: Phaser.Scene,
+  label: string,
+  question: string,
+  setLabel: (label: string) => void,
+  yes: () => void,
+): () => void {
+  let waiting: Phaser.Time.TimerEvent | null = null;
+  return () => {
+    if (waiting) {
+      waiting.remove();
+      waiting = null;
+      yes();
+      return;
+    }
+    setLabel(question);
+    waiting = scene.time.delayedCall(ASK_MS, () => {
+      waiting = null;
+      setLabel(label);
+    });
+  };
+}
+
+/**
+ * Senkrechter Farbverlauf als Rechteck. Ohne Grafikbeschleunigung (Canvas) kann Phaser keine Verläufe und malt
+ * schwarz; dort ersetzen ihn einfarbige Streifen.
+ */
+export function fillVertical(
+  g: Phaser.GameObjects.Graphics,
+  [top, bottom]: [number, number],
+  [alphaTop, alphaBottom]: [number, number],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  if (g.scene.sys.renderer.type !== Phaser.CANVAS) {
+    g.fillGradientStyle(top, top, bottom, bottom, alphaTop, alphaTop, alphaBottom, alphaBottom).fillRect(x, y, w, h);
+    return;
+  }
+  const n = 8;
+  const [a, b] = [Phaser.Display.Color.IntegerToColor(top), Phaser.Display.Color.IntegerToColor(bottom)];
+  for (let i = 0; i < n; i++) {
+    const c = Phaser.Display.Color.Interpolate.ColorWithColor(a, b, n - 1, i);
+    const y0 = y + Math.round((h * i) / n);
+    const y1 = y + Math.round((h * (i + 1)) / n);
+    g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b), alphaTop + ((alphaBottom - alphaTop) * i) / (n - 1)).fillRect(
+      x,
+      y0,
+      w,
+      y1 - y0,
+    );
+  }
 }
 
 function hash3(a: number, b: number, c: number) {
@@ -163,6 +223,8 @@ export function button(
     size?: number;
     onHover?: (on: boolean) => void;
     font?: 'title' | 'body';
+    /** Platz links für ein Bildzeichen; die Beschriftung rückt daneben. */
+    padLeft?: number;
   } = {},
 ): Button {
   const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
@@ -178,7 +240,12 @@ export function button(
     })
     .setOrigin(0.5);
   // Beschriftung nie größer als der Knopf (größere Schrift, lange Übersetzungen, zwei Zeilen)
-  const fit = () => t.setScale(Math.min(1, (w - 10) / Math.max(1, t.width), h / Math.max(1, t.height)));
+  const pad = opts.padLeft ?? 0;
+  const fit = () => {
+    t.setScale(Math.min(1, (w - 10 - pad) / Math.max(1, t.width), h / Math.max(1, t.height)));
+    // Kurze Beschriftungen bleiben mittig, nur lange weichen dem Bildzeichen aus
+    t.setX(Math.max(0, pad + 5 - w / 2 + t.displayWidth / 2));
+  };
   fit();
   c.add([g, t]);
   let enabled = true;
@@ -199,7 +266,7 @@ export function button(
             ? [0x3e3024, 0x221a14]
             : [0x2c221a, 0x17110e];
     g.fillStyle(0x000000, 0.45).fillRect(-w / 2 + 1, -h / 2 + 3, w, h);
-    g.fillGradientStyle(top, top, bot, bot, 0.97).fillRect(-w / 2, -h / 2, w, h);
+    fillVertical(g, [top, bot], [0.97, 0.97], -w / 2, -h / 2, w, h);
     g.fillStyle(0xffffff, enabled ? 0.07 : 0.02).fillRect(-w / 2 + 2, -h / 2 + 2, w - 4, Math.min(3, h / 6));
     g.lineStyle(3, 0x0a0808, 1).strokeRect(-w / 2, -h / 2, w, h);
     const edge = !enabled ? 0x3a3028 : hover || active ? 0xd8b46a : opts.primary ? 0xa07840 : 0x6a625a;

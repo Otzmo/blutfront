@@ -35,6 +35,7 @@ import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
 import { startPlayback, updateProjectiles, persistOutcome } from './battle/playback';
 import { showReport } from './battle/report';
+import { campaignReason, waveReason, wonByTime } from './battle/resultText';
 
 /** So lange nach eigenem Zoomen oder Verschieben folgt die Kamera nicht. */
 const FOLLOW_PAUSE_MS = 4000;
@@ -95,6 +96,8 @@ export class BattleScene extends Phaser.Scene {
   /** Kampagne: Folgen der Schlacht (Gold, Ruhm, Aufstiege, Verluste). */
   outcome: CampaignOutcome | null = null;
   newAchievements: string[] = [];
+  /** Offene Auswertung: wechselt ihren Reiter vor (1) oder zurück (-1); null = geschlossen. */
+  reportTab: ((d: 1 | -1) => void) | null = null;
   /** Wellen-Modus: Diese Schlacht hat die Bestmarke übertroffen. */
   newRecord = false;
   /** Zeitlupe (nur Darstellung): bis wann und mit welchem Faktor. */
@@ -136,6 +139,7 @@ export class BattleScene extends Phaser.Scene {
     }
     this.run = run;
     this.res = null;
+    this.reportTab = null;
     this.outcome = null;
     this.sprites = [];
     this.rings = [];
@@ -273,17 +277,19 @@ export class BattleScene extends Phaser.Scene {
     const zoomBy = (k: number) => this.zc.apply(this.zc.zoom * k);
     const zoomed = () => this.zc.zoom > 1.001;
     const pan = (dx: number, dy: number) => () => {
-      if (!zoomed()) return false;
+      if (!zoomed() || this.reportTab) return false;
       this.zc.panBy(dx, dy);
       return true;
     };
     sceneActions(this, {
       tabNext: () => {
-        zoomBy(1.25);
+        if (this.reportTab) this.reportTab(1);
+        else zoomBy(1.25);
         return true;
       },
       tabPrev: () => {
-        zoomBy(0.8);
+        if (this.reportTab) this.reportTab(-1);
+        else zoomBy(0.8);
         return true;
       },
       up: pan(0, -90),
@@ -291,7 +297,7 @@ export class BattleScene extends Phaser.Scene {
       left: pan(-90, 0),
       right: pan(90, 0),
       back: () => {
-        if (!zoomed()) return false;
+        if (!zoomed() || this.reportTab) return false;
         this.zc.apply(1);
         return true;
       },
@@ -558,11 +564,8 @@ export class BattleScene extends Phaser.Scene {
     let sub: string;
     const oc = this.outcome;
     if (this.run.campaign && oc) {
-      const lines: string[] = [];
+      const lines = campaignReason(r, oc).map((k) => t(`battle.result.${k}`, { name: this.run.campaign!.rival.name, n: r.survivors[0] }));
       if (win) {
-        if (oc.campaignWon) lines.push(t('battle.result.campaignWon', { name: this.run.campaign.rival.name }));
-        else if (oc.regionDone) lines.push(t(oc.rivalFled ? 'battle.result.rivalFled' : 'battle.result.fortressFell'));
-        else lines.push(t('battle.result.survivors', { n: r.survivors[0] }));
         lines.push(
           t('battle.result.loot', { gold: oc.gold, fame: oc.fame }) +
             (oc.lostSquads ? t(oc.lostSquads > 1 ? 'battle.result.lostMany' : 'battle.result.lostOne', { n: oc.lostSquads }) : ''),
@@ -582,20 +585,13 @@ export class BattleScene extends Phaser.Scene {
             }),
           );
       } else {
-        lines.push(t(oc.leaderFell ? 'battle.result.leaderLost' : 'battle.result.armyLost'));
         lines.push(t('battle.result.fame', { n: this.run.campaign.fame }));
       }
       sub = lines.join('\n');
-    } else if (win) {
-      sub =
-        t('battle.result.survivors', { n: r.survivors[0] }) +
-        (r.timeout ? ' ' + t('battle.result.retreat') : '') +
-        '\n' +
-        t('battle.result.waveLoot', { gold: this.winGold });
-    } else if (r.winner === -1) {
-      sub = t('battle.result.draw');
     } else {
-      sub = t('battle.result.waveLost', { n: this.run.wave });
+      const lines = waveReason(r).map((k) => t(`battle.result.${k}`, { n: win ? r.survivors[0] : this.run.wave }));
+      if (win) lines.push(t('battle.result.waveLoot', { gold: this.winGold }));
+      sub = lines.join('\n');
     }
     const PW = 680;
     const fresh = markObjects(this);
@@ -635,7 +631,6 @@ export class BattleScene extends Phaser.Scene {
       return [...m.values()].sort((x, y) => y.dealt - x.dealt);
     };
     const mine = agg(0);
-    const foes = agg(1);
     const y0 = top + tableY;
     const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
     const cols0 = ['squad', 'lost', 'dealt', 'taken', 'kills'].map((k) => t(`battle.table.${k}`));
@@ -680,12 +675,14 @@ export class BattleScene extends Phaser.Scene {
     });
     const yb = y0 + 32 + rows.length * 34 + 10;
     const notes: string[] = [];
+    // Hier zählt der einzelne Trupp wie in der Auswertung, nicht die ganze Truppart
+    const single = (side: Side) => r.squads.filter((q) => q.side === side);
     if (mine.length) {
-      const best = [...mine].sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
+      const best = single(0).sort((a, b) => b.kills - a.kills || b.dealt - a.dealt)[0];
       notes.push(t(win ? 'battle.hero' : 'battle.bravest', { name: unitName(best.unit, this.run.faction), n: best.kills }));
     }
-    if (foes.length) {
-      const worst = foes[0];
+    const worst = single(1).sort((a, b) => b.dealt - a.dealt)[0];
+    if (worst) {
       notes.push(t('battle.worst', { name: unitName(worst.unit, this.run.enemyFaction), dealt: worst.dealt, n: worst.kills }));
     }
     text(this, W / 2, yb, notes.join('\n'), 16, COLOR.dim, { align: 'center', fontStyle: 'italic', lineSpacing: 4 })
@@ -709,6 +706,7 @@ export class BattleScene extends Phaser.Scene {
               faction: this.run.faction,
               campaign: {
                 won: !!this.outcome?.campaignWon,
+                byTime: wonByTime(this.res!),
                 fame: camp.fame,
                 battles: camp.battleNo,
                 region: camp.region,

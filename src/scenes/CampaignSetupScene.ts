@@ -19,13 +19,14 @@ import {
   HERO_BONUSES,
   DIFFICULTIES,
   DEFAULT_DIFFICULTY,
+  bankFame,
   bonusAllowed,
   heroName,
   newCampaign,
   unlockedBonuses,
 } from '../core/campaign';
 import { type HeroDef } from '../core/run';
-import { clearRun, loadProfile, saveProfile, saveRun, setMode } from '../platform/save';
+import { clearRun, loadProfile, peekRun, saveProfile, saveRun, setMode } from '../platform/save';
 import { otherFaction, type Faction } from '../core/units';
 import { menuButton } from '../gfx/settings';
 import { MOBILE } from '../gfx/mobile';
@@ -272,6 +273,9 @@ export class CampaignSetupScene extends Phaser.Scene {
         p.lastDifficulty = this.difficulty;
         saveProfile(p);
         setMode('kampagne');
+        // Der alte Feldzug endet hiermit wie beim Aufgeben: Sein Ruhm bleibt erhalten.
+        const old = peekRun('kampagne');
+        if (old) bankFame(old);
         clearRun();
         saveRun(newCampaign(own, this.hero, randomSeed(), heroNames(foe), this.difficulty));
         fadeTo(this, 'Map');
@@ -281,7 +285,8 @@ export class CampaignSetupScene extends Phaser.Scene {
     button(this, W / 2 - 170, H - 56, 220, 50, t('common.back'), () => fadeTo(this, 'Menu'), { size: 18 });
 
     const refresh = () => {
-      nameT.setText(this.hero.name);
+      nameT.setScale(1).setText(this.hero.name);
+      nameT.setScale(Math.min(1, (GX - HX - 160) / nameT.width));
       const a = archetypeById(this.hero.arch)!;
       portrait
         .setTexture(ensureUnitTexture(this, own, a.unit))

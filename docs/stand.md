@@ -89,6 +89,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Schmiede: `enterNode` merkt die offene Wahl in `CampaignState.forge` (optional, ohne Versionswechsel), `useForge` löst sie ein; nach dem Neuladen erscheint das Fenster wieder.
 - Fällt ein Anführer als letzte Figur seiner Seite, steht auch das in `leaderEnd` (`simEnd.ts`; Erfolg „Kopf der Schlange“, Text der Niederlage).
 - Szenen `CampaignSetupScene` (Wahl) und `MapScene` (Weltkarte, Dorf, Feldlager, Schmiede, Aufgeben); Wege erzeugt `generateRegion`.
+- Aufgeben während eines Marsches setzt `gaveUp`: Die Ankunft speichert dann nichts mehr. Das Ortsfenster verspricht Ersatzgold für fehlende Banner nur in schweren Schlachten.
 - Kartengrafik `src/gfx/mapArt.ts`: gemalte Landschaft je Region (`makeNoise`/`paintLand`), Bilder der Ortsarten `mn_*`, Nebel, Wolken, Krähen.
 - `MapScene` legt alles Kartige in den Container `layer` (Maske aufs Kartenrechteck, zoomt im Kameraflug). Wege geschwungen (`curve`), die Heerfigur marschiert (`go` → `arrive`), Nebel nach Entfernung.
 - Kapitelbeginn: Erzähltext vor der dunkel durchscheinenden Landschaft und Kameraflug (`intro`/`flyover`, gemerkt unter `blutfront.chapterSeen`).
@@ -188,9 +189,10 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Einstellungen: Fenster `src/gfx/settings.ts` (Lautstärke Gesamt/Musik/Effekte 0–10, Ton, Sprache, Schriftgröße 100/115/130 %, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe), erreichbar über den Knopf ☰ (`menuButton` in `settings.ts`): oben rechts in Hauptmenü, Ruhmeshalle, Feldzugwahl und Endbildschirm, in der Leiste von Karte und Schlacht (in der Schlacht ohne Neuaufbau), im Feldlager über dessen ☰-Menü.
 - Eigene Ton- und „?“-Knöpfe, den Sprachknopf und den Knopf „Fehlerprotokoll“ gibt es nicht mehr (Wunsch des Nutzers Dezember 2026); Ton, Sprache und Hilfe liegen nur in den Einstellungen, Tasten M und F1/H wirken weiter.
 - Solange Einstellungen, Steuerung oder Handbuch offen sind, steht die Schlacht still: Die Fenster dunkeln über `dimScreen` ab, `BattleScene.update` fragt `windowOpen` (`gfx/modal.ts`).
+- Wechselt die Szene mit offenem Einstellungsfenster (z. B. beim Aufbruch auf der Karte), meldet sich das Fenster beim Zerstören seines Hintergrunds ab (`dim.once(DESTROY)`), sonst stürzt das Spiel beim nächsten Tastendruck ab.
 - Feldzugwahl: Held, Boni und Schwierigkeit bleiben beim Neuaufbau nach Sprach- oder Schriftwechsel erhalten.
 - Einstellungen `volume`, `shake`, `textSize` (optional, ohne Versionswechsel).
-- Schriftgröße: `text()`, `title()`, `button()` in `ui.ts` rechnen über `fpx()`; Knopftexte schrumpfen auf Knopfbreite; enge feste Stellen mit `fitBox` (nie kleiner als normal).
+- Schriftgröße: `text()`, `title()`, `button()` in `ui.ts` rechnen über `fpx()`; Knopftexte schrumpfen auf Knopfbreite; enge feste Stellen mit `fitBox` (nie kleiner als normal; mit `min` auch darunter, z. B. Bannerliste). Trupp-Profil und Einheitenkarten im Handbuch schrumpfen, bis sie in ihr Fenster passen.
 - Sprache oder Schriftgröße geändert: der Bildschirm baut sich beim Schließen neu auf (`onRebuild`).
 - Test `tests/e2e/settings.spec.ts`.
 
@@ -239,6 +241,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 - Schutz (`main.cts`): `CONTENT_POLICY` erlaubt nur mitgelieferte Dateien und keine Verbindung ins Netz; Wechsel auf fremde Seiten wird blockiert und protokolliert.
 - Desktop: Electron in `electron/` (`main.cts` Fenster, Protokoll `app://game/`, F11/Alt+Enter; `preload.cts` Brücke `DesktopBridge` aus `src/platform/desktop.ts`, synchron, nur `electron` importieren; `files.cts` Spielstände in `<userData>/saves` atomar, Protokoll `<userData>/logs` rotierend).
+- Vollbild durch F11 oder Alt+Enter meldet der Hauptprozess (`bf:fullscreenChanged`, `onFullscreenChange` in `platform/display.ts`); das Spiel speichert es und zeigt es in den Einstellungen.
 - Übersetzt nach `dist-electron/` (`tsconfig.electron.json`).
 - Steam nur Platzhalter (`src/platform/steam.ts`, im Hauptprozess `steam.available = false`), steamworks.js noch nicht eingebunden.
 - Pakete mit electron-builder (`electron-builder.yml`): `npm run electron:build` legt Ordner und Zip für Linux und Windows in `release/` ab
@@ -308,7 +311,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Hauptmenü
 
-- Hauptmenü (`MenuScene`): zwei gleich große Holzkarten „Wellen-Modus“ und „Kampagne“ in der Bildmitte direkt unter dem Titel (`CY` = 205; Bild, Beschreibung, Zahlen: beste Welle bzw. Ruhm und Siege; mit Spielstand ist „Fortsetzen“ der rote Hauptknopf mit Stand darunter, „Neu“ klein mit Rückfrage; Ruhmeshalle in der Kampagnenkarte), Heere groß unter den Karten links und rechts (Maßstab 2,2), Karten mit weichem Schatten, Wellen-Karte ohne Spielstand mit Hinweiszeile, oben rechts nur ☰, in der Desktop-App unten rechts „Beenden“.
+- Hauptmenü (`MenuScene`): zwei gleich große Holzkarten „Wellen-Modus“ und „Kampagne“ in der Bildmitte direkt unter dem Titel (`CY` = 205; Bild, Beschreibung, Zahlen: beste Welle bzw. Ruhm, Siege und höchste gewonnene Schwierigkeit, immer auf Kartenbreite; mit Spielstand ist „Fortsetzen“ der rote Hauptknopf mit Stand darunter, „Neu“ klein mit Rückfrage; Ruhmeshalle in der Kampagnenkarte), Heere groß unter den Karten links und rechts (Maßstab 2,2), Karten mit weichem Schatten, Wellen-Karte ohne Spielstand mit Hinweiszeile, oben rechts nur ☰, in der Desktop-App unten rechts „Beenden“.
 - Gemaltes Bild `ensureMenuBackdrop` in `src/gfx/menuArt.ts` (glühender Himmel mit Licht hinter dem Titel und Rauchwolken aus weichen Ballen, helle Ebene mit rotem Schein und Speeren, Vulkan, brennende Burg links, Orklager rechts, Ebene mit Speeren), flackernde Feuer mit Rauch (`MENU_FIRES`), Nebel, Bodennebel, Funken aus dem Feld, Blitze über dem Vulkan (`volcanoLightning`), Glut, Krähen (`menuCrows`)
 - Titel als Text mit Eisen-Blut-Verlauf, Glühen (roter Text mit Schatten dahinter) und herablaufenden Tropfen (`ensureDrip`)
 - Kriegsbanner (`ensureWarBanner`) hinter den Heeren.
@@ -317,6 +320,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 - Nebenbildschirme (`src/gfx/sceneArt.ts`): Pergament `ensureParchment`, Schriftrolle `ensureScroll`, Medaillon mit Bildnis (`ensureMedallion` + `ensureMedallionBg`, Maske), Ruhmeshalle `ensureHallBackdrop` mit Bannern `ensureHallBanner` (verhüllt = gesperrt).
 - `CampaignSetupScene`: Pergamentkarten mit großem Bildnis vor dem Menübild.
+- Beginnt man einen neuen Feldzug, während ein alter läuft, wird dessen Ruhm wie beim Aufgeben gutgeschrieben (`bankFame`).
 - `FameScene`: Halle mit Fackeln.
 - „Neuer Rekord!“ im Wellen-Modus nur, wenn die Bestmarke übertroffen wurde, nicht beim Einstellen (`raiseBest` in `core/profile.ts`).
 - `EndScene`: Sieg mit Strahlen und jubelndem Heer, Niederlage mit brennendem Feld; Bilanz auf der Schriftrolle.
@@ -325,6 +329,8 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 - Oberflächenstil (`src/gfx/ui.ts`): `panel()` als dunkles Holz mit Brettern, Eisenrahmen, Eckbeschlägen und Nieten
 - `button()` als Holz bzw. rot lackiert (primary) mit Eisenkante und Nieten
+- Farbverläufe nur über `fillVertical`: ohne Grafikbeschleunigung (Canvas) malt Phaser Verläufe schwarz, dort ersetzen sie Streifen.
+- Rückfrage auf dem Knopf selbst („Wirklich?“, „Alten verwerfen?“): `askTwice`, verfällt nach 4 Sekunden.
 - Symbole `icon(scene, 'gold'|'fame'|'troops'|'orders', …)` (Feldlager-Gold, Kartenleiste, Kräfteanzeige der Schlacht, Reiter „Befehle“)
 - Ereignisse einer Szene (`update` usw.) immer über `whileActive` (`gfx/sceneEvents.ts`) anmelden: Phaser räumt sie beim Neuaufbau nicht selbst weg.
 - Während des Vorhangs ist die Eingabe der alten Szene aus (`fadeTo`), damit kein Knopf mehrfach wirkt.
@@ -340,8 +346,11 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 ### Auswertung nach der Schlacht
 
 - Auswertung nach jeder Schlacht: Knopf „Auswertung ▸“ im Ergebnisfenster öffnet `showReport` (`src/scenes/battle/report.ts`) mit den Reitern Übersicht (Summen beider Seiten, Kräfteverlauf als Kurve, Dauer, Wendepunkt, Hinweise wie bester/schwächster Wert fürs Gold je Truppart), Dein Heer und Feinde (jeder Trupp einzeln, Verluste, Schaden, Erlitten, Getötet, Schaden je 100 Gold, Seiten zu 12).
+- Q/E bzw. LB/RB wechseln in der offenen Auswertung den Reiter (`scene.reportTab`); Zoom und Verschieben der Schlacht ruhen so lange, einmal Zurück schließt sie.
 - Rechnung in `src/core/battleReport.ts` (`battleReport`, Verlauf aus `frames` mit `TIMELINE_POINTS` Messpunkten).
 - Nach einer Niederlage heißt der beste Trupp „Tapferster Trupp“.
+- „Held der Schlacht“, „Tapferster Trupp“ und „Gefährlichster Feind“ im Ergebnisfenster zählen den einzelnen Trupp, wie in der Auswertung; nur die Tabelle fasst Trupparten zusammen.
+- Grund des Ausgangs im Ergebnisfenster: `battle/resultText.ts`. Endet die Schlacht nach 90 Sekunden durch Zeitablauf (`r.timeout`), sagt der Text das und behauptet nicht, der Rivale sei gefallen oder das Heer vernichtet; auch der Endbildschirm nennt dann nicht seinen Tod. Die Zeitregel steht im Kriegshandbuch unter Kampf.
 - Das Geländefenster zeigt in der Schlacht nur echtes Gelände (`terrainInfo(..., onlySpecial)`).
 
 ### Statistik und Erfolge
@@ -349,6 +358,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Statistik und Erfolge: `persistOutcome` (`battle/playback.ts`) ruft nach jeder Schlacht `recordBattle` (`src/core/achievements.ts`) auf
 - Das zählt in `Profile.stats` (Schlachten, Siege, Niederlagen, Feinde, Gefallene, Schaden, Schaden je Truppart) und schaltet Erfolge aus `src/content/achievements.ts` frei (`Profile.achievements`, beide Felder optional, ohne Versionswechsel).
 - Jeder Erfolg braucht eine Prüfung in `CHECKS`, sonst wirft `recordBattle`.
+- Der Erfolg `eine_art` verlangt 3 Trupps derselben Truppart, höchstens so viele wie `MAX_SAME_ARCH` erlaubt.
 - Neue Erfolge erscheinen als Schilder unten links neben dem Ergebnisfenster, auf dem Handy kurz oben (`showAchievements` in `BattleScene`) und gehen an `unlockAchievement` (`platform/steam.ts`); die Kennung ist zugleich die Steam-Kennung.
 - Ruhmeshalle: dritter Reiter „Erfolge“ mit allen Erfolgen und der Statistik.
 - Texte `achievement.<id>.name/desc`.

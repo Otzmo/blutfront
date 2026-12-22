@@ -122,6 +122,9 @@ function createWindow() {
       win?.setFullScreen(!win.isFullScreen());
     }
   });
+  const tellFullscreen = () => win?.webContents.send(IPC.fullscreenChanged);
+  win.on('enter-full-screen', tellFullscreen);
+  win.on('leave-full-screen', tellFullscreen);
   // Das Fenster zeigt nur das Spiel: keine neuen Fenster, kein Wechsel auf fremde Seiten.
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => {

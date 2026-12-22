@@ -8,7 +8,7 @@ import { ensureWarBanner } from '../gfx/battleFx';
 import { drawCrown, drawFlag } from '../gfx/campaignMarks';
 import { menuCrows } from '../gfx/atmosphere';
 import { H, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, FONT_TITLE, panel, text, title, fitBox } from '../gfx/ui';
+import { askTwice, button, COLOR, fadeTo, FONT_TITLE, panel, text, title, fitBox } from '../gfx/ui';
 import { renderScale } from '../gfx/hires';
 import { RING_SCALE, unitImage } from '../gfx/units';
 import { ensureUnitTexture } from '../gfx/unitArt';
@@ -311,7 +311,8 @@ export class MenuScene extends Phaser.Scene {
         CW - 30,
         M ? 50 : 46,
       );
-      text(this, x + CW / 2, CY + (M ? 156 : 150), stats, M ? 19 : 16, COLOR.gold, { fontFamily: FONT_TITLE }).setOrigin(0.5);
+      const st = text(this, x + CW / 2, CY + (M ? 156 : 150), stats, M ? 19 : 16, COLOR.gold, { fontFamily: FONT_TITLE }).setOrigin(0.5);
+      st.setScale(Math.min(1, (CW - 24) / st.width));
     };
 
     // Wellen-Modus: kleine Schlachtreihe als Bild
@@ -327,14 +328,15 @@ export class MenuScene extends Phaser.Scene {
     // Kampagne: Banner und Krone des Rivalen
     const fame = profile.fame?.[f] ?? 0;
     const wins = profile.wins?.[f] ?? 0;
-    const wonLevels = DIFFICULTIES.filter((d) => profile.wonDifficulty?.[f]?.includes(d.id)).map((d) => t(`difficulty.${d.id}.name`));
+    // Nur die höchste gewonnene Schwierigkeit, damit die Zeile auf die Karte passt (alle stehen in den Erfolgen)
+    const topWon = DIFFICULTIES.filter((d) => profile.wonDifficulty?.[f]?.includes(d.id)).at(-1);
     card(
       RX,
       t('menu.campaign.title'),
       t('menu.campaign.desc'),
       t('menu.campaign.fame', { n: fame }) +
         (wins ? ` · ${t(wins > 1 ? 'menu.campaign.winsN' : 'menu.campaign.wins1', { n: wins })}` : '') +
-        (wonLevels.length ? ` (${wonLevels.join(', ')})` : ''),
+        (topWon ? ` (${t(`difficulty.${topWon.id}.name`)})` : ''),
     );
     // Dein Held gegen den Rivalen (mit Krone), dazwischen ein Banner
     const duel: [Faction, number, boolean][] = [
@@ -377,18 +379,7 @@ export class MenuScene extends Phaser.Scene {
       }
       const sec: [string, () => void][] = [];
       if (hasSave) {
-        let confirm = false;
-        sec.push([
-          newLabel,
-          () => {
-            if (!confirm) {
-              confirm = true;
-              b0?.setLabel(t('menu.discardOld'));
-              return;
-            }
-            fresh();
-          },
-        ]);
+        sec.push([newLabel, askTwice(this, newLabel, t('menu.discardOld'), (label) => b0?.setLabel(label), fresh)]);
       }
       if (extra) sec.push(extra);
       let b0: ReturnType<typeof button> | undefined;

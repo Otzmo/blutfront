@@ -1,5 +1,7 @@
 // Fehler aus der großen Prüfung im Dezember 2026: Jeder Fall war einmal falsch und darf nicht wiederkommen.
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ACHIEVEMENTS } from '../../src/content/achievements';
+import { MAX_SAME_ARCH } from '../../src/content/campaign';
 import { recordBattle } from '../../src/core/achievements';
 import { archetypeById, applyCampaignResult, BOSS_STAGE, enterNode, generateRegion, newCampaign, useForge } from '../../src/core/campaign';
 import { emptyProfile, loadProfile, memoryProfileStore, raiseBest, useProfileStore } from '../../src/core/profile';
@@ -8,6 +10,7 @@ import { simulate } from '../../src/core/simulate';
 import type { BattleResult, SquadPlacement } from '../../src/core/types';
 import type { Squad } from '../../src/core/run';
 import { keyOf } from '../../src/input/actions';
+import { campaignReason, waveReason } from '../../src/scenes/battle/resultText';
 
 const unit = archetypeById('ritter')!.unit;
 const army = (cy: number): SquadPlacement[] => [3, 5, 7].map((cx, i) => ({ unit, cx, cy, id: i + 1 }));
@@ -80,4 +83,28 @@ it('Rekord: nur übertreffen zählt, einstellen nicht', () => {
   expect(p.best.menschen).toBe(4);
   expect(raiseBest(p, 'menschen', 5)).toBe(true);
   expect(p.best.menschen).toBe(5);
+});
+
+describe('Ende nach 90 Sekunden', () => {
+  const oc = { campaignWon: false, regionDone: false, rivalFled: false, leaderFell: false };
+  const won = { winner: 0, timeout: true } as const;
+  it('behauptet nicht, der Rivale sei gefallen oder das Heer vernichtet', () => {
+    expect(campaignReason(won, { ...oc, regionDone: true, campaignWon: true })).toEqual(['campaignWonTime']);
+    expect(campaignReason(won, { ...oc, regionDone: true })).toEqual(['timeWon', 'fortressFell']);
+    expect(campaignReason(won, oc)).toEqual(['timeWon']);
+    expect(campaignReason({ winner: 1, timeout: true }, oc)).toEqual(['timeLost']);
+    expect(waveReason({ winner: 1, timeout: true })).toEqual(['timeLost']);
+    expect(waveReason(won)).toEqual(['timeWon']);
+  });
+  it('ohne Zeitablauf bleiben die bisherigen Texte', () => {
+    expect(campaignReason({ winner: 0, timeout: false }, { ...oc, campaignWon: true })).toEqual(['campaignWon']);
+    expect(campaignReason({ winner: 1, timeout: false }, { ...oc, leaderFell: true })).toEqual(['leaderLost']);
+    expect(waveReason({ winner: -1, timeout: false })).toEqual(['draw']);
+  });
+});
+
+describe('Erfolge', () => {
+  it('„Ein Banner, eine Art“ ist mit der Obergrenze je Truppart erreichbar', () => {
+    expect(ACHIEVEMENTS.find((a) => a.id === 'eine_art')!.n).toBeLessThanOrEqual(MAX_SAME_ARCH);
+  });
 });

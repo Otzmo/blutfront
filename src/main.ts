@@ -16,7 +16,7 @@ import { MapScene } from './scenes/MapScene';
 import { FameScene } from './scenes/FameScene';
 import { sfx } from './audio/sfx';
 import { logError, logStart, logWarn } from './platform/logging';
-import { getSettings } from './platform/save';
+import { getSettings, updateSettings } from './platform/save';
 import { setTextSize } from './gfx/ui';
 import { getLanguage, setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
 import { fitHires, installHires, watchHires } from './gfx/hires';
@@ -28,7 +28,7 @@ import { mergeBindings } from './input/actions';
 import { onAction, setBindings, startInput } from './input/hub';
 import { installFocus } from './gfx/focus';
 import { desktop } from './platform/desktop';
-import { setFullscreen } from './platform/display';
+import { isFullscreen, onFullscreenChange, setFullscreen } from './platform/display';
 
 logStart();
 setLanguage(getSettings().language ?? systemLanguage(navigator.language));
@@ -79,7 +79,11 @@ async function start() {
   game.events.once(Phaser.Core.Events.READY, () => startInput(game.canvas));
   installFocus(game);
   // Desktop-App: Vollbild aus den Einstellungen (im Browser verlangt das eine Spieleraktion).
-  if (desktop && getSettings().fullscreen) setFullscreen(true);
+  if (desktop) {
+    if (getSettings().fullscreen) setFullscreen(true);
+    // F11 und Alt+Enter gelten auch beim nächsten Start
+    onFullscreenChange(() => updateSettings({ fullscreen: isFullscreen() }));
+  }
   onAction((a) => {
     if (a === 'mute') sfx.toggleMute();
   });

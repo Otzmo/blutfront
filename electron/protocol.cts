@@ -8,6 +8,8 @@ export const IPC = {
   readLog: 'bf:readLog',
   setFullscreen: 'bf:setFullscreen',
   isFullscreen: 'bf:isFullscreen',
+  /** Meldung an das Spiel: Vollbild hat gewechselt (auch durch F11 oder Alt+Enter). */
+  fullscreenChanged: 'bf:fullscreenChanged',
   quit: 'bf:quit',
   steamAvailable: 'bf:steamAvailable',
   steamUnlock: 'bf:steamUnlock',
