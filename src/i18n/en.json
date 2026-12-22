@@ -1145,7 +1145,7 @@
   "difficulty": {
     "knappe": {
       "name": "Squire",
-      "desc": "Enemies with normal gold ({pct}%). The way in."
+      "desc": "Enemies have {pct}% gold. The way in."
     },
     "kriegsherr": {
       "name": "Warlord",

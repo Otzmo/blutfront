@@ -1149,7 +1149,7 @@
   "difficulty": {
     "knappe": {
       "name": "Écuyer",
-      "desc": "Ennemis avec l'or normal ({pct}%). Pour commencer."
+      "desc": "Les ennemis ont {pct}% d'or. Pour commencer."
     },
     "kriegsherr": {
       "name": "Seigneur de guerre",

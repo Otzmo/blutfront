@@ -107,8 +107,8 @@ export const REMOVED_BONUSES: Record<string, { fame: number; replace: string }> 
 const DifficultySchema = z.object({ id: z.string().min(1), enemyPct: int.positive() });
 export type Difficulty = z.infer<typeof DifficultySchema>;
 export const DIFFICULTIES: Difficulty[] = z.array(DifficultySchema).parse([
-  { id: 'knappe', enemyPct: 100 },
-  { id: 'kriegsherr', enemyPct: 120 },
+  { id: 'knappe', enemyPct: 118 },
+  { id: 'kriegsherr', enemyPct: 128 },
   { id: 'blutfront', enemyPct: 140 },
 ]);
 export const DEFAULT_DIFFICULTY = 'knappe';

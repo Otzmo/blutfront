@@ -1139,7 +1139,7 @@
   "difficulty": {
     "knappe": {
       "name": "侍从",
-      "desc": "敌人拥有正常金币（{pct}%）。适合入门。"
+      "desc": "敌人拥有 {pct}% 金币。适合入门。"
     },
     "kriegsherr": {
       "name": "军阀",

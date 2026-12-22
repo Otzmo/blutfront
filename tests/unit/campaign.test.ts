@@ -369,7 +369,9 @@ describe('Kampagne', () => {
     expect(easy.difficulty).toBe('knappe');
     const nd = easy.map[0][0][0];
     // bis auf Rundung genau der Stufenaufschlag
-    expect(Math.abs(enemyGold(hard, nd) - Math.floor((enemyGold(easy, nd) * difficultyOf(hard).enemyPct) / 100))).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(enemyGold(hard, nd) - Math.floor((enemyGold(easy, nd) * difficultyOf(hard).enemyPct) / difficultyOf(easy).enemyPct)),
+    ).toBeLessThanOrEqual(1);
     const old = { ...easy };
     delete old.difficulty;
     expect(difficultyOf(old).id).toBe('knappe');

@@ -1145,7 +1145,7 @@
   "difficulty": {
     "knappe": {
       "name": "Knappe",
-      "desc": "Gegner mit normalem Gold ({pct} %). Der Einstieg."
+      "desc": "Gegner haben {pct} % Gold. Der Einstieg."
     },
     "kriegsherr": {
       "name": "Kriegsherr",

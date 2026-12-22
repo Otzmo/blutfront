@@ -1153,7 +1153,7 @@
   "difficulty": {
     "knappe": {
       "name": "Escudero",
-      "desc": "Enemigos con oro normal ({pct}%). Para empezar."
+      "desc": "Los enemigos tienen un {pct}% de oro. Para empezar."
     },
     "kriegsherr": {
       "name": "Señor de la guerra",
