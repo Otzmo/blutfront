@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { whileActive } from './sceneEvents';
 import { H, W } from './iso';
 
 /**
@@ -146,7 +147,7 @@ export function setupZoom(
   scene.input.mouse?.disableContextMenu();
 
   // Welche Kamera zeigt was
-  scene.events.on('postupdate', () => {
+  whileActive(scene, Phaser.Scenes.Events.POST_UPDATE, () => {
     const main = cam.id;
     const ui = uiCam.id;
     for (const o of scene.children.list) o.cameraFilter = (o as unknown as { depth: number }).depth >= opts.uiDepth ? main : ui;

@@ -299,7 +299,7 @@ export class DeployScene extends Phaser.Scene {
     // Unterwahl nur, wo sie gilt
     const opt = (label: string, x: number, w: number, active: boolean, hint: string, f: () => void) => {
       const b = button(this, x + w / 2, y + BH / 2, w, BH, label, f, {
-        size: 12,
+        size: 13,
         font: 'body',
         onHover: (on) => explain(on ? hint : undefined),
       });
@@ -384,7 +384,7 @@ export class DeployScene extends Phaser.Scene {
           this.ordersNote = t('deploy.ordersShared', { n: nr });
           done();
         },
-        { size: 12, font: 'body', onHover: (on) => explain(on ? hint : undefined) },
+        { size: 13, font: 'body', onHover: (on) => explain(on ? hint : undefined) },
       );
       if (count < 2) b.setEnabled(false);
       add(b.container).setDepth(D + 2);

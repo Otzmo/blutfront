@@ -41,6 +41,10 @@ export function checkVictory(battle: Battle): boolean {
   const [first, second] = [fighting(0), fighting(1)];
   if (first && second) return checkLeaders(battle);
   battle.winner = first ? 0 : second ? 1 : -1;
+  // Fiel der Anführer der Verlierer als Letzter, gehört auch das zum Ergebnis (Text am Ende, Erfolg „Kopf der Schlange“).
+  const loser = first ? 1 : 0;
+  const leader = battle.squads.find((squad) => squad.side === loser && squad.leader && leaderLost(squad));
+  if (leader) battle.leaderEnd = { side: loser, how: leader.leader === 'hold' ? 'fallen' : 'fled' };
   return true;
 }
 

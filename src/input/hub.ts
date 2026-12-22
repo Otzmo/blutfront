@@ -31,7 +31,15 @@ let layout: PadLayout = 'xbox';
 let capture: ((key: string) => void) | null = null;
 let canvas: HTMLCanvasElement | null = null;
 
+let exclusive: Listener | null = null;
+/** Alle Aktionen gehen nur noch hierhin (Fehlerbildschirm): Das Spiel dahinter reagiert nicht mehr. */
+export function takeInput(l: Listener) {
+  exclusive = l;
+  hideCursor();
+}
+
 function emit(a: Action) {
+  if (exclusive) return exclusive(a);
   for (const l of [...listeners]) l(a);
 }
 
@@ -175,7 +183,7 @@ function pollPads(now: number) {
     const ax = pad.axes[0] ?? 0;
     const ay = pad.axes[1] ?? 0;
     const mag = Math.hypot(ax, ay);
-    if (mag > DEAD && canvas) {
+    if (mag > DEAD && canvas && !exclusive) {
       setDevice('gamepad');
       const r = canvas.getBoundingClientRect();
       if (!cursorOn) {

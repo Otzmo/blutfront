@@ -5,7 +5,9 @@ import { BannerIdSchema, ConditionIdSchema } from '../content/effects';
 import { FactionSchema, LoadoutSchema } from '../content/ids';
 import { HERO_BONUSES, REMOVED_BONUSES } from '../content/campaign';
 import { isArchetype } from './archetypes';
-import { isPlayerCell, RUN_VERSION, type Profile, type RunState } from './run';
+import { BOSS_STAGE, CAMPAIGN_REGIONS } from './campaign';
+import { emptyProfile, PROFILE_VERSION } from './profile';
+import { isPlayerCell, RUN_VERSION, type CampaignState, type Profile, type RunState } from './run';
 import { MOVE_ORDERS, type Orders } from './types';
 import { isValidLoadout, migrateLoadout, removedRefund, type Loadout } from './units';
 
@@ -61,6 +63,7 @@ const CampaignSchema = z.object({
   banners: z.array(BannerIdSchema).optional(),
   bannerChoice: z.array(BannerIdSchema).optional(),
   cheap: z.object({ arch: z.string(), pct: int }).optional(),
+  forge: z.boolean().optional(),
 });
 
 export { RUN_VERSION };
@@ -109,7 +112,6 @@ export const RunStateSchema: z.ZodType<RunState> = z.object({
   nextEnemyPct: int.optional(),
 });
 
-/** Spielstand prüfen und auf die aktuelle Version bringen. Wirft bei unlesbaren Daten (die Plattform lädt dann die Sicherung). */
 /** Heldenboni aus einer alten Liste: gestrichene durch ihren Ersatz, kein Wert doppelt (sonst ein freier Ersatzbonus). */
 export function migrateBonusList(list: unknown): string[] {
   const out: string[] = [];
@@ -137,6 +139,41 @@ export function migrateRun_v3_to_v4(raw: Record<string, unknown>): Record<string
   return out;
 }
 
+/** Passt der Ort im Feldzug zur Karte? Sonst ließe sich weder Karte noch Hauptmenü zeigen. */
+function checkCampaign(c: CampaignState): void {
+  const fail = (what: string): never => {
+    throw new Error(`Feldzug ungültig: ${what}`);
+  };
+  if (c.map.length !== CAMPAIGN_REGIONS) fail('Zahl der Regionen');
+  for (const stages of c.map) {
+    if (stages.length !== BOSS_STAGE + 1 || stages.some((nodes) => !nodes.length)) fail('Karte');
+    stages.forEach((nodes, s) => {
+      const next = stages[s + 1]?.length ?? 0;
+      if (nodes.some((nd) => nd.links.some((j) => j < 0 || j >= next))) fail('Wege');
+    });
+  }
+  const place = (stage: number, node: number) => !!c.map[c.region]?.[stage]?.[node];
+  if (!c.map[c.region]) fail('Region');
+  if (c.stage !== -1 && !place(c.stage, c.node)) fail('Standort');
+  if (c.target && !place(...c.target)) fail('Ziel');
+}
+
+/** Werte außerhalb des Möglichen auf den nächsten sinnvollen setzen, damit der Lauf spielbar bleibt. */
+function repairValues(run: RunState): void {
+  run.gold = Math.max(0, run.gold);
+  run.wave = Math.max(1, run.wave);
+  const ids = new Set<number>();
+  run.nextId = Math.max(run.nextId, ...run.squads.map((q) => q.id + 1));
+  for (const q of run.squads) {
+    if (ids.has(q.id)) q.id = run.nextId++;
+    ids.add(q.id);
+    if (!q.hp) continue;
+    q.hp = q.hp.map((v) => Math.min(1000, v)).filter((v) => v > 0);
+    if (!q.hp.length) delete q.hp;
+  }
+}
+
+/** Spielstand prüfen und auf die aktuelle Version bringen. Wirft bei unlesbaren Daten (die Plattform lädt dann die Sicherung). */
 export function parseRun(raw: unknown): RunState {
   // Stufe 1: grobe Form, damit die Umstellung alter Trupps darauf arbeiten kann.
   let obj = z.looseObject({}).parse(raw) as Record<string, unknown>;
@@ -161,10 +198,13 @@ export function parseRun(raw: unknown): RunState {
     } else seen.add(key);
   }
   // Stufe 2: vollständige Prüfung (unbekannte Felder fallen weg).
-  return RunStateSchema.parse(run);
+  const parsed = RunStateSchema.parse(run);
+  repairValues(parsed);
+  if (parsed.campaign) checkCampaign(parsed.campaign);
+  return parsed;
 }
 
-export const PROFILE_VERSION = 3;
+export { emptyProfile, PROFILE_VERSION };
 const perFaction = <T extends z.ZodType>(t: T) => z.object({ menschen: t, orks: t });
 export const ProfileSchema: z.ZodType<Profile> = z.object({
   version: z.literal(PROFILE_VERSION),
@@ -192,10 +232,6 @@ export const ProfileSchema: z.ZodType<Profile> = z.object({
     .optional(),
   achievements: z.array(z.string()).optional(),
 });
-
-export function emptyProfile(): Profile {
-  return { version: PROFILE_VERSION, best: { menschen: 0, orks: 0 }, campaigns: 0 };
-}
 
 /** Version 0 (bis Dezember 2026): Profil ohne Feld `version`, Einträge je Fraktion konnten fehlen. */
 export function migrateProfile_v0_to_v1(raw: Record<string, unknown>): Record<string, unknown> {

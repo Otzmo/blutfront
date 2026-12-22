@@ -57,7 +57,9 @@ export function padGlyph(action: Action, layout: PadLayout): string {
 /** Taste aus einem Tastaturereignis als Belegungs-Text, z. B. „Ctrl+KeyZ“. */
 export function keyOf(e: { code: string; ctrlKey: boolean; metaKey: boolean }): string {
   const mod = e.ctrlKey || e.metaKey;
-  return mod && !/^(Control|Meta)/.test(e.code) ? `Ctrl+${e.code}` : e.code;
+  // Enter am Ziffernblock gilt wie die große Enter-Taste
+  const code = e.code === 'NumpadEnter' ? 'Enter' : e.code;
+  return mod && !/^(Control|Meta)/.test(code) ? `Ctrl+${code}` : code;
 }
 
 /** Alle Aktionen, die eine Taste auslöst. */

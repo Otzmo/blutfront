@@ -117,7 +117,7 @@ function overview(scene: BattleScene, rep: BattleReport, keep: <T extends Phaser
   for (const pct of [25, 50, 75]) {
     const y = gy + gh - (gh * pct) / 100;
     g.lineStyle(1, 0x3a3028, 1).lineBetween(gx, y, gx + gw, y);
-    keep(text(scene, gx - 6, y, `${pct} %`, 12, COLOR.dim).setOrigin(1, 0.5));
+    keep(text(scene, gx - 6, y, `${pct} %`, 13, COLOR.dim).setOrigin(1, 0.5));
   }
   const line = (vals: number[], color: number) => {
     g.lineStyle(3, color, 1);
@@ -135,10 +135,10 @@ function overview(scene: BattleScene, rep: BattleReport, keep: <T extends Phaser
   if (rep.turnSecond && rep.seconds > 0) {
     const x = gx + (gw * Math.min(rep.turnSecond, rep.seconds)) / rep.seconds;
     g.lineStyle(1, 0xe8d6a8, 0.7).lineBetween(x, gy, x, gy + gh);
-    keep(text(scene, x, gy + gh + 4, t('report.turnMark'), 12, '#e8d6a8').setOrigin(0.5, 0));
+    keep(text(scene, x, gy + gh + 4, t('report.turnMark'), 13, '#e8d6a8').setOrigin(0.5, 0));
   }
-  keep(text(scene, gx, gy + gh + 4, '0 s', 12, COLOR.dim));
-  keep(text(scene, gx + gw, gy + gh + 4, `${rep.seconds} s`, 12, COLOR.dim).setOrigin(1, 0));
+  keep(text(scene, gx, gy + gh + 4, '0 s', 13, COLOR.dim));
+  keep(text(scene, gx + gw, gy + gh + 4, `${rep.seconds} s`, 13, COLOR.dim).setOrigin(1, 0));
   keep(text(scene, gx + 10, gy + 8, `— ${t('report.mine')}`, 14, COLOR.gold));
   keep(text(scene, gx + 10, gy + 26, `— ${t('report.foes')}`, 14, COLOR.bad));
 

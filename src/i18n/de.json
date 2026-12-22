@@ -267,7 +267,7 @@
     "leben": "Alle Trupps +15 % Leben",
     "schaden": "Alle Trupps +15 % Schaden",
     "tempo": "Alle Trupps +15 % Tempo",
-    "eifer": "Alle Trupps greifen 15 % schneller an",
+    "eifer": "Alle Trupps greifen 15 % schneller an (Schützen nur mit der Fernwaffe)",
     "berserker": "Alle Trupps +25 % Schaden, −10 % Leben",
     "heldenart": "Heldentruppart +20 % Schaden, +1 Rüstung",
     "heldennah": "Trupps nahe beim Helden +10 % Schaden",
@@ -495,7 +495,7 @@
     },
     "3": {
       "name": "Hügel",
-      "lines": ["Schützen: +25 % Reichweite", "Höhenvorteil: −15 % Nahkampfschaden", "Alle −20 % Tempo"]
+      "lines": ["Schützen: +25 % Reichweite", "Höhenvorteil: −15 % Nahkampfschaden", "−20 % Tempo (Reiter und Kriegsgerät −25 %)"]
     },
     "4": {
       "name": "Ruinen",
@@ -594,6 +594,9 @@
     "ru": "Русский",
     "zh": "中文"
   },
+  "page": {
+    "turn": "Bitte das Handy quer halten"
+  },
   "error": {
     "title": "Ein Fehler ist aufgetreten",
     "body": "Das Spiel muss neu geladen werden. Dein Spielstand wurde nicht überschrieben. Das Protokoll hilft uns bei der Fehlersuche.",
@@ -619,7 +622,7 @@
       "gaveUp": "Du hast den Feldzug in {region} beendet.",
       "fallen": "Dein Feldzug endete in {region}.",
       "stats": "{n} Schlachten gewonnen · Ruhm +{fame}",
-      "fameTotal": "Ruhm der {faction} insgesamt: {n}. Mit Ruhm schaltest du in der Ruhmeshalle Banner frei."
+      "fameTotal": "Ruhm der {faction} insgesamt: {n}. Mit Ruhm schaltest du in der Ruhmeshalle Banner, Boni, Relikte und Richtungen frei."
     },
     "waves": {
       "fell": "Dein Heer der {faction} fiel in Welle {n}.",
@@ -737,7 +740,7 @@
         "4. Niederlage: Der Feldzug endet. Gespeichert wird die höchste Welle je Fraktion.",
         "",
         "Gold: Entlassen erstattet im Feldlager immer den vollen Preis. Probiere also ruhig herum.",
-        "Der Gegner bekommt jede Welle mehr Gold. Hat er mehr, als er für 36 Trupps ausgeben kann, werden seine Trupps zu Veteranen mit mehr Leben und Schaden."
+        "Der Gegner bekommt jede Welle mehr Gold. Hat er mehr, als er für 12 Trupps ausgeben kann, werden seine Trupps zu Veteranen mit mehr Leben und Schaden."
       ]
     },
     "campaign": {
@@ -746,14 +749,14 @@
         "Die Kampagne ist ein Feldzug durch drei Regionen, die jedes Mal zufällig aus acht gezogen werden (Grenzmark, Schwarzmoor, Aschberge, Frosthang, Totenfelder, Sengende Ebene, Flussland, Brennender Forst). Jeder Lauf erzeugt neue Wege. Wer verliert, fängt von vorn an.",
         "",
         "Start: Du stellst deinen Helden zusammen: Name, Truppart (eine der 9 Trupparten; ihr Preis geht vom Startgold ab) und zwei Boni, die für alle eigenen Trupps gelten. Weitere Boni schaltest du in der Ruhmeshalle mit Ruhm frei. Der Rivale wird zufällig erzeugt: Truppart, Kriegsordnung, zwei Boni, Banner und Wetter seiner Festungen. Jede gewonnene Schlacht verrät eine Angabe über ihn, vor seiner Festung weißt du alles (Karte: „Held und Rivale ▸“). Seine Boni gelten nur in seinen Festungen. Alle seine Heere folgen seiner Kriegsordnung (Anteile von Fußvolk, Schützen, Reitern und Gerät); seine Truppart macht etwa ein Viertel aus, keine Truppart kommt öfter als 3-mal vor. Er stellt sich nicht auf dein Heer ein. Jede Schlacht auf der Karte zeigt den Auftrag des Feindheers (⚔ Hauptheer, 🐎 Vorhut mit vielen Reitern, 🏹 Schützenposten, ⚙ Tross mit Steinschleudern), so kannst du deinen Weg danach wählen. Dazu stellt er sich jedes Mal in einer anderen Schlachtordnung auf (Keil, starke Flanken, tief gestaffelt, breite Linie).",
-        "Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.",
+        "Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Relikt-Ort ✦ (Schlacht um ein Relikt), Ereignis ? (eine Begegnung mit Wahl), Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.",
         "Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren.",
-        "Heer: Nur Archetypen, höchstens 12 Trupps. Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.",
+        "Heer: Nur Archetypen, höchstens 12 Trupps (mit dem Bonus „1 Trupp mehr“ 13). Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.",
         "Veteranen: Nach 2 überlebten Schlachten wird ein Trupp Veteran (+10 % Leben und Schaden), nach 5 Elite (+20 %). Winkel über dem Trupp zeigen den Rang.",
         "Bedingungen: Viele Schlachten haben Wetter oder Boden (Symbol am Ort), schwere Schlachten und Festungen immer. Sie gelten für beide Seiten: Regen (Fernkampf −25 %), Nebel (Schützen 4 Felder), Nacht (Schützen −2 Felder), Glutsommer, Frost, Schlamm, Glatteis, Staubsturm (Schützen −15 % Schaden, −1 Feld).",
         "Festungen: Jede Region hat ihre eigene Festung, das Ortsfenster nennt die Regel: Verstärkung nach 20 s, Fluss mit zwei Furten, Palisade mit zwei Lücken, Schlucht zwischen Felswänden, Grabhügel als Deckung, Wagenburg, zwei Flüsse oder brennende Streifen. Hinter Palisade und Wagen nehmen Schützen −50 % Fernkampfschaden, Steinschleudern zerschlagen beides.",
         "Banner: Schwere Schlachten bringen ein Banner, Festungen eines aus zweien zur Wahl. Ein Trupp trägt es (Trupp anklicken, „⚑“); es wirkt im Umkreis von 2 Feldern. Höchstens drei werden getragen, der Rest lässt sich auf der Karte für die Hälfte verkaufen. Fällt der Träger, ist das Banner nur für diese Schlacht weg. Auch der Feind trägt Banner.",
-        "Ruhm: Siege bringen Ruhm, auch wenn der Lauf später verloren geht. In der Ruhmeshalle (Hauptmenü) schaltest du damit Banner und Heldenboni frei, je Fraktion. Ohne freigeschaltete Banner bringen schwere Schlachten mehr Gold."
+        "Ruhm: Siege bringen Ruhm, auch wenn der Lauf später verloren geht. In der Ruhmeshalle (Hauptmenü) schaltest du damit Banner, Heldenboni, Relikte und Richtungen frei, je Fraktion. Ohne freigeschaltete Banner bringen schwere Schlachten mehr Gold."
       ]
     },
     "combat": {
@@ -812,7 +815,7 @@
         "",
         "Taste M schaltet den Ton stumm. Auf Touch-Geräten löst kurzes Antippen sofort aus, langes Drücken zeigt nur die Erklärung. Tipp fürs Handy: Im Browser „Teilen“ → „Zum Home-Bildschirm“, dann startet Blutfront wie eine App ohne Browserleisten."
       ],
-      "keyboard": "Tastatur: Pfeiltasten wählen einen Knopf, {confirm} bestätigt, {back} schließt Fenster, {undo} nimmt zurück, {help} öffnet diese Hilfe. Die Belegung änderst du im Hauptmenü unter „Steuerung“.",
+      "keyboard": "Tastatur: Pfeiltasten wählen einen Knopf, {confirm} bestätigt, {back} schließt Fenster, {undo} nimmt zurück, {help} öffnet diese Hilfe. Die Belegung änderst du unter ☰ → „Steuerung“.",
       "pad": "Controller: Steuerkreuz wählt, {confirm} bestätigt, {back} schließt, {tab} wechselt Reiter. Der linke Stick bewegt einen Zeiger; {confirm} klickt damit, gedrückt halten zieht Trupps."
     },
     "title": "Kriegshandbuch"
@@ -1314,7 +1317,7 @@
     },
     "kriegssanduhr": {
       "name": "Kriegssanduhr",
-      "text": "Alle Trupps greifen 8 % schneller an."
+      "text": "Alle Trupps greifen 8 % schneller an (Schützen nur mit der Fernwaffe)."
     },
     "salbentopf": {
       "name": "Salbentopf",
@@ -1382,8 +1385,9 @@
       "hpPct": "{n} % Leben",
       "speedPct": "{n} % Tempo",
       "cdPct": "{n} % schnellere Angriffe",
+      "cdShot": "{n} % schnellere Schüsse",
       "rangeAdd": "{n} Felder Reichweite",
-      "splashPct": "{n} % Flächenschaden"
+      "splashPct": "{n} % Flächenradius"
     },
     "choose": "Richtung wählen ▸",
     "chooseHint": "Ab Veteran kann der Trupp eine Richtung einschlagen. Als Elite wirkt sie doppelt. Die Wahl bleibt für immer.",

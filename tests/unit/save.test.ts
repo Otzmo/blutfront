@@ -77,6 +77,32 @@ describe('Spielstände: alte Beispiele laden', () => {
   });
 });
 
+describe('Spielstand: unmögliche Werte', () => {
+  type Raw = { gold: number; wave: number; squads: { id: number; hp?: number[] }[]; campaign: Record<string, unknown> };
+  const broken = (change: (r: Raw) => void) => {
+    const r = fixture('run-kampagne-v2.json') as Raw;
+    change(r);
+    return () => parseRun(r);
+  };
+  it('Orte außerhalb der Karte werden abgelehnt (dann greift die Sicherung)', () => {
+    expect(broken((r) => (r.campaign.region = 99))).toThrow(/Region/);
+    expect(broken((r) => (r.campaign.stage = 50))).toThrow(/Standort/);
+    expect(broken((r) => (r.campaign.target = [9, 9]))).toThrow(/Ziel/);
+    expect(broken((r) => (r.campaign.map = []))).toThrow(/Regionen/);
+    expect(broken((r) => ((r.campaign.map as { links: number[] }[][][])[0][0][0].links = [7]))).toThrow(/Wege/);
+  });
+  it('Gold, Welle, Leben und doppelte Nummern werden gerade gezogen', () => {
+    const run = broken((r) => {
+      r.gold = -500;
+      r.wave = -3;
+      r.squads.push({ ...structuredClone(r.squads[0]), hp: [-5, 9000] });
+    })();
+    expect([run.gold, run.wave]).toEqual([0, 1]);
+    expect(new Set(run.squads.map((q) => q.id)).size).toBe(run.squads.length);
+    expect(run.squads.at(-1)!.hp).toEqual([1000]);
+  });
+});
+
 describe('Ablage: Sicherung und beschädigte Stände', () => {
   let mem: Map<string, string>;
   beforeEach(async () => {
@@ -111,6 +137,31 @@ describe('Ablage: Sicherung und beschädigte Stände', () => {
     expect(s.readDoc('x', parse)).toEqual({ n: 1 });
     expect(mem.get('x.defekt')).toBe('{kaputt');
     expect(s.takeNotices()).toEqual(['backup']);
+  });
+  it('voller Speicher: die gute Sicherung wird trotzdem gelesen und nie durch den kaputten Stand ersetzt', async () => {
+    const s = await import('../../src/platform/storage');
+    s.writeDoc('x', { n: 1 });
+    s.writeDoc('x', { n: 2 });
+    mem.set('x', '{kaputt');
+    let full = true;
+    s.useBackend({
+      get: (n) => mem.get(n) ?? null,
+      set: (n, t) => {
+        if (full) throw new Error('Speicher voll');
+        mem.set(n, t);
+      },
+      remove: (n) => void mem.delete(n),
+      names: () => [...mem.keys()],
+    });
+    expect(s.readDoc('x', parse)).toEqual({ n: 1 });
+    expect(s.takeNotices()).toEqual(['backup']);
+    full = false;
+    s.writeDoc('x', { n: 3 });
+    expect(JSON.parse(mem.get('x.bak')!)).toEqual({ n: 1 });
+    expect(s.readDoc('x', parse)).toEqual({ n: 3 });
+    full = true;
+    s.removeDoc('x');
+    expect(mem.has('x')).toBe(false);
   });
   it('ohne Sicherung: Meldung statt stillem Neubeginn', async () => {
     const s = await import('../../src/platform/storage');

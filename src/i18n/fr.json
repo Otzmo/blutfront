@@ -267,7 +267,7 @@
     "leben": "Toutes les escouades +15 % de vie",
     "schaden": "Toutes les escouades +15 % de dégâts",
     "tempo": "Toutes les escouades +15 % de vitesse",
-    "eifer": "Toutes les escouades attaquent 15 % plus vite",
+    "eifer": "Toutes les escouades attaquent 15 % plus vite (tireurs : arme à distance seulement)",
     "berserker": "Toutes les escouades +25 % de dégâts, −10 % de vie",
     "heldenart": "Type d'unité du héros +20 % de dégâts, +1 d'armure",
     "heldennah": "Escouades proches du héros +10 % de dégâts",
@@ -495,7 +495,7 @@
     },
     "3": {
       "name": "Colline",
-      "lines": ["Tireurs : +25 % de portée", "Hauteur : −15 % de dégâts au corps à corps", "Tous −20 % de vitesse"]
+      "lines": ["Tireurs : +25 % de portée", "Hauteur : −15 % de dégâts au corps à corps", "−20 % de vitesse (cavaliers et engins −25 %)"]
     },
     "4": {
       "name": "Ruines",
@@ -598,6 +598,9 @@
     "ru": "Русский",
     "zh": "中文"
   },
+  "page": {
+    "turn": "Tournez votre téléphone à l’horizontale"
+  },
   "error": {
     "title": "Une erreur s'est produite",
     "body": "Le jeu doit être rechargé. Votre sauvegarde n'a pas été écrasée. Le journal nous aide à trouver le problème.",
@@ -623,7 +626,7 @@
       "gaveUp": "Vous avez mis fin à la campagne dans {region}.",
       "fallen": "Votre campagne a pris fin dans {region}.",
       "stats": "{n} batailles gagnées · Gloire +{fame}",
-      "fameTotal": "Gloire totale des {faction} : {n}. Dépensez la gloire au Panthéon pour débloquer des bannières."
+      "fameTotal": "Gloire totale des {faction} : {n}. Dépensez la gloire au Panthéon pour débloquer bannières, bonus, reliques et voies."
     },
     "waves": {
       "fell": "Votre armée de {faction} est tombée à la vague {n}.",
@@ -741,7 +744,7 @@
         "4. Défaite : la campagne s'arrête. La meilleure vague par faction est enregistrée.",
         "",
         "Or : renvoyer une escouade au camp rembourse toujours le prix complet. N'hésitez donc pas à essayer.",
-        "L'ennemi reçoit plus d'or à chaque vague. S'il en a plus qu'il n'en peut dépenser pour 36 escouades, ses escouades deviennent des vétérans avec plus de vie et de dégâts."
+        "L'ennemi reçoit plus d'or à chaque vague. S'il en a plus qu'il n'en peut dépenser pour 12 escouades, ses escouades deviennent des vétérans avec plus de vie et de dégâts."
       ]
     },
     "campaign": {
@@ -750,14 +753,14 @@
         "La campagne est une marche guerrière à travers trois régions, tirées au hasard parmi huit à chaque fois (Marche frontière, Marais noir, Monts de cendre, Pentes gelées, Champs des morts, Plaine brûlée, Pays des rivières, Forêt en feu). Chaque partie crée de nouveaux chemins. Qui perd recommence depuis le début.",
         "",
         "Départ : vous créez votre héros : nom, type de troupe (un des 9 types ; son prix est déduit de l'or de départ) et deux bonus qui s'appliquent à toutes vos escouades. D'autres bonus se débloquent au Panthéon avec la gloire. Le rival est créé au hasard : type de troupe, doctrine, deux bonus, bannière et temps de ses forteresses. Chaque bataille gagnée révèle un fait sur lui, devant sa forteresse vous savez tout (carte : « Héros et rival ▸ »). Ses bonus ne s'appliquent que dans ses forteresses. Toutes ses armées suivent sa doctrine (parts d'infanterie, de tireurs, de cavalerie et d'engins) ; son propre type de troupe en forme environ un quart, aucun type n'apparaît plus de 3 fois. Il ne s'adapte pas à votre armée. Chaque bataille sur la carte montre la mission de l'armée ennemie (⚔ armée principale, 🐎 avant-garde avec beaucoup de cavaliers, 🏹 poste d'archers, ⚙ convoi avec catapultes), vous pouvez donc choisir votre chemin en conséquence. De plus, il se déploie chaque fois dans un ordre de bataille différent (coin, flancs forts, rangs profonds, ligne large).",
-        "Carte : choisissez le prochain lieu sur l'un des chemins : bataille ⚔, bataille difficile ☠, village ⌂ (archétypes 25 % moins chers au prochain recrutement), camp ▲ (tout soigné gratuitement), forge ⚒ (une escouade monte en rang). Au bout de chaque région, la forteresse ♜ vous attend avec le rival. Dans les régions 1 et 2, il fuit à mi-vie, dans la région 3 il combat jusqu'à la mort. Une halte suit la forteresse.",
+        "Carte : choisissez le prochain lieu sur l'un des chemins : bataille ⚔, bataille difficile ☠, site de relique ✦ (bataille pour une relique), événement ? (une rencontre avec un choix), village ⌂ (archétypes 25 % moins chers au prochain recrutement), camp ▲ (tout soigné gratuitement), forge ⚒ (une escouade monte en rang). Au bout de chaque région, la forteresse ♜ vous attend avec le rival. Dans les régions 1 et 2, il fuit à mi-vie, dans la région 3 il combat jusqu'à la mort. Une halte suit la forteresse.",
         "Chef : il combat à chaque bataille comme escouade propre (couronne), est de nouveau indemne ensuite et ne doit pas tomber, sinon la campagne est perdue.",
-        "Armée : seulement des archétypes, 12 escouades au plus. Les figurines tombées manquent, les blessés restent blessés. Soigner coûte de l'or (cliquer sur une escouade ou ☰ → « Tout soigner »), au camp c'est gratuit. Renvoyer rapporte la moitié de la force vivante.",
+        "Armée : seulement des archétypes, 12 escouades au plus (13 avec le bonus d’escouade). Les figurines tombées manquent, les blessés restent blessés. Soigner coûte de l'or (cliquer sur une escouade ou ☰ → « Tout soigner »), au camp c'est gratuit. Renvoyer rapporte la moitié de la force vivante.",
         "Vétérans : après 2 batailles survécues, une escouade devient vétéran (+10 % de vie et de dégâts), après 5 élite (+20 %). Les chevrons au-dessus de l'escouade montrent le rang.",
         "Conditions : beaucoup de batailles ont un temps ou un sol particulier (symbole sur le lieu), les batailles difficiles et les forteresses toujours. Elles valent pour les deux camps : pluie (distance −25 %), brouillard (tireurs 4 cases), nuit (tireurs −2 cases), été brûlant, gel, boue, verglas, tempête de poussière (tireurs −15 % de dégâts, −1 case).",
         "Forteresses : chaque région a sa propre forteresse, la fenêtre du lieu indique la règle : renforts après 20 s, rivière à deux gués, palissade à deux brèches, gorge entre des parois rocheuses, tertres funéraires comme couvert, camp de chariots, deux rivières ou bandes en feu. Derrière la palissade et les chariots, les tireurs subissent −50 % de dégâts à distance, les catapultes brisent les deux.",
         "Bannières : les batailles difficiles rapportent une bannière, les forteresses une au choix parmi deux. Une escouade la porte (cliquer sur l'escouade, « ⚑ ») ; elle agit dans un rayon de 2 cases. Trois au plus sont portées, les autres se vendent sur la carte pour moitié prix. Si le porteur tombe, la bannière n'est perdue que pour cette bataille. L'ennemi porte aussi des bannières.",
-        "Gloire : les victoires rapportent de la gloire, même si la partie est perdue ensuite. Au Panthéon (menu principal), elle débloque bannières et bonus de héros, par faction. Sans bannière débloquée, les batailles difficiles rapportent plus d'or."
+        "Gloire : les victoires rapportent de la gloire, même si la partie est perdue ensuite. Au Panthéon (menu principal), elle débloque bannières, bonus de héros, reliques et voies, par faction. Sans bannière débloquée, les batailles difficiles rapportent plus d'or."
       ]
     },
     "combat": {
@@ -816,7 +819,7 @@
         "",
         "La touche M coupe le son. Sur écran tactile, un appui court agit aussitôt, un appui long montre seulement l'explication. Astuce pour téléphone : dans le navigateur « Partager » → « Sur l'écran d'accueil », Blutfront démarre alors comme une application sans barres de navigateur."
       ],
-      "keyboard": "Clavier : les flèches choisissent un bouton, {confirm} valide, {back} ferme les fenêtres, {undo} annule, {help} ouvre cette aide. Modifiez les touches dans le menu principal sous « Commandes ».",
+      "keyboard": "Clavier : les flèches choisissent un bouton, {confirm} valide, {back} ferme les fenêtres, {undo} annule, {help} ouvre cette aide. Modifiez les touches sous ☰ → « Commandes ».",
       "pad": "Manette : la croix choisit, {confirm} valide, {back} ferme, {tab} change d'onglet. Le stick gauche déplace un pointeur ; {confirm} clique avec, maintenez-le pour déplacer des escouades."
     },
     "title": "Manuel de guerre"
@@ -1318,7 +1321,7 @@
     },
     "kriegssanduhr": {
       "name": "Sablier de guerre",
-      "text": "Toutes les escouades attaquent 8 % plus vite."
+      "text": "Toutes les escouades attaquent 8 % plus vite (tireurs : arme à distance seulement)."
     },
     "salbentopf": {
       "name": "Pot d'onguent",
@@ -1386,8 +1389,9 @@
       "hpPct": "{n} % de vie",
       "speedPct": "{n} % de vitesse",
       "cdPct": "{n} % d'attaques plus rapides",
+      "cdShot": "{n} % de tirs plus rapides",
       "rangeAdd": "{n} cases de portée",
-      "splashPct": "{n} % de dégâts de zone"
+      "splashPct": "{n} % de rayon de zone"
     },
     "choose": "Choisir une voie ▸",
     "chooseHint": "Dès le rang de vétéran, l'escouade peut suivre une voie. En élite, elle agit deux fois plus fort. Le choix est définitif.",

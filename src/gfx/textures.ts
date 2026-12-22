@@ -217,6 +217,8 @@ export function createTextures(scene: Phaser.Scene) {
       ctx.stroke();
       ctx.lineWidth = 1.6;
       ctx.strokeStyle = `rgba(${rgb},1)`;
+      // Feind: unterbrochener Ring, damit die Heere auch ohne Farbsehen zu unterscheiden sind
+      if (k === 'teamring1') ctx.setLineDash([7.5, 5.8]);
       ctx.stroke();
     });
   }

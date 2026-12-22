@@ -267,7 +267,7 @@
     "leben": "Todos los escuadrones +15 % de vida",
     "schaden": "Todos los escuadrones +15 % de daño",
     "tempo": "Todos los escuadrones +15 % de velocidad",
-    "eifer": "Todos los escuadrones atacan un 15 % más rápido",
+    "eifer": "Todos los escuadrones atacan un 15 % más rápido (tiradores: solo con el arma a distancia)",
     "berserker": "Todos los escuadrones +25 % de daño, −10 % de vida",
     "heldenart": "Tipo de unidad del héroe +20 % de daño, +1 de armadura",
     "heldennah": "Escuadrones cerca del héroe +10 % de daño",
@@ -495,7 +495,11 @@
     },
     "3": {
       "name": "Colina",
-      "lines": ["Tiradores: +25 % de alcance", "Terreno alto: −15 % de daño cuerpo a cuerpo", "Todos −20 % de velocidad"]
+      "lines": [
+        "Tiradores: +25 % de alcance",
+        "Terreno alto: −15 % de daño cuerpo a cuerpo",
+        "−20 % de velocidad (jinetes y máquinas −25 %)"
+      ]
     },
     "4": {
       "name": "Ruinas",
@@ -598,6 +602,9 @@
     "ru": "Русский",
     "zh": "中文"
   },
+  "page": {
+    "turn": "Gira el teléfono en horizontal"
+  },
   "error": {
     "title": "Se produjo un error",
     "body": "Hay que recargar el juego. Tu partida guardada no se ha sobrescrito. El registro nos ayuda a encontrar el problema.",
@@ -623,7 +630,7 @@
       "gaveUp": "Terminaste la campaña en {region}.",
       "fallen": "Tu campaña terminó en {region}.",
       "stats": "{n} batallas ganadas · Gloria +{fame}",
-      "fameTotal": "Gloria total de los {faction}: {n}. Gasta gloria en el Salón de la Gloria para desbloquear estandartes."
+      "fameTotal": "Gloria total de los {faction}: {n}. Gasta gloria en el Salón de la Gloria para desbloquear estandartes, bonificaciones, reliquias y caminos."
     },
     "waves": {
       "fell": "Tu ejército de {faction} cayó en la oleada {n}.",
@@ -741,7 +748,7 @@
         "4. Derrota: la campaña termina. Se guarda la oleada más alta por facción.",
         "",
         "Oro: despedir en el campamento siempre devuelve el precio completo. Así que prueba sin miedo.",
-        "El enemigo recibe más oro en cada oleada. Si tiene más del que puede gastar en 36 escuadrones, sus escuadrones se vuelven veteranos con más vida y daño."
+        "El enemigo recibe más oro en cada oleada. Si tiene más del que puede gastar en 12 escuadrones, sus escuadrones se vuelven veteranos con más vida y daño."
       ]
     },
     "campaign": {
@@ -750,14 +757,14 @@
         "La campaña es una marcha de guerra por tres regiones, elegidas al azar entre ocho cada vez (Marca Fronteriza, Pantano Negro, Montes de Ceniza, Laderas Heladas, Campos de los Muertos, Llanura Abrasada, Tierra de los Ríos, Bosque en Llamas). Cada partida crea caminos nuevos. Quien pierde empieza de nuevo.",
         "",
         "Inicio: creas a tu héroe: nombre, tipo de tropa (uno de los 9 tipos; su precio se descuenta del oro inicial) y dos bonificaciones que valen para todos tus escuadrones. Más bonificaciones se desbloquean en el Salón de la Gloria con gloria. El rival se crea al azar: tipo de tropa, doctrina, dos bonificaciones, estandarte y clima de sus fortalezas. Cada batalla ganada revela un dato sobre él; ante su fortaleza lo sabes todo (mapa: «Héroe y rival ▸»). Sus bonificaciones solo valen en sus fortalezas. Todos sus ejércitos siguen su doctrina (proporción de infantería, tiradores, caballería y máquinas); su propio tipo de tropa forma más o menos una cuarta parte y ningún tipo aparece más de 3 veces. No se adapta a tu ejército. Cada batalla del mapa muestra la misión del ejército enemigo (⚔ ejército principal, 🐎 vanguardia con muchos jinetes, 🏹 puesto de arqueros, ⚙ convoy con catapultas), así que puedes elegir tu camino en consecuencia. Además, cada vez se despliega en un orden de batalla distinto (cuña, flancos fuertes, filas profundas, línea ancha).",
-        "Mapa: elige el siguiente lugar en uno de los caminos: batalla ⚔, batalla difícil ☠, aldea ⌂ (arquetipos un 25 % más baratos en el próximo reclutamiento), campamento ▲ (todo curado gratis), forja ⚒ (un escuadrón sube de rango). Al final de cada región te espera la fortaleza ♜ con el rival. En las regiones 1 y 2 huye a media vida, en la región 3 lucha a muerte. Tras la fortaleza viene un descanso.",
+        "Mapa: elige el siguiente lugar en uno de los caminos: batalla ⚔, batalla difícil ☠, lugar de reliquia ✦ (batalla por una reliquia), evento ? (un encuentro con elección), aldea ⌂ (arquetipos un 25 % más baratos en el próximo reclutamiento), campamento ▲ (todo curado gratis), forja ⚒ (un escuadrón sube de rango). Al final de cada región te espera la fortaleza ♜ con el rival. En las regiones 1 y 2 huye a media vida, en la región 3 lucha a muerte. Tras la fortaleza viene un descanso.",
         "Líder: lucha en cada batalla como escuadrón propio (corona), después vuelve a estar sano y no debe caer, o la campaña se pierde.",
-        "Ejército: solo arquetipos, 12 escuadrones como máximo. Las figuras caídas faltan, los heridos siguen heridos. Curar cuesta oro (clic en un escuadrón o ☰ → «Curar todo»), en el campamento es gratis. Despedir devuelve la mitad de la fuerza viva.",
+        "Ejército: solo arquetipos, 12 escuadrones como máximo (13 con la bonificación de escuadrón). Las figuras caídas faltan, los heridos siguen heridos. Curar cuesta oro (clic en un escuadrón o ☰ → «Curar todo»), en el campamento es gratis. Despedir devuelve la mitad de la fuerza viva.",
         "Veteranos: tras sobrevivir 2 batallas, un escuadrón se vuelve veterano (+10 % de vida y daño), tras 5 élite (+20 %). Los galones sobre el escuadrón muestran el rango.",
         "Condiciones: muchas batallas tienen clima o terreno especial (símbolo en el lugar), las batallas difíciles y las fortalezas siempre. Valen para ambos bandos: lluvia (distancia −25 %), niebla (tiradores 4 casillas), noche (tiradores −2 casillas), verano abrasador, helada, barro, hielo, tormenta de polvo (tiradores −15 % de daño, −1 casilla).",
         "Fortalezas: cada región tiene su propia fortaleza, la ventana del lugar indica la regla: refuerzos tras 20 s, río con dos vados, empalizada con dos huecos, desfiladero entre paredes de roca, túmulos como cobertura, campamento de carros, dos ríos o franjas en llamas. Tras la empalizada y los carros, los tiradores reciben −50 % de daño a distancia; las catapultas destrozan ambos.",
         "Estandartes: las batallas difíciles dan un estandarte, las fortalezas uno a elegir entre dos. Un escuadrón lo lleva (clic en el escuadrón, «⚑»); actúa en un radio de 2 casillas. Se llevan tres como máximo, el resto se puede vender en el mapa por la mitad. Si cae el portador, el estandarte se pierde solo para esa batalla. El enemigo también lleva estandartes.",
-        "Gloria: las victorias dan gloria, aunque la partida se pierda después. En el Salón de la Gloria (menú principal) desbloqueas con ella estandartes y bonificaciones de héroe, por facción. Sin estandartes desbloqueados, las batallas difíciles dan más oro."
+        "Gloria: las victorias dan gloria, aunque la partida se pierda después. En el Salón de la Gloria (menú principal) desbloqueas con ella estandartes, bonificaciones de héroe, reliquias y caminos, por facción. Sin estandartes desbloqueados, las batallas difíciles dan más oro."
       ]
     },
     "combat": {
@@ -816,7 +823,7 @@
         "",
         "La tecla M silencia el sonido. En pantallas táctiles, un toque corto actúa al instante y una pulsación larga solo muestra la explicación. Consejo para móviles: en el navegador «Compartir» → «Añadir a pantalla de inicio»; así Blutfront se abre como una app sin barras del navegador."
       ],
-      "keyboard": "Teclado: las flechas eligen un botón, {confirm} confirma, {back} cierra ventanas, {undo} deshace, {help} abre esta ayuda. Cambia las teclas en el menú principal, en «Controles».",
+      "keyboard": "Teclado: las flechas eligen un botón, {confirm} confirma, {back} cierra ventanas, {undo} deshace, {help} abre esta ayuda. Cambia las teclas en ☰ → «Controles».",
       "pad": "Mando: la cruceta elige, {confirm} confirma, {back} cierra, {tab} cambia de pestaña. El stick izquierdo mueve un puntero; {confirm} hace clic con él, mantenlo pulsado para arrastrar escuadrones."
     },
     "title": "Manual de guerra"
@@ -1318,7 +1325,7 @@
     },
     "kriegssanduhr": {
       "name": "Reloj de arena de guerra",
-      "text": "Todos los escuadrones atacan un 8 % más rápido."
+      "text": "Todos los escuadrones atacan un 8 % más rápido (tiradores: solo con el arma a distancia)."
     },
     "salbentopf": {
       "name": "Tarro de ungüento",
@@ -1386,8 +1393,9 @@
       "hpPct": "{n} % de vida",
       "speedPct": "{n} % de velocidad",
       "cdPct": "{n} % ataques más rápidos",
+      "cdShot": "{n} % disparos más rápidos",
       "rangeAdd": "{n} casillas de alcance",
-      "splashPct": "{n} % de daño de área"
+      "splashPct": "{n} % de radio de área"
     },
     "choose": "Elegir camino ▸",
     "chooseHint": "Desde veterano, el escuadrón puede tomar un camino. Como élite, actúa el doble de fuerte. La elección es definitiva.",

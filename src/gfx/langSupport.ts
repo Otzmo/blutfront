@@ -1,11 +1,18 @@
 // Was andere Sprachen über die Texte hinaus brauchen: Schriftzeichen nachladen und chinesischen Zeilenumbruch.
 import Phaser from 'phaser';
-import type { Lang } from '../i18n';
+import { getLanguage, t, type Lang } from '../i18n';
 import { hasCjk, wrapCjk } from './cjkWrap';
 import { logWarn } from '../platform/logging';
 
 /** Beispielzeichen je Sprache, damit der Browser die passenden Schriftteile vor dem ersten Zeichnen lädt. */
 const SAMPLE: Partial<Record<Lang, string>> = { ru: 'Жжё', fr: 'œéç', es: 'ñ¿¡' };
+
+/** Texte der Seite außerhalb des Spielfelds (Hinweis zum Drehen des Handys) in der gewählten Sprache. */
+export function applyPageLanguage() {
+  document.documentElement.lang = getLanguage();
+  const turn = document.getElementById('turn-text');
+  if (turn) turn.textContent = t('page.turn');
+}
 
 /** Lädt die Schriftteile der Sprache (Kyrillisch usw.). Chinesisch nutzt die Schrift des Systems. */
 export async function loadLangFonts(lang: Lang): Promise<void> {

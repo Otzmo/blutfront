@@ -339,7 +339,9 @@ export function generateRegion(seed: number, region: number, def: RegionDef = RE
   }
   // Jede Region hat mindestens einen Relikt-Ort: sonst wird eine normale Schlacht der Stufen 2–4 dazu.
   if (!stages.some((nodes) => nodes.some((nd) => nd.t === 'relikt'))) {
-    const cand = stages.flatMap((nodes, s) => (s >= 1 && s <= STAGES - 3 ? nodes.filter((nd) => nd.t === 'schlacht') : []));
+    const mid = (t: NodeType) => stages.slice(1, STAGES - 2).flatMap((nodes) => nodes.filter((nd) => nd.t === t));
+    let cand = mid('schlacht');
+    if (!cand.length) cand = mid('schwer');
     if (cand.length) {
       const nd = cand[new Rng(hashInts(seed, region, 0x4e11)).int(cand.length)];
       nd.t = 'relikt';
@@ -360,6 +362,9 @@ export function generateRegion(seed: number, region: number, def: RegionDef = RE
           !stages[s - 1].some((p) => p.links.includes(i) && rest(p.t)) &&
           !nd.links.some((j) => rest(stages[s + 1][j].t)),
       );
+    // Seltene Karten ohne beides: eine Schmiede (auch Ruhe-Ort), sonst eine schwere Schlacht (dann gibt es dort keinen Ruhe-Ort).
+    if (!cand.length) cand = mid((nd) => nd.t === 'schmiede');
+    if (!cand.length) cand = mid((nd) => nd.t === 'schwer');
     if (cand.length) {
       const nd = cand[erng.int(cand.length)];
       nd.t = 'ereignis';
@@ -887,10 +892,17 @@ export function enterNode(run: RunState, stage: number, node: number): 'dorf' | 
     pickEvent(run, hashInts(c.region, stage, node, c.battleNo));
     return 'ereignis';
   }
+  if (nd.t === 'schmiede' && canPromote(run)) c.forge = true;
   return null;
 }
 
-/** Schmiede: ein Trupp steigt um einen Rang auf. */
+/** Schmiede am Weg: Der gewählte Trupp steigt auf, die Wahl ist damit erledigt. */
+export function useForge(run: RunState, sq: Squad): boolean {
+  delete run.campaign!.forge;
+  return promote(sq);
+}
+
+/** Ein Trupp steigt um einen Rang auf. */
 export function promote(sq: Squad): boolean {
   const r = rankOf(sq);
   if (r >= 2 || sq.leader) return false;

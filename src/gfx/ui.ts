@@ -177,8 +177,8 @@ export function button(
       strokeThickness: 3,
     })
     .setOrigin(0.5);
-  // Beschriftung nie breiter als der Knopf (größere Schrift, lange Übersetzungen)
-  const fit = () => t.setScale(Math.min(1, (w - 10) / Math.max(1, t.width)));
+  // Beschriftung nie größer als der Knopf (größere Schrift, lange Übersetzungen, zwei Zeilen)
+  const fit = () => t.setScale(Math.min(1, (w - 10) / Math.max(1, t.width), h / Math.max(1, t.height)));
   fit();
   c.add([g, t]);
   let enabled = true;
@@ -211,7 +211,7 @@ export function button(
           g.fillStyle(enabled ? 0xb0a898 : 0x5a5450, 1).fillCircle(sx * (w / 2 - 5) - 0.4, sy * (h / 2 - 5) - 0.4, 1.1);
         }
     }
-    t.setAlpha(enabled ? 1 : 0.4);
+    t.setAlpha(enabled ? 1 : 0.75);
   };
   draw();
   const zone = scene.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
@@ -411,6 +411,8 @@ let fading = false;
 export function fadeTo(scene: Phaser.Scene, key: string, data?: object) {
   if (fading) return;
   fading = true;
+  // Kein Knopf wirkt mehr, während sich der Vorhang schließt (sonst zählte z. B. „Aufgeben“ mehrfach).
+  scene.input.enabled = false;
   scene.events.once('shutdown', () => {
     fading = false;
   });

@@ -1,4 +1,5 @@
 // Verständlicher Fehlerbildschirm (HTML über dem Spiel) bei unerwarteten Fehlern.
+import { takeInput } from '../input/hub';
 import { logError, readLog } from '../platform/logging';
 import { blockWrites } from '../platform/storage';
 
@@ -29,16 +30,20 @@ export function showErrorScreen(t: ErrorTexts) {
   p.style.maxWidth = '640px';
   const row = document.createElement('div');
   row.style.cssText = 'display:flex;gap:16px';
+  const buttons: HTMLButtonElement[] = [];
   const btn = (label: string, on: () => void) => {
     const b = document.createElement('button');
     b.textContent = label;
     b.style.cssText =
       'font:600 20px "EB Garamond",serif;padding:10px 22px;background:#5a1d16;color:#f3e6c8;border:2px solid #8a7a60;cursor:pointer';
     b.onclick = on;
+    b.onfocus = () => (b.style.borderColor = '#f2d58a');
+    b.onblur = () => (b.style.borderColor = '#8a7a60');
+    buttons.push(b);
     row.appendChild(b);
     return b;
   };
-  btn(t.reload, () => location.reload()).focus();
+  const reload = btn(t.reload, () => location.reload());
   const copy = btn(t.copy, () => {
     navigator.clipboard.writeText(readLog()).then(
       () => (copy.textContent = t.copied),
@@ -47,6 +52,14 @@ export function showErrorScreen(t: ErrorTexts) {
   });
   box.append(h, p, row);
   document.body.appendChild(box);
+  reload.focus();
+  // Tastatur und Controller: Richtungen wechseln den Knopf, Bestätigen löst ihn aus
+  takeInput((a) => {
+    const i = Math.max(0, buttons.indexOf(document.activeElement as HTMLButtonElement));
+    if (a === 'confirm') buttons[i].click();
+    else if (a === 'left' || a === 'up') buttons[Math.max(0, i - 1)].focus();
+    else if (a === 'right' || a === 'down') buttons[Math.min(buttons.length - 1, i + 1)].focus();
+  });
 }
 
 /** Unbehandelte Fehler: ins Protokoll, nichts mehr speichern, Fehlerbildschirm. */

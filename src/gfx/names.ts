@@ -1,7 +1,7 @@
 // Sichtbare Namen und Texte zu Kennungen der Spieldaten (aus den Sprachdateien).
 import { BANNERS, type BannerId, type ConditionId } from '../content/effects';
 import type { ArmorId, BaseType, Faction, Loadout, WeaponId } from '../content/ids';
-import { archetypeOf } from '../core/archetypes';
+import { archetypeOf, ARCHETYPES } from '../core/archetypes';
 import { SPEC_BY_ID, SPEC_KEYS } from '../content/specs';
 import { num, t, tList } from '../i18n';
 
@@ -87,7 +87,10 @@ export function specText(id: string, k = 1): string {
     const v = s[key];
     if (!v) continue;
     const n = key === 'rangeAdd' ? (v * k) / 1000 : v * k;
-    parts.push(t(`spec.fx.${key}`, { n: (n > 0 ? '+' : '−') + num(Math.abs(n)) }));
+    // Schützen und Kriegsgerät: das Tempo gilt nur für die Fernwaffe
+    const unit = ARCHETYPES.find((a) => a.id === s.arch)?.unit;
+    const shoots = key === 'cdPct' && !!unit && (!!unit.ranged || unit.base === 'geraet');
+    parts.push(t(shoots ? 'spec.fx.cdShot' : `spec.fx.${key}`, { n: (n > 0 ? '+' : '−') + num(Math.abs(n)) }));
   }
   return parts.join(', ');
 }

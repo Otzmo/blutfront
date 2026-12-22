@@ -5,6 +5,7 @@ import { pickFirst, pickNext, type Dir, type Rect } from '../input/nav';
 import { cursorActive, lastDevice, onAction, onDeviceChange } from '../input/hub';
 import type { Action } from '../input/actions';
 import { actionGlyph } from './glyphs';
+import { whileActive } from './sceneEvents';
 
 export interface Focusable {
   /** Objekt, dessen Umriss den Fokus zeigt (z. B. der Container eines Knopfes). */
@@ -46,7 +47,7 @@ function state(scene: Phaser.Scene): SceneFocus {
     const fresh: SceneFocus = { items: new Set(), current: null, ring: null, glyph: null, handlers: [], paused: false, edges: [] };
     states.set(scene, fresh);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => states.delete(scene));
-    scene.events.on(Phaser.Scenes.Events.POST_UPDATE, () => refresh(scene, fresh));
+    whileActive(scene, Phaser.Scenes.Events.POST_UPDATE, () => refresh(scene, fresh));
     s = fresh;
   }
   return s;
@@ -195,7 +196,8 @@ function topScene(game: Phaser.Game): Phaser.Scene | null {
 
 function handle(game: Phaser.Game, a: Action) {
   const scene = topScene(game);
-  if (!scene) return;
+  // Beim Szenenwechsel (Vorhang) ist die Eingabe aus
+  if (!scene?.input.enabled) return;
   const s = state(scene);
   for (const h of [...s.handlers].reverse()) if (h[a]?.() === true) return;
   if (a === 'up' || a === 'down' || a === 'left' || a === 'right') {
