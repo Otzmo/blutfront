@@ -80,7 +80,7 @@ Nie „fertig“ melden, wenn ein Punkt fehlt. Stattdessen offen sagen, was fehl
 - `main` ist immer lauffähig. Größere Features auf Branch `feat/<name>`, Fehlerbehebungen auf `fix/<name>`.
 - Ein Commit pro abgeschlossener Aufgabe, Nachricht auf Deutsch: `feat: …`, `fix: …`, `refactor: …`, `test: …`, `docs: …`.
 - Vor riskanten Änderungen committen, damit zurückgesetzt werden kann.
-- Nach erfolgreichem `npm run check` auf GitHub pushen.
+- Nach erfolgreichem `npm run check` den Branch auf GitHub pushen. Auf `main` nur, wenn der Nutzer es ausdrücklich sagt.
 - Nie: Force-Push auf `main`, Historie umschreiben, Zugangsdaten/Steam-Schlüssel/`.env` committen.
 
 ## Arbeitsablauf bei neuen Anforderungen
@@ -103,9 +103,10 @@ Kampagne in Zahlen: `docs/kampagne-konzept.md`. Wo ältere Abschnitte der Archit
 
 - Menüs in Phaser statt HTML: `docs/decisions/001-darstellung.md`.
 - Simulation mit 20 Ticks/s: `docs/decisions/002-simulationstakt.md`.
-- Umbauten auf Branch, Artefakt zum Testen, nach OK nach `main`: `docs/decisions/003-arbeitsablauf.md`.
+- Umbauten auf Branch, Artefakt zum Testen, nach `main` nur auf ausdrückliche Ansage: `docs/decisions/003-arbeitsablauf.md`.
 - Spielstände überleben Updates: `docs/decisions/004-spielstaende.md`. Format und Migrationen `src/core/save.ts`, Ablage mit Sicherung `src/platform/storage.ts`, Zugriff `src/platform/save.ts`, Protokoll `src/platform/logging.ts`, Fehlerbildschirm `src/ui/errorScreen.ts`.
 - Eingabe, Bildschirm, Desktop, Ton: Entscheidungen 005 bis 008.
+- Balancing (Ziele, Ablauf, nur auf Auftrag): `docs/decisions/009-balancing.md`.
 
 ## Blutfront: Grundregeln
 
@@ -118,9 +119,9 @@ Antworten an den Nutzer immer auf Deutsch.
 1. Änderung umsetzen, dann `npm test` und `npm run build`.
 2. **Zuerst das claude.ai-Artefakt aktualisieren** (Slug `509cfb9a-eec7-41f8-9ebc-3db7cac14d44`) mit den Dateien aus `dist-artefakt/` (`npm run build:artefakt`: dort ist alles freigeschaltet, Wunsch des Nutzers; die öffentliche Version aus `npm run build` nicht) (`publish_files`; vorher `get_artifact` für Version und Freigabe, alte gehashte Assets mit `mode: "replace"` entfernen).
 3. Auf das OK des Nutzers warten. Er testet im Artefakt.
-4. **Erst nach OK** committen/pushen auf `main`. Ein Push löst das öffentliche Deployment auf GitHub Pages aus (https://otzmo.github.io/blutfront/).
+4. **Auf `main` pushen oder mergen nur, wenn der Nutzer es ausdrücklich sagt** (Wunsch des Nutzers, 22. Dezember 2026). Ein „gefällt mir“ zum Artefakt reicht nicht, im Zweifel fragen. Andere Branches dürfen gepusht werden. Ein Push auf `main` löst das öffentliche Deployment auf GitHub Pages aus (https://otzmo.github.io/blutfront/).
 5. PvP erst bauen, wenn der Nutzer es ausdrücklich sagt.
-6. Kein Balancing (Werte ändern, Preise anpassen, nachmessen) ohne ausdrücklichen Auftrag des Nutzers, auch nicht nebenbei bei anderen Änderungen.
+6. **Balancing nur auf ausdrücklichen Auftrag des Nutzers**: keine Werte oder Preise ändern und **keine Balancing-Messung starten**, auch nicht nebenbei oder zur Kontrolle. **Kampagne und Wellen-Modus immer getrennt**: Den Wellen-Modus nur balancen oder messen, wenn der Nutzer ihn ausdrücklich nennt. Ziele, Messbefehl und Reihenfolge: `docs/decisions/009-balancing.md`, immer genau danach vorgehen.
 7. Balancing (auch mit Auftrag) der Trupparten nur noch über den Preis. Ausnahme Freischaltungen (Relikte, Banner, Richtungen, Heldenboni; Erlaubnis des Nutzers, 22. Dezember 2026): Ruhmpreis und Stärke dürfen geändert werden. Ziel: mit allen Freischaltungen +20 Punkte Siegquote gegenüber einem Anfänger. Die Werte der Archetypen legt der Nutzer fest (Tabelle „Blutfront Archetypen“, claude.ai-Sheet https://claude.ai/artifact/8XWaPdmbzzLxMLQLzdkMuc).
 8. Orks haben immer exakt dieselben Einheiten wie die Menschen, nur mit anderen Namen.
 
@@ -130,7 +131,8 @@ Antworten an den Nutzer immer auf Deutsch.
 - `npm test` – Vitest (Spielregeln, Determinismus der Simulation, Spielstände, Sprachen)
 - `npm run build` – Typprüfung + Vite-Build nach `dist/`
 - `npm run ai-strength -- <paarungen>` – Stärke von Aufstellung und Befehlen der Gegner-KI: gleiche Zufallsheere gegen die automatische Aufstellung, Siegquote der KI (`scripts/aiStrength.ts`)
-- `npm run balance -- <runs> <versuche>` – Bot kauft pro Welle mehrere zufällige Heere gegen die bekannte Welle und nimmt das beste; zeigt die erreichte Welle
+- `npm run balance:kampagne` – feste Balancing-Messung der Kampagne mit Ampel gegen die Ziele, nur auf Auftrag (`scripts/campaignBalance.ts`)
+- `npm run balance -- <runs> <versuche>` – Wellen-Modus, nur auf Auftrag: Bot kauft pro Welle mehrere zufällige Heere gegen die bekannte Welle und nimmt das beste; zeigt die erreichte Welle
 
 ### Wo steht was
 
