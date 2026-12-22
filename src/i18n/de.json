@@ -313,81 +313,64 @@
   },
   "base": {
     "fuss": {
-      "name": "Fußtrupp",
-      "desc": "9 Krieger zu Fuß. Billig, vielseitig, das Rückgrat jedes Heeres."
+      "name": "Fußtrupp"
     },
     "reiter": {
-      "name": "Reiter",
-      "desc": "3 Reiter: schnell und wuchtig, aber teuer."
+      "name": "Reiter"
     },
     "geraet": {
-      "name": "Kriegsgerät",
-      "desc": "Eine Kriegsmaschine samt Bedienmannschaft."
+      "name": "Kriegsgerät"
     }
   },
   "weapon": {
     "axt": {
       "name": "Axt",
-      "desc": "Wuchtige Hiebe. Bonus gegen Fußtruppen.",
       "plural": "Äxte"
     },
     "schwert": {
       "name": "Schwert",
-      "desc": "Standardwaffe ohne Bonus.",
       "plural": "Schwerter"
     },
     "speer": {
       "name": "Speer",
-      "desc": "Hält Reiter auf Abstand.",
       "plural": "Speere"
     },
     "schleuder": {
-      "name": "Schleuder",
-      "desc": "Sehr billig. Steinhagel gegen leicht gerüstete Ziele."
+      "name": "Schleuder"
     },
     "langbogen": {
-      "name": "Bogen",
-      "desc": "Größte Reichweite der Schützen. Pfeilhagel gegen Fußvolk."
+      "name": "Bogen"
     },
     "armbrust": {
-      "name": "Armbrust",
-      "desc": "Harte Einzelschüsse: Rüstung bremst sie weniger als viele leichte Treffer."
+      "name": "Armbrust"
     },
     "saebel": {
       "name": "Säbel",
-      "desc": "Leichter, schneller Ansturm.",
       "plural": "Säbel"
     },
     "lanze": {
       "name": "Lanze",
-      "desc": "Schwere Stöße mit viel mehr Schaden als der Säbel.",
       "plural": "Lanzen"
     },
     "reiterbogen": {
       "name": "Reiterbogen",
-      "desc": "Schießt aus der Bewegung und weicht Nahkämpfern aus.",
       "move": "weicht Nahkämpfern aus und schießt im Zurückreiten weiter"
     },
     "reiterarmbrust": {
       "name": "Reiterarmbrust",
-      "desc": "Harte Schüsse vom Sattel, hält Abstand zu Nahkämpfern.",
       "move": "reitet auf Schussweite heran und bleibt dann stehen"
     },
     "steinschleuder": {
-      "name": "Steinschleuder",
-      "desc": "Größte Reichweite. Felsbrocken mit großem Flächenschaden, trifft aber keine nahen Ziele."
+      "name": "Steinschleuder"
     },
     "speerschleuder": {
-      "name": "Speerschleuder",
-      "desc": "Riesige Bolzen, die eine ganze Reihe durchschlagen."
+      "name": "Speerschleuder"
     },
     "kriegswagen": {
-      "name": "Kriegswagen",
-      "desc": "Rollende Festung mit viel Leben. Schützen feuern Salven von der Brüstung, die mehrere Gegner treffen."
+      "name": "Kriegswagen"
     },
     "streitwagen": {
-      "name": "Streitwagen",
-      "desc": "Schneller Wagen mit Sicheln. Jeder Angriff trifft mehrere Gegner, der Ansturm alle im Umkreis."
+      "name": "Streitwagen"
     }
   },
   "armor": {
@@ -495,10 +478,7 @@
     "withShield": "{weapon} & Schild",
     "twoOf": "Zwei {weapons}",
     "withOffhand": "{weapon} & {offhand}",
-    "machineShod": "{name} (beschlagen)",
-    "melee": "Nahkampf",
-    "fieldsRange": "{min}–{max} Felder",
-    "fields": "{n} Felder"
+    "machineShod": "{name} (beschlagen)"
   },
   "terrain": {
     "0": {
@@ -568,15 +548,7 @@
       "text": "alles Fußvolk vorn über die ganze Breite"
     }
   },
-  "waveKind": {
-    "horde": "Sturmhaufen",
-    "schuetzen": "Schützenlinie",
-    "sturm": "Reiterangriff",
-    "gemischt": "Kriegsschar",
-    "geschuetz": "Belagerungstross"
-  },
   "wave": {
-    "veterans": "{name} (Veteranen +{pct} %)",
     "label": "Welle {n}"
   },
   "rival": {
@@ -1423,7 +1395,6 @@
     "cancel": "Später"
   },
   "event": {
-    "title": "Ereignis",
     "cost": "Kosten: {n} Gold",
     "or": " · ",
     "chance": "{pct} %: {fx}",

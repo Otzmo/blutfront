@@ -5,7 +5,7 @@ import { BannerIdSchema, ConditionIdSchema } from '../content/effects';
 import { FactionSchema, LoadoutSchema } from '../content/ids';
 import { HERO_BONUSES, REMOVED_BONUSES } from '../content/campaign';
 import { isArchetype } from './archetypes';
-import { isPlayerCell, type Profile, type RunState } from './run';
+import { isPlayerCell, RUN_VERSION, type Profile, type RunState } from './run';
 import { MOVE_ORDERS, type Orders } from './types';
 import { isValidLoadout, migrateLoadout, removedRefund, type Loadout } from './units';
 
@@ -63,7 +63,7 @@ const CampaignSchema = z.object({
   cheap: z.object({ arch: z.string(), pct: int }).optional(),
 });
 
-export const RUN_VERSION = 4;
+export { RUN_VERSION };
 
 /** Im Dezember 2026 gestrichene Banner mit ihrem Ruhmpreis (für die Erstattung beim Laden alter Profile). */
 export const REMOVED_BANNERS: Record<string, number> = {

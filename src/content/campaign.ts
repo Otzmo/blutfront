@@ -115,8 +115,6 @@ export const DEFAULT_DIFFICULTY = 'knappe';
 
 /** Höchstzahl der Boni eines Helden. */
 export const HERO_BONUS_SLOTS = 2;
-/** Anzahl Heldennamen je Fraktion (Namen: Sprachdateien `heroNames.<fraktion>`). */
-export const HERO_NAME_COUNT = 12;
 
 /** Kriegsordnung des Rivalen: Anteile der Rollen (in Prozent der Trupps) für alle seine Heere. */
 const DoctrineSchema = z.object({

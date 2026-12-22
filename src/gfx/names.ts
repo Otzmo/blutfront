@@ -1,16 +1,13 @@
 // Sichtbare Namen und Texte zu Kennungen der Spieldaten (aus den Sprachdateien).
 import { BANNERS, type BannerId, type ConditionId } from '../content/effects';
 import type { ArmorId, BaseType, Faction, Loadout, WeaponId } from '../content/ids';
-import type { UnitDef } from '../core/units';
 import { archetypeOf } from '../core/archetypes';
 import { SPEC_BY_ID, SPEC_KEYS } from '../content/specs';
 import { num, t, tList } from '../i18n';
 
 export const factionName = (f: Faction) => t(`faction.${f}`);
 export const baseName = (b: BaseType) => t(`base.${b}.name`);
-export const baseDesc = (b: BaseType) => t(`base.${b}.desc`);
 export const weaponName = (w: WeaponId) => t(`weapon.${w}.name`);
-export const weaponDesc = (w: WeaponId) => t(`weapon.${w}.desc`);
 export const weaponMove = (w: WeaponId) => t(`weapon.${w}.move`);
 export const archName = (id: string, f: Faction) => t(`arch.${id}.name.${f}`);
 export const archDesc = (id: string) => t(`arch.${id}.desc`);
@@ -67,12 +64,6 @@ export function loadoutLongName(l: Loadout): string {
 /** Entfernung in Feldern mit einer Nachkommastelle, im Zahlenformat der Sprache. */
 export function fmtFields(v: number): string {
   return num(v / 1000);
-}
-
-export function rangeText(d: UnitDef, rangePct = 100): string {
-  if (d.projectile === 'none') return t('unit.melee');
-  const r = Math.trunc((d.range * rangePct) / 100);
-  return d.minRange > 0 ? t('unit.fieldsRange', { min: fmtFields(d.minRange), max: fmtFields(r) }) : t('unit.fields', { n: fmtFields(r) });
 }
 
 /** Name eines Trupps: der Name seiner Truppart in der Sprache seiner Fraktion (sonst die Ausrüstung). */

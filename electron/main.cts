@@ -14,6 +14,19 @@ protocol.registerSchemesAsPrivileged([
 /** Entwicklung: Adresse des Vite-Servers (gesetzt von scripts/electronDev.mjs). */
 const DEV_URL = process.env.BLUTFRONT_DEV_URL;
 const DIST = path.join(__dirname, '..', 'dist');
+const START_URL = DEV_URL ?? 'app://game/index.html';
+
+/** Nur mitgelieferte Dateien dürfen laden; fremde Skripte und Verbindungen ins Netz sind gesperrt. */
+const CONTENT_POLICY = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "worker-src 'self' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob:",
+  "manifest-src 'self'",
+].join('; ');
 
 // Tests: eigener Benutzerordner, damit echte Spielstände unberührt bleiben.
 if (process.env.BLUTFRONT_USER_DATA) app.setPath('userData', process.env.BLUTFRONT_USER_DATA);
@@ -72,11 +85,14 @@ function registerIpc() {
 }
 
 function serveGame() {
-  protocol.handle('app', (req) => {
+  protocol.handle('app', async (req) => {
     const rel = decodeURIComponent(new URL(req.url).pathname);
     const file = path.normalize(path.join(DIST, rel === '/' ? 'index.html' : rel));
     if (!file.startsWith(DIST + path.sep)) return new Response('', { status: 403 });
-    return net.fetch(pathToFileURL(file).toString());
+    const res = await net.fetch(pathToFileURL(file).toString());
+    const headers = new Headers(res.headers);
+    headers.set('Content-Security-Policy', CONTENT_POLICY);
+    return new Response(res.body, { status: res.status, headers });
   });
 }
 
@@ -106,14 +122,22 @@ function createWindow() {
       win?.setFullScreen(!win.isFullScreen());
     }
   });
-  // Links nie im Spielfenster öffnen.
+  // Das Fenster zeigt nur das Spiel: keine neuen Fenster, kein Wechsel auf fremde Seiten.
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => {
+    const origin = (u: string) => {
+      const { protocol: scheme, host } = new URL(u);
+      return `${scheme}//${host}`;
+    };
+    if (origin(e.url) === origin(START_URL)) return;
+    e.preventDefault();
+    logMain('error', `Fremde Seite blockiert: ${e.url}`);
+  });
   win.webContents.on('render-process-gone', (_e, d) => logMain('error', `Spiel abgestürzt: ${d.reason}`));
   win.on('closed', () => {
     win = null;
   });
-  const url = DEV_URL ?? 'app://game/index.html';
-  win.loadURL(url).catch((e: unknown) => logMain('error', `Spiel nicht geladen (${url}): ${String(e)}`));
+  win.loadURL(START_URL).catch((e: unknown) => logMain('error', `Spiel nicht geladen (${START_URL}): ${String(e)}`));
 }
 
 // Nur eine Instanz: ein zweiter Start holt das vorhandene Fenster nach vorn.

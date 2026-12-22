@@ -23,7 +23,7 @@ import { sfx, type SoundName } from '../audio/sfx';
 import { battleSeed, type RunState } from '../core/run';
 import { getSettings, loadRun } from '../platform/save';
 import { currentWave } from '../core/waves';
-import { battlePlacements, battleWave, regionsOf, type CampaignOutcome } from '../core/campaign';
+import { battlePlacements, battleWave, regionsOf, RIVAL_ID, type CampaignOutcome } from '../core/campaign';
 import { breathPuff } from '../gfx/atmosphere';
 import { PLAY_SPEED, Proj, shortName } from './battle/shared';
 import { blowFrame, blowPose, blowProgress, type BlowStyle } from './battle/blowMath';
@@ -90,7 +90,7 @@ export class BattleScene extends Phaser.Scene {
   speedBtns: Button[] = [];
   loading!: Phaser.GameObjects.Text;
   winGold = 0;
-  /** Wellen-Modus: Relikt bzw. Relikte zur Wahl nach dieser Welle. */
+  /** Kampagne: Folgen der Schlacht (Gold, Ruhm, Aufstiege, Verluste). */
   outcome: CampaignOutcome | null = null;
   newAchievements: string[] = [];
   /** Zeitlupe (nur Darstellung): bis wann und mit welchem Faktor. */
@@ -205,7 +205,7 @@ export class BattleScene extends Phaser.Scene {
     this.leaderId = run.squads.find((q) => q.leader)?.id ?? -1;
     if (wave.condition) showCondition(this, wave.condition);
     this.cond = wave.condition ?? null;
-    const rivalHere = wave.squads.some((q) => q.id === 999) && run.campaign;
+    const rivalHere = wave.squads.some((q) => q.id === RIVAL_ID) && run.campaign;
     this.introInfo = {
       place: battleLabel(run),
       foe: rivalHere

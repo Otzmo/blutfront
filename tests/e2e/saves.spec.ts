@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { clickText, waitForScene } from './helpers';
+import { clickText, settle, waitForScene } from './helpers';
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/savegames/${name}`, import.meta.url), 'utf8');
 
@@ -16,7 +16,7 @@ async function startWith(page: Page, entries: Record<string, string>) {
   }, entries);
   await page.goto('/');
   await waitForScene(page, 'Menu');
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   return errors;
 }
 

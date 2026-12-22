@@ -313,81 +313,64 @@
   },
   "base": {
     "fuss": {
-      "name": "Escouade à pied",
-      "desc": "9 guerriers à pied. Bon marché, polyvalents, l'épine dorsale de toute armée."
+      "name": "Escouade à pied"
     },
     "reiter": {
-      "name": "Cavaliers",
-      "desc": "3 cavaliers : rapides et puissants, mais chers."
+      "name": "Cavaliers"
     },
     "geraet": {
-      "name": "Engin de guerre",
-      "desc": "Un engin de guerre avec son équipage."
+      "name": "Engin de guerre"
     }
   },
   "weapon": {
     "axt": {
       "name": "Hache",
-      "desc": "Coups lourds. Bonus contre l'infanterie.",
       "plural": "Haches"
     },
     "schwert": {
       "name": "Épée",
-      "desc": "Arme standard sans bonus.",
       "plural": "Épées"
     },
     "speer": {
       "name": "Lance",
-      "desc": "Tient la cavalerie à distance.",
       "plural": "Lances"
     },
     "schleuder": {
-      "name": "Fronde",
-      "desc": "Très bon marché. Grêle de pierres contre les cibles légèrement armurées."
+      "name": "Fronde"
     },
     "langbogen": {
-      "name": "Arc",
-      "desc": "La plus longue portée des tireurs. Pluies de flèches contre l'infanterie."
+      "name": "Arc"
     },
     "armbrust": {
-      "name": "Arbalète",
-      "desc": "Tirs isolés puissants : l'armure les freine moins que beaucoup de coups légers."
+      "name": "Arbalète"
     },
     "saebel": {
       "name": "Sabre",
-      "desc": "Charge légère et rapide.",
       "plural": "Sabres"
     },
     "lanze": {
       "name": "Lance de cavalerie",
-      "desc": "Coups d'estoc lourds, bien plus de dégâts que le sabre.",
       "plural": "Lances de cavalerie"
     },
     "reiterbogen": {
       "name": "Arc de cavalier",
-      "desc": "Tire en mouvement et esquive les combattants au corps à corps.",
       "move": "esquive les combattants au corps à corps et continue de tirer en reculant"
     },
     "reiterarmbrust": {
       "name": "Arbalète de cavalier",
-      "desc": "Tirs puissants depuis la selle, se tient loin du corps à corps.",
       "move": "s'avance à portée puis s'arrête"
     },
     "steinschleuder": {
-      "name": "Catapulte",
-      "desc": "La plus longue portée. Rochers aux gros dégâts de zone, mais ne peut pas toucher les cibles proches."
+      "name": "Catapulte"
     },
     "speerschleuder": {
-      "name": "Baliste",
-      "desc": "Énormes carreaux qui transpercent toute une rangée."
+      "name": "Baliste"
     },
     "kriegswagen": {
-      "name": "Chariot de guerre",
-      "desc": "Forteresse roulante avec beaucoup de vie. Des tireurs lancent depuis le parapet des salves qui touchent plusieurs ennemis."
+      "name": "Chariot de guerre"
     },
     "streitwagen": {
-      "name": "Char à faux",
-      "desc": "Char rapide armé de faux. Chaque attaque touche plusieurs ennemis, la charge touche tous ceux autour."
+      "name": "Char à faux"
     }
   },
   "armor": {
@@ -495,10 +478,7 @@
     "withShield": "{weapon} et bouclier",
     "twoOf": "Deux {weapons}",
     "withOffhand": "{weapon} et {offhand}",
-    "machineShod": "{name} (ferré)",
-    "melee": "Corps à corps",
-    "fieldsRange": "{min}–{max} cases",
-    "fields": "{n} cases"
+    "machineShod": "{name} (ferré)"
   },
   "terrain": {
     "0": {
@@ -572,15 +552,7 @@
       "text": "toute l'infanterie devant sur toute la largeur"
     }
   },
-  "waveKind": {
-    "horde": "Horde d'assaut",
-    "schuetzen": "Ligne d'archers",
-    "sturm": "Charge de cavalerie",
-    "gemischt": "Bande de guerre",
-    "geschuetz": "Train de siège"
-  },
   "wave": {
-    "veterans": "{name} (vétérans +{pct} %)",
     "label": "Vague {n}"
   },
   "rival": {
@@ -1427,7 +1399,6 @@
     "cancel": "Plus tard"
   },
   "event": {
-    "title": "Événement",
     "cost": "Coût : {n} or",
     "or": " · ",
     "chance": "{pct} % : {fx}",

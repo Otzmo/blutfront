@@ -313,81 +313,64 @@
   },
   "base": {
     "fuss": {
-      "name": "Escuadrón a pie",
-      "desc": "9 guerreros a pie. Baratos, versátiles, la columna de todo ejército."
+      "name": "Escuadrón a pie"
     },
     "reiter": {
-      "name": "Jinetes",
-      "desc": "3 jinetes: rápidos y contundentes, pero caros."
+      "name": "Jinetes"
     },
     "geraet": {
-      "name": "Máquina de guerra",
-      "desc": "Una máquina de guerra con su dotación."
+      "name": "Máquina de guerra"
     }
   },
   "weapon": {
     "axt": {
       "name": "Hacha",
-      "desc": "Golpes pesados. Bonificación contra infantería.",
       "plural": "Hachas"
     },
     "schwert": {
       "name": "Espada",
-      "desc": "Arma estándar sin bonificación.",
       "plural": "Espadas"
     },
     "speer": {
       "name": "Lanza",
-      "desc": "Mantiene a raya a la caballería.",
       "plural": "Lanzas"
     },
     "schleuder": {
-      "name": "Honda",
-      "desc": "Muy barata. Granizo de piedras contra objetivos con poca armadura."
+      "name": "Honda"
     },
     "langbogen": {
-      "name": "Arco",
-      "desc": "El mayor alcance de todos los tiradores. Lluvias de flechas contra la infantería."
+      "name": "Arco"
     },
     "armbrust": {
-      "name": "Ballesta",
-      "desc": "Disparos sueltos contundentes: la armadura los frena menos que muchos golpes ligeros."
+      "name": "Ballesta"
     },
     "saebel": {
       "name": "Sable",
-      "desc": "Carga ligera y rápida.",
       "plural": "Sables"
     },
     "lanze": {
       "name": "Lanza de caballería",
-      "desc": "Estocadas pesadas con mucho más daño que el sable.",
       "plural": "Lanzas de caballería"
     },
     "reiterbogen": {
       "name": "Arco de jinete",
-      "desc": "Dispara en movimiento y esquiva a los combatientes cuerpo a cuerpo.",
       "move": "esquiva a los combatientes cuerpo a cuerpo y sigue disparando mientras retrocede"
     },
     "reiterarmbrust": {
       "name": "Ballesta de jinete",
-      "desc": "Disparos contundentes desde la silla, se mantiene lejos del cuerpo a cuerpo.",
       "move": "avanza hasta tener alcance y se detiene"
     },
     "steinschleuder": {
-      "name": "Catapulta",
-      "desc": "El mayor alcance. Rocas con gran daño de área, pero no puede alcanzar objetivos cercanos."
+      "name": "Catapulta"
     },
     "speerschleuder": {
-      "name": "Balista",
-      "desc": "Virotes enormes que atraviesan toda una fila."
+      "name": "Balista"
     },
     "kriegswagen": {
-      "name": "Carro de guerra",
-      "desc": "Fortaleza rodante con mucha vida. Los tiradores lanzan desde el parapeto descargas que alcanzan a varios enemigos."
+      "name": "Carro de guerra"
     },
     "streitwagen": {
-      "name": "Carro de guadañas",
-      "desc": "Carro rápido con guadañas. Cada ataque alcanza a varios enemigos, la carga golpea a todos alrededor."
+      "name": "Carro de guadañas"
     }
   },
   "armor": {
@@ -495,10 +478,7 @@
     "withShield": "{weapon} y escudo",
     "twoOf": "Dos {weapons}",
     "withOffhand": "{weapon} y {offhand}",
-    "machineShod": "{name} (herrado)",
-    "melee": "Cuerpo a cuerpo",
-    "fieldsRange": "{min}–{max} casillas",
-    "fields": "{n} casillas"
+    "machineShod": "{name} (herrado)"
   },
   "terrain": {
     "0": {
@@ -572,15 +552,7 @@
       "text": "toda la infantería delante a lo largo de todo el ancho"
     }
   },
-  "waveKind": {
-    "horde": "Horda de asalto",
-    "schuetzen": "Línea de arqueros",
-    "sturm": "Carga de caballería",
-    "gemischt": "Banda de guerra",
-    "geschuetz": "Tren de asedio"
-  },
   "wave": {
-    "veterans": "{name} (veteranos +{pct} %)",
     "label": "Oleada {n}"
   },
   "rival": {
@@ -1427,7 +1399,6 @@
     "cancel": "Más tarde"
   },
   "event": {
-    "title": "Evento",
     "cost": "Coste: {n} de oro",
     "or": " · ",
     "chance": "{pct} %: {fx}",

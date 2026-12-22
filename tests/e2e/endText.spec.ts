@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { freshStart, waitForScene } from './helpers';
+import { freshStart, settle, waitForScene } from './helpers';
 import { readFileSync } from 'node:fs';
 
 type Lang = { end: { campaign: { won: string[] } } };
@@ -27,7 +27,7 @@ for (const [locale, lang] of Object.entries(LANGS)) {
       g.scene.getScenes(true)[0].scene.start('End', { wave: 1, faction, campaign: { won: true, fame: 5, battles: 9, region: 2 } });
     }, faction);
     await waitForScene(page, 'End');
-    await page.waitForTimeout(1500);
+    await settle(page, 1500);
     const gaps = await page.evaluate((variants) => {
       type T = { type: string; text: string; setText(s: string): void; getBounds(): { top: number; bottom: number } };
       type S = { scene: { key: string }; children: { list: T[] } };

@@ -30,5 +30,3 @@ export const ACHIEVEMENTS: AchievementDef[] = z
     { id: 'sieg_kriegsherr' },
     { id: 'sieg_blutfront' },
   ]);
-
-export const achievementById = (id: string) => ACHIEVEMENTS.find((a) => a.id === id);

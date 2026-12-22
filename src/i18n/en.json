@@ -313,81 +313,64 @@
   },
   "base": {
     "fuss": {
-      "name": "Foot squad",
-      "desc": "9 warriors on foot. Cheap, versatile, the backbone of every army."
+      "name": "Foot squad"
     },
     "reiter": {
-      "name": "Riders",
-      "desc": "3 riders: fast and hard-hitting, but expensive."
+      "name": "Riders"
     },
     "geraet": {
-      "name": "War machine",
-      "desc": "A war machine with its crew."
+      "name": "War machine"
     }
   },
   "weapon": {
     "axt": {
       "name": "Axe",
-      "desc": "Heavy blows. Bonus against infantry.",
       "plural": "Axes"
     },
     "schwert": {
       "name": "Sword",
-      "desc": "Standard weapon without bonus.",
       "plural": "Swords"
     },
     "speer": {
       "name": "Spear",
-      "desc": "Keeps cavalry at bay.",
       "plural": "Spears"
     },
     "schleuder": {
-      "name": "Sling",
-      "desc": "Very cheap. Hail of stones against lightly armoured targets."
+      "name": "Sling"
     },
     "langbogen": {
-      "name": "Bow",
-      "desc": "Longest range of all shooters. Arrow storms against infantry."
+      "name": "Bow"
     },
     "armbrust": {
-      "name": "Crossbow",
-      "desc": "Hard single shots: armour slows them less than many light hits."
+      "name": "Crossbow"
     },
     "saebel": {
       "name": "Sabre",
-      "desc": "Light, fast charge.",
       "plural": "Sabres"
     },
     "lanze": {
       "name": "Lance",
-      "desc": "Heavy thrusts with far more damage than the sabre.",
       "plural": "Lances"
     },
     "reiterbogen": {
       "name": "Horse bow",
-      "desc": "Shoots on the move and evades melee fighters.",
       "move": "evades melee fighters and keeps shooting while riding back"
     },
     "reiterarmbrust": {
       "name": "Horse crossbow",
-      "desc": "Hard shots from the saddle, keeps away from melee fighters.",
       "move": "rides into range and then stands still"
     },
     "steinschleuder": {
-      "name": "Catapult",
-      "desc": "Longest range. Boulders with large area damage, but cannot hit nearby targets."
+      "name": "Catapult"
     },
     "speerschleuder": {
-      "name": "Bolt thrower",
-      "desc": "Huge bolts that pierce a whole row."
+      "name": "Bolt thrower"
     },
     "kriegswagen": {
-      "name": "War wagon",
-      "desc": "Rolling fortress with lots of health. Shooters fire volleys from the parapet that hit several enemies."
+      "name": "War wagon"
     },
     "streitwagen": {
-      "name": "Chariot",
-      "desc": "Fast wagon with scythes. Every attack hits several enemies, the charge hits everyone around."
+      "name": "Chariot"
     }
   },
   "armor": {
@@ -495,10 +478,7 @@
     "withShield": "{weapon} & shield",
     "twoOf": "Two {weapons}",
     "withOffhand": "{weapon} & {offhand}",
-    "machineShod": "{name} (iron-shod)",
-    "melee": "Melee",
-    "fieldsRange": "{min}–{max} fields",
-    "fields": "{n} fields"
+    "machineShod": "{name} (iron-shod)"
   },
   "terrain": {
     "0": {
@@ -568,15 +548,7 @@
       "text": "all infantry in front across the whole width"
     }
   },
-  "waveKind": {
-    "horde": "Storm Horde",
-    "schuetzen": "Archer Line",
-    "sturm": "Cavalry Charge",
-    "gemischt": "War Band",
-    "geschuetz": "Siege Train"
-  },
   "wave": {
-    "veterans": "{name} (veterans +{pct} %)",
     "label": "Wave {n}"
   },
   "rival": {
@@ -1423,7 +1395,6 @@
     "cancel": "Later"
   },
   "event": {
-    "title": "Event",
     "cost": "Cost: {n} gold",
     "or": " · ",
     "chance": "{pct} %: {fx}",

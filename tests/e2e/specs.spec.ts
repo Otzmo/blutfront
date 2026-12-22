@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickText, freshStart, waitForScene } from './helpers';
+import { clickText, freshStart, settle, waitForScene } from './helpers';
 
 type O = { type: string; text?: string; visible?: boolean; list?: unknown[] };
 type Sq = { id: number; unit: object; xp?: number; spec?: string; cx: number | null; cy: number | null; orders?: object };
@@ -22,16 +22,16 @@ const texts = (page: Page, scene: string) =>
 
 test('Ruhmeshalle: Reiter Richtungen', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1000);
+  await settle(page, 1000);
   await page.evaluate(() => {
     const g = (window as unknown as { __game: Game }).__game;
     g.scene.stop('Menu');
     g.scene.start('Fame', { faction: 'menschen' });
   });
   await waitForScene(page, 'Fame');
-  await page.waitForTimeout(600);
+  await settle(page, 600);
   await clickText(page, 'Richtungen');
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   const all = await texts(page, 'Fame');
   expect(all).toContain('Bollwerk');
   expect(all).toContain('Schnelllader');
@@ -40,10 +40,10 @@ test('Ruhmeshalle: Reiter Richtungen', async ({ page }) => {
 
 test('Wellen-Modus: Veteran kaufen und Richtung wählen', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   // Schildwall ins Heer setzen und auswählen
   await page.evaluate(() => {
     const s = (window as unknown as { __game: Game }).__game.scene.getScene('Deploy') as DS;
@@ -53,16 +53,16 @@ test('Wellen-Modus: Veteran kaufen und Richtung wählen', async ({ page }) => {
     s.sel = { side: 0, squad: q };
     s.changed();
   });
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   const promote = (await texts(page, 'Deploy')).find((x) => x.startsWith('★ Veteran'));
   expect(promote).toBeTruthy();
   await clickText(page, promote!);
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   await clickText(page, 'Richtung wählen ▸');
-  await page.waitForTimeout(400);
+  await settle(page, 400);
   expect(await texts(page, 'Deploy')).toContain('Sturmschild');
   await clickText(page, 'Wählen', 'Bollwerk');
-  await page.waitForTimeout(600);
+  await settle(page, 600);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('blutfront.run.v2')!) as { squads: Sq[] });
   const q = saved.squads[saved.squads.length - 1];
   expect(q.xp).toBeGreaterThanOrEqual(2);

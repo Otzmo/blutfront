@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickText, freshStart, waitForScene } from './helpers';
+import { clickText, freshStart, settle, waitForScene } from './helpers';
 
 // Bilder der Hauptbildschirme zum Anschauen (keine Pixelvergleiche: Feuer, Nebel und Krähen bewegen sich).
 // Größen: Full HD, Steam Deck (16:10) und Ultrawide (21:9). Das Spiel behält sein Seitenverhältnis (schwarze Ränder).
@@ -28,12 +28,12 @@ for (const [w, h] of SIZES) {
   test(`Hauptmenü und Feldlager ${w}×${h}`, async ({ page }, info) => {
     await page.setViewportSize({ width: w, height: h });
     const errors = await freshStart(page);
-    await page.waitForTimeout(2500);
+    await settle(page, 2500);
     await expectLetterbox(page, w, h);
     await page.screenshot({ path: info.outputPath(`menu-${w}x${h}.png`) });
     await clickText(page, 'Neuer Feldzug');
     await waitForScene(page, 'Deploy');
-    await page.waitForTimeout(1500);
+    await settle(page, 1500);
     await page.screenshot({ path: info.outputPath(`deploy-${w}x${h}.png`) });
     expect(errors).toEqual([]);
   });

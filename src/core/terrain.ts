@@ -269,7 +269,6 @@ export function emptyTerrain(): TerrainId[] {
 
 /** Gelände einer Welle: je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen an zufälliger Stelle.
  *  Zwischen zwei Stücken liegen immer mindestens zwei freie Felder. */
-export const TERRAIN_PIECES = 4; // je Geländeart eins
 export const PIECE_SIZE = 3;
 export const PIECE_GAP = 2;
 

@@ -221,54 +221,6 @@ export function ensureMedallionBg(scene: Phaser.Scene, enemy: boolean): string {
   });
 }
 
-/** Wachssiegel (für die gewählte Karte). */
-export function ensureSeal(scene: Phaser.Scene, color: number): string {
-  return make(scene, `seal_${color.toString(16)}`, 52, 52, (ctx) => {
-    const r = rnd(color & 0xffff);
-    ctx.beginPath();
-    for (let a = 0; a < 20; a++) {
-      const d = 21 + r() * 4;
-      const t = (a / 20) * Math.PI * 2;
-      const x = 26 + Math.cos(t) * d;
-      const y = 26 + Math.sin(t) * d;
-      if (a === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.save();
-    ctx.translate(1.5, 2);
-    ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = hex(color);
-    ctx.fill();
-    ctx.fillStyle = radial(ctx, 22, 20, 20, [
-      [0, 'rgba(255,255,255,0.3)'],
-      [1, 'rgba(0,0,0,0.25)'],
-    ]);
-    ctx.fill();
-    ctx.strokeStyle = hex(color, 0.55);
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(26, 26, 14, 0, 7);
-    ctx.stroke();
-    ctx.strokeStyle = hex(color, 1.5);
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(26, 25, 14, Math.PI * 1.1, Math.PI * 1.7);
-    ctx.stroke();
-    // Schwert im Siegel
-    ctx.strokeStyle = hex(color, 0.5);
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(26, 15);
-    ctx.lineTo(26, 36);
-    ctx.moveTo(20, 21);
-    ctx.lineTo(32, 21);
-    ctx.stroke();
-  });
-}
-
 /** Ruhmeshalle: Steinwand mit Säulen, Bögen und Boden. */
 export function ensureHallBackdrop(scene: Phaser.Scene): string {
   return make(scene, 'hall_bg', W, H, (ctx) => {

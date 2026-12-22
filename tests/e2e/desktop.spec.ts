@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { _electron, expect, test, type ElectronApplication } from '@playwright/test';
-import { clickText, waitForScene } from './helpers';
+import { clickText, settle, waitForScene } from './helpers';
 
 // Die echte Desktop-App (dist/ + dist-electron/, siehe `npm run electron:build`). Ohne Bildschirm (Linux-Server)
 // läuft Electron im Headless-Modus.
@@ -24,10 +24,10 @@ test('Desktop-App: Spielstand als Datei, bleibt nach Neustart', async () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await waitForScene(page, 'Menu');
     expect(await page.evaluate(() => typeof (window as { blutfrontDesktop?: object }).blutfrontDesktop)).toBe('object');
-    await page.waitForTimeout(1500);
+    await settle(page, 1500);
     await clickText(page, 'Neue Kampagne');
     await waitForScene(page, 'CampaignSetup');
-    await page.waitForTimeout(1200);
+    await settle(page, 1200);
     await clickText(page, 'Feldzug beginnen');
     await waitForScene(page, 'Map');
     const saves = fs.readdirSync(path.join(userData, 'saves'));
@@ -40,7 +40,7 @@ test('Desktop-App: Spielstand als Datei, bleibt nach Neustart', async () => {
     page = await app.firstWindow();
     page.on('pageerror', (e) => errors.push(e.message));
     await waitForScene(page, 'Menu');
-    await page.waitForTimeout(1500);
+    await settle(page, 1500);
     await clickText(page, 'Fortsetzen');
     await waitForScene(page, 'Map');
     const log = fs.readFileSync(path.join(userData, 'logs', 'blutfront.log'), 'utf8');
