@@ -84,7 +84,7 @@ export function title(scene: Phaser.Scene, x: number, y: number, str: string, si
 }
 
 /** So lange wartet eine Rückfrage auf dem Knopf („Wirklich?“), danach gilt wieder die normale Beschriftung. */
-const ASK_MS = 4000;
+const ASK_MS = 6000;
 
 /** Klick-Antwort mit Rückfrage auf dem Knopf selbst: Erst der zweite Klick innerhalb von `ASK_MS` führt `yes` aus. */
 export function askTwice(
@@ -94,19 +94,24 @@ export function askTwice(
   setLabel: (label: string) => void,
   yes: () => void,
 ): () => void {
-  let waiting: Phaser.Time.TimerEvent | null = null;
+  // Echte Zeit statt Spieluhr: Die läuft auf langsamen Rechnern langsamer, dann bliebe die Rückfrage viel zu lange scharf
+  let waiting: number | null = null;
+  const stop = () => {
+    if (waiting !== null) window.clearTimeout(waiting);
+    waiting = null;
+  };
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stop);
   return () => {
-    if (waiting) {
-      waiting.remove();
-      waiting = null;
+    if (waiting !== null) {
+      stop();
       yes();
       return;
     }
     setLabel(question);
-    waiting = scene.time.delayedCall(ASK_MS, () => {
+    waiting = window.setTimeout(() => {
       waiting = null;
       setLabel(label);
-    });
+    }, ASK_MS);
   };
 }
 
