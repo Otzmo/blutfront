@@ -188,6 +188,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Einstellungen: Fenster `src/gfx/settings.ts` (Lautstärke Gesamt/Musik/Effekte 0–10, Ton, Sprache, Schriftgröße 100/115/130 %, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe), erreichbar über den Knopf ☰ (`menuButton` in `settings.ts`): oben rechts in Hauptmenü, Ruhmeshalle, Feldzugwahl und Endbildschirm, in der Leiste von Karte und Schlacht (in der Schlacht ohne Neuaufbau), im Feldlager über dessen ☰-Menü.
 - Eigene Ton- und „?“-Knöpfe, den Sprachknopf und den Knopf „Fehlerprotokoll“ gibt es nicht mehr (Wunsch des Nutzers Dezember 2026); Ton, Sprache und Hilfe liegen nur in den Einstellungen, Tasten M und F1/H wirken weiter.
 - Solange Einstellungen, Steuerung oder Handbuch offen sind, steht die Schlacht still: Die Fenster dunkeln über `dimScreen` ab, `BattleScene.update` fragt `windowOpen` (`gfx/modal.ts`).
+- Wechselt die Szene mit offenem Einstellungsfenster (z. B. beim Aufbruch auf der Karte), meldet sich das Fenster beim Zerstören seines Hintergrunds ab (`dim.once(DESTROY)`), sonst stürzt das Spiel beim nächsten Tastendruck ab.
 - Feldzugwahl: Held, Boni und Schwierigkeit bleiben beim Neuaufbau nach Sprach- oder Schriftwechsel erhalten.
 - Einstellungen `volume`, `shake`, `textSize` (optional, ohne Versionswechsel).
 - Schriftgröße: `text()`, `title()`, `button()` in `ui.ts` rechnen über `fpx()`; Knopftexte schrumpfen auf Knopfbreite; enge feste Stellen mit `fitBox` (nie kleiner als normal).

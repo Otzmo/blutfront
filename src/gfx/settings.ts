@@ -28,7 +28,6 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   let rebuild = false;
   /** `toSub`: es öffnet gleich ein anderes Fenster (Steuerung, Hilfe); dann nicht neu aufbauen, sonst verschwände es mit. */
   const close = (toSub = false) => {
-    offs.forEach((f) => f());
     objs.forEach((o) => o.destroy());
     if (rebuild && !toSub) opts.onRebuild?.();
   };
@@ -39,7 +38,9 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   const PH = 110 + ROWS * ROW;
   const x0 = (W - PW) / 2;
   const y0 = (H - PH) / 2;
-  add(dimScreen(scene, D));
+  const dim = add(dimScreen(scene, D));
+  // Beim Schließen und auch, wenn die Szene mit offenem Fenster wechselt: nichts darf mehr zerstörte Knöpfe beschriften
+  dim.once(Phaser.GameObjects.Events.DESTROY, () => offs.forEach((f) => f()));
   add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
   add(
     scene.add

@@ -19,7 +19,6 @@ export function openControls(scene: Phaser.Scene) {
   };
   let stopCapture: (() => void) | null = null;
   const close = () => {
-    stopCapture?.();
     objs.forEach((o) => o.destroy());
   };
   const reopen = () => {
@@ -33,7 +32,9 @@ export function openControls(scene: Phaser.Scene) {
   const PH = 150 + ACTIONS.length * ROW;
   const x0 = (W - PW) / 2;
   const y0 = (H - PH) / 2;
-  add(dimScreen(scene, D));
+  const dim = add(dimScreen(scene, D));
+  // Auch bei einem Szenenwechsel mit offenem Fenster nicht weiter auf eine Taste warten
+  dim.once(Phaser.GameObjects.Events.DESTROY, () => stopCapture?.());
   add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
   add(
     scene.add

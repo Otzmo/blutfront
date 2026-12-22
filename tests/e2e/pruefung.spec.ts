@@ -106,3 +106,28 @@ test('Fehlerbildschirm: mit dem Controller bedienbar', async ({ page }) => {
   await waitForScene(page, 'Menu');
   await expect(page.locator('#error-screen')).toHaveCount(0);
 });
+
+test('Einstellungen beim Aufbruch offen gelassen: im Feldlager stürzt nichts ab', async ({ page }) => {
+  const r = run();
+  delete r.campaign.target;
+  const errors = await openMap(page, r);
+  await page.evaluate(() => {
+    type M = { run: { campaign: { stage: number; region: number; map: { t: string }[][][] } }; go(stage: number, node: number): void };
+    const s = (window as unknown as { __game: { scene: { getScene(k: string): unknown } } }).__game.scene.getScene('Map') as M;
+    const c = s.run.campaign;
+    const stage = c.map[c.region].findIndex((row, i) => i > c.stage && row.some((n) => n.t === 'schlacht'));
+    s.go(
+      stage,
+      c.map[c.region][stage].findIndex((n) => n.t === 'schlacht'),
+    );
+  });
+  await clickText(page, '☰');
+  expect(await findText(page, 'Gesamtlautstärke')).not.toBeNull();
+  await waitForScene(page, 'Deploy');
+  await settle(page, 800);
+  await page.keyboard.press('KeyM');
+  await settle(page, 300);
+  await page.keyboard.press('KeyM');
+  await settle(page, 300);
+  expect(errors).toEqual([]);
+});
