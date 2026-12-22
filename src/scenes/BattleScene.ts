@@ -35,6 +35,7 @@ import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
 import { startPlayback, updateProjectiles, persistOutcome } from './battle/playback';
 import { showReport } from './battle/report';
+import { campaignReason, waveReason, wonByTime } from './battle/resultText';
 
 /** So lange nach eigenem Zoomen oder Verschieben folgt die Kamera nicht. */
 const FOLLOW_PAUSE_MS = 4000;
@@ -558,11 +559,8 @@ export class BattleScene extends Phaser.Scene {
     let sub: string;
     const oc = this.outcome;
     if (this.run.campaign && oc) {
-      const lines: string[] = [];
+      const lines = campaignReason(r, oc).map((k) => t(`battle.result.${k}`, { name: this.run.campaign!.rival.name, n: r.survivors[0] }));
       if (win) {
-        if (oc.campaignWon) lines.push(t('battle.result.campaignWon', { name: this.run.campaign.rival.name }));
-        else if (oc.regionDone) lines.push(t(oc.rivalFled ? 'battle.result.rivalFled' : 'battle.result.fortressFell'));
-        else lines.push(t('battle.result.survivors', { n: r.survivors[0] }));
         lines.push(
           t('battle.result.loot', { gold: oc.gold, fame: oc.fame }) +
             (oc.lostSquads ? t(oc.lostSquads > 1 ? 'battle.result.lostMany' : 'battle.result.lostOne', { n: oc.lostSquads }) : ''),
@@ -582,20 +580,13 @@ export class BattleScene extends Phaser.Scene {
             }),
           );
       } else {
-        lines.push(t(oc.leaderFell ? 'battle.result.leaderLost' : 'battle.result.armyLost'));
         lines.push(t('battle.result.fame', { n: this.run.campaign.fame }));
       }
       sub = lines.join('\n');
-    } else if (win) {
-      sub =
-        t('battle.result.survivors', { n: r.survivors[0] }) +
-        (r.timeout ? ' ' + t('battle.result.retreat') : '') +
-        '\n' +
-        t('battle.result.waveLoot', { gold: this.winGold });
-    } else if (r.winner === -1) {
-      sub = t('battle.result.draw');
     } else {
-      sub = t('battle.result.waveLost', { n: this.run.wave });
+      const lines = waveReason(r).map((k) => t(`battle.result.${k}`, { n: win ? r.survivors[0] : this.run.wave }));
+      if (win) lines.push(t('battle.result.waveLoot', { gold: this.winGold }));
+      sub = lines.join('\n');
     }
     const PW = 680;
     const fresh = markObjects(this);
@@ -709,6 +700,7 @@ export class BattleScene extends Phaser.Scene {
               faction: this.run.faction,
               campaign: {
                 won: !!this.outcome?.campaignWon,
+                byTime: wonByTime(this.res!),
                 fame: camp.fame,
                 battles: camp.battleNo,
                 region: camp.region,

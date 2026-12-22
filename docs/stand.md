@@ -343,6 +343,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Auswertung nach jeder Schlacht: Knopf „Auswertung ▸“ im Ergebnisfenster öffnet `showReport` (`src/scenes/battle/report.ts`) mit den Reitern Übersicht (Summen beider Seiten, Kräfteverlauf als Kurve, Dauer, Wendepunkt, Hinweise wie bester/schwächster Wert fürs Gold je Truppart), Dein Heer und Feinde (jeder Trupp einzeln, Verluste, Schaden, Erlitten, Getötet, Schaden je 100 Gold, Seiten zu 12).
 - Rechnung in `src/core/battleReport.ts` (`battleReport`, Verlauf aus `frames` mit `TIMELINE_POINTS` Messpunkten).
 - Nach einer Niederlage heißt der beste Trupp „Tapferster Trupp“.
+- Grund des Ausgangs im Ergebnisfenster: `battle/resultText.ts`. Endet die Schlacht nach 90 Sekunden durch Zeitablauf (`r.timeout`), sagt der Text das und behauptet nicht, der Rivale sei gefallen oder das Heer vernichtet; auch der Endbildschirm nennt dann nicht seinen Tod. Die Zeitregel steht im Kriegshandbuch unter Kampf.
 - Das Geländefenster zeigt in der Schlacht nur echtes Gelände (`terrainInfo(..., onlySpecial)`).
 
 ### Statistik und Erfolge

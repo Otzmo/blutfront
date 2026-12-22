@@ -27,7 +27,7 @@ export class EndScene extends Phaser.Scene {
     /** Wellen-Modus: Bestmarke übertroffen. */
     record?: boolean;
     faction: Faction;
-    campaign?: { won: boolean; gaveUp?: boolean; fame: number; battles: number; region: number; regionId?: string };
+    campaign?: { won: boolean; byTime?: boolean; gaveUp?: boolean; fame: number; battles: number; region: number; regionId?: string };
   }) {
     sfx.music('main');
     menuButton(this, W - 34, 34, MOBILE ? 48 : 40);
@@ -59,7 +59,8 @@ export class EndScene extends Phaser.Scene {
       line(
         262,
         c.won
-          ? Phaser.Utils.Array.GetRandom(tList('end.campaign.won'))
+          ? // Der erste Text meldet den Tod des Rivalen; bei einem Sieg nach Zeit lebt er noch.
+            Phaser.Utils.Array.GetRandom(tList('end.campaign.won').slice(c.byTime ? 1 : 0))
           : t(c.gaveUp ? 'end.campaign.gaveUp' : 'end.campaign.fallen', { region: regionNameOf(data.faction, c.region, c.regionId) }),
         22,
         INK,
