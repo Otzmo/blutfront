@@ -12,6 +12,7 @@ import { terrainInfo } from '../gfx/terrainView';
 import { CONDITIONS, type ConditionId } from '../content/effects';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { sceneActions } from '../gfx/focus';
+import { windowOpen } from '../gfx/modal';
 import { whileActive } from '../gfx/sceneEvents';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../core/simulate';
@@ -94,6 +95,8 @@ export class BattleScene extends Phaser.Scene {
   /** Kampagne: Folgen der Schlacht (Gold, Ruhm, Aufstiege, Verluste). */
   outcome: CampaignOutcome | null = null;
   newAchievements: string[] = [];
+  /** Wellen-Modus: Diese Schlacht hat die Bestmarke übertroffen. */
+  newRecord = false;
   /** Zeitlupe (nur Darstellung): bis wann und mit welchem Faktor. */
   slowUntil = 0;
   slowK = 1;
@@ -362,6 +365,11 @@ export class BattleScene extends Phaser.Scene {
   update(time: number, delta: number) {
     const r = this.res;
     if (!r) return;
+    // Einstellungen, Steuerung oder Handbuch offen: Die Schlacht steht still.
+    if (windowOpen(this)) {
+      this.slowUntil += delta;
+      return;
+    }
     const n = r.units.length;
     if (this.simTick < r.ticks && time >= this.introUntil) {
       let k = 1;
@@ -708,7 +716,7 @@ export class BattleScene extends Phaser.Scene {
             });
           return;
         }
-        if (!win) fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction });
+        if (!win) fadeTo(this, 'End', { wave: this.run.wave, faction: this.run.faction, record: this.newRecord });
         else fadeTo(this, 'Deploy');
       },
       { primary: true, size: 19 },

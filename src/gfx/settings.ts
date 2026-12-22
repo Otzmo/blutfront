@@ -2,6 +2,7 @@
 // Jede Änderung gilt sofort und wird gespeichert. Werte werden in den Zeilen aktualisiert (kein Neuaufbau),
 // damit der Fokus beim Controller auf dem Knopf bleibt.
 import Phaser from 'phaser';
+import { dimScreen } from './modal';
 import { sfx, type Volume } from '../audio/sfx';
 import { getLanguage, LANGS, setLanguage, t } from '../i18n';
 import { applyPageLanguage, loadLangFonts } from './langSupport';
@@ -38,7 +39,7 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   const PH = 110 + ROWS * ROW;
   const x0 = (W - PW) / 2;
   const y0 = (H - PH) / 2;
-  add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setDepth(D).setInteractive());
+  add(dimScreen(scene, D));
   add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
   add(
     scene.add
