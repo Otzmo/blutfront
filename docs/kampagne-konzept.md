@@ -4,9 +4,9 @@ Roguelike-Kampagne neben dem bisherigen Modus, der künftig **Wellen-Modus** hei
 Umgesetzt (Etappen 1–4). Die Zahlen unten sind nach dem Balancing mit dem Kampagnen-Bot eingestellt; alle Stellschrauben stehen in `BAL` in `src/content/campaign.ts`.
 
 ## Grundregeln
-- Zuerst die **Menschen-Kampagne**; die Ork-Kampagne folgt (Menschen-Anführer werden dort Rivalen).
+- Es gibt nur die **Menschen-Kampagne**. Eine Ork-Kampagne ist nicht gewollt (`docs/nicht-gewollt.md`).
 - Jeder Lauf neu erzeugt (Seed), Niederlage beendet den Lauf.
-- **Nur Archetypen**, kein freies Ausrüsten. **Keine Ereignisse.**
+- **Nur Archetypen**, kein freies Ausrüsten.
 - **Anwerben vor jeder Schlacht**, höchstens **12 Trupps**.
 - **Verluste bleiben**: gefallene Figuren fehlen, vernichtete Trupps sind weg, **Verwundete bleiben verwundet**. Auffüllen und Heilen kostet Gold, im Feldlager kostenlos.
 - **Verkäufe bringen immer die Hälfte** (Trupps: Hälfte des Werts der lebenden Figuren; Banner: Hälfte).
@@ -244,7 +244,7 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 1. Ein Anführer gegen einen Rivalen: Weltkarte mit 3 Regionen, Orte, Verluste, Veteranen, Anführer-Trupps, Bossschlachten, Spielstand, Aufgeben, Menü „Wellen-Modus“/„Kampagne“.
 2. Übrige Anführer und Rivalen.
 3. Bedingungen, Banner, Ruhmeshalle, Sonderregeln der Festungen (Verstärkung, Fluss mit Furten, Palisade).
-4. Ork-Kampagne (Aschberge → Schwarzmoor → Grenzmark).
+4. Ork-Kampagne: gestrichen (Wunsch des Nutzers).
 
 ## Spezialisierungen / Richtungen (Dezember 2026, Wunsch des Nutzers)
 - Wird ein eigener Trupp Veteran (durch Kampferfahrung, Schmiede oder Kauf im Feldlager), kann er eine von zwei Richtungen seiner Truppart einschlagen (Knopf „Richtung wählen ▸“ im Trupp-Fenster). Die Wahl bleibt für immer. Als Elite wirkt die Richtung doppelt. Der normale Veteranenbonus (+10 / +20 % Leben und Schaden) bleibt.
