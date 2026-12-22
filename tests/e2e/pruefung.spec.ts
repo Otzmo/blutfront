@@ -182,8 +182,7 @@ test('Aufgeben: die Rückfrage verfällt, und ein laufender Marsch belebt den Fe
   const errors = await openMap(page, r);
   await clickText(page, 'Aufgeben');
   await expect.poll(() => findText(page, 'Wirklich?')).not.toBeNull();
-  // Die Spieluhr läuft auf Rechnern ohne Grafikkarte langsamer als die echte
-  await expect.poll(() => findText(page, 'Aufgeben'), { timeout: 30_000 }).not.toBeNull();
+  await expect.poll(() => findText(page, 'Aufgeben')).not.toBeNull();
   // Ankunft genau während des Vorhangs nach dem Aufgeben
   await clickText(page, 'Aufgeben');
   await clickText(page, 'Wirklich?');

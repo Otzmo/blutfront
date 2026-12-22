@@ -330,7 +330,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Oberflächenstil (`src/gfx/ui.ts`): `panel()` als dunkles Holz mit Brettern, Eisenrahmen, Eckbeschlägen und Nieten
 - `button()` als Holz bzw. rot lackiert (primary) mit Eisenkante und Nieten
 - Farbverläufe nur über `fillVertical`: ohne Grafikbeschleunigung (Canvas) malt Phaser Verläufe schwarz, dort ersetzen sie Streifen.
-- Rückfrage auf dem Knopf selbst („Wirklich?“, „Alten verwerfen?“): `askTwice`, verfällt nach 4 Sekunden.
+- Rückfrage auf dem Knopf selbst („Wirklich?“, „Alten verwerfen?“): `askTwice`, verfällt nach 6 Sekunden (echte Zeit, nicht Spieluhr).
 - Symbole `icon(scene, 'gold'|'fame'|'troops'|'orders', …)` (Feldlager-Gold, Kartenleiste, Kräfteanzeige der Schlacht, Reiter „Befehle“)
 - Ereignisse einer Szene (`update` usw.) immer über `whileActive` (`gfx/sceneEvents.ts`) anmelden: Phaser räumt sie beim Neuaufbau nicht selbst weg.
 - Während des Vorhangs ist die Eingabe der alten Szene aus (`fadeTo`), damit kein Knopf mehrfach wirkt.
