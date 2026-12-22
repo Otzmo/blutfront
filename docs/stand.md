@@ -56,11 +56,11 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 **Schwierigkeit und Balancing**
 
-- `CampaignState.difficulty` aus `DIFFICULTIES`: Knappe 118 %, Kriegsherr 128 %, Blutfront 140 % Gegnergold, wirkt nur in `enemyGold`; fehlt die Angabe, gilt Knappe.
+- `CampaignState.difficulty` aus `DIFFICULTIES`: Knappe 120 %, Kriegsherr 128 %, Blutfront 136 % Gegnergold, wirkt nur in `enemyGold`; fehlt die Angabe, gilt Knappe.
 - Wahl im rechten Teil von `CampaignSetupScene` (letzte Wahl `Profile.lastDifficulty`), Anzeige in der Kartenleiste (`map.status`), gewonnene Stufen `Profile.wonDifficulty` im Hauptmenü.
 - Startgold 600 (Wunsch des Nutzers Dezember 2026).
 - Balancing Dezember 2026 nur über das Gegnergold. Ziel des Nutzers: Knappe 30 %, Kriegsherr 20 %, Blutfront 10 %; gemessen mit je 400 Kampagnen: 31 / 19 / 9 % (Stufen 100 / 108 / 115 %, Bot ganz ohne Boni).
-- Neues Balancing 22. Dezember 2026 mit Freischaltungen: Stufen 118 / 128 / 140 %, Ruhmpreise der Richtungen gestaffelt. Danach Freischaltungen verstärkt (Heldenboni, Relikte, Richtungen), Ziel +20 Punkte durch alle Freischaltungen erreicht (+24 / +25 / +22; Anfänger 30 / 15 / 7 %, alles freigeschaltet 54 / 40 / 29 %): `docs/kampagne-konzept.md`, Abschnitt „Messung der Freischaltungen“.
+- Neues Balancing 22. Dezember 2026 mit Freischaltungen: Stufen 118 / 128 / 140 %, Ruhmpreise der Richtungen gestaffelt. Danach Freischaltungen verstärkt (Heldenboni, Relikte, Richtungen), Ziel +20 Punkte durch alle Freischaltungen erreicht (+24 / +25 / +22; Anfänger 30 / 15 / 7 %, alles freigeschaltet 54 / 40 / 29 %). Nach dem Umbau der Relikte und Heldenboni Stufen 120 / 128 / 136 %: Anfänger 32 / 20 / 10 %, alles freigeschaltet 47 / 38 / 30 %: `docs/kampagne-konzept.md`, Abschnitt „Messung der Freischaltungen“.
 - Kampagnen-Bot `npx vite-node scripts/campaignBalance.ts -- <Läufe> [BAL] [Preise] --stufe=…`, Standard 100 Läufe.
 - Der Bot spielt immer ohne Heldenboni und ohne Banner. Er kauft und stellt mit derselben KI auf wie die Gegner (`rivalArmy` mit zufälliger Kriegsordnung und der Heldentruppart als Lieblingstruppe; `placeAsPlayer` in `waves.ts`, Feld gespiegelt, auch der Held) und kämpft ohne Vorwissen über den Ausgang (Wünsche des Nutzers).
 - `scripts/sideFairness.ts` prüft die Fairness der Seiten (gleiche KI, Seiten getauscht: 47 %, Spiegelkämpfe 51 %).
@@ -71,7 +71,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Nur die Menschen sind spielbar (`PLAYABLE` in `MenuScene`), Orks sind nur Gegner (Wunsch des Nutzers). Feste Regionen alter Spielstände: `REGIONS_BY`/`regionsOf`.
 - `HeroDef` in `run.ts`, Wahl in `CampaignSetupScene`: Name (zufällig, „Anderer Name“), Truppart (`HERO_ARCHS`: alle 9, Preis geht über `heroCost` vom Startgold ab) und 2 Boni (`HERO_BONUS_SLOTS`).
 - 12 Boni in `HERO_BONUSES`, 3 frei, der Rest mit Ruhm in der Ruhmeshalle (`Profile.heroBonuses`, `unlockHeroBonus`); letzte Wahl in `Profile.lastHero`; nicht zwei aus derselben `group` (`bonusAllowed`).
-- Werte für alle Trupps über `commanderBonus`; für die Heldentruppart und in der Nähe des Helden über `heroSquadBonus`. Die Nähe wirkt als `SquadPlacement.auraDmgPct` am Heldentrupp (`simModifiers.ts`, wie ein Banner-Umkreis).
+- Werte für alle Trupps über `commanderBonus`; für die Heldentruppart und in der Nähe des Helden über `heroSquadBonus`. Die Nähe wirkt als `SquadPlacement.auraDmgPct` und `auraArmor` am Heldentrupp, weniger Fernkampfschaden (Tempo) als `arrowPct`, schnellerer Aufstieg der Heldentruppart als `archXp` in `applyCampaignResult` (`simModifiers.ts`, wie ein Banner-Umkreis).
 - Feldzug-Boni: Gold `goldPct` in `applyCampaignResult`, Heilen `healOffPct` in `healCost(sq, leader)`, mehr Trupps `squadsAdd` in `maxSquads`.
 - Zäh, Wut und Panzer sind gestrichen; alte Spielstände über `REMOVED_BONUSES`/`migrateBonusList` in `save.ts`.
 - Veteranenrang kaufen im Trupp-Fenster (`promoteCost`/`buyPromotion`, `BAL.promotePct` = 60 % des Truppenpreises, Knopf „★ Veteran/Elite“ in `deploy/selection.ts`).
@@ -126,12 +126,13 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Relikte
 
-- Relikte (Wunsch des Nutzers Dezember 2026; Konzept in `docs/kampagne-konzept.md`): 12 Relikte in `src/content/relics.ts` (Wirkung auf alle eigenen Trupps oder eine Rolle, Gold `goldPct`, Heilen `healOffPct`), Regeln in `src/core/relics.ts` (`unlockedRelics`/`unlockRelic` mit Ruhm, `relicPool`, `offerRelics` zwei zur Wahl, `chooseRelic`, `relicBonus` je Trupp, `relicSum`, `addBonus`).
+- Relikte (Wunsch des Nutzers Dezember 2026; Konzept in `docs/kampagne-konzept.md`): 12 Relikte in `src/content/relics.ts` (Wirkung auf alle eigenen Trupps oder eine Rolle, Gold `goldPct`, Heilen `healOffPct`), Regeln in `src/core/relics.ts` (`unlockedRelics`/`unlockRelic` mit Ruhm, `relicPool`, `offerRelics` zwei zur Wahl, `chooseRelic`, `relicBonus` und `relicPerks` je Trupp, `relicSum`, `healsWounded`, `addBonus`).
+- Fähigkeiten (Dezember 2026): `Perks` in `core/types.ts`, am Trupp als `SquadPlacement.perks`; Wirkung in `simModifiers.ts` (`applyPerks`), `simDamage.ts` (`applyHitPerks`, `reviveSquads`), `simFigure.ts`, `simMove.ts`. Das Wiederaufstehen zeigt `raiseDead` in `scenes/battle/effects.ts`. Gold ohne Verlust `flawlessPct`, Heilen nach dem Sieg `healWounded`.
 - Besitz in `RunState.relics`, Wahl in `RunState.relicChoice` (beide optional, ohne Versionswechsel), freigeschaltet in `Profile.relics`.
-- Nur Kampagne: Ort `relikt` (Stärke `RELIC_NODE_STR`, mindestens einer je Region in `generateRegion`), Sieg dort in `applyCampaignResult`; im Wellen-Modus geben `relicPool`, `relicBonus` und `relicSum` nichts.
+- Nur Kampagne: Ort `relikt` (Stärke `RELIC_NODE_STR`, mindestens einer je Region in `generateRegion`), Sieg dort oder in der Festung der Regionen 1 und 2 in `applyCampaignResult` (beide Wahlen nacheinander auf der Karte: erst Relikt, dann Banner); im Wellen-Modus geben `relicPool`, `relicBonus` und `relicSum` nichts.
 - Wirkung in `campaignPlacements`, Heilen über den dritten Wert von `healCost`.
 - Anzeige `src/gfx/relicUi.ts` (Bild `relicIcon`, Wahl `showRelicChoice` in `MapScene`, Liste `showRelicList` über die Kartenleiste und das ☰-Menü des Feldlagers, dort nur in der Kampagne), Reiter „Relikte“ in `FameScene`, Ortsbild `mn_relikt` in `mapArt.ts`.
-- Tests `tests/unit/relics.test.ts`, `tests/e2e/relics.spec.ts`.
+- Tests `tests/unit/relics.test.ts`, `tests/unit/perks.test.ts`, `tests/e2e/relics.spec.ts`, `tests/e2e/perks.spec.ts`.
 
 ### Spezialisierungen
 

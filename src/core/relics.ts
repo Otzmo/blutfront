@@ -1,11 +1,11 @@
 // Relikte: freischalten (Profil), anbieten, wählen und ihre Wirkung auf die eigenen Trupps.
-// Gilt in Kampagne und Wellen-Modus; die Relikte eines Laufs stehen in `RunState.relics`.
+// Nur Kampagne; die Relikte eines Laufs stehen in `RunState.relics`.
 import { RELIC_BY_ID, RELIC_CHOICES, RELICS, type RelicDef } from '../content/relics';
 import { SPEC_KEYS } from '../content/specs';
 import { loadProfile, saveProfile } from './profile';
 import { hashInts, Rng } from './rng';
 import type { RunState } from './run';
-import type { SquadPlacement } from './types';
+import type { Perks, SquadPlacement } from './types';
 import { UNLOCK_ALL } from './unlockAll';
 import { unitDef, type Faction, type Loadout } from './units';
 
@@ -38,8 +38,7 @@ export function unlockRelic(f: Faction, id: string): boolean {
   return true;
 }
 
-/** Relikte, die man in diesem Lauf noch erhalten kann: freigeschaltet und noch nicht im Besitz.
- *  Im Wellen-Modus keine Heil-Relikte (dort bleiben keine Verluste). */
+/** Relikte, die man in diesem Lauf noch erhalten kann: freigeschaltet und noch nicht im Besitz. Im Wellen-Modus keine. */
 export function relicPool(run: RunState): string[] {
   const own = new Set(run.relics ?? []);
   if (!run.campaign) return [];
@@ -84,8 +83,22 @@ export function relicBonus(run: RunState, unit: Loadout): RelicBonus {
   return out;
 }
 
+/** Fähigkeiten der Relikte für einen eigenen Trupp (nichts = undefined). Jede Fähigkeit kommt je Truppart höchstens einmal vor. */
+export function relicPerks(run: RunState, unit: Loadout): Perks | undefined {
+  if (!run.campaign) return undefined;
+  const { role } = unitDef(unit);
+  const out: Perks = {};
+  for (const r of relicDefs(run.relics)) if (r.perks && (!r.role || r.role === role)) Object.assign(out, r.perks);
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Heilt ein Relikt nach jedem Sieg die Verwundeten? */
+export function healsWounded(run: RunState): boolean {
+  return !!run.campaign && relicDefs(run.relics).some((r) => r.healWounded);
+}
+
 /** Summe eines Feldzug-Werts über die Relikte des Laufs. */
-export function relicSum(run: RunState, key: 'goldPct' | 'healOffPct'): number {
+export function relicSum(run: RunState, key: 'goldPct' | 'healOffPct' | 'flawlessPct'): number {
   if (!run.campaign) return 0;
   return relicDefs(run.relics).reduce((sum, r) => sum + (r[key] ?? 0), 0);
 }

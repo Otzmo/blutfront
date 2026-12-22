@@ -100,6 +100,9 @@ function attack(battle: Battle, f: Figure, s: Situation): void {
   let damage = idiv(weapon.damage * f.damagePct, 100);
   if (charging) damage = idiv(damage * idiv(weapon.charge * (100 + mods.charge), 100), 100);
   const pct = 100 + mods.damage + (s.ranged ? mods.rangedDamage : mods.meleeDamage);
+  const first = f.hasStruck ? 0 : (f.squad.perks.firstStrike ?? 0);
+  f.hasStruck = true;
+  if (first) damage = idiv(damage * (100 + first), 100);
   if (pct !== 100) damage = Math.max(1, idiv(damage * pct, 100));
   if (s.ranged) shoot(battle, f, s, damage);
   else strike(battle, f, s, damage, charging);

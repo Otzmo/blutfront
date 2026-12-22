@@ -32,17 +32,17 @@ Der Held wählt 2 von 12 Boni (`HERO_BONUSES` in `src/content/campaign.ts`); 3 s
 | Rüstung | alle Trupps +1 Rüstung | frei |
 | Leben | alle Trupps +15 % Leben | frei |
 | Schaden | alle Trupps +15 % Schaden | frei |
-| Tempo | alle Trupps +15 % Tempo | 4 |
-| Eifer | alle Trupps greifen 25 % schneller an | 12 |
-| Berserker | alle Trupps +40 % Schaden, −10 % Leben | 14 |
-| Heldentruppart | Truppart des Helden +30 % Schaden, +1 Rüstung | 10 |
-| Nähe des Helden | eigene Trupps im Umkreis des Heldentrupps (wie ein Banner) +20 % Schaden, solange er lebt | 5 |
+| Tempo | alle Trupps +15 % Tempo, −20 % Fernkampfschaden | 6 |
+| Eifer | alle Trupps greifen 20 % schneller an | 10 |
+| Berserker | alle Trupps +30 % Schaden, −10 % Leben | 12 |
+| Heldentruppart | Truppart des Helden +30 % Schaden, +1 Rüstung, doppelte Kampferfahrung (steigt doppelt so schnell auf) | 10 |
+| Nähe des Helden | eigene Trupps im Umkreis des Heldentrupps (wie ein Banner) +20 % Schaden und +2 Rüstung, solange er lebt | 6 |
 | Sold | Anwerben 15 % billiger | 8 |
 | Beutejäger | +20 % Gold aus jeder Schlacht | 8 |
 | Wundarzt | Heilen 30 % billiger | 6 |
 | Feldherr | 1 Trupp mehr im Heer | 12 |
 
-Der Rivale zieht nur Boni, die in der Schlacht oder beim Anwerben wirken (nicht Beutejäger, Wundarzt, Feldherr). Gestrichen im Dezember 2026: Zäh, Wut, Panzer (nur größere Fassungen von Leben, Schaden, Rüstung); alte Spielstände bekommen den Ruhm zurück (`migrateProfile_v2_to_v3`), Held und Rivale laufender Kampagnen den einfachen Bonus (`migrateRun_v3_to_v4`). Die Zahlen sind nicht nachgemessen.
+Der Rivale zieht nur Boni, die in der Schlacht oder beim Anwerben wirken (nicht Beutejäger, Wundarzt, Feldherr). Gestrichen im Dezember 2026: Zäh, Wut, Panzer (nur größere Fassungen von Leben, Schaden, Rüstung); alte Spielstände bekommen den Ruhm zurück (`migrateProfile_v2_to_v3`), Held und Rivale laufender Kampagnen den einfachen Bonus (`migrateRun_v3_to_v4`). Gemessene Stärke: siehe „Messung der Freischaltungen“.
 
 ## Anführer (früheres Konzept: nur Boni, je zwei, gelten nur für den genannten Archetyp)
 | Anführer | Bonus 1 | Bonus 2 |
@@ -124,15 +124,32 @@ Banner einzelner Trupparten (wirken nur auf diese Truppart im Umkreis, je 10 Ruh
 Rost-, Wolfs-, Mauer- und Fluchbanner sowie die Banner einzelner Trupparten kamen später dazu (14 Ruhm, Fluchbanner 16) und sind nicht nachgemessen. Im Dezember 2026 gestrichen (zu ähnlich zu anderen Bannern): Ansturmstandarte, Glutbanner, Schattenbanner, Bärenbanner, Ahnenbanner, Pfeilregen; alte Spielstände verlieren sie, der Ruhm fürs Freischalten wird erstattet (`migrateProfile_v1_to_v2`, `migrateRun_v2_to_v3`). Gemessen (zufällige Archetypen-Heere mit 1200 Gold, ein Banner auf einer Seite): jedes Banner bringt etwa 54–69 % Siege statt 53 %.
 
 ## Relikte (Dezember 2026, Wunsch des Nutzers)
-- 12 Relikte (`src/content/relics.ts`, Regeln `src/core/relics.ts`): dauerhafte Wirkung für den Rest des Laufs auf alle passenden eigenen Trupps (allgemein oder nur eine Rolle: Nahkampf, Fernkampf, Reiter, Kriegsgerät) bzw. mehr Gold oder billigeres Heilen. Kein Tragen wie bei Bannern, keine Höchstzahl, jedes Relikt nur einmal je Lauf.
+- 12 Relikte (`src/content/relics.ts`, Regeln `src/core/relics.ts`): dauerhafte Wirkung für den Rest des Laufs auf alle passenden eigenen Trupps (allgemein oder nur eine Rolle: Nahkampf, Fernkampf, Reiter, Kriegsgerät) bzw. zwischen den Schlachten. Seit 22. Dezember 2026 (Wunsch des Nutzers) sind es Fähigkeiten statt fester Prozentwerte, siehe Tabelle. Kein Tragen wie bei Bannern, keine Höchstzahl, jedes Relikt nur einmal je Lauf.
 - Freischalten mit Ruhm in der Ruhmeshalle (Reiter „Relikte“, `Profile.relics`, `unlockRelic`); Blutkelch, Knochenamulett und Münzbeutel sind von Anfang an frei.
+
+| Relikt | Wirkung | Ruhm |
+|---|---|---|
+| Blutkelch | Nahkampftreffer heilen den Angreifer um 8 % des Schadens | frei |
+| Knochenamulett | der erste gefallene Trupp steht nach 2 s mit 25 % Leben wieder auf (einmal je Schlacht, nie der Held) | frei |
+| Münzbeutel | +10 % Gold, ohne verlorenen Trupp +35 % | frei |
+| Kettenhemd | Nahkampf: +3 Rüstung, wenn die Hälfte des Trupps gefallen ist | 8 |
+| Wolfszahn | Nahkampf: +12 % Schaden je eigenem Trupp in der Nähe, höchstens 36 % | 8 |
+| Himmelspfeil | Fernkampf: erster Schuss jeder Figur vierfach | 6 |
+| Ahnenschild | Fernkampf: Nahkampf-Angreifer erleiden denselben Schaden | 6 |
+| Goldhufeisen | Reiter: +10 % Tempo, erster Angriff doppelt | 8 |
+| Rußzahnrad | Kriegsgerät: +20 % Schaden, Getroffene 3 s halb so schnell | 8 |
+| Pilgerstab | erste 10 s: +40 % Tempo, −30 % Fernkampfschaden | 10 |
+| Kriegssanduhr | ab 20 s: 25 % schnellere Angriffe | 12 |
+| Salbentopf | nach jedem Sieg alle Überlebenden geheilt, Ersetzen 25 % billiger | 6 |
+
+- Auch die Festungen der Regionen 1 und 2 geben ein Relikt (zwei zur Wahl), Relikt-Orte sind häufiger. Eine gewonnene Kampagne bringt dem Bot etwa 4 Relikte (vorher 1–2).
 - Kampagne: neuer Ort **Relikt-Ort** (✦, alte Gruft, `NodeType` `relikt`, Stärke 110 %, ab Stufe 2, mindestens einer je Region). Nach dem Sieg zwei Relikte zur Wahl (`offerRelics`, Fenster `showRelicChoice` auf der Karte), ist nur eines frei, gibt es dieses; ist keines mehr frei, gibt es 400 Gold.
 - Wellen-Modus: keine Relikte (Wunsch des Nutzers Dezember 2026, siehe unten).
-- Anzeige: Kartenleiste „Relikte N“, Fenster „Held und Rivale“, Feldlager ☰-Menü „Relikte N“; Werte fließen ins Trupp-Profil ein. Gegner bekommen keine Relikte. Der Kampagnen-Bot nutzt keine Relikte (wie bei Bannern). Werte sind gesetzt, nicht nachgemessen.
+- Anzeige: Kartenleiste „Relikte N“, Fenster „Held und Rivale“, Feldlager ☰-Menü „Relikte N“; Werte fließen ins Trupp-Profil ein. Gegner bekommen keine Relikte. Der Kampagnen-Bot (`scripts/campaignBalance.ts`) nutzt keine Relikte (wie bei Bannern).
 
 ## Ruhm und Freischaltungen
 - Ruhm nach jedem Lauf, auch bei Niederlage: für Schlachten, schwere Schlachten, Bosse, Feldzugssieg (Mengen erst beim Balancing).
-- **Drei Schwierigkeitsstufen** (Dezember 2026, löst die frühere Regel „keine Härtegrade“ ab): Knappe (das bisherige Spiel), Kriegsherr, Blutfront. Es ändert sich nur das Gold der Gegner: 118 / 128 / 140 % (`DIFFICULTIES` in `src/content/campaign.ts`, angewandt in `enemyGold`). Gewählt vor der Kampagne, fest für die ganze Kampagne; alte Spielstände ohne Angabe laufen als Knappe. Ruhm ist auf allen Stufen gleich. Balancing Dezember 2026 (Auftrag des Nutzers, Stellschrauben nur Startgold, Gegnergold-Zuwachs, Gold je Schlacht und Stufenaufschlag; Ziel für den Bot Knappe 50–60 %, Kriegsherr 25–35 %, Blutfront 10–15 %): Startgold 700 → 850, Zuwachs 80 → 30, Gold je Schlacht bleibt 250, Aufschlag 120 / 135 %. Bot mit 400 Kampagnen je Stufe: Knappe 55 %, Kriegsherr 28 %, Blutfront 12 % (vorher 0 / 0 / 0 %). Startgold und Gold je Schlacht wirken beim Bot kaum, weil er nach 12 Trupps kein Gold mehr sinnvoll ausgeben kann; der Zuwachs des Gegnergolds entscheidet. Regel fürs Messen (Wunsch des Nutzers): Der Kampagnen-Bot (`scripts/campaignBalance.ts`, Stufe mit `--stufe=…`) spielt immer ohne Heldenboni und ohne Banner (Beute verkauft er sofort), damit die Zahlen nur die Stufe zeigen. Er stellt mit derselben Aufstellungs- und Befehls-KI auf wie die Gegner (`placeAsPlayer` in `waves.ts`, Feld gespiegelt; der Held hinten in der Mitte), kauft zufällig dazu und kämpft ohne Ausprobieren (kein Vorwissen über den Ausgang; Wunsch des Nutzers). Aufruf `npx vite-node scripts/campaignBalance.ts -- <Läufe> [BAL] [Preise] --stufe=…`, Standard 100 Läufe. Änderung Dezember 2026 (Auftrag des Nutzers): Startgold 600, Gegner auch in Festungen bis 12 Trupps (`bossMax` 12/12/12), und das Gegnergold ist nie kleiner als der Wert des eigenen Heeres × Stufe (`playerWorth`: Preis aller Trupps, Held voll, je Veteranenrang +60 %, plus ungenutztes Gold; festgehalten beim Vormerken der Schlacht in `CampaignState.targetWorth`, damit Heilen oder Kaufen im Feldlager den Gegner nicht verändert). Neues Balancing Dezember 2026 (Auftrag des Nutzers, nur Gegnergold; Ziel Knappe 30 %, Kriegsherr 20 %, Blutfront 10 %): Der Bot kauft jetzt mit der Kauf-KI des Gegners (`rivalArmy`) und stellt auch den Helden mit der KI auf (vorher stand er nur hinten; das allein kostete in der ersten Schlacht 33 → 57 %). Mit Untergrenze 100 % gewann der Bot 0 %, auch mit fairem Bot (Verluste bleiben, Gegner frisch). Ergebnis: Zuwachs 30 → 38, Untergrenze 100 → 25 % (`BAL.floorPct`, nur noch Sicherheitsnetz), Stufen 100 / 108 / 115 % (vorher 120 / 135). Messung mit je 400 Kampagnen: Knappe 31 %, Kriegsherr 19 %, Blutfront 9 %. Seiten-Fairness (`scripts/sideFairness.ts`): 47 % bei getauschten Heeren, 51 % im Spiegelkampf. Anführer, Rivalen und Archetypen sind von Anfang an offen.
+- **Drei Schwierigkeitsstufen** (Dezember 2026, löst die frühere Regel „keine Härtegrade“ ab): Knappe (das bisherige Spiel), Kriegsherr, Blutfront. Es ändert sich nur das Gold der Gegner: 120 / 128 / 136 % (`DIFFICULTIES` in `src/content/campaign.ts`, angewandt in `enemyGold`). Gewählt vor der Kampagne, fest für die ganze Kampagne; alte Spielstände ohne Angabe laufen als Knappe. Ruhm ist auf allen Stufen gleich. Balancing Dezember 2026 (Auftrag des Nutzers, Stellschrauben nur Startgold, Gegnergold-Zuwachs, Gold je Schlacht und Stufenaufschlag; Ziel für den Bot Knappe 50–60 %, Kriegsherr 25–35 %, Blutfront 10–15 %): Startgold 700 → 850, Zuwachs 80 → 30, Gold je Schlacht bleibt 250, Aufschlag 120 / 135 %. Bot mit 400 Kampagnen je Stufe: Knappe 55 %, Kriegsherr 28 %, Blutfront 12 % (vorher 0 / 0 / 0 %). Startgold und Gold je Schlacht wirken beim Bot kaum, weil er nach 12 Trupps kein Gold mehr sinnvoll ausgeben kann; der Zuwachs des Gegnergolds entscheidet. Regel fürs Messen (Wunsch des Nutzers): Der Kampagnen-Bot (`scripts/campaignBalance.ts`, Stufe mit `--stufe=…`) spielt immer ohne Heldenboni und ohne Banner (Beute verkauft er sofort), damit die Zahlen nur die Stufe zeigen. Er stellt mit derselben Aufstellungs- und Befehls-KI auf wie die Gegner (`placeAsPlayer` in `waves.ts`, Feld gespiegelt; der Held hinten in der Mitte), kauft zufällig dazu und kämpft ohne Ausprobieren (kein Vorwissen über den Ausgang; Wunsch des Nutzers). Aufruf `npx vite-node scripts/campaignBalance.ts -- <Läufe> [BAL] [Preise] --stufe=…`, Standard 100 Läufe. Änderung Dezember 2026 (Auftrag des Nutzers): Startgold 600, Gegner auch in Festungen bis 12 Trupps (`bossMax` 12/12/12), und das Gegnergold ist nie kleiner als der Wert des eigenen Heeres × Stufe (`playerWorth`: Preis aller Trupps, Held voll, je Veteranenrang +60 %, plus ungenutztes Gold; festgehalten beim Vormerken der Schlacht in `CampaignState.targetWorth`, damit Heilen oder Kaufen im Feldlager den Gegner nicht verändert). Neues Balancing Dezember 2026 (Auftrag des Nutzers, nur Gegnergold; Ziel Knappe 30 %, Kriegsherr 20 %, Blutfront 10 %): Der Bot kauft jetzt mit der Kauf-KI des Gegners (`rivalArmy`) und stellt auch den Helden mit der KI auf (vorher stand er nur hinten; das allein kostete in der ersten Schlacht 33 → 57 %). Mit Untergrenze 100 % gewann der Bot 0 %, auch mit fairem Bot (Verluste bleiben, Gegner frisch). Ergebnis: Zuwachs 30 → 38, Untergrenze 100 → 25 % (`BAL.floorPct`, nur noch Sicherheitsnetz), Stufen 100 / 108 / 115 % (vorher 120 / 135). Messung mit je 400 Kampagnen: Knappe 31 %, Kriegsherr 19 %, Blutfront 9 %. Seiten-Fairness (`scripts/sideFairness.ts`): 47 % bei getauschten Heeren, 51 % im Spiegelkampf. Anführer, Rivalen und Archetypen sind von Anfang an offen.
 - **Freigeschaltet werden nur neue Banner** (Ruhmeshalle im Hauptmenü). Freigeschaltete Banner kommen in den Beutepool und können in Läufen als Belohnung auftauchen. Banner einer Truppart nur, wenn diese Truppart im Heer ist (`bannerPool`, `bannerFits`). Der Rivale und Feinde in schweren Schlachten tragen ein allgemeines Banner oder eines ihrer eigenen Truppart.
 - **Am Anfang kein Banner** im Beutepool; alle Banner werden mit Ruhm freigeschaltet. Solange der Pool leer ist, geben schwere Schlachten statt eines Banners mehr Gold.
 - **Ruhm und Freischaltungen getrennt** für Menschen und Orks.
@@ -199,7 +216,7 @@ Zum Vergleich Wellen-Modus: 600 Startgold (seit Dezember 2026, vorher 500), 250 
 **Veteranen**: Veteran nach 2 überlebten Schlachten (+10 % Leben/Schaden), Elite nach 5 (+20 %).
 
 **Gegner**
-- Gegnergold = (350 + 38 × Nummer der Schlacht im Lauf) × Faktor × Stufe (Knappe 118 %, Kriegsherr 128 %, Blutfront 140 %), mindestens aber 25 % des Werts des eigenen Heeres (Trupps mit Veteranenrängen plus ungenutztes Gold) × Stufe.
+- Gegnergold = (350 + 38 × Nummer der Schlacht im Lauf) × Faktor × Stufe (Knappe 120 %, Kriegsherr 128 %, Blutfront 136 %), mindestens aber 25 % des Werts des eigenen Heeres (Trupps mit Veteranenrängen plus ungenutztes Gold) × Stufe.
 - Faktor: Schlacht 0,9 / 1,0 / 1,1 (1 / 1 / 2 Totenköpfe), schwere Schlacht 1,3 (3 Totenköpfe), Boss 1,3 / 1,4 / 1,45 (Kap. 1/2/3).
 - Höchstens 12 Trupps, auch in Festungen (dazu dort Rivale und Leibgarde). Höchstens 3 Trupps je Truppart, beim Spieler ohne den Helden, beim Gegner ohne den Rivalen (die Leibgarde zählt mit).
 - Boss Kap. 1: 30 % des Gegnergolds kommen als Verstärkung nach 20 s.
@@ -243,9 +260,17 @@ Siegquote des Bots je 400 Kampagnen (jede Zahl ± etwa 5 Punkte). Anfänger: Bon
 
 | Stufe | Gegnergold | Anfänger | alles freigeschaltet | Unterschied |
 |---|---|---|---|---|
-| Knappe | 118 % | 30 % | 54 % | +24 |
-| Kriegsherr | 128 % | 15 % | 40 % | +25 |
-| Blutfront | 140 % | 7 % | 29 % | +22 |
+| Knappe | 120 % | 32 % | 47 % | +15 |
+| Kriegsherr | 128 % | 20 % | 38 % | +18 |
+| Blutfront | 136 % | 10 % | 30 % | +20 |
+
+Das ist der Stand nach dem Umbau der Relikte zu Fähigkeiten und dem Angleichen der Heldenboni (Auftrag des Nutzers). Vorher (Gegnergold 118 / 128 / 140 %): Anfänger 30 / 15 / 7 %, alles 54 / 40 / 29 %.
+
+Einzeln gemessen nach dem Umbau (600 bis 1200 Schlachten, Zuwachs in Punkten):
+- Heldenboni: Eifer 32, Berserker 31, Tempo 27, Schaden 26, Leben 23, Nähe des Helden 18, Rüstung 17, Heldentruppart 14 (ohne den schnelleren Aufstieg).
+- Relikte: Pilgerstab 21 (mit −50 % Fernkampfschaden, danach auf −30 % gesenkt), Kriegssanduhr 15, Knochenamulett 11, Kettenhemd 9, Goldhufeisen 9, Rußzahnrad 8, Wolfszahn 7, Blutkelch 4, Himmelspfeil 4, Ahnenschild 4.
+
+Ältere Schritte:
 
 - Zuerst waren die Stufen 100 / 120 / 140 % (Knappe 54 → 69 %, Kriegsherr 28 → 52 %). Das war dem Nutzer zu leicht; Ziel jetzt Anfänger 30 / 20 / 10 %, alles freigeschaltet 50 / 40 / 30 %.
 - Der Zuwachs kommt vor allem aus den Heldenboni. Mit den freien Boni Schaden und Leben statt Eifer und Berserker lag er vorher nur bei +12 bis +16.

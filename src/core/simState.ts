@@ -16,6 +16,7 @@ import {
   type BattleSetup,
   type MoveOrder,
   type Orders,
+  type Perks,
   type Side,
   type SquadPlacement,
   type SquadStats,
@@ -98,6 +99,13 @@ export interface BattleSquad {
   banner: BannerId | null;
   /** Heldentrupp: Mehrschaden in Prozent für eigene Trupps in der Nähe. */
   auraDamage: number;
+  /** Heldentrupp: zusätzliche Rüstung für eigene Trupps in der Nähe. */
+  auraArmor: number;
+  /** So viel Prozent weniger Fernkampfschaden. */
+  arrowPct: number;
+  perks: Perks;
+  /** Tick, in dem der gefallene Trupp wieder aufsteht (0 = gar nicht). */
+  reviveAt: number;
 
   // Laufender Zustand
   modifiers: Modifiers;
@@ -153,6 +161,11 @@ export interface Figure {
   moveTicks: number;
   /** Kämpfte im letzten Tick mit der Nahkampfwaffe. */
   wasInMelee: boolean;
+  /** Hat in dieser Schlacht schon angegriffen (Relikte mit starkem erstem Angriff). */
+  hasStruck: boolean;
+  /** Verlangsamt bis zu diesem Tick, um so viel Prozent. */
+  slowUntil: number;
+  slowPct: number;
 
   flankPhase: FlankPhase;
   flankTicks: number;
@@ -204,6 +217,8 @@ export interface Battle {
   /** Figuren je Seite, in derselben Reihenfolge wie `figures`. */
   sides: [Figure[], Figure[]];
   squads: BattleSquad[];
+  /** Je Seite: Das Wiederaufstehen ist verbraucht. */
+  reviveUsed: [boolean, boolean];
   projectiles: Projectile[];
   /** Ereignisse für die Darstellung (Aufbau: `types.ts`). */
   events: number[];
@@ -272,6 +287,10 @@ function createSquad(index: number, side: Side, sq: SquadPlacement, def: UnitDef
     startHp: 0,
     banner: sq.banner ?? null,
     auraDamage: Math.max(0, Math.trunc(sq.auraDmgPct ?? 0)),
+    auraArmor: Math.max(0, Math.trunc(sq.auraArmor ?? 0)),
+    arrowPct: clamp(Math.trunc(sq.arrowPct ?? 0), 0, 90),
+    perks: sq.perks ?? {},
+    reviveAt: 0,
     modifiers,
     centerX: 0,
     centerY: 0,
@@ -314,6 +333,9 @@ function addSquad(battle: Battle, side: Side, sq: SquadPlacement): void {
       cooldown: battle.rng.int(Math.max(1, def.cooldown >> 1)), // leicht versetzte erste Angriffe
       moveTicks: 0,
       wasInMelee: false,
+      hasStruck: false,
+      slowUntil: 0,
+      slowPct: 0,
       flankPhase: FlankPhase.Sideways,
       flankTicks: 0,
       pathIndex: 0,
@@ -336,6 +358,7 @@ export function createBattle(setup: BattleSetup): Battle {
     figures: [],
     sides: [[], []],
     squads: [],
+    reviveUsed: [false, false],
     projectiles: [],
     events: [],
     frames: new Int32Array(0),

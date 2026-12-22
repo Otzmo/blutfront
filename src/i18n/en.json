@@ -266,11 +266,11 @@
     "ruestung": "All squads +1 armour",
     "leben": "All squads +15 % health",
     "schaden": "All squads +15 % damage",
-    "tempo": "All squads +15 % speed",
-    "eifer": "All squads attack 25 % faster (shooters only with their ranged weapon)",
-    "berserker": "All squads +40% damage, −10% health",
-    "heldenart": "Hero's unit type +30% damage, +1 armor",
-    "heldennah": "Squads near the hero +20% damage",
+    "tempo": "All squads +15 % speed, −20 % ranged damage taken",
+    "eifer": "All squads attack 20 % faster (shooters only with their ranged weapon)",
+    "berserker": "All squads +30% damage, −10% health",
+    "heldenart": "Hero's unit type +30% damage, +1 armour, gains ranks twice as fast",
+    "heldennah": "Squads near the hero +20% damage, +2 armour",
     "sold": "All squads cost 15 % less",
     "beute": "+20% gold from every battle",
     "wundarzt": "Healing costs 30% less",
@@ -459,7 +459,7 @@
     },
     "boss": {
       "name": "Fortress",
-      "desc": "The rival himself takes the field. Loot: {gold} gold and a choice of two banners."
+      "desc": "The rival himself takes the field. Loot: {gold} gold, in the first two fortresses also a banner and a relic, each from a choice of two."
     },
     "relikt": {
       "name": "Relic site",
@@ -653,7 +653,7 @@
       "dealt": "Damage dealt",
       "favorite": "Strongest squad type"
     },
-    "relicInfo": "Fame: {n} · Unlocked relics can be found at relic sites in the campaign.",
+    "relicInfo": "Fame: {n} · Unlocked relics can be found at relic sites and in the first two fortresses.",
     "tabRelic": "Relics",
     "tabSpec": "Paths",
     "specInfo": "Fame: {n} · Unlocked paths can be chosen by veterans in the campaign. In wave mode all are available at once."
@@ -666,11 +666,11 @@
     "ruestung": "+1 armour",
     "leben": "+15 % health",
     "schaden": "+15 % damage",
-    "tempo": "+15 % speed",
-    "eifer": "attack 25 % faster",
-    "berserker": "+40% damage, −10% health",
+    "tempo": "+15 % speed, nimble",
+    "eifer": "attack 20 % faster",
+    "berserker": "+30% damage, −10% health",
     "heldenart": "Hero unit type stronger",
-    "heldennah": "+20% damage near hero",
+    "heldennah": "stronger near hero",
     "sold": "cost 15 % less",
     "beute": "+20% gold",
     "wundarzt": "Healing 30% cheaper",
@@ -749,7 +749,7 @@
         "The campaign is a war march through three regions, drawn at random from eight each time (Borderlands, Blackmoor, Ash Mountains, Frost Slopes, Fields of the Dead, Scorched Plain, Riverlands, Burning Forest). Every run creates new paths. Whoever loses starts over.",
         "",
         "Start: You build your hero: name, unit type (one of the 9 unit types; its price is taken from the starting gold) and two bonuses that apply to all your squads. You unlock further bonuses in the Hall of Fame with fame. The rival is created at random: unit type, doctrine, two bonuses, banner and the weather of his fortresses. Every battle you win reveals one fact about him, before his fortress you know everything (map: “Hero and rival ▸”). His bonuses only apply in his fortresses. All his armies follow his doctrine (shares of infantry, archers, cavalry and siege); his own unit type makes up about a quarter, no unit type appears more than 3 times. He does not adapt to your army. Every battle on the map shows the enemy army’s task (⚔ main army, 🐎 vanguard with many riders, 🏹 archer post, ⚙ baggage train with catapults), so you can choose your path accordingly. He also lines up in a different battle order every time (wedge, strong flanks, deep ranks, wide line).",
-        "Map: Choose the next place on one of the paths: battle ⚔, hard battle ☠, relic site ✦ (battle for a relic), event ? (an encounter with a choice), village ⌂ (archetypes 25 % cheaper at the next recruitment), camp ▲ (everything healed for free), forge ⚒ (one squad gains a rank). At the end of every region the fortress ♜ awaits with the rival. In regions 1 and 2 he flees at half health, in region 3 he fights to the death. A rest follows the fortress.",
+        "Map: Choose the next place on one of the paths: battle ⚔, hard battle ☠, relic site ✦ (battle for a relic), event ? (an encounter with a choice), village ⌂ (archetypes 25 % cheaper at the next recruitment), camp ▲ (everything healed for free), forge ⚒ (one squad gains a rank). At the end of every region the fortress ♜ awaits with the rival. In regions 1 and 2 he flees at half health, in region 3 he fights to the death. A rest follows the fortress, and you choose a relic.",
         "Leader: He fights in every battle as his own squad (crown), is healed afterwards and must not fall, or the war march is lost.",
         "Army: Only archetypes, at most 12 squads (13 with the extra-squad bonus). Fallen figures are missing, wounded stay wounded. Healing costs gold (click a squad or ☰ → “Heal all”), in camp it is free. Dismissing brings half of the living strength.",
         "Veterans: After surviving 2 battles a squad becomes a veteran (+10 % health and damage), after 5 elite (+20 %). Chevrons above the squad show the rank.",
@@ -874,7 +874,8 @@
     "worst": "Deadliest enemy: {name} ({dealt} damage, {n} victims)",
     "toMap": "To the map",
     "next": "Continue",
-    "toCamp": "To the camp"
+    "toCamp": "To the camp",
+    "revived": "A fallen squad rises again!"
   },
   "map": {
     "story": {
@@ -1274,54 +1275,54 @@
     "take": "Take {name}",
     "listTitle": "Relics ({n})",
     "menu": "Relics {n}",
-    "noneCampaign": "No relics yet. Win at a relic site (✦ on the map) to receive one. Unlock more relics in the Hall of Fame.",
+    "noneCampaign": "No relics yet. You receive them at relic sites (✦ on the map) and in the first two fortresses. Unlock more relics in the Hall of Fame.",
     "blutkelch": {
       "name": "Blood Chalice",
-      "text": "All squads deal 6 % more damage."
+      "text": "All squads: whoever hits in melee heals for 8 % of the damage."
     },
     "knochenamulett": {
       "name": "Bone Amulet",
-      "text": "All squads have 8 % more health."
+      "text": "The first squad to fall in a battle rises again after 2 seconds with 25 % health (not the hero)."
     },
     "muenzbeutel": {
       "name": "Bottomless Purse",
-      "text": "15 % more gold from won battles."
+      "text": "10 % more gold from won battles, 35 % if no squad falls."
     },
     "kettenhemd": {
       "name": "Blessed Mail",
-      "text": "Melee squads: +2 armour."
+      "text": "Melee squads: +3 armour once half of the squad has fallen."
     },
     "wolfszahn": {
       "name": "Wolf Fang",
-      "text": "Melee squads deal 25 % more damage."
+      "text": "Melee squads fight as a pack: 12 % more damage per friendly squad nearby (36 % at most)."
     },
     "himmelspfeil": {
       "name": "Sky Arrow Shard",
-      "text": "Ranged squads deal 25 % more damage."
+      "text": "Ranged squads: the first shot of every figure deals four times the damage."
     },
     "ahnenschild": {
       "name": "Ancestor Shield",
-      "text": "Ranged squads have 30 % more health."
+      "text": "Whoever hits ranged squads in melee suffers the same damage."
     },
     "goldhufeisen": {
       "name": "Golden Horseshoe",
-      "text": "Cavalry: 20 % faster and 20 % more damage."
+      "text": "Cavalry: 10 % faster, and the first attack of every rider deals double damage."
     },
     "russzahnrad": {
       "name": "Sooty Cogwheel",
-      "text": "War machines deal 30 % more damage."
+      "text": "War machines: 20 % more damage, enemies hit are half as fast for 3 seconds."
     },
     "pilgerstab": {
       "name": "Pilgrim Staff",
-      "text": "All squads move 15 % faster."
+      "text": "For the first 10 seconds all squads are 40 % faster and take 30 % less ranged damage."
     },
     "kriegssanduhr": {
       "name": "War Hourglass",
-      "text": "All squads attack 12 % faster (shooters only with their ranged weapon)."
+      "text": "After 20 seconds all squads attack 25 % faster."
     },
     "salbentopf": {
       "name": "Salve Pot",
-      "text": "Healing costs 50 % less (campaign only)."
+      "text": "After every victory all survivors are fully healed. Replacing the fallen costs 25 % less."
     }
   },
   "spec": {

@@ -13,6 +13,30 @@ export const ENEMY_ROWS = [0, 1, 2]; // Zeile 2 = vorderste; dazwischen 6 Reihen
 
 export type Side = 0 | 1; // 0 = Spieler (unten), 1 = Gegner (oben)
 
+/** Besondere Fähigkeiten eines Trupps (Relikte). Alle Angaben ganze Zahlen; fehlt eine, gibt es sie nicht. */
+export interface Perks {
+  /** So viel Prozent des Nahkampfschadens heilt die Figur bei sich selbst. */
+  lifesteal?: number;
+  /** Der erste gefallene Trupp der Seite steht einmal mit so viel Prozent Leben wieder auf (nie der Anführer). */
+  revive?: number;
+  /** Zusätzliche Rüstung, sobald mindestens die Hälfte des Trupps gefallen ist. */
+  lastStand?: number;
+  /** Mehr Schaden in Prozent je eigenem Trupp in der Nähe (höchstens drei zählen). */
+  pack?: number;
+  /** Mehr Schaden in Prozent beim ersten Angriff jeder Figur. */
+  firstStrike?: number;
+  /** So viel Prozent des erlittenen Nahkampfschadens erleidet auch der Angreifer. */
+  thorns?: number;
+  /** Getroffene Feinde bewegen sich 3 Sekunden lang so viel Prozent langsamer. */
+  slow?: number;
+  /** Mehr Tempo in Prozent in den ersten 10 Sekunden. */
+  openSpeed?: number;
+  /** Weniger Fernkampfschaden in Prozent in den ersten 10 Sekunden. */
+  openArrow?: number;
+  /** Schnellere Angriffe in Prozent ab Sekunde 20. */
+  lateHaste?: number;
+}
+
 export interface SquadPlacement {
   unit: Loadout;
   cx: number;
@@ -43,6 +67,12 @@ export interface SquadPlacement {
   banner?: BannerId;
   /** Heldentrupp: eigene Trupps im Banner-Umkreis machen so viel Prozent mehr Schaden, solange er lebt. */
   auraDmgPct?: number;
+  /** Heldentrupp: zusätzliche Rüstung für eigene Trupps im Banner-Umkreis. */
+  auraArmor?: number;
+  /** So viel Prozent weniger Fernkampfschaden. */
+  arrowPct?: number;
+  /** Fähigkeiten durch Relikte. */
+  perks?: Perks;
   /** Verstärkung: erscheint erst in diesem Tick. */
   arrive?: number;
 }

@@ -254,7 +254,7 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
     const eb = w.squads.find((q) => q.banner && q.id !== 999);
     if (eb?.banner)
       lines.push({ t: t('map.enemyBanner', { name: bannerName(eb.banner), text: bannerText(eb.banner) }), size: 14, color: '#e0a090' });
-    if (nd.t === 'relikt') {
+    if (nd.t === 'relikt' || (nd.t === 'boss' && r < 2 && relicPool(scene.run).length)) {
       const pool = relicPool(scene.run);
       lines.push({
         t: pool.length ? t('map.lootRelics', { list: pool.map(relicName).join(', ') }) : t('map.lootNoRelic', { gold: BAL.goldHard }),

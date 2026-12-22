@@ -266,11 +266,11 @@
     "ruestung": "Todos los escuadrones +1 de armadura",
     "leben": "Todos los escuadrones +15 % de vida",
     "schaden": "Todos los escuadrones +15 % de daño",
-    "tempo": "Todos los escuadrones +15 % de velocidad",
-    "eifer": "Todos los escuadrones atacan un 25 % más rápido (tiradores: solo con el arma a distancia)",
-    "berserker": "Todos los escuadrones +40 % de daño, −10 % de vida",
-    "heldenart": "Tipo de unidad del héroe +30 % de daño, +1 de armadura",
-    "heldennah": "Escuadrones cerca del héroe +20 % de daño",
+    "tempo": "Todos los escuadrones +15 % de velocidad, −20 % de daño a distancia recibido",
+    "eifer": "Todos los escuadrones atacan un 20 % más rápido (tiradores: solo con el arma a distancia)",
+    "berserker": "Todos los escuadrones +30 % de daño, −10 % de vida",
+    "heldenart": "Tipo de unidad del héroe +30 % de daño, +1 de armadura, sube de rango el doble de rápido",
+    "heldennah": "Escuadrones cerca del héroe +20 % de daño, +2 de armadura",
     "sold": "Todos los escuadrones cuestan un 15 % menos",
     "beute": "+20 % de oro en cada batalla",
     "wundarzt": "Curar cuesta un 30 % menos",
@@ -459,7 +459,7 @@
     },
     "boss": {
       "name": "Fortaleza",
-      "desc": "El propio rival sale al campo. Botín: {gold} de oro y la elección entre dos estandartes."
+      "desc": "El propio rival sale al campo. Botín: {gold} de oro; en las dos primeras fortalezas, además, un estandarte y una reliquia, cada uno a elegir entre dos."
     },
     "relikt": {
       "name": "Lugar de reliquia",
@@ -661,7 +661,7 @@
       "dealt": "Daño infligido",
       "favorite": "Tipo de escuadrón más fuerte"
     },
-    "relicInfo": "Gloria: {n} · Las reliquias desbloqueadas se encuentran en lugares de reliquia de la campaña.",
+    "relicInfo": "Gloria: {n} · Las reliquias desbloqueadas se encuentran en lugares de reliquia y en las dos primeras fortalezas.",
     "tabRelic": "Reliquias",
     "tabSpec": "Caminos",
     "specInfo": "Gloria: {n} · Los veteranos pueden elegir los caminos desbloqueados en la campaña. En el modo Oleadas todos están disponibles desde el principio."
@@ -674,11 +674,11 @@
     "ruestung": "+1 de armadura",
     "leben": "+15 % de vida",
     "schaden": "+15 % de daño",
-    "tempo": "+15 % de velocidad",
-    "eifer": "atacan un 25 % más rápido",
-    "berserker": "+40 % de daño, −10 % de vida",
+    "tempo": "+15 % de velocidad, ágil",
+    "eifer": "atacan un 20 % más rápido",
+    "berserker": "+30 % de daño, −10 % de vida",
     "heldenart": "Tipo del héroe más fuerte",
-    "heldennah": "+20 % de daño cerca del héroe",
+    "heldennah": "más fuertes junto al héroe",
     "sold": "cuestan un 15 % menos",
     "beute": "+20 % de oro",
     "wundarzt": "Curar un 30 % más barato",
@@ -757,7 +757,7 @@
         "La campaña es una marcha de guerra por tres regiones, elegidas al azar entre ocho cada vez (Marca Fronteriza, Pantano Negro, Montes de Ceniza, Laderas Heladas, Campos de los Muertos, Llanura Abrasada, Tierra de los Ríos, Bosque en Llamas). Cada partida crea caminos nuevos. Quien pierde empieza de nuevo.",
         "",
         "Inicio: creas a tu héroe: nombre, tipo de tropa (uno de los 9 tipos; su precio se descuenta del oro inicial) y dos bonificaciones que valen para todos tus escuadrones. Más bonificaciones se desbloquean en el Salón de la Gloria con gloria. El rival se crea al azar: tipo de tropa, doctrina, dos bonificaciones, estandarte y clima de sus fortalezas. Cada batalla ganada revela un dato sobre él; ante su fortaleza lo sabes todo (mapa: «Héroe y rival ▸»). Sus bonificaciones solo valen en sus fortalezas. Todos sus ejércitos siguen su doctrina (proporción de infantería, tiradores, caballería y máquinas); su propio tipo de tropa forma más o menos una cuarta parte y ningún tipo aparece más de 3 veces. No se adapta a tu ejército. Cada batalla del mapa muestra la misión del ejército enemigo (⚔ ejército principal, 🐎 vanguardia con muchos jinetes, 🏹 puesto de arqueros, ⚙ convoy con catapultas), así que puedes elegir tu camino en consecuencia. Además, cada vez se despliega en un orden de batalla distinto (cuña, flancos fuertes, filas profundas, línea ancha).",
-        "Mapa: elige el siguiente lugar en uno de los caminos: batalla ⚔, batalla difícil ☠, lugar de reliquia ✦ (batalla por una reliquia), evento ? (un encuentro con elección), aldea ⌂ (arquetipos un 25 % más baratos en el próximo reclutamiento), campamento ▲ (todo curado gratis), forja ⚒ (un escuadrón sube de rango). Al final de cada región te espera la fortaleza ♜ con el rival. En las regiones 1 y 2 huye a media vida, en la región 3 lucha a muerte. Tras la fortaleza viene un descanso.",
+        "Mapa: elige el siguiente lugar en uno de los caminos: batalla ⚔, batalla difícil ☠, lugar de reliquia ✦ (batalla por una reliquia), evento ? (un encuentro con elección), aldea ⌂ (arquetipos un 25 % más baratos en el próximo reclutamiento), campamento ▲ (todo curado gratis), forja ⚒ (un escuadrón sube de rango). Al final de cada región te espera la fortaleza ♜ con el rival. En las regiones 1 y 2 huye a media vida, en la región 3 lucha a muerte. Tras la fortaleza viene un descanso y eliges una reliquia.",
         "Líder: lucha en cada batalla como escuadrón propio (corona), después vuelve a estar sano y no debe caer, o la campaña se pierde.",
         "Ejército: solo arquetipos, 12 escuadrones como máximo (13 con la bonificación de escuadrón). Las figuras caídas faltan, los heridos siguen heridos. Curar cuesta oro (clic en un escuadrón o ☰ → «Curar todo»), en el campamento es gratis. Despedir devuelve la mitad de la fuerza viva.",
         "Veteranos: tras sobrevivir 2 batallas, un escuadrón se vuelve veterano (+10 % de vida y daño), tras 5 élite (+20 %). Los galones sobre el escuadrón muestran el rango.",
@@ -882,7 +882,8 @@
     "worst": "Enemigo más letal: {name} ({dealt} de daño, {n} víctimas)",
     "toMap": "Al mapa",
     "next": "Continuar",
-    "toCamp": "Al campamento"
+    "toCamp": "Al campamento",
+    "revived": "¡Un escuadrón caído se levanta!"
   },
   "map": {
     "story": {
@@ -1282,54 +1283,54 @@
     "take": "Tomar {name}",
     "listTitle": "Reliquias ({n})",
     "menu": "Reliquias {n}",
-    "noneCampaign": "Aún no hay reliquias. Gana en un lugar de reliquia (✦ en el mapa) para recibir una. Desbloquea más reliquias en el Salón de la Gloria.",
+    "noneCampaign": "Aún no hay reliquias. Las recibes en lugares de reliquia (✦ en el mapa) y en las dos primeras fortalezas. Desbloquea más reliquias en el Salón de la Gloria.",
     "blutkelch": {
       "name": "Cáliz de sangre",
-      "text": "Todos los escuadrones hacen un 6 % más de daño."
+      "text": "Todos los escuadrones: quien golpea cuerpo a cuerpo se cura un 8 % del daño."
     },
     "knochenamulett": {
       "name": "Amuleto de hueso",
-      "text": "Todos los escuadrones tienen un 8 % más de vida."
+      "text": "El primer escuadrón que cae en una batalla se levanta a los 2 segundos con un 25 % de vida (no el héroe)."
     },
     "muenzbeutel": {
       "name": "Bolsa sin fondo",
-      "text": "Un 15 % más de oro por las batallas ganadas."
+      "text": "Un 10 % más de oro por las batallas ganadas, un 35 % si no cae ningún escuadrón."
     },
     "kettenhemd": {
       "name": "Cota de malla bendita",
-      "text": "Escuadrones cuerpo a cuerpo: +2 de armadura."
+      "text": "Escuadrones cuerpo a cuerpo: +3 de armadura cuando ha caído la mitad del escuadrón."
     },
     "wolfszahn": {
       "name": "Colmillo de lobo",
-      "text": "Los escuadrones cuerpo a cuerpo hacen un 25 % más de daño."
+      "text": "Los escuadrones cuerpo a cuerpo luchan en manada: +12 % de daño por cada escuadrón propio cercano (máx. 36 %)."
     },
     "himmelspfeil": {
       "name": "Fragmento de flecha celeste",
-      "text": "Los escuadrones a distancia hacen un 25 % más de daño."
+      "text": "Escuadrones a distancia: el primer disparo de cada figura hace el cuádruple de daño."
     },
     "ahnenschild": {
       "name": "Escudo ancestral",
-      "text": "Los escuadrones a distancia tienen un 30 % más de vida."
+      "text": "Quien golpea cuerpo a cuerpo a un escuadrón a distancia sufre el mismo daño."
     },
     "goldhufeisen": {
       "name": "Herradura de oro",
-      "text": "Caballería: un 20 % más rápida y un 20 % más de daño."
+      "text": "Caballería: un 10 % más rápida, y el primer ataque de cada jinete hace el doble de daño."
     },
     "russzahnrad": {
       "name": "Engranaje tiznado",
-      "text": "Las máquinas de guerra hacen un 30 % más de daño."
+      "text": "Máquinas de guerra: un 20 % más de daño; los enemigos alcanzados van a la mitad de velocidad durante 3 segundos."
     },
     "pilgerstab": {
       "name": "Bastón de peregrino",
-      "text": "Todos los escuadrones se mueven un 15 % más rápido."
+      "text": "Durante los primeros 10 segundos, todos los escuadrones son un 40 % más rápidos y reciben un 30 % menos de daño a distancia."
     },
     "kriegssanduhr": {
       "name": "Reloj de arena de guerra",
-      "text": "Todos los escuadrones atacan un 12 % más rápido (tiradores: solo con el arma a distancia)."
+      "text": "A partir de los 20 segundos, todos los escuadrones atacan un 25 % más rápido."
     },
     "salbentopf": {
       "name": "Tarro de ungüento",
-      "text": "Curar cuesta un 50 % menos (solo en la campaña)."
+      "text": "Tras cada victoria, todos los supervivientes quedan curados por completo. Reemplazar a los caídos cuesta un 25 % menos."
     }
   },
   "spec": {

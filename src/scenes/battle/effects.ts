@@ -11,7 +11,7 @@ import { setMeleeMode } from './playback';
 import type { BattleScene } from '../BattleScene';
 import { PROJ_KEY, PROJ_ARC } from './shared';
 import { blowStyle, MAX_LEAD, SHOT } from './blowMath';
-import { unitLight } from '../../gfx/units';
+import { teamRing, unitImage, unitLight } from '../../gfx/units';
 import { unitScreen } from './hud';
 
 export function createEmitters(scene: BattleScene) {
@@ -443,6 +443,46 @@ export function kill(scene: BattleScene, i: number, x: number, y: number) {
     });
     scene.tweens.add({ targets: s, alpha: 0.75, duration: 700, delay: 300, onStart: () => s.setTint(dark) });
   }
+}
+
+/** Relikt: Gefallene stehen wieder auf (in den Bildern der Simulation haben sie wieder Leben). */
+export function raiseDead(scene: BattleScene, f0: number) {
+  const r = scene.res!;
+  const n = r.units.length;
+  let first = -1;
+  for (let i = 0; i < n; i++) {
+    const at = (f0 * n + i) * 3;
+    if (!scene.dead[i] || r.frames[at + 2] <= 0) continue;
+    if (first < 0) first = i;
+    const u = r.units[i];
+    const old = scene.sprites[i];
+    const p = milliToScreen(r.frames[at], r.frames[at + 1]);
+    p.x += scene.shiftX[i];
+    scene.tweens.killTweensOf(old);
+    const s = unitImage(scene, scene.factionOf(u.side), u.unit, p.x, p.y, u.side, 1, i).setTexture(old.texture.key, 'idle').setAlpha(0);
+    old.destroy();
+    scene.tweens.add({ targets: s, alpha: 1, duration: 350 });
+    scene.sprites[i] = s;
+    scene.rings[i] = teamRing(scene, u.unit, p.x, p.y, u.side);
+    scene.dead[i] = 0;
+    scene.blow[i] = null;
+    scene.lastHp[i] = r.frames[at + 2];
+    scene.prevX[i] = p.x;
+    scene.spread.ox[i] = scene.spread.oy[i] = 0;
+    if (!scene.skipping) scene.emit.spark.explode(4, p.x, p.y - 12);
+  }
+  if (first < 0 || scene.skipping) return;
+  const { x, y } = scene.sprites[first];
+  const ray = scene.add
+    .image(x, y + 4, 'fx_ray')
+    .setOrigin(0.5, 1)
+    .setBlendMode(Phaser.BlendModes.ADD)
+    .setTint(0xc8e8b0)
+    .setScale(0.6, 0.35)
+    .setAlpha(0)
+    .setDepth(DEPTH_FX - 1);
+  scene.tweens.add({ targets: ray, alpha: 0.8, duration: 250, yoyo: true, hold: 500, onComplete: () => ray.destroy() });
+  scene.announce(t('battle.revived'), '#c8e8b0');
 }
 
 /** Der Anführer einer Seite ist gefallen: Lichtsäule, Zeitlupe, Meldung. */

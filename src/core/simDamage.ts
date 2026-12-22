@@ -10,6 +10,9 @@ import { EV_WALL, TICK_RATE } from './types';
 const PIERCE_WIDTH = 420;
 /** Der Durchschlag beginnt so weit vor dem Zielpunkt. */
 const PIERCE_LEAD = 300;
+/** Relikte: So lange bleibt ein getroffener Feind langsamer; so lange liegt ein Trupp, bevor er wieder aufsteht. */
+const SLOW_TICKS = 3 * TICK_RATE;
+const REVIVE_TICKS = 2 * TICK_RATE;
 
 /**
  * Schaden eines Treffers. Rüstung ist reine Verteidigung: Jeder Treffer verliert 2 je Rüstungspunkt, mindestens ein
@@ -29,11 +32,29 @@ export function computeDamage(battle: Battle, attacker: Figure, victim: Figure, 
   if (ranged) {
     damage = idiv(damage * ground.rangedTaken, 100);
     damage = idiv(damage * victim.def.rangedTakenPct, 100);
-    damage = idiv(damage * victimMods.rangedTaken, 100);
+    damage = idiv(damage * Math.max(0, victimMods.rangedTaken), 100);
     if (coveringWall(field, attacker, victim) >= 0) damage = idiv(damage, 2);
   } else damage = idiv(damage * ground.meleeTaken, 100);
   damage = idiv(damage * victimMods.taken, 100);
   return Math.max(1, damage);
+}
+
+/** Fähigkeiten durch Relikte, die bei einem Treffer wirken. */
+function applyHitPerks(battle: Battle, attacker: Figure, victim: Figure, damage: number, ranged: boolean): void {
+  const { slow, lifesteal } = attacker.squad.perks;
+  if (slow) {
+    victim.slowUntil = battle.tick + SLOW_TICKS;
+    victim.slowPct = slow;
+  }
+  if (ranged) return;
+  if (lifesteal) attacker.hp = Math.min(attacker.maxHp, attacker.hp + idiv(damage * lifesteal, 100));
+  const { thorns } = victim.squad.perks;
+  if (!thorns) return;
+  const back = Math.max(1, idiv(damage * thorns, 100));
+  attacker.pendingDamage += back;
+  attacker.lastAttacker = victim;
+  victim.squad.stats.dealt += back;
+  attacker.squad.stats.taken += back;
 }
 
 /** Trifft eine Figur: Der Schaden wird gesammelt und am Ende des Ticks angewendet (`applyDamage`). */
@@ -43,6 +64,7 @@ export function hit(battle: Battle, attacker: Figure, victim: Figure, base: numb
   victim.lastAttacker = attacker;
   attacker.squad.stats.dealt += damage;
   victim.squad.stats.taken += damage;
+  applyHitPerks(battle, attacker, victim, damage, ranged);
   // Wird ein Teil des Trupps im Nahkampf angegriffen, wechselt der ganze Trupp auf die Nahkampfwaffe.
   if (!ranged && victim.def.melee) {
     victim.squad.inMelee = true;
@@ -119,6 +141,29 @@ export function applyDamage(battle: Battle): void {
     f.squad.stats.lost++;
     if (f.lastAttacker) f.lastAttacker.squad.stats.kills++;
     f.squad.remaining--;
-    if (f.squad.remaining === 0) triggerRevenge(battle, f.squad);
+    if (f.squad.remaining > 0) continue;
+    triggerRevenge(battle, f.squad);
+    if (f.squad.perks.revive && !f.squad.leader && !battle.reviveUsed[f.side]) {
+      battle.reviveUsed[f.side] = true;
+      f.squad.reviveAt = battle.tick + REVIVE_TICKS;
+    }
+  }
+}
+
+/** Relikt: Der gefallene Trupp steht an Ort und Stelle wieder auf. */
+export function reviveSquads(battle: Battle): void {
+  for (const squad of battle.squads) {
+    if (!squad.reviveAt || squad.reviveAt !== battle.tick) continue;
+    for (const f of squad.figures) {
+      f.hp = Math.max(1, idiv(f.maxHp * (squad.perks.revive ?? 0), 100));
+      f.alive = true;
+      f.target = null;
+      f.retargetIn = 0;
+      f.cooldown = f.def.cooldown;
+      f.moveTicks = 0;
+      f.lastAttacker = null;
+    }
+    squad.remaining = squad.figures.length;
+    squad.stats.lost -= squad.figures.length;
   }
 }

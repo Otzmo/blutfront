@@ -6,13 +6,13 @@
 // Aufteilung:
 //   simState.ts      Figuren, Trupps, Geschosse und ihr Aufbau aus der Aufstellung
 //   simField.ts      Gelände, Sperren und Wege durch ihre Lücken
-//   simModifiers.ts  Banner, Held und Wetter
+//   simModifiers.ts  Banner, Held, Relikte und Wetter
 //   simFigure.ts     eine Figur in einem Tick: Ziel wählen, angreifen
 //   simMove.ts       Bewegung und Gedränge
 //   simDamage.ts     Treffer, Geschosse, Feuer, Verluste
 //   simEnd.ts        Siegprüfung und Ergebnis
 import { idiv } from './intMath';
-import { applyDamage, burnFigures, resolveProjectiles } from './simDamage';
+import { applyDamage, burnFigures, resolveProjectiles, reviveSquads } from './simDamage';
 import { battleResult, checkVictory, decideByValue, recordFrame } from './simEnd';
 import { actFigure } from './simFigure';
 import { updateModifiers } from './simModifiers';
@@ -59,6 +59,7 @@ function healFigures(battle: Battle): void {
 
 function runTick(battle: Battle): void {
   startFigures(battle);
+  reviveSquads(battle);
   for (const squad of battle.squads) updateSquad(squad);
   updateModifiers(battle);
   healFigures(battle);
