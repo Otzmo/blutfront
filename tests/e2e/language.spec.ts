@@ -1,29 +1,29 @@
 import { expect, test } from '@playwright/test';
-import { clickText, freshStart, waitForScene } from './helpers';
+import { clickText, freshStart, settle, waitForScene } from './helpers';
 
 test('Sprache lässt sich umschalten und bleibt gespeichert', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, '☰');
   await clickText(page, 'Deutsch', 'Sprache');
   await clickText(page, '×');
   await waitForScene(page, 'Menu');
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'New Campaign');
   await waitForScene(page, 'CampaignSetup');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   await clickText(page, 'Begin campaign');
   await waitForScene(page, 'Map');
   // nach dem Neuladen weiter Englisch
   await page.reload();
   await waitForScene(page, 'Menu');
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, '☰');
   // durch alle Sprachen zurück zu Deutsch
   for (const name of ['English', 'Français', 'Español', 'Русский', '中文']) await clickText(page, name, 'Language');
   await clickText(page, '×');
   await waitForScene(page, 'Menu');
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Fortsetzen');
   await waitForScene(page, 'Map');
   expect(errors).toEqual([]);
@@ -33,7 +33,7 @@ test('ohne Einstellung gilt die Systemsprache', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'en-US' });
   const page = await ctx.newPage();
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'New Run');
   await waitForScene(page, 'Deploy');
   expect(errors).toEqual([]);
@@ -56,20 +56,20 @@ for (const [locale, start, begin] of [
     });
     const errors = await freshStart(page);
     const lang = locale.slice(0, 2);
-    await page.waitForTimeout(1500);
+    await settle(page, 1500);
     await page.screenshot({ path: `test-results/lang-${lang}-menu.png` });
     await clickText(page, start);
     await waitForScene(page, 'CampaignSetup');
-    await page.waitForTimeout(1200);
+    await settle(page, 1200);
     await page.screenshot({ path: `test-results/lang-${lang}-setup.png` });
     await clickText(page, begin);
     await waitForScene(page, 'Map');
-    await page.waitForTimeout(2500);
+    await settle(page, 2500);
     await page.mouse.click(640, 360);
-    await page.waitForTimeout(3500);
+    await settle(page, 3500);
     await page.screenshot({ path: `test-results/lang-${lang}-map.png` });
     await page.keyboard.press('F1');
-    await page.waitForTimeout(800);
+    await settle(page, 800);
     await page.screenshot({ path: `test-results/lang-${lang}-help.png` });
     expect(missing).toEqual([]);
     expect(errors).toEqual([]);

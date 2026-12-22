@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickText, freshStart, waitForScene } from './helpers';
+import { clickText, freshStart, settle, waitForScene } from './helpers';
 
 type O = { type: string; text?: string; visible?: boolean; list?: unknown[] };
 type Game = { scene: { getScene(k: string): { children: { list: O[] }; scene: { restart(): void } } } };
@@ -31,7 +31,7 @@ async function setEvent(page: Page, doc: string, scene: string, id: string, gold
     },
     [doc, scene, id, gold] as const,
   );
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
 }
 
 const saved = (page: Page, doc: string) =>
@@ -39,10 +39,10 @@ const saved = (page: Page, doc: string) =>
 
 test('Wellen-Modus: keine Ereignisse und keine Relikte', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(1000);
+  await settle(page, 1000);
   // Alter Spielstand mit offenem Ereignis: im Wellen-Modus erscheint nichts
   await setEvent(page, 'run.v2', 'Deploy', 'bruecke', 500);
   const all = await texts(page, 'Deploy');
@@ -53,20 +53,20 @@ test('Wellen-Modus: keine Ereignisse und keine Relikte', async ({ page }) => {
 
 test('Kampagne: Ereignis auf der Karte entscheiden', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neue Kampagne');
   await waitForScene(page, 'CampaignSetup');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   await clickText(page, 'Feldzug beginnen');
   await waitForScene(page, 'Map');
-  await page.waitForTimeout(800);
+  await settle(page, 800);
   await setEvent(page, 'campaign.v1', 'Map', 'fieber', 500);
   expect(await texts(page, 'Map')).toContain('Fieber im Lager');
   await clickText(page, 'Heiler bezahlen');
-  await page.waitForTimeout(400);
+  await settle(page, 400);
   expect(await texts(page, 'Map')).toContain('Alle Trupps sind geheilt.');
   await clickText(page, 'Weiter');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   const run = await saved(page, 'campaign.v1');
   expect(run.event).toBeUndefined();
   expect(run.gold).toBe(380);

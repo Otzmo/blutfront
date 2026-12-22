@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { clickText, freshStart, waitForScene } from './helpers';
+import { clickText, freshStart, settle, waitForScene } from './helpers';
 
 test('Spiel startet und zeigt das Hauptmenü', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   expect(errors).toEqual([]);
 });
 
 test('Wellen-Modus lässt sich neu starten', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
   expect(errors).toEqual([]);
@@ -17,10 +17,10 @@ test('Wellen-Modus lässt sich neu starten', async ({ page }) => {
 
 test('Kampagne lässt sich neu starten', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neue Kampagne');
   await waitForScene(page, 'CampaignSetup');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   await clickText(page, 'Feldzug beginnen');
   await waitForScene(page, 'Map');
   expect(errors).toEqual([]);
@@ -28,15 +28,15 @@ test('Kampagne lässt sich neu starten', async ({ page }) => {
 
 test('Spielstand bleibt nach Neuladen erhalten', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neue Kampagne');
   await waitForScene(page, 'CampaignSetup');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   await clickText(page, 'Feldzug beginnen');
   await waitForScene(page, 'Map');
   await page.reload();
   await waitForScene(page, 'Menu');
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Fortsetzen');
   await waitForScene(page, 'Map');
   expect(errors).toEqual([]);
@@ -44,10 +44,10 @@ test('Spielstand bleibt nach Neuladen erhalten', async ({ page }) => {
 
 test('Kampagne mit Schwierigkeit Blutfront starten', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neue Kampagne');
   await waitForScene(page, 'CampaignSetup');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   await clickText(page, 'Blutfront');
   await clickText(page, 'Feldzug beginnen');
   await waitForScene(page, 'Map');
@@ -61,19 +61,19 @@ test('Kampagne mit Schwierigkeit Blutfront starten', async ({ page }) => {
 
 test('Kampagne: Veteranenrang im Feldlager kaufen', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neue Kampagne');
   await waitForScene(page, 'CampaignSetup');
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   await clickText(page, 'Feldzug beginnen');
   await waitForScene(page, 'Map');
-  await page.waitForTimeout(500);
+  await settle(page, 500);
   await page.evaluate(() => {
     const g = (window as unknown as { __game: { scene: { getScene(k: string): { arrive(s: number, n: number): void } } } }).__game;
     g.scene.getScene('Map').arrive(0, 0);
   });
   await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   type Sq = { id: number; leader?: boolean; xp?: number; cx: number | null; cy: number | null };
   type DS = {
     run: { gold: number; nextId: number; squads: Sq[] };
@@ -116,10 +116,10 @@ test('Kampagne: Veteranenrang im Feldlager kaufen', async ({ page }) => {
 
 test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(800);
+  await settle(page, 800);
   await page.evaluate(() => {
     type DS = { run: { squads: unknown[]; nextId: number }; changed(): void };
     const s = (window as unknown as { __game: { scene: { getScene(k: string): unknown } } }).__game.scene.getScene('Deploy') as DS;
@@ -134,7 +134,7 @@ test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page 
   });
   await clickText(page, 'Zum Kampf!');
   await waitForScene(page, 'Battle');
-  await page.waitForTimeout(1000);
+  await settle(page, 1000);
   await clickText(page, 'Überspringen');
   // warten, bis das Ergebnis mit dem Knopf da ist
   await expect
@@ -151,7 +151,7 @@ test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page 
     )
     .toBe(true);
   await clickText(page, 'Auswertung ▸');
-  await page.waitForTimeout(400);
+  await settle(page, 400);
   const hasText = (label: string) =>
     page.evaluate((label) => {
       type O = { type: string; text?: string; visible?: boolean; list?: unknown[] };
@@ -164,11 +164,11 @@ test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page 
     }, label);
   expect(await hasText('Kräfteverlauf (Leben in %)')).toBe(true);
   await clickText(page, 'Feinde', 'Übersicht'); // der Reiter, nicht die gleichnamige Spaltenüberschrift
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   expect(await hasText('je 100 Gold')).toBe(true);
   expect(await hasText('Kräfteverlauf (Leben in %)')).toBe(false);
   await clickText(page, '×');
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   expect(await hasText('je 100 Gold')).toBe(false);
   // die Schlacht zählt in die Statistik des Profils
   const stats = await page.evaluate(() => {
@@ -179,22 +179,22 @@ test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page 
     return (raw?.data ?? raw)?.stats?.battles;
   });
   expect(stats).toBe(1);
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   expect(errors).toEqual([]);
 });
 
 test('Ruhmeshalle: Reiter Erfolge mit Statistik', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1000);
+  await settle(page, 1000);
   await page.evaluate(() => {
     const g = (window as unknown as { __game: { scene: { start(k: string, d: object): void; stop(k: string): void } } }).__game;
     g.scene.stop('Menu');
     g.scene.start('Fame', { faction: 'menschen' });
   });
   await waitForScene(page, 'Fame');
-  await page.waitForTimeout(600);
+  await settle(page, 600);
   await clickText(page, 'Erfolge');
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   const hasText = (label: string) =>
     page.evaluate((label) => {
       type O = { type: string; text?: string; visible?: boolean; list?: unknown[] };

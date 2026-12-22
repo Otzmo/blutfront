@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickText, freshStart, waitForScene } from './helpers';
+import { clickText, findText, freshStart, settle, waitForScene } from './helpers';
 
 const settings = (page: Page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('blutfront.settings') ?? '{}') as Record<string, unknown>);
 
 test('Einstellungen: Lautstärke, Vollbild, Kamerawackeln, Sprache – gespeichert', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, '☰');
   await clickText(page, '−', 'Musik');
   await clickText(page, '−', 'Musik');
@@ -24,23 +24,23 @@ test('Einstellungen: Lautstärke, Vollbild, Kamerawackeln, Sprache – gespeiche
   await expect.poll(async () => (await settings(page)).textSize).toBe(115);
 
   await clickText(page, 'Kriegshandbuch ▸', 'Hilfe');
-  await page.waitForTimeout(400);
+  await settle(page, 400);
   await clickText(page, '×'); // Handbuch schließen
-  await page.waitForTimeout(300);
+  await settle(page, 300);
   await clickText(page, '☰');
 
   await clickText(page, 'Deutsch', 'Sprache');
   await clickText(page, '×');
   await waitForScene(page, 'Menu');
-  await page.waitForTimeout(800);
+  await settle(page, 800);
   await clickText(page, '☰');
   for (const name of ['English', 'Français', 'Español', 'Русский', '中文']) await clickText(page, name, 'Language');
   await clickText(page, '×');
-  await page.waitForTimeout(800);
+  await settle(page, 800);
 
   await page.reload();
   await waitForScene(page, 'Menu');
-  await page.waitForTimeout(800);
+  await settle(page, 800);
   const s = await settings(page);
   expect(s).toMatchObject({ volume: { music: 8 }, shake: false, fullscreen: false, language: 'de', textSize: 115 });
   // nach dem Neuladen wieder 115 %: größerer Text im Menü
@@ -59,16 +59,16 @@ test('Einstellungen: Lautstärke, Vollbild, Kamerawackeln, Sprache – gespeiche
 
 test('Einstellungen im Feldlager über das ☰-Menü, mit Controller schließbar', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(800);
+  await settle(page, 800);
   await clickText(page, '☰');
   await clickText(page, 'Einstellungen');
   await clickText(page, '+', 'Gesamtlautstärke');
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(300);
-  await expect(clickText(page, 'Gesamtlautstärke')).rejects.toThrow();
+  await settle(page, 300);
+  await expect.poll(() => findText(page, 'Gesamtlautstärke')).toBeNull();
   expect(errors).toEqual([]);
 });
 
@@ -83,7 +83,7 @@ test('Einstellungen: Grafikstufe wirkt sofort, bleibt gespeichert und sinkt bei 
     }, n);
   const width = () => page.evaluate(() => document.querySelector('canvas')!.width);
   await fps(60);
-  await page.waitForTimeout(1200);
+  await settle(page, 1200);
   await clickText(page, '☰');
   for (const [now, next, w] of [
     ['Hoch', 'mittel', 1600],

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clickText, freshStart, waitForScene } from './helpers';
+import { clickText, freshStart, settle, waitForScene } from './helpers';
 
 /** Zoomstufe der Hauptkamera in der Schlacht. */
 async function battleZoom(page: Page): Promise<number> {
@@ -12,10 +12,10 @@ async function battleZoom(page: Page): Promise<number> {
 
 test('Zoom in der Schlacht: E vergrößert, Esc zeigt wieder alles, + Knopf vergrößert', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(1000);
+  await settle(page, 1000);
   await page.evaluate(() => {
     type DS = { run: { squads: unknown[] }; changed(): void };
     const s = (window as unknown as { __game: { scene: { getScene(k: string): unknown } } }).__game.scene.getScene('Deploy') as DS;
@@ -24,10 +24,10 @@ test('Zoom in der Schlacht: E vergrößert, Esc zeigt wieder alles, + Knopf verg
   });
   await clickText(page, 'Zum Kampf!');
   await waitForScene(page, 'Battle');
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   // Vorspann überspringen
   await page.mouse.click(640, 300);
-  await page.waitForTimeout(800);
+  await settle(page, 800);
   expect(await battleZoom(page)).toBe(1);
   await page.keyboard.press('KeyE');
   await expect.poll(() => battleZoom(page)).toBeGreaterThan(1);
@@ -35,17 +35,17 @@ test('Zoom in der Schlacht: E vergrößert, Esc zeigt wieder alles, + Knopf verg
   await expect.poll(() => battleZoom(page)).toBe(1);
   await clickText(page, '+');
   await expect.poll(() => battleZoom(page)).toBeGreaterThan(1);
-  await page.waitForTimeout(500);
+  await settle(page, 500);
   await page.screenshot({ path: 'test-results/zoom.png' });
   expect(errors).toEqual([]);
 });
 
 test('Zoom im Feldlager: Mausrad und E vergrößern, Klick trifft vergrößert das richtige Feld, Esc zeigt alles', async ({ page }) => {
   const errors = await freshStart(page);
-  await page.waitForTimeout(1500);
+  await settle(page, 1500);
   await clickText(page, 'Neuer Feldzug');
   await waitForScene(page, 'Deploy');
-  await page.waitForTimeout(1000);
+  await settle(page, 1000);
   const deploy = () =>
     page.evaluate(() => {
       type DS = { zc: { zoom: number }; sel: { squad?: { id: number } } | null };
@@ -79,7 +79,7 @@ test('Zoom im Feldlager: Mausrad und E vergrößern, Klick trifft vergrößert d
   await page.mouse.move(box.x + (640 * box.width) / 1280, box.y + (300 * box.height) / 720);
   for (let i = 0; i < 4; i++) {
     await page.mouse.wheel(0, -100);
-    await page.waitForTimeout(80);
+    await settle(page, 80);
   }
   await expect.poll(async () => (await deploy()).zoom).toBeGreaterThan(1.3);
   // Am Kartenrand hält die Ansicht an; der Trupp liegt dann woanders auf dem Bildschirm: neu ausrechnen
