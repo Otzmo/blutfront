@@ -1151,6 +1151,13 @@
     "sfx": "Efectos y ambiente",
     "sound": "Sonido",
     "language": "Idioma",
+    "quality": "Gráficos",
+    "q": {
+      "hoch": "Altos",
+      "mittel": "Medios",
+      "niedrig": "Bajos"
+    },
+    "qualityLowered": "Gráficos reducidos automáticamente porque la imagen iba a tirones.",
     "fullscreen": "Pantalla completa",
     "shake": "Temblor de cámara en batalla",
     "controls": "Controles",

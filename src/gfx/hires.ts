@@ -6,13 +6,13 @@
 import Phaser from 'phaser';
 import { H, W } from './iso';
 import { MOBILE } from './mobile';
-import { capScale, pickScale, stepDown } from './hiresMath';
+import { pickScale } from './hiresMath';
+import { getQuality, onQuality, setQuality } from './quality';
+import { capScale, stepDown } from './qualityMath';
 import { logInfo } from '../platform/logging';
 
 /** Aktueller Faktor (1 = 1280×720, 1,5 = 1920×1080, 2 = 2560×1440). */
 let scale = 1;
-/** Höchster erlaubter Faktor; sinkt, wenn das Gerät nicht hinterherkommt. */
-let cap = capScale(MOBILE);
 
 export const renderScale = () => scale;
 
@@ -141,28 +141,31 @@ function setScale(game: Phaser.Game, next: number) {
 export function fitHires(game: Phaser.Game): void {
   if (!reapply) return;
   const css = game.canvas.getBoundingClientRect().width;
-  setScale(game, pickScale(css * (window.devicePixelRatio || 1), W, cap));
+  setScale(game, pickScale(css * (window.devicePixelRatio || 1), W, capScale(getQuality(), MOBILE)));
 }
 
-/** Beobachtet das Tempo: Läuft das Spiel länger zu langsam, wird die Auflösung stufenweise gesenkt. */
+/** Beobachtet das Tempo: Läuft das Spiel länger zu langsam, sinkt die Grafikstufe. Nicht gespeichert, beim nächsten Start gilt wieder die Einstellung. */
 export function watchHires(game: Phaser.Game): void {
   let slow = 0;
   let last = performance.now();
+  onQuality(() => {
+    slow = 0;
+    fitHires(game);
+  });
   game.events.on(Phaser.Core.Events.POST_STEP, () => {
     const now = performance.now();
     if (now - last < 1000) return;
     // lange Pause (anderes Fenster, Laden) zählt nicht
     const paused = now - last > 1500;
     last = now;
-    if (scale === 1 || paused || document.hidden) {
+    if (getQuality() === 'niedrig' || paused || document.hidden) {
       slow = 0;
       return;
     }
     slow = game.loop.actualFps < 38 ? slow + 1 : 0;
     if (slow < 5) return;
-    slow = 0;
-    cap = stepDown(scale);
-    logInfo(`Bild zu langsam (${Math.round(game.loop.actualFps)} Bilder/s), Auflösung auf ${cap} gesenkt`);
-    fitHires(game);
+    const next = stepDown(getQuality());
+    logInfo(`Bild zu langsam (${Math.round(game.loop.actualFps)} Bilder/s), Grafik auf ${next} gesenkt`);
+    setQuality(next, true);
   });
 }

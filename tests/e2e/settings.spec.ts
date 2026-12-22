@@ -71,3 +71,39 @@ test('Einstellungen im Feldlager über das ☰-Menü, mit Controller schließbar
   await expect(clickText(page, 'Gesamtlautstärke')).rejects.toThrow();
   expect(errors).toEqual([]);
 });
+
+test('Einstellungen: Grafikstufe wirkt sofort, bleibt gespeichert und sinkt bei Ruckeln von selbst', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const errors = await freshStart(page);
+  /** Bildrate vortäuschen, damit der Test auf jedem Rechner gleich läuft. */
+  const fps = (n: number) =>
+    page.evaluate((n) => {
+      const g = (window as unknown as { __game: { loop: object } }).__game;
+      Object.defineProperty(g.loop, 'actualFps', { get: () => n, set: () => undefined, configurable: true });
+    }, n);
+  const width = () => page.evaluate(() => document.querySelector('canvas')!.width);
+  await fps(60);
+  await page.waitForTimeout(1200);
+  await clickText(page, '☰');
+  for (const [now, next, w] of [
+    ['Hoch', 'mittel', 1600],
+    ['Mittel', 'niedrig', 1280],
+    ['Niedrig', 'hoch', 1920],
+    ['Hoch', 'mittel', 1600],
+  ] as const) {
+    await clickText(page, now, 'Grafik');
+    await expect.poll(width).toBe(w);
+    await expect.poll(async () => (await settings(page)).quality).toBe(next);
+  }
+  await page.reload();
+  await waitForScene(page, 'Menu');
+  await fps(60);
+  await expect.poll(width).toBe(1600);
+  // zu langsam: das Spiel senkt die Stufe selbst, die gespeicherte Wahl bleibt
+  await fps(20);
+  await expect.poll(width, { timeout: 30_000 }).toBe(1280);
+  expect((await settings(page)).quality).toBe('mittel');
+  await clickText(page, '☰');
+  await clickText(page, 'Grafik automatisch gesenkt, weil das Bild ruckelte.');
+  expect(errors).toEqual([]);
+});

@@ -30,7 +30,11 @@ Bis dahin wurde das Bild mit 1280×720 gemalt und vergrößert; auf Full HD war 
   Auflösung, weiche Lichtflächen) stehen in `COARSE`. `ctx.shadowBlur` misst in echten Bildpunkten und muss mit
   `ctx.getTransform().a` malgenommen werden.
 - `preFX` auf einzelnen Objekten verträgt sich damit nicht (Bild wird abgeschnitten); stattdessen fertig gemalte Bilder nutzen.
-- Läuft das Spiel 5 Sekunden lang unter 38 Bildern je Sekunde, sinkt der Faktor stufenweise (`watchHires`, Protokolleintrag).
+- Drei Grafikstufen (Einstellung „Grafik“, `quality`): hoch (Faktor bis 2, Handy 1,5), mittel (bis 1,25, 60 % der Teilchen,
+  halber Nebel), niedrig (1, 35 % der Teilchen, ohne Wolkenschatten, Zier-Nebel, Krähen und Hitzeflimmern). Wetter,
+  Treffer und Ringe bleiben auf jeder Stufe sichtbar. Start ist hoch.
+- Läuft das Spiel 5 Sekunden lang unter 38 Bildern je Sekunde, sinkt die Stufe um eins (`watchHires`, Protokolleintrag,
+  Hinweis in den Einstellungen). Das wird nicht gespeichert: Beim nächsten Start gilt wieder die Einstellung.
 
 ## Alternativen
 

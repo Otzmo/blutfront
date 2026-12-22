@@ -1147,6 +1147,13 @@
     "sfx": "Effects and ambience",
     "sound": "Sound",
     "language": "Language",
+    "quality": "Graphics",
+    "q": {
+      "hoch": "High",
+      "mittel": "Medium",
+      "niedrig": "Low"
+    },
+    "qualityLowered": "Graphics lowered automatically because the game was stuttering.",
     "fullscreen": "Fullscreen",
     "shake": "Camera shake in battle",
     "controls": "Controls",

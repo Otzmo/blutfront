@@ -1141,6 +1141,13 @@
     "sfx": "音效与环境音",
     "sound": "声音",
     "language": "语言",
+    "quality": "画质",
+    "q": {
+      "hoch": "高",
+      "mittel": "中",
+      "niedrig": "低"
+    },
+    "qualityLowered": "画面卡顿，已自动降低画质。",
     "fullscreen": "全屏",
     "shake": "战斗中镜头震动",
     "controls": "操作",

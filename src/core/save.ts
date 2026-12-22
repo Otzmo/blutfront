@@ -280,6 +280,8 @@ export const SettingsSchema = z.object({
   shake: z.boolean().optional(),
   /** Schriftgröße in Prozent (100, 115, 130). */
   textSize: z.union([z.literal(100), z.literal(115), z.literal(130)]).optional(),
+  /** Grafikstufe (fehlt sie, gilt hoch). */
+  quality: z.enum(['hoch', 'mittel', 'niedrig']).optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export const DEFAULT_SETTINGS: Settings = { version: SETTINGS_VERSION, muted: false, mode: 'wellen' };
