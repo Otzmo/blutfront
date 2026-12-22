@@ -167,9 +167,25 @@ test('Schlacht: Auswertung öffnen, Reiter wechseln, schließen', async ({ page 
   await settle(page, 300);
   expect(await hasText('je 100 Gold')).toBe(true);
   expect(await hasText('Kräfteverlauf (Leben in %)')).toBe(false);
-  await clickText(page, '×');
+  // Q/E wechseln den Reiter und vergrößern nicht die Schlacht dahinter
+  const zoom = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { __game: { scene: { getScene(k: string): { zc: { zoom: number } } } } }).__game.scene.getScene('Battle').zc
+          .zoom,
+    );
+  await page.keyboard.press('KeyE'); // von „Feinde“ weiter zur Übersicht
+  await settle(page, 300);
+  expect(await hasText('Kräfteverlauf (Leben in %)')).toBe(true);
+  await page.keyboard.press('KeyQ');
+  await settle(page, 300);
+  expect(await hasText('je 100 Gold')).toBe(true);
+  expect(await zoom()).toBe(1);
+  await page.keyboard.press('Escape');
   await settle(page, 300);
   expect(await hasText('je 100 Gold')).toBe(false);
+  await page.keyboard.press('KeyE');
+  await expect.poll(zoom).toBeGreaterThan(1);
   // die Schlacht zählt in die Statistik des Profils
   const stats = await page.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem('blutfront.profile.v2') ?? 'null') as {

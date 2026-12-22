@@ -96,6 +96,8 @@ export class BattleScene extends Phaser.Scene {
   /** Kampagne: Folgen der Schlacht (Gold, Ruhm, Aufstiege, Verluste). */
   outcome: CampaignOutcome | null = null;
   newAchievements: string[] = [];
+  /** Offene Auswertung: wechselt ihren Reiter vor (1) oder zurück (-1); null = geschlossen. */
+  reportTab: ((d: 1 | -1) => void) | null = null;
   /** Wellen-Modus: Diese Schlacht hat die Bestmarke übertroffen. */
   newRecord = false;
   /** Zeitlupe (nur Darstellung): bis wann und mit welchem Faktor. */
@@ -137,6 +139,7 @@ export class BattleScene extends Phaser.Scene {
     }
     this.run = run;
     this.res = null;
+    this.reportTab = null;
     this.outcome = null;
     this.sprites = [];
     this.rings = [];
@@ -274,17 +277,19 @@ export class BattleScene extends Phaser.Scene {
     const zoomBy = (k: number) => this.zc.apply(this.zc.zoom * k);
     const zoomed = () => this.zc.zoom > 1.001;
     const pan = (dx: number, dy: number) => () => {
-      if (!zoomed()) return false;
+      if (!zoomed() || this.reportTab) return false;
       this.zc.panBy(dx, dy);
       return true;
     };
     sceneActions(this, {
       tabNext: () => {
-        zoomBy(1.25);
+        if (this.reportTab) this.reportTab(1);
+        else zoomBy(1.25);
         return true;
       },
       tabPrev: () => {
-        zoomBy(0.8);
+        if (this.reportTab) this.reportTab(-1);
+        else zoomBy(0.8);
         return true;
       },
       up: pan(0, -90),
@@ -292,7 +297,7 @@ export class BattleScene extends Phaser.Scene {
       left: pan(-90, 0),
       right: pan(90, 0),
       back: () => {
-        if (!zoomed()) return false;
+        if (!zoomed() || this.reportTab) return false;
         this.zc.apply(1);
         return true;
       },
