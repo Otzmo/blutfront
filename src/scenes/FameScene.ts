@@ -263,9 +263,10 @@ export class FameScene extends Phaser.Scene {
         const own = b.fame === 0 || haveB.has(b.id);
         add(panel(this, x, y, CW, CH, own ? 0.8 : 0.66));
         const name = add(title(this, x + 20, y + CH / 2, bonusText(b.id), 18, own ? COLOR.gold : COLOR.text).setOrigin(0, 0.5));
-        // lange Texte schrumpfen, damit sie nicht unter Knopf oder Vermerk laufen
+        // lange Texte brechen um, damit sie nicht unter Knopf oder Vermerk laufen
         const room = CW - 200;
-        if (name.width > room) name.setScale(room / name.width);
+        if (name.width > room) name.setFontSize(16).setLineSpacing(-3).setWordWrapWidth(room);
+        if (name.height > CH - 8) name.setScale((CH - 8) / name.height);
         if (own)
           add(
             text(this, x + CW - 20, y + CH / 2, t(b.fame === 0 ? 'fame.freeFromStart' : 'fame.unlocked'), 16, '#9fd27a', {

@@ -266,11 +266,11 @@
     "ruestung": "Toutes les escouades +1 d'armure",
     "leben": "Toutes les escouades +15 % de vie",
     "schaden": "Toutes les escouades +15 % de dégâts",
-    "tempo": "Toutes les escouades +15 % de vitesse",
-    "eifer": "Toutes les escouades attaquent 25 % plus vite (tireurs : arme à distance seulement)",
-    "berserker": "Toutes les escouades +40 % de dégâts, −10 % de vie",
-    "heldenart": "Type d'unité du héros +30 % de dégâts, +1 d'armure",
-    "heldennah": "Escouades proches du héros +20 % de dégâts",
+    "tempo": "Toutes les escouades +15 % de vitesse, −20 % de dégâts à distance subis",
+    "eifer": "Toutes les escouades attaquent 20 % plus vite (tireurs : arme à distance seulement)",
+    "berserker": "Toutes les escouades +30 % de dégâts, −10 % de vie",
+    "heldenart": "Type d'unité du héros +30 % de dégâts, +1 d'armure, monte en rang deux fois plus vite",
+    "heldennah": "Escouades proches du héros +20 % de dégâts, +2 d'armure",
     "sold": "Toutes les escouades coûtent 15 % de moins",
     "beute": "+20 % d'or à chaque bataille",
     "wundarzt": "Soins 30 % moins chers",
@@ -459,7 +459,7 @@
     },
     "boss": {
       "name": "Forteresse",
-      "desc": "Le rival entre lui-même en campagne. Butin : {gold} or et le choix entre deux bannières."
+      "desc": "Le rival entre lui-même en campagne. Butin : {gold} or, et dans les deux premières forteresses une bannière et une relique, chacune à choisir parmi deux."
     },
     "relikt": {
       "name": "Site de relique",
@@ -657,7 +657,7 @@
       "dealt": "Dégâts infligés",
       "favorite": "Type d'escouade le plus fort"
     },
-    "relicInfo": "Gloire : {n} · Les reliques débloquées se trouvent sur les sites de reliques en campagne.",
+    "relicInfo": "Gloire : {n} · Les reliques débloquées se trouvent sur les sites de reliques et dans les deux premières forteresses.",
     "tabRelic": "Reliques",
     "tabSpec": "Voies",
     "specInfo": "Gloire : {n} · Les voies débloquées peuvent être choisies par les vétérans en campagne. En mode Vagues, toutes sont disponibles d'emblée."
@@ -670,11 +670,11 @@
     "ruestung": "+1 d'armure",
     "leben": "+15 % de vie",
     "schaden": "+15 % de dégâts",
-    "tempo": "+15 % de vitesse",
-    "eifer": "attaque 25 % plus vite",
-    "berserker": "+40 % de dégâts, −10 % de vie",
+    "tempo": "+15 % de vitesse, agile",
+    "eifer": "attaque 20 % plus vite",
+    "berserker": "+30 % de dégâts, −10 % de vie",
     "heldenart": "Type du héros plus fort",
-    "heldennah": "+20 % de dégâts près du héros",
+    "heldennah": "plus forts près du héros",
     "sold": "coûte 15 % de moins",
     "beute": "+20 % d'or",
     "wundarzt": "Soins 30 % moins chers",
@@ -753,7 +753,7 @@
         "La campagne est une marche guerrière à travers trois régions, tirées au hasard parmi huit à chaque fois (Marche frontière, Marais noir, Monts de cendre, Pentes gelées, Champs des morts, Plaine brûlée, Pays des rivières, Forêt en feu). Chaque partie crée de nouveaux chemins. Qui perd recommence depuis le début.",
         "",
         "Départ : vous créez votre héros : nom, type de troupe (un des 9 types ; son prix est déduit de l'or de départ) et deux bonus qui s'appliquent à toutes vos escouades. D'autres bonus se débloquent au Panthéon avec la gloire. Le rival est créé au hasard : type de troupe, doctrine, deux bonus, bannière et temps de ses forteresses. Chaque bataille gagnée révèle un fait sur lui, devant sa forteresse vous savez tout (carte : « Héros et rival ▸ »). Ses bonus ne s'appliquent que dans ses forteresses. Toutes ses armées suivent sa doctrine (parts d'infanterie, de tireurs, de cavalerie et d'engins) ; son propre type de troupe en forme environ un quart, aucun type n'apparaît plus de 3 fois. Il ne s'adapte pas à votre armée. Chaque bataille sur la carte montre la mission de l'armée ennemie (⚔ armée principale, 🐎 avant-garde avec beaucoup de cavaliers, 🏹 poste d'archers, ⚙ convoi avec catapultes), vous pouvez donc choisir votre chemin en conséquence. De plus, il se déploie chaque fois dans un ordre de bataille différent (coin, flancs forts, rangs profonds, ligne large).",
-        "Carte : choisissez le prochain lieu sur l'un des chemins : bataille ⚔, bataille difficile ☠, site de relique ✦ (bataille pour une relique), événement ? (une rencontre avec un choix), village ⌂ (archétypes 25 % moins chers au prochain recrutement), camp ▲ (tout soigné gratuitement), forge ⚒ (une escouade monte en rang). Au bout de chaque région, la forteresse ♜ vous attend avec le rival. Dans les régions 1 et 2, il fuit à mi-vie, dans la région 3 il combat jusqu'à la mort. Une halte suit la forteresse.",
+        "Carte : choisissez le prochain lieu sur l'un des chemins : bataille ⚔, bataille difficile ☠, site de relique ✦ (bataille pour une relique), événement ? (une rencontre avec un choix), village ⌂ (archétypes 25 % moins chers au prochain recrutement), camp ▲ (tout soigné gratuitement), forge ⚒ (une escouade monte en rang). Au bout de chaque région, la forteresse ♜ vous attend avec le rival. Dans les régions 1 et 2, il fuit à mi-vie, dans la région 3 il combat jusqu'à la mort. Une halte suit la forteresse, et vous choisissez une relique.",
         "Chef : il combat à chaque bataille comme escouade propre (couronne), est de nouveau indemne ensuite et ne doit pas tomber, sinon la campagne est perdue.",
         "Armée : seulement des archétypes, 12 escouades au plus (13 avec le bonus d’escouade). Les figurines tombées manquent, les blessés restent blessés. Soigner coûte de l'or (cliquer sur une escouade ou ☰ → « Tout soigner »), au camp c'est gratuit. Renvoyer rapporte la moitié de la force vivante.",
         "Vétérans : après 2 batailles survécues, une escouade devient vétéran (+10 % de vie et de dégâts), après 5 élite (+20 %). Les chevrons au-dessus de l'escouade montrent le rang.",
@@ -878,7 +878,8 @@
     "worst": "Ennemi le plus meurtrier : {name} ({dealt} dégâts, {n} victimes)",
     "toMap": "Vers la carte",
     "next": "Continuer",
-    "toCamp": "Vers le camp"
+    "toCamp": "Vers le camp",
+    "revived": "Une escouade tombée se relève !"
   },
   "map": {
     "story": {
@@ -1278,54 +1279,54 @@
     "take": "Prendre {name}",
     "listTitle": "Reliques ({n})",
     "menu": "Reliques {n}",
-    "noneCampaign": "Pas encore de reliques. Gagnez sur un site de relique (✦ sur la carte) pour en recevoir une. Débloquez d'autres reliques au Panthéon.",
+    "noneCampaign": "Pas encore de reliques. Vous en recevez sur les sites de reliques (✦ sur la carte) et dans les deux premières forteresses. Débloquez d'autres reliques au Panthéon.",
     "blutkelch": {
       "name": "Calice de sang",
-      "text": "Toutes les escouades infligent 6 % de dégâts en plus."
+      "text": "Toutes les escouades : qui touche au corps à corps se soigne de 8 % des dégâts."
     },
     "knochenamulett": {
       "name": "Amulette d'os",
-      "text": "Toutes les escouades ont 8 % de vie en plus."
+      "text": "La première escouade tombée dans une bataille se relève après 2 secondes avec 25 % de vie (pas le héros)."
     },
     "muenzbeutel": {
       "name": "Bourse sans fond",
-      "text": "15 % d'or en plus pour les batailles gagnées."
+      "text": "10 % d'or en plus pour les batailles gagnées, 35 % si aucune escouade ne tombe."
     },
     "kettenhemd": {
       "name": "Cotte de mailles bénie",
-      "text": "Escouades de corps à corps : +2 d'armure."
+      "text": "Escouades de corps à corps : +3 d'armure dès que la moitié de l'escouade est tombée."
     },
     "wolfszahn": {
       "name": "Croc de loup",
-      "text": "Les escouades de corps à corps infligent 25 % de dégâts en plus."
+      "text": "Les escouades de corps à corps combattent en meute : 12 % de dégâts en plus par escouade alliée proche (36 % au plus)."
     },
     "himmelspfeil": {
       "name": "Éclat de flèche céleste",
-      "text": "Les escouades à distance infligent 25 % de dégâts en plus."
+      "text": "Escouades à distance : le premier tir de chaque figurine inflige le quadruple de dégâts."
     },
     "ahnenschild": {
       "name": "Bouclier des ancêtres",
-      "text": "Les escouades à distance ont 30 % de vie en plus."
+      "text": "Qui touche une escouade à distance au corps à corps subit les mêmes dégâts."
     },
     "goldhufeisen": {
       "name": "Fer à cheval d'or",
-      "text": "Cavalerie : 20 % plus rapide et 20 % de dégâts en plus."
+      "text": "Cavalerie : 10 % plus rapide, et la première attaque de chaque cavalier inflige le double de dégâts."
     },
     "russzahnrad": {
       "name": "Rouage couvert de suie",
-      "text": "Les engins de guerre infligent 30 % de dégâts en plus."
+      "text": "Engins de guerre : 20 % de dégâts en plus, les ennemis touchés sont deux fois plus lents pendant 3 secondes."
     },
     "pilgerstab": {
       "name": "Bâton de pèlerin",
-      "text": "Toutes les escouades se déplacent 15 % plus vite."
+      "text": "Pendant les 10 premières secondes, toutes les escouades sont 40 % plus rapides et subissent 30 % de dégâts à distance en moins."
     },
     "kriegssanduhr": {
       "name": "Sablier de guerre",
-      "text": "Toutes les escouades attaquent 12 % plus vite (tireurs : arme à distance seulement)."
+      "text": "Après 20 secondes, toutes les escouades attaquent 25 % plus vite."
     },
     "salbentopf": {
       "name": "Pot d'onguent",
-      "text": "Les soins coûtent 50 % de moins (campagne seulement)."
+      "text": "Après chaque victoire, tous les survivants sont entièrement soignés. Remplacer les morts coûte 25 % de moins."
     }
   },
   "spec": {

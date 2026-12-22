@@ -30,7 +30,7 @@ import { breathPuff } from '../gfx/atmosphere';
 import { PLAY_SPEED, Proj, shortName } from './battle/shared';
 import { blowFrame, blowPose, blowProgress, type BlowStyle } from './battle/blowMath';
 import { stepSpread, type SpreadState } from './battle/spread';
-import { spawnEvent, startBlows, flashHit, FLASH_MS, kill, createEmitters } from './battle/effects';
+import { spawnEvent, startBlows, flashHit, FLASH_MS, kill, createEmitters, raiseDead } from './battle/effects';
 import { showCondition, endBackdrop } from './battle/intro';
 import { buildHud, selectSquad, drawSelection, drawSquadHp, drawBars, unitAt } from './battle/hud';
 import { startPlayback, updateProjectiles, persistOutcome } from './battle/playback';
@@ -389,6 +389,7 @@ export class BattleScene extends Phaser.Scene {
     const fr = r.frames;
     const alive: [number, number] = [0, 0];
     startBlows(this);
+    raiseDead(this, f0);
     const sp = this.spread;
     for (let i = 0; i < n; i++) {
       if (this.dead[i]) continue;

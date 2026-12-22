@@ -20,7 +20,8 @@ const BUCKETS = Math.ceil(FIELD_MAX / BUCKET) + 1;
 
 function currentSpeed(battle: Battle, f: Figure): number {
   const groundPct = speedPctOn(terrainAt(battle.field, f.x, f.y), f.def.base);
-  return Math.max(1, idiv(idiv(f.def.speed * groundPct, 100) * f.squad.modifiers.speed, 100));
+  const slowed = f.slowUntil > battle.tick ? 100 - f.slowPct : 100;
+  return Math.max(1, idiv(idiv(idiv(f.def.speed * groundPct, 100) * f.squad.modifiers.speed, 100) * slowed, 100));
 }
 
 /** Gezeichneter Weg, Wegpunkt für Wegpunkt, versetzt um den eigenen Startplatz. Gibt an, ob die Figur ihm noch folgt. */

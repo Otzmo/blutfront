@@ -73,6 +73,11 @@ const BonusSchema = z.object({
   archArmor: int.optional(),
   /** Eigene Trupps im Umkreis des Heldentrupps: mehr Schaden in Prozent. */
   auraDmgPct: int.optional(),
+  auraArmor: int.optional(),
+  /** Alle eigenen Trupps: weniger Fernkampfschaden in Prozent. */
+  arrowPct: int.optional(),
+  /** Truppart des Helden: so viele Erfahrungspunkte zusätzlich je Sieg. */
+  archXp: int.optional(),
   /** Feldzug: mehr Gold aus Schlachten, billigeres Heilen (Prozent), mehr Trupps im Heer. */
   goldPct: int.optional(),
   healOffPct: int.optional(),
@@ -85,11 +90,11 @@ export const HERO_BONUSES: Bonus[] = z.array(BonusSchema).parse([
   { id: 'ruestung', fame: 0, group: 'ruestung', armorAdd: 1 },
   { id: 'leben', fame: 0, group: 'leben', hpPct: 15 },
   { id: 'schaden', fame: 0, group: 'schaden', dmgPct: 15 },
-  { id: 'tempo', fame: 4, speedPct: 15 },
-  { id: 'eifer', fame: 12, cdPct: 25 },
-  { id: 'berserker', fame: 14, group: 'schaden', dmgPct: 40, hpPct: -10 },
-  { id: 'heldenart', fame: 10, archDmgPct: 30, archArmor: 1 },
-  { id: 'heldennah', fame: 5, auraDmgPct: 20 },
+  { id: 'tempo', fame: 6, speedPct: 15, arrowPct: 20 },
+  { id: 'eifer', fame: 10, cdPct: 20 },
+  { id: 'berserker', fame: 12, group: 'schaden', dmgPct: 30, hpPct: -10 },
+  { id: 'heldenart', fame: 10, archDmgPct: 30, archArmor: 1, archXp: 1 },
+  { id: 'heldennah', fame: 6, auraDmgPct: 20, auraArmor: 2 },
   { id: 'sold', fame: 8, pricePct: 15 },
   { id: 'beute', fame: 8, goldPct: 20 },
   { id: 'wundarzt', fame: 6, healOffPct: 30 },
@@ -107,9 +112,9 @@ export const REMOVED_BONUSES: Record<string, { fame: number; replace: string }> 
 const DifficultySchema = z.object({ id: z.string().min(1), enemyPct: int.positive() });
 export type Difficulty = z.infer<typeof DifficultySchema>;
 export const DIFFICULTIES: Difficulty[] = z.array(DifficultySchema).parse([
-  { id: 'knappe', enemyPct: 118 },
+  { id: 'knappe', enemyPct: 120 },
   { id: 'kriegsherr', enemyPct: 128 },
-  { id: 'blutfront', enemyPct: 140 },
+  { id: 'blutfront', enemyPct: 136 },
 ]);
 export const DEFAULT_DIFFICULTY = 'knappe';
 

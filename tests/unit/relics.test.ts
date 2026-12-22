@@ -70,20 +70,21 @@ describe('Relikte', () => {
 
   it('Werte: Relikte wirken je Rolle (nur Kampagne)', () => {
     const roles = newCampaign('menschen', { name: 'Test', arch: 'bogen', bonuses: ['schaden', 'leben'] }, 3, NAMES);
-    roles.relics = ['blutkelch', 'kettenhemd', 'himmelspfeil'];
-    expect(relicBonus(roles, A('schildwall'))).toEqual({ dmgPct: 6, armorAdd: 2 });
-    expect(relicBonus(roles, A('bogen'))).toEqual({ dmgPct: 31 });
+    roles.relics = ['goldhufeisen', 'russzahnrad'];
+    expect(relicBonus(roles, A('ritter'))).toEqual({ speedPct: 10 });
+    expect(relicBonus(roles, A('belagerung'))).toEqual({ dmgPct: 20 });
+    expect(relicBonus(roles, A('bogen'))).toEqual({});
     const wave = newRun('menschen', 3);
     wave.relics = ['blutkelch'];
     wave.squads.push({ id: 1, unit: A('bogen'), cx: 4, cy: 10 });
-    expect(battlePlacements(wave)[0].dmgPct).toBeUndefined();
+    expect(battlePlacements(wave)[0].perks).toBeUndefined();
 
-    const camp = newCampaign('menschen', { name: 'Test', arch: 'bogen', bonuses: ['schaden', 'leben'] }, 9, NAMES);
+    const camp = newCampaign('menschen', { name: 'Test', arch: 'belagerung', bonuses: ['schaden', 'leben'] }, 9, NAMES);
     const base = campaignPlacements({ ...camp, squads: camp.squads.map((q) => ({ ...q, cx: 4, cy: 10 })) })[0];
-    camp.relics = ['blutkelch', 'knochenamulett'];
+    camp.relics = ['russzahnrad'];
     const withRelic = campaignPlacements({ ...camp, squads: camp.squads.map((q) => ({ ...q, cx: 4, cy: 10 })) })[0];
-    expect(withRelic.dmgPct).toBe((base.dmgPct ?? 0) + 6);
-    expect(withRelic.hpPct).toBe((base.hpPct ?? 0) + 8);
+    expect(withRelic.dmgPct).toBe((base.dmgPct ?? 0) + 20);
+    expect(withRelic.perks).toEqual({ slow: 50 });
   });
 
   it('Wellen-Modus: keine Relikte, alte Relikte im Spielstand wirken nicht', () => {

@@ -1,9 +1,15 @@
 // Wirkung von Bannern, Held und Wetter auf die Trupps (`Modifiers`, jeden Tick neu, weil sich die Trupps bewegen).
 import { BANNER_RADIUS, BANNERS, type BannerId, type ConditionId } from '../content/effects';
+import { TICK_RATE } from './types';
 import { resetModifiers, type Battle, type BattleSquad, type Modifiers } from './simState';
 
 /** Banner der Rache: Mehrschaden in Prozent, nachdem ein Trupp in der Nähe gefallen ist. */
 const REVENGE_DAMAGE = 35;
+
+/** Relikte: Dauer des schnellen Anfangs, Beginn der schnellen Angriffe, höchste Zahl zählender Nachbarn im Rudel. */
+const OPEN_TICKS = 10 * TICK_RATE;
+const LATE_TICK = 20 * TICK_RATE;
+const PACK_MAX = 3;
 
 type Effect = (m: Modifiers, squad: BattleSquad) => void;
 
@@ -157,15 +163,34 @@ function applyBanner(battle: Battle, carrier: BattleSquad, banner: BannerId): vo
   }
 }
 
+/** Fähigkeiten durch Relikte, die von Zeit, Verlusten oder Nachbarn abhängen. */
+function applyPerks(battle: Battle, squad: BattleSquad): void {
+  const { perks: p, modifiers: m } = squad;
+  if (p.openSpeed && battle.tick <= OPEN_TICKS) m.speed += p.openSpeed;
+  if (p.openArrow && battle.tick <= OPEN_TICKS) m.rangedTaken -= p.openArrow;
+  if (p.lateHaste && battle.tick >= LATE_TICK) m.cooldown -= p.lateHaste;
+  if (p.lastStand && squad.present * 2 <= squad.stats.size) m.armor += p.lastStand;
+  if (p.pack) {
+    let near = 0;
+    for (const other of battle.squads) if (other !== squad && other.present && other.side === squad.side && isNear(other, squad)) near++;
+    m.damage += p.pack * Math.min(PACK_MAX, near);
+  }
+}
+
 export function updateModifiers(battle: Battle): void {
   const { squads, condition } = battle;
   for (const squad of squads) resetModifiers(squad.modifiers, squad.avenging ? REVENGE_DAMAGE : 0);
   for (const squad of squads) {
     if (!squad.present) continue;
-    if (squad.auraDamage > 0) {
-      for (const other of squads)
-        if (other.present && other.side === squad.side && isNear(other, squad)) other.modifiers.damage += squad.auraDamage;
+    if (squad.auraDamage > 0 || squad.auraArmor > 0) {
+      for (const other of squads) {
+        if (!other.present || other.side !== squad.side || !isNear(other, squad)) continue;
+        other.modifiers.damage += squad.auraDamage;
+        other.modifiers.armor += squad.auraArmor;
+      }
     }
+    squad.modifiers.rangedTaken -= squad.arrowPct;
+    applyPerks(battle, squad);
     if (squad.banner) applyBanner(battle, squad, squad.banner);
   }
   if (!condition) return;

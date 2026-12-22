@@ -34,7 +34,7 @@ import {
   RUN_VERSION,
 } from './run';
 import { FORMATION_IDS, generateWave, type Wave } from './waves';
-import { addBonus, offerRelics, relicBonus, relicSum } from './relics';
+import { addBonus, healsWounded, offerRelics, relicBonus, relicPerks, relicSum } from './relics';
 import { specBonus } from './specs';
 import { pickEvent } from './events';
 import { RELIC_NODE_STR } from '../content/relics';
@@ -171,7 +171,7 @@ export function bonusAllowed(chosen: string[], id: string): boolean {
   return !chosen.includes(id) && (!g || !chosen.some((c) => BONUS_BY_ID.get(c)?.group === g));
 }
 /** Summe eines Zahlenfelds über die Boni eines Helden. */
-export function bonusSum(h: HeroDef, key: 'goldPct' | 'healOffPct' | 'squadsAdd'): number {
+export function bonusSum(h: HeroDef, key: 'goldPct' | 'healOffPct' | 'squadsAdd' | 'archXp'): number {
   return heroBonuses(h.bonuses).reduce((sum, b) => sum + (b[key] ?? 0), 0);
 }
 /** Heldenboni als Liste. */
@@ -324,7 +324,7 @@ export function generateRegion(seed: number, region: number, def: RegionDef = RE
           ['schmiede', 10],
         ];
         if (s >= 2) opts.push(['schwer', 15]);
-        opts.push(['relikt', 8]);
+        opts.push(['relikt', 18]);
         const pool = parentRest ? opts.filter(([t]) => !rest(t)) : opts;
         nd.t = rng.weighted(
           pool.map((o) => o[0]),
@@ -511,12 +511,15 @@ export function commanderBonus(h: HeroDef): StatBonus {
 }
 
 /** Boni eines Helden für einen bestimmten Trupp: allgemeine Werte, dazu die eigene Truppart des Helden und der Nähe-Bonus am Heldentrupp. */
-export function heroSquadBonus(h: HeroDef, unit: Loadout, heroSquad: boolean): StatBonus & { auraDmgPct?: number } {
-  const out: StatBonus & { auraDmgPct?: number } = commanderBonus(h);
+type HeroSquadBonus = StatBonus & Pick<SquadPlacement, 'auraDmgPct' | 'auraArmor' | 'arrowPct'>;
+export function heroSquadBonus(h: HeroDef, unit: Loadout, heroSquad: boolean): HeroSquadBonus {
+  const out: HeroSquadBonus = commanderBonus(h);
   const own = archetypeOf(unit)?.id === h.arch;
   for (const b of heroBonuses(h.bonuses)) {
     if (own && b.archDmgPct) out.dmgPct = (out.dmgPct ?? 0) + b.archDmgPct;
     if (own && b.archArmor) out.armorAdd = (out.armorAdd ?? 0) + b.archArmor;
+    if (b.arrowPct) out.arrowPct = (out.arrowPct ?? 0) + b.arrowPct;
+    if (heroSquad && b.auraArmor) out.auraArmor = (out.auraArmor ?? 0) + b.auraArmor;
     if (heroSquad && b.auraDmgPct) out.auraDmgPct = (out.auraDmgPct ?? 0) + b.auraDmgPct;
   }
   return out;
@@ -530,8 +533,10 @@ export function campaignPlacements(run: RunState): SquadPlacement[] {
     const sq = byId.get(p.id!)!;
     const rank = rankOf(sq);
     const bonus = addBonus(addBonus(heroSquadBonus(c.leader, sq.unit, !!sq.leader), relicBonus(run, sq.unit)), specBonus(sq));
+    const perks = relicPerks(run, sq.unit);
     return {
       ...p,
+      ...(perks ? { perks } : {}),
       ...(sq.hp ? { hp: sq.hp } : {}),
       ...(RANK_PCT[rank] ? { vet: RANK_PCT[rank] } : {}),
       ...bonus,
@@ -776,13 +781,15 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
       out.lostSquads++;
       continue;
     }
-    const full = sq.leader || (left.length === squadSize(sq) && left.every((v) => v >= 1000));
+    const healed = out.win && healsWounded(run);
+    const full = sq.leader || (left.length === squadSize(sq) && (healed || left.every((v) => v >= 1000)));
     // Der Anführer ist zu Beginn jeder Schlacht wieder voll geheilt.
     if (full) delete sq.hp;
-    else sq.hp = left;
+    else sq.hp = healed ? left.map(() => 1000) : left;
     if (out.win && !sq.leader) {
       const before = rankOf(sq);
-      sq.xp = (sq.xp ?? 0) + 1;
+      const heroArch = archetypeOf(sq.unit)?.id === c.leader.arch;
+      sq.xp = (sq.xp ?? 0) + 1 + (heroArch ? bonusSum(c.leader, 'archXp') : 0);
       if (rankOf(sq) > before) out.promoted.push({ arch: archetypeOf(sq.unit)?.id ?? '', rank: rankOf(sq) });
     }
     survivors.push(sq);
@@ -805,6 +812,7 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
     out.fame = FAME.boss;
     out.regionDone = true;
     if (c.region < 2) {
+      Object.assign(out, offerRelics(run, c.battleNo));
       const pool = bannerPool(run);
       const rng = new Rng(hashInts(run.seed, c.battleNo, 0xb055));
       const pick: BannerId[] = [];
@@ -844,7 +852,8 @@ export function applyCampaignResult(run: RunState, r: BattleResult): CampaignOut
     }
     out.fame = nd.t === 'schwer' ? FAME.schwer : FAME.schlacht;
   }
-  out.gold = Math.floor((out.gold * (100 + bonusSum(c.leader, 'goldPct') + relicSum(run, 'goldPct'))) / 100);
+  const relicGold = relicSum(run, 'goldPct') + (out.lostSquads ? 0 : relicSum(run, 'flawlessPct'));
+  out.gold = Math.floor((out.gold * (100 + bonusSum(c.leader, 'goldPct') + relicGold)) / 100);
   run.gold += out.gold;
   c.fame += out.fame;
   return out;

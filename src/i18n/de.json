@@ -266,11 +266,11 @@
     "ruestung": "Alle Trupps +1 Rüstung",
     "leben": "Alle Trupps +15 % Leben",
     "schaden": "Alle Trupps +15 % Schaden",
-    "tempo": "Alle Trupps +15 % Tempo",
-    "eifer": "Alle Trupps greifen 25 % schneller an (Schützen nur mit der Fernwaffe)",
-    "berserker": "Alle Trupps +40 % Schaden, −10 % Leben",
-    "heldenart": "Heldentruppart +30 % Schaden, +1 Rüstung",
-    "heldennah": "Trupps nahe beim Helden +20 % Schaden",
+    "tempo": "Alle Trupps +15 % Tempo, −20 % Fernkampfschaden",
+    "eifer": "Alle Trupps greifen 20 % schneller an (Schützen nur mit der Fernwaffe)",
+    "berserker": "Alle Trupps +30 % Schaden, −10 % Leben",
+    "heldenart": "Heldentruppart +30 % Schaden, +1 Rüstung, steigt doppelt so schnell auf",
+    "heldennah": "Trupps nahe beim Helden +20 % Schaden, +2 Rüstung",
     "sold": "Alle Trupps kosten 15 % weniger",
     "beute": "+20 % Gold aus jeder Schlacht",
     "wundarzt": "Heilen kostet 30 % weniger",
@@ -459,7 +459,7 @@
     },
     "boss": {
       "name": "Festung",
-      "desc": "Der Rivale selbst stellt sich. Beute: {gold} Gold und ein Banner aus zweien zur Wahl."
+      "desc": "Der Rivale selbst stellt sich. Beute: {gold} Gold, in den ersten beiden Festungen dazu ein Banner und ein Relikt, jeweils aus zweien zur Wahl."
     },
     "relikt": {
       "name": "Relikt-Ort",
@@ -653,7 +653,7 @@
       "dealt": "Schaden ausgeteilt",
       "favorite": "Stärkste Truppart"
     },
-    "relicInfo": "Ruhm: {n} · Freigeschaltete Relikte kannst du an Relikt-Orten der Kampagne erhalten.",
+    "relicInfo": "Ruhm: {n} · Freigeschaltete Relikte findest du an Relikt-Orten und in den ersten beiden Festungen.",
     "tabRelic": "Relikte",
     "tabSpec": "Richtungen",
     "specInfo": "Ruhm: {n} · Freigeschaltete Richtungen können Veteranen in der Kampagne wählen. Im Wellen-Modus sind alle sofort frei."
@@ -666,11 +666,11 @@
     "ruestung": "+1 Rüstung",
     "leben": "+15 % Leben",
     "schaden": "+15 % Schaden",
-    "tempo": "+15 % Tempo",
-    "eifer": "greifen 25 % schneller an",
-    "berserker": "+40 % Schaden, −10 % Leben",
+    "tempo": "+15 % Tempo, flinker",
+    "eifer": "greifen 20 % schneller an",
+    "berserker": "+30 % Schaden, −10 % Leben",
     "heldenart": "Heldentruppart stärker",
-    "heldennah": "+20 % Schaden nahe Held",
+    "heldennah": "stärker nahe beim Held",
     "sold": "kosten 15 % weniger",
     "beute": "+20 % Gold",
     "wundarzt": "Heilen 30 % billiger",
@@ -749,7 +749,7 @@
         "Die Kampagne ist ein Feldzug durch drei Regionen, die jedes Mal zufällig aus acht gezogen werden (Grenzmark, Schwarzmoor, Aschberge, Frosthang, Totenfelder, Sengende Ebene, Flussland, Brennender Forst). Jeder Lauf erzeugt neue Wege. Wer verliert, fängt von vorn an.",
         "",
         "Start: Du stellst deinen Helden zusammen: Name, Truppart (eine der 9 Trupparten; ihr Preis geht vom Startgold ab) und zwei Boni, die für alle eigenen Trupps gelten. Weitere Boni schaltest du in der Ruhmeshalle mit Ruhm frei. Der Rivale wird zufällig erzeugt: Truppart, Kriegsordnung, zwei Boni, Banner und Wetter seiner Festungen. Jede gewonnene Schlacht verrät eine Angabe über ihn, vor seiner Festung weißt du alles (Karte: „Held und Rivale ▸“). Seine Boni gelten nur in seinen Festungen. Alle seine Heere folgen seiner Kriegsordnung (Anteile von Fußvolk, Schützen, Reitern und Gerät); seine Truppart macht etwa ein Viertel aus, keine Truppart kommt öfter als 3-mal vor. Er stellt sich nicht auf dein Heer ein. Jede Schlacht auf der Karte zeigt den Auftrag des Feindheers (⚔ Hauptheer, 🐎 Vorhut mit vielen Reitern, 🏹 Schützenposten, ⚙ Tross mit Steinschleudern), so kannst du deinen Weg danach wählen. Dazu stellt er sich jedes Mal in einer anderen Schlachtordnung auf (Keil, starke Flanken, tief gestaffelt, breite Linie).",
-        "Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Relikt-Ort ✦ (Schlacht um ein Relikt), Ereignis ? (eine Begegnung mit Wahl), Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast.",
+        "Karte: Wähle den nächsten Ort auf einem der Wege: Schlacht ⚔, schwere Schlacht ☠, Relikt-Ort ✦ (Schlacht um ein Relikt), Ereignis ? (eine Begegnung mit Wahl), Dorf ⌂ (Archetypen beim nächsten Anwerben 25 % billiger), Feldlager ▲ (alles kostenlos geheilt), Schmiede ⚒ (ein Trupp steigt auf). Am Ende jeder Region wartet die Festung ♜ mit dem Rivalen. In Region 1 und 2 flieht er bei halbem Leben, in Region 3 kämpft er bis zum Tod. Nach der Festung folgt eine Rast, und du wählst ein Relikt.",
         "Anführer: Er kämpft in jeder Schlacht als eigener Trupp mit (Krone), ist danach wieder heil und darf nicht fallen, sonst ist der Feldzug verloren.",
         "Heer: Nur Archetypen, höchstens 12 Trupps (mit dem Bonus „1 Trupp mehr“ 13). Gefallene Figuren fehlen, Verwundete bleiben verwundet. Heilen kostet Gold (Trupp anklicken oder ☰ → „Alle heilen“), im Feldlager ist es kostenlos. Entlassen bringt die Hälfte der lebenden Kraft.",
         "Veteranen: Nach 2 überlebten Schlachten wird ein Trupp Veteran (+10 % Leben und Schaden), nach 5 Elite (+20 %). Winkel über dem Trupp zeigen den Rang.",
@@ -874,7 +874,8 @@
     "worst": "Gefährlichster Feind: {name} ({dealt} Schaden, {n} Opfer)",
     "toMap": "Zur Karte",
     "next": "Weiter",
-    "toCamp": "Ins Feldlager"
+    "toCamp": "Ins Feldlager",
+    "revived": "Ein gefallener Trupp erhebt sich wieder!"
   },
   "map": {
     "story": {
@@ -1274,54 +1275,54 @@
     "take": "{name} nehmen",
     "listTitle": "Relikte ({n})",
     "menu": "Relikte {n}",
-    "noneCampaign": "Noch keine Relikte. Siege an einem Relikt-Ort (✦ auf der Karte), um eines zu erhalten. Weitere Relikte schaltest du in der Ruhmeshalle frei.",
+    "noneCampaign": "Noch keine Relikte. Du erhältst sie an Relikt-Orten (✦ auf der Karte) und in den ersten beiden Festungen. Weitere Relikte schaltest du in der Ruhmeshalle frei.",
     "blutkelch": {
       "name": "Blutkelch",
-      "text": "Alle Trupps verursachen 6 % mehr Schaden."
+      "text": "Alle Trupps: Wer im Nahkampf trifft, heilt sich um 8 % des Schadens."
     },
     "knochenamulett": {
       "name": "Knochenamulett",
-      "text": "Alle Trupps haben 8 % mehr Leben."
+      "text": "Der erste Trupp, der in einer Schlacht fällt, steht nach 2 Sekunden mit 25 % Leben wieder auf (nicht der Held)."
     },
     "muenzbeutel": {
       "name": "Bodenloser Münzbeutel",
-      "text": "15 % mehr Gold aus gewonnenen Schlachten."
+      "text": "10 % mehr Gold aus gewonnenen Schlachten, 35 %, wenn dabei kein Trupp fällt."
     },
     "kettenhemd": {
       "name": "Geweihtes Kettenhemd",
-      "text": "Nahkampf-Trupps: +2 Rüstung."
+      "text": "Nahkampf-Trupps: +3 Rüstung, sobald die Hälfte des Trupps gefallen ist."
     },
     "wolfszahn": {
       "name": "Wolfszahn",
-      "text": "Nahkampf-Trupps verursachen 25 % mehr Schaden."
+      "text": "Nahkampf-Trupps kämpfen im Rudel: 12 % mehr Schaden je eigenem Trupp in der Nähe (höchstens 36 %)."
     },
     "himmelspfeil": {
       "name": "Splitter des Himmelspfeils",
-      "text": "Fernkampf-Trupps verursachen 25 % mehr Schaden."
+      "text": "Fernkampf-Trupps: Der erste Schuss jeder Figur macht vierfachen Schaden."
     },
     "ahnenschild": {
       "name": "Ahnenschild",
-      "text": "Fernkampf-Trupps haben 30 % mehr Leben."
+      "text": "Wer Fernkampf-Trupps im Nahkampf trifft, erleidet denselben Schaden selbst."
     },
     "goldhufeisen": {
       "name": "Goldenes Hufeisen",
-      "text": "Reiter: 20 % schneller und 20 % mehr Schaden."
+      "text": "Reiter: 10 % schneller, und der erste Angriff jedes Reiters macht doppelten Schaden."
     },
     "russzahnrad": {
       "name": "Rußiges Zahnrad",
-      "text": "Kriegsgerät verursacht 30 % mehr Schaden."
+      "text": "Kriegsgerät: 20 % mehr Schaden, getroffene Feinde sind 3 Sekunden lang halb so schnell."
     },
     "pilgerstab": {
       "name": "Pilgerstab",
-      "text": "Alle Trupps sind 15 % schneller."
+      "text": "In den ersten 10 Sekunden sind alle Trupps 40 % schneller und erleiden 30 % weniger Fernkampfschaden."
     },
     "kriegssanduhr": {
       "name": "Kriegssanduhr",
-      "text": "Alle Trupps greifen 12 % schneller an (Schützen nur mit der Fernwaffe)."
+      "text": "Nach 20 Sekunden greifen alle Trupps 25 % schneller an."
     },
     "salbentopf": {
       "name": "Salbentopf",
-      "text": "Heilen kostet 50 % weniger (nur Kampagne)."
+      "text": "Nach jedem Sieg sind alle Überlebenden voll geheilt. Gefallene zu ersetzen kostet 25 % weniger."
     }
   },
   "spec": {
