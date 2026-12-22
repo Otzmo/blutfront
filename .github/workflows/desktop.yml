@@ -1,13 +1,10 @@
 name: Desktop-Builds
 
 # Baut die Desktop-App für Windows und Linux (Steam Deck) und legt sie als Zip zum Herunterladen ab
-# (Actions → Desktop-Builds → Lauf öffnen → „Artifacts“). Startet von Hand oder wenn sich die App auf main
-# oder einem Feature-Zweig ändert.
+# (Actions → Desktop-Builds → Lauf öffnen → „Artifacts“). Startet nur von Hand („Run workflow“), nicht bei einem Push
+# (Wunsch des Nutzers Dezember 2026: keine Desktop-Version öffentlich auf GitHub liegen lassen).
 on:
   workflow_dispatch:
-  push:
-    branches: [main, 'feat/**']
-    paths: ['.github/workflows/desktop.yml', 'electron/**', 'electron-builder.yml', 'package.json', 'src/**']
 
 permissions:
   contents: read

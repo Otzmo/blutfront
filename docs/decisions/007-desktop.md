@@ -26,7 +26,7 @@ laufen. Spielstände sollen als Dateien im Benutzerordner liegen (Steam Auto-Clo
   Installationsprogramm, sondern `dir` (Inhalt eines Steam-Depots) und `zip` (zum Ausprobieren). Keine
   automatischen Updates (`publish: null`). Alle Bibliotheken sind von Vite gebündelt, darum stehen alle Pakete
   unter `devDependencies` und das Paket enthält keine `node_modules`. Auf Linux wird die Windows-.exe ohne
-  Symbol gebaut (bräuchte Wine); der GitHub-Workflow `desktop.yml` baut sie auf Windows mit Symbol.
+  Symbol gebaut (bräuchte Wine); der GitHub-Workflow `desktop.yml` baut sie auf Windows mit Symbol (nur von Hand gestartet, seit Dezember 2026).
 
 ## Alternativen
 
