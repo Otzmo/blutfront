@@ -230,6 +230,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Desktop-App
 
+- Schutz (`main.cts`): `CONTENT_POLICY` erlaubt nur mitgelieferte Dateien und keine Verbindung ins Netz; Wechsel auf fremde Seiten wird blockiert und protokolliert.
 - Desktop: Electron in `electron/` (`main.cts` Fenster, Protokoll `app://game/`, F11/Alt+Enter; `preload.cts` Brücke `DesktopBridge` aus `src/platform/desktop.ts`, synchron, nur `electron` importieren; `files.cts` Spielstände in `<userData>/saves` atomar, Protokoll `<userData>/logs` rotierend).
 - Übersetzt nach `dist-electron/` (`tsconfig.electron.json`).
 - Steam nur Platzhalter (`src/platform/steam.ts`, im Hauptprozess `steam.available = false`), steamworks.js noch nicht eingebunden.
@@ -244,6 +245,11 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Die großen Szenen sind aufgeteilt: Die Klasse hält Zustand, `create` und Eingabe
 - Teile liegen als Funktionen `(scene, …)` in `src/scenes/deploy/` (`camp` Leiste und ☰-Menü, `selection` Trupp-Fenster, `pickers` Anwerben/Gegnerliste, `placement` Feld, Wege, Feindpläne, `shared` Maße und `profileDetail`), `src/scenes/battle/` (`playback`, `effects`, `hud`, `intro` mit Schlussbild) und `src/scenes/map/` (`region` Zeichnen, `panels` Fenster und Leiste, `intro`).
 - Wo oben „in `DeployScene`“ usw. steht, ist der jeweilige Unterordner gemeint.
+
+### Prüfungen auf GitHub
+
+- `.github/workflows/check.yml` prüft jeden Branch: Typen, Lint, Regeltests und alle Browser-Tests, verteilt auf 8 Rechner (etwa 6 Minuten). `deploy.yml` ruft sie für `main` auf; nur bei Erfolg geht die Webseite online.
+- Die Rechner dort zeichnen sehr langsam. In Browser-Tests deshalb `settle`, `clickText` und `expect.poll` benutzen, nie feste Wartezeiten.
 
 ## Grafik und Ton
 
