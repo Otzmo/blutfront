@@ -21,10 +21,11 @@ export function getTextSize(): TextSize {
 }
 /**
  * Text in einen Kasten einpassen, wenn die Schrift größer eingestellt ist: verkleinert ihn schrittweise (Umbruch
- * passend), aber nie unter die normale Größe. In Normalgröße bleibt alles wie gebaut.
+ * passend), aber nie unter die normale Größe. In Normalgröße bleibt alles wie gebaut. Mit `min` darf der Text bis zu
+ * diesem Maßstab schrumpfen, auch in Normalgröße (Stellen, an denen er sonst über Knöpfe liefe).
  */
-export function fitBox<T extends Phaser.GameObjects.Text>(t: T, w: number, h: number): T {
-  const floor = 100 / textPct;
+export function fitBox<T extends Phaser.GameObjects.Text>(t: T, w: number, h: number, min = 100 / textPct): T {
+  const floor = min;
   const wrap = t.style.wordWrapWidth;
   for (let s = 1; ; s = Math.max(floor, s - 0.05)) {
     if (wrap) t.setWordWrapWidth(w / s);
@@ -163,6 +164,8 @@ export function button(
     size?: number;
     onHover?: (on: boolean) => void;
     font?: 'title' | 'body';
+    /** Platz links für ein Bildzeichen; die Beschriftung rückt daneben. */
+    padLeft?: number;
   } = {},
 ): Button {
   const c = scene.add.container(x, y).setDepth(DEPTH_UI + 5);
@@ -178,7 +181,12 @@ export function button(
     })
     .setOrigin(0.5);
   // Beschriftung nie größer als der Knopf (größere Schrift, lange Übersetzungen, zwei Zeilen)
-  const fit = () => t.setScale(Math.min(1, (w - 10) / Math.max(1, t.width), h / Math.max(1, t.height)));
+  const pad = opts.padLeft ?? 0;
+  const fit = () => {
+    t.setScale(Math.min(1, (w - 10 - pad) / Math.max(1, t.width), h / Math.max(1, t.height)));
+    // Kurze Beschriftungen bleiben mittig, nur lange weichen dem Bildzeichen aus
+    t.setX(Math.max(0, pad + 5 - w / 2 + t.displayWidth / 2));
+  };
   fit();
   c.add([g, t]);
   let enabled = true;

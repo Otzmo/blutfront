@@ -131,6 +131,8 @@ export class MapScene extends Phaser.Scene {
             .setOrigin(0.5, 0)
             .setDepth(DEPTH_UI + 11),
     );
+    // Titel (lange Namen, große Schrift) enden vor dem Schließen-Knopf
+    for (const o of texts) if (o && o.width > PW - 100 && !o.style.wordWrapWidth) o.setScale((PW - 100) / o.width);
     const lh = texts.reduce((s, o) => s + (o ? o.height + 8 : 32), 0);
     const PH = 46 + lh + (buttons.length ? 64 : 10);
     const px = W / 2 - PW / 2;

@@ -340,17 +340,28 @@ export function renderSelectionInner(scene: DeployScene) {
         t: t('deploy.archNote', { desc: archDesc(arch.id), strong: archStrong(arch.id), weak: archWeak(arch.id) }),
         color: COLOR.dim,
       });
-    for (const ln of profileDetail(l, vet, mods, extra)) {
-      const tx = add(
+    const lines = profileDetail(l, vet, mods, extra).map((ln) => ({
+      head: ln.head,
+      tx: add(
         text(scene, px + M, yy, ln.t, ln.head ? 14 : 13, ln.head ? COLOR.gold : (ln.color ?? COLOR.text), {
           wordWrap: { width: IW },
           lineSpacing: -3,
           ...(ln.head ? { fontFamily: 'Cinzel, serif' } : {}),
         }).setDepth(D + 1),
-      );
-      yy = tx.y + tx.height + (ln.head ? 1 : 2);
-      if (ln.head) tx.setY(tx.y + 3);
-    }
+      ),
+    }));
+    const top = yy;
+    const place = (k: number) => {
+      yy = top;
+      for (const { head, tx } of lines) {
+        tx.setScale(k).setWordWrapWidth(IW / k);
+        tx.setY(head ? yy + 3 : yy);
+        yy += tx.displayHeight + (head ? 1 : 2);
+      }
+    };
+    place(1);
+    // Große Schrift oder lange Übersetzung: die Liste schrumpft, bis sie über der Leiste endet (am Handy schrumpft das ganze Fenster)
+    for (let k = 0.96; !MOBILE && yy > PANEL_TOP - 16 && k > 0.55; k -= 0.04) place(k);
     return yy;
   };
   if (enemy) {

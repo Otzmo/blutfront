@@ -191,7 +191,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Wechselt die Szene mit offenem Einstellungsfenster (z. B. beim Aufbruch auf der Karte), meldet sich das Fenster beim Zerstören seines Hintergrunds ab (`dim.once(DESTROY)`), sonst stürzt das Spiel beim nächsten Tastendruck ab.
 - Feldzugwahl: Held, Boni und Schwierigkeit bleiben beim Neuaufbau nach Sprach- oder Schriftwechsel erhalten.
 - Einstellungen `volume`, `shake`, `textSize` (optional, ohne Versionswechsel).
-- Schriftgröße: `text()`, `title()`, `button()` in `ui.ts` rechnen über `fpx()`; Knopftexte schrumpfen auf Knopfbreite; enge feste Stellen mit `fitBox` (nie kleiner als normal).
+- Schriftgröße: `text()`, `title()`, `button()` in `ui.ts` rechnen über `fpx()`; Knopftexte schrumpfen auf Knopfbreite; enge feste Stellen mit `fitBox` (nie kleiner als normal; mit `min` auch darunter, z. B. Bannerliste). Trupp-Profil und Einheitenkarten im Handbuch schrumpfen, bis sie in ihr Fenster passen.
 - Sprache oder Schriftgröße geändert: der Bildschirm baut sich beim Schließen neu auf (`onRebuild`).
 - Test `tests/e2e/settings.spec.ts`.
 

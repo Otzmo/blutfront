@@ -5,7 +5,7 @@ import { DEPTH_UI } from '../gfx/field';
 import { ensureHallBackdrop, ensureHallBanner } from '../gfx/sceneArt';
 import { H, W } from '../gfx/iso';
 import { MOBILE } from '../gfx/mobile';
-import { button, COLOR, fadeTo, panel, text, title } from '../gfx/ui';
+import { button, COLOR, fadeTo, fitBox, panel, text, title } from '../gfx/ui';
 import { menuButton } from '../gfx/settings';
 import { HERO_BONUSES, unlockBanner, unlockedBanners, unlockedBonuses, unlockHeroBonus } from '../core/campaign';
 import { loadProfile } from '../platform/save';
@@ -152,9 +152,11 @@ export class FameScene extends Phaser.Scene {
         add(panel(this, x, y, AW, AH, own ? 0.82 : 0.6));
         add(text(this, x + 22, y + AH / 2, own ? '★' : '☆', 22, own ? COLOR.gold : COLOR.dim).setOrigin(0.5));
         const nm = add(title(this, x + 42, y + 5, t(`achievement.${a.id}.name`), 16, own ? COLOR.gold : COLOR.text));
-        if (nm.width > AW - 52) nm.setScale((AW - 52) / nm.width);
+        fitBox(nm, AW - 52, 24);
+        if (nm.displayWidth > AW - 52) nm.setScale((AW - 52) / nm.width);
         const ds = add(text(this, x + 42, y + 27, t(`achievement.${a.id}.desc`, { n: a.n ?? 0 }), 13, own ? COLOR.text : COLOR.dim));
-        if (ds.width > AW - 52) ds.setScale((AW - 52) / ds.width);
+        fitBox(ds, AW - 52, 22);
+        if (ds.displayWidth > AW - 52) ds.setScale((AW - 52) / ds.width);
       });
       const s = p.stats ?? emptyStats();
       const sx = x0 + 2 * (AW + 12) + 8;
@@ -184,7 +186,8 @@ export class FameScene extends Phaser.Scene {
       const SW = (2 * CW + 20 - LW - 20) / 2;
       ARCHETYPES.forEach((a, row) => {
         const y = y0 + row * (RH + 4);
-        add(title(this, x0 + LW - 8, y + RH / 2, archName(a.id, f), 16, COLOR.gold).setOrigin(1, 0.5));
+        const an = add(title(this, x0 + LW - 8, y + RH / 2, archName(a.id, f), 16, COLOR.gold).setOrigin(1, 0.5));
+        an.setScale(Math.min(1, (LW - 8) / an.width));
         specsOf(a.id).forEach((sp, k) => {
           const x = x0 + LW + k * (SW + 10);
           const own = haveS.has(sp.id);
@@ -226,9 +229,10 @@ export class FameScene extends Phaser.Scene {
         add(relicIcon(this, x + 8 + (CH - 12) / 2, y + CH / 2, CH - 12, r.id, !own).setDepth(DEPTH_UI + 2));
         const room = CW - 250;
         const nm = add(title(this, x + CH + 6, y + 6, relicName(r.id), 17, own ? COLOR.gold : COLOR.text));
-        if (nm.width > room) nm.setScale(room / nm.width);
+        fitBox(nm, room, 26);
+        if (nm.displayWidth > room) nm.setScale(room / nm.width);
         const tx = add(text(this, x + CH + 6, y + 29, relicText(r.id), 14, COLOR.dim, { wordWrap: { width: room }, lineSpacing: -3 }));
-        if (tx.height > CH - 30) tx.setScale((CH - 30) / tx.height);
+        fitBox(tx, room, CH - 30, 0.55);
         if (own)
           add(
             text(this, x + CW - 20, y + CH / 2, t(r.fame === 0 ? 'fame.freeFromStart' : 'fame.unlocked'), 16, '#9fd27a', {
@@ -322,8 +326,12 @@ export class FameScene extends Phaser.Scene {
             .setDepth(DEPTH_UI + 2),
         );
         if (own) this.tweens.add({ targets: ban, angle: 1.5, duration: 1800 + k * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        add(title(this, x + 70, y + 6, bannerName(b.id), 17, own ? COLOR.gold : COLOR.text));
-        add(text(this, x + 70, y + 29, bannerText(b.id), 14, COLOR.dim, { wordWrap: { width: CW - 250 }, lineSpacing: -3 }));
+        const room = CW - 250;
+        const nm = add(title(this, x + 70, y + 6, bannerName(b.id), 17, own ? COLOR.gold : COLOR.text));
+        fitBox(nm, room, 26);
+        if (nm.displayWidth > room) nm.setScale(room / nm.width);
+        const tx = add(text(this, x + 70, y + 29, bannerText(b.id), 14, COLOR.dim, { wordWrap: { width: room }, lineSpacing: -3 }));
+        fitBox(tx, room, CH - 30, 0.55);
         if (own) add(text(this, x + CW - 20, y + CH / 2, t('fame.unlocked'), 16, '#9fd27a', { fontStyle: 'italic' }).setOrigin(1, 0.5));
         else {
           const btn = button(

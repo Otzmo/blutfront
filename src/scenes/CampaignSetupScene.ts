@@ -285,7 +285,8 @@ export class CampaignSetupScene extends Phaser.Scene {
     button(this, W / 2 - 170, H - 56, 220, 50, t('common.back'), () => fadeTo(this, 'Menu'), { size: 18 });
 
     const refresh = () => {
-      nameT.setText(this.hero.name);
+      nameT.setScale(1).setText(this.hero.name);
+      nameT.setScale(Math.min(1, (GX - HX - 160) / nameT.width));
       const a = archetypeById(this.hero.arch)!;
       portrait
         .setTexture(ensureUnitTexture(this, own, a.unit))

@@ -10,8 +10,8 @@ type Run = {
 };
 const run = () => JSON.parse(readFileSync(new URL('../fixtures/savegames/run-kampagne-v2.json', import.meta.url), 'utf8')) as Run;
 
-/** Startet mit diesem Feldzug auf der Karte; das Neuladen behält den Spielstand. */
-async function openMap(page: Page, r: Run) {
+/** Startet mit diesem Feldzug auf der Karte (bzw. in `scene`); das Neuladen behält den Spielstand. */
+async function openMap(page: Page, r: Run, scene = 'Map', settings: Record<string, unknown> = {}) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(
@@ -24,14 +24,14 @@ async function openMap(page: Page, r: Run) {
     },
     [
       JSON.stringify(r),
-      JSON.stringify({ version: 1, muted: true, mode: 'kampagne', chapterSeen: `${r.seed}:${r.campaign.region}` }),
+      JSON.stringify({ version: 1, muted: true, mode: 'kampagne', chapterSeen: `${r.seed}:${r.campaign.region}`, ...settings }),
     ] as const,
   );
   await page.goto('/');
   await waitForScene(page, 'Menu');
   await settle(page, 800);
   await clickText(page, 'Fortsetzen');
-  await waitForScene(page, 'Map');
+  await waitForScene(page, scene);
   await settle(page, 1200);
   return errors;
 }
@@ -150,5 +150,28 @@ test('Neuer Feldzug: der Ruhm des alten bleibt erhalten', async ({ page }) => {
     () => (JSON.parse(localStorage.getItem('blutfront.profile.v2')!) as { fame: { menschen: number } }).fame.menschen,
   );
   expect(fame).toBe(7);
+  expect(errors).toEqual([]);
+});
+
+test('Schrift 130 %: das Trupp-Profil endet über der Leiste', async ({ page }) => {
+  const r = run();
+  const map = r.campaign.map as { t: string }[][][];
+  const stage = map[r.campaign.region].findIndex((row) => row.some((n) => n.t === 'schlacht'));
+  r.campaign.target = [stage, map[r.campaign.region][stage].findIndex((n) => n.t === 'schlacht')];
+  const errors = await openMap(page, r, 'Deploy', { textSize: 130 });
+  const lowest = await page.evaluate(() => {
+    type O = { type: string; active: boolean; getBounds(): { bottom: number } };
+    type D = { run: { squads: unknown[] }; sel: unknown; tab: string; panelObjs: O[]; changed(): void };
+    const s = (window as unknown as { __game: { scene: { getScene(k: string): unknown } } }).__game.scene.getScene('Deploy') as D;
+    s.tab = 'profile';
+    return s.run.squads.map((squad) => {
+      s.sel = { side: 0, squad };
+      s.changed();
+      return Math.max(...s.panelObjs.filter((o) => o.type === 'Text' && o.active).map((o) => o.getBounds().bottom));
+    });
+  });
+  expect(lowest.length).toBeGreaterThan(0);
+  // Die Leiste beginnt bei 652
+  for (const y of lowest) expect(y).toBeLessThan(652);
   expect(errors).toEqual([]);
 });
