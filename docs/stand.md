@@ -84,6 +84,8 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 **Karte und Fenster**
 
+- Schmiede: `enterNode` merkt die offene Wahl in `CampaignState.forge` (optional, ohne Versionswechsel), `useForge` löst sie ein; nach dem Neuladen erscheint das Fenster wieder.
+- Fällt ein Anführer als letzte Figur seiner Seite, steht auch das in `leaderEnd` (`simEnd.ts`; Erfolg „Kopf der Schlange“, Text der Niederlage).
 - Szenen `CampaignSetupScene` (Wahl) und `MapScene` (Weltkarte, Dorf, Feldlager, Schmiede, Aufgeben); Wege erzeugt `generateRegion`.
 - Kartengrafik `src/gfx/mapArt.ts`: gemalte Landschaft je Region (`makeNoise`/`paintLand`), Bilder der Ortsarten `mn_*`, Nebel, Wolken, Krähen.
 - `MapScene` legt alles Kartige in den Container `layer` (Maske aufs Kartenrechteck, zoomt im Kameraflug). Wege geschwungen (`curve`), die Heerfigur marschiert (`go` → `arrive`), Nebel nach Entfernung.
@@ -276,7 +278,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Figuren und Darstellung
 
-- Darstellung: Ring in Heerfarbe unter jeder Figur (`teamRing` in `gfx/units.ts`, gold = eigenes Heer, rot = Feind), versetzte Glieder im Trupp (`rankShift` in `gfx/units.ts`, nur Darstellung: jedes zweite Glied ein paar Bildpunkte seitlich, in der Schlacht `BattleScene.shiftX`; die Simulation kennt das nicht), Figuren-Texturen in dreifacher Auflösung, auf dem Handy doppelt (`UNIT_RES` in `unitArt.ts`, `UNIT_SCALE` entsprechend kleiner; feste Bildgrößen immer aus `img.height` rechnen; gemessen Dezember 2026 in einer Schlacht 12 gegen 12: etwa 80 MB Figurenbilder, Ladezeit +0,8 s, Rechenzeit je Bild unverändert etwa 3 ms), Licht der Region als Farbton auf allen Figuren (`setUnitLight`/`unitLight` in `gfx/units.ts`, gesetzt von `drawField`), Karte als Platte mit Erd-/Felswänden (`drawCliffs` in `field.ts`), Abendlicht und Nebel.
+- Darstellung: Ring in Heerfarbe unter jeder Figur (`teamRing` in `gfx/units.ts`, gold und geschlossen = eigenes Heer, rot und unterbrochen = Feind, damit die Heere auch bei Rot-Grün-Schwäche zu unterscheiden sind), versetzte Glieder im Trupp (`rankShift` in `gfx/units.ts`, nur Darstellung: jedes zweite Glied ein paar Bildpunkte seitlich, in der Schlacht `BattleScene.shiftX`; die Simulation kennt das nicht), Figuren-Texturen in dreifacher Auflösung, auf dem Handy doppelt (`UNIT_RES` in `unitArt.ts`, `UNIT_SCALE` entsprechend kleiner; feste Bildgrößen immer aus `img.height` rechnen; gemessen Dezember 2026 in einer Schlacht 12 gegen 12: etwa 80 MB Figurenbilder, Ladezeit +0,8 s, Rechenzeit je Bild unverändert etwa 3 ms), Licht der Region als Farbton auf allen Figuren (`setUnitLight`/`unitLight` in `gfx/units.ts`, gesetzt von `drawField`), Karte als Platte mit Erd-/Felswänden (`drawCliffs` in `field.ts`), Abendlicht und Nebel.
 - Speerträger tragen einen kleinen hellen Rundschild (`spearShield` in `unitArt.ts`), der Schildwall einen großen; Ringe mit dunklem Saum.
 - Schlacht und Feldlager: Hauptkamera zoomt (`setupZoom`), zweite Kamera `uiCam` für Bedienelemente; Objekte ab Tiefe `DEPTH_FX + 10` zeigt nur die zweite Kamera (Zuordnung jedes Bild in `postupdate`).
 - Lebensbalken je verwundetem Trupp, Staub hinter Reitern, Schweife hinter Geschossen.
@@ -318,6 +320,8 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Oberflächenstil (`src/gfx/ui.ts`): `panel()` als dunkles Holz mit Brettern, Eisenrahmen, Eckbeschlägen und Nieten
 - `button()` als Holz bzw. rot lackiert (primary) mit Eisenkante und Nieten
 - Symbole `icon(scene, 'gold'|'fame'|'troops'|'orders', …)` (Feldlager-Gold, Kartenleiste, Kräfteanzeige der Schlacht, Reiter „Befehle“)
+- Ereignisse einer Szene (`update` usw.) immer über `whileActive` (`gfx/sceneEvents.ts`) anmelden: Phaser räumt sie beim Neuaufbau nicht selbst weg.
+- Während des Vorhangs ist die Eingabe der alten Szene aus (`fadeTo`), damit kein Knopf mehrfach wirkt.
 - Szenenwechsel über `fadeTo` mit Vorhang (zwei rauchige Hälften mit Glutkante schließen sich, öffnen sich in der neuen Szene beim Ereignis `create`).
 
 ### Ton
@@ -339,6 +343,6 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Statistik und Erfolge: `persistOutcome` (`battle/playback.ts`) ruft nach jeder Schlacht `recordBattle` (`src/core/achievements.ts`) auf
 - Das zählt in `Profile.stats` (Schlachten, Siege, Niederlagen, Feinde, Gefallene, Schaden, Schaden je Truppart) und schaltet Erfolge aus `src/content/achievements.ts` frei (`Profile.achievements`, beide Felder optional, ohne Versionswechsel).
 - Jeder Erfolg braucht eine Prüfung in `CHECKS`, sonst wirft `recordBattle`.
-- Neue Erfolge erscheinen als Schild über dem Ergebnisfenster (`showAchievements` in `BattleScene`) und gehen an `unlockAchievement` (`platform/steam.ts`); die Kennung ist zugleich die Steam-Kennung.
+- Neue Erfolge erscheinen als Schilder unten links neben dem Ergebnisfenster, auf dem Handy kurz oben (`showAchievements` in `BattleScene`) und gehen an `unlockAchievement` (`platform/steam.ts`); die Kennung ist zugleich die Steam-Kennung.
 - Ruhmeshalle: dritter Reiter „Erfolge“ mit allen Erfolgen und der Statistik.
 - Texte `achievement.<id>.name/desc`.

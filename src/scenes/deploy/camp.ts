@@ -21,6 +21,9 @@ import { renderSelection, switchTab } from './selection';
 import { showArchetypePicker, showEnemyList } from './pickers';
 import { renderPlans } from './placement';
 
+/** Breite der Angaben links in der Leiste (Welle, Gold, Heer). */
+const ARMY_W = MOBILE ? 128 : 132;
+
 // ---------------- Lager (eine schmale Leiste unten) ----------------
 export function buildCamp(scene: DeployScene) {
   const run = scene.run;
@@ -38,13 +41,12 @@ export function buildCamp(scene: DeployScene) {
     return cx;
   };
   // Welle, Gold, Heer
-  const infoW = M ? 128 : 132;
   if (run.campaign) title(scene, x, T + 4, campaignShort(run), M ? 17 : 15);
   else title(scene, x, T + 4, t('wave.label', { n: run.wave }), M ? 19 : 17);
   uiIcon(scene, 'gold', x + 8, T + (M ? 38 : 33), M ? 20 : 17);
   scene.goldText = title(scene, x + (M ? 21 : 19), T + (M ? 27 : 24), '', M ? 18 : 15, '#e0c27a');
-  scene.armyText = text(scene, x, T + (M ? 50 : 43), '', M ? 13 : 11, COLOR.dim);
-  next(infoW);
+  scene.armyText = text(scene, x, T + (M ? 50 : 43), '', 13, COLOR.dim);
+  next(ARMY_W);
   // Anwerben: ein Knopf öffnet die Liste der Archetypen
   const bw = 3 * (M ? 96 : 86) + 16;
   scene.archBtn = button(scene, next(bw), yc, bw, h, '', () => showArchetypePicker(scene), { size: 14 });
@@ -61,7 +63,7 @@ export function buildCamp(scene: DeployScene) {
   const a2 = scene.add
     .text(0, h / 4, t('deploy.unitTypes', { n: ARCHETYPES.length }), {
       fontFamily: '"EB Garamond", serif',
-      fontSize: `${fpx(M ? 15 : 12)}px`,
+      fontSize: `${fpx(M ? 15 : 13)}px`,
       fontStyle: '600',
       color: COLOR.text,
     })
@@ -129,11 +131,12 @@ export function buildCamp(scene: DeployScene) {
   const t2 = scene.add
     .text(0, h / 4, t('deploy.enemySummary', { gold: w.budget, n: w.squads.length }) + (vet ? ` · +${vet} %` : ''), {
       fontFamily: '"EB Garamond", serif',
-      fontSize: `${fpx(M ? 14 : 12)}px`,
+      fontSize: `${fpx(M ? 14 : 13)}px`,
       fontStyle: '600',
       color: vet ? COLOR.bad : COLOR.text,
     })
     .setOrigin(0.5);
+  for (const line of [t1, t2]) line.setScale(Math.min(1, (ew - 12) / line.width));
   eb.container.addAt([t1, t2], 2);
   // Kampagne: alle Trupps auffüllen und heilen (kostet Gold)
   if (run.campaign) {
@@ -328,7 +331,8 @@ export function refreshCamp(scene: DeployScene) {
   const run = scene.run;
   scene.goldText.setText(t('map.gold', { n: run.gold }));
   const value = run.squads.reduce((s, q) => s + squadValue(q), 0);
-  scene.armyText.setText(t('deploy.army', { n: run.squads.length, max: maxSquads(scene.run), value }));
+  scene.armyText.setText(t('deploy.army', { n: run.squads.length, max: maxSquads(scene.run), value })).setScale(1);
+  scene.armyText.setScale(Math.min(1, ARMY_W / scene.armyText.width));
   scene.archBtn?.setEnabled(run.squads.length < maxSquads(scene.run) && ARCHETYPES.some((a) => recruitPrice(run, a) <= run.gold));
   scene.fight.setEnabled(run.squads.length > 0);
   scene.undoBtn.setEnabled(scene.undoStack.length > 0);

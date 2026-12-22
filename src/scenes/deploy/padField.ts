@@ -6,6 +6,7 @@ import { sfx } from '../../audio/sfx';
 import { DEPTH_FX } from '../../gfx/field';
 import { cellCenter, cellCorners } from '../../gfx/iso';
 import { COLOR, text } from '../../gfx/ui';
+import { whileActive } from '../../gfx/sceneEvents';
 import { pauseFocus, sceneActions, sceneEdge } from '../../gfx/focus';
 import { actionGlyph } from '../../gfx/glyphs';
 import { cursorActive, lastDevice } from '../../input/hub';
@@ -200,7 +201,7 @@ export function setupPadField(scene: DeployScene) {
     return true;
   });
   // Maus oder Stick-Zeiger übernehmen: Feldzeiger weg
-  scene.events.on(Phaser.Scenes.Events.UPDATE, () => {
+  whileActive(scene, Phaser.Scenes.Events.UPDATE, () => {
     if (active() && (cursorActive() || lastDevice() === 'mouse')) padExit(scene);
   });
 }

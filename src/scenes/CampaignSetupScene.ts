@@ -191,7 +191,7 @@ export class CampaignSetupScene extends Phaser.Scene {
           sfx.play('click');
           refresh();
         },
-        { size: unlocked ? 13 : 12, font: 'body' },
+        { size: 13, font: 'body' },
       );
       btn.setEnabled(unlocked);
       btn.container.setDepth(DEPTH_UI + 4);
@@ -221,7 +221,11 @@ export class CampaignSetupScene extends Phaser.Scene {
       fontStyle: 'italic',
       wordWrap: { width: RW - 170 },
     }).setDepth(DEPTH_UI + 3);
-    text(this, RX + 24, Y + 160, t('setup.rivalText'), 16, INK, { wordWrap: { width: RW - 48 } }).setDepth(DEPTH_UI + 3);
+    fitBox(
+      text(this, RX + 24, Y + 160, t('setup.rivalText'), 16, INK, { wordWrap: { width: RW - 48 } }).setDepth(DEPTH_UI + 3),
+      RW - 48,
+      208,
+    );
 
     // ---- Schwierigkeit: nur das Gold der Gegner ändert sich ----
     text(this, RX + 24, Y + 376, t('setup.difficulty'), 17, '#4a2a0a', { fontFamily: FONT_TITLE, fontStyle: '700' }).setDepth(DEPTH_UI + 3);

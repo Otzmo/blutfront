@@ -7,7 +7,7 @@ import { H, W } from '../gfx/iso';
 import { ensureNodeTextures } from '../gfx/mapArt';
 import { button, COLOR, fadeTo, markObjects, text, title } from '../gfx/ui';
 import { archetypeOf } from '../core/archetypes';
-import { canPromote, enterNode, isBattle, nodeAt, promote, rankOf, regionsOf, type RegionDef } from '../core/campaign';
+import { canPromote, enterNode, isBattle, nodeAt, rankOf, regionsOf, useForge, type RegionDef } from '../core/campaign';
 import { CAMPAIGN_DISCOUNT_PCT, type RunState } from '../core/run';
 import { t } from '../i18n';
 import { archName, rankName } from '../gfx/names';
@@ -76,7 +76,8 @@ export class MapScene extends Phaser.Scene {
     } else if (run.event) {
       this.popBlocking = true;
       showEvent(this, run, saveRun, () => this.scene.restart());
-    } else if (run.campaign.bannerChoice?.length) bannerChoice(this);
+    } else if (run.campaign.forge) this.forge();
+    else if (run.campaign.bannerChoice?.length) bannerChoice(this);
     else if (needsIntro(this)) intro(this);
   }
 
@@ -119,10 +120,21 @@ export class MapScene extends Phaser.Scene {
     this.popBlocking = blocking;
     const fresh = markObjects(this);
     const PW = 520;
-    const lh = lines.reduce((s, l) => s + (l.title ? 34 : (l.size ?? 16) + 10) * Math.max(1, Math.ceil(l.t.length / 60)), 0);
-    const PH = 50 + lh + (buttons.length ? 64 : 10);
+    // Erst die Texte (ihre Höhe hängt von Umbruch, Sprache und Schriftgröße ab), dann das passende Fenster darum
+    const texts = lines.map((l) =>
+      l.locked
+        ? null
+        : (l.title
+            ? title(this, W / 2, 0, l.t, 22, l.color ?? COLOR.gold)
+            : text(this, W / 2, 0, l.t, l.size ?? 16, l.color ?? COLOR.text, { align: 'center', wordWrap: { width: PW - 40 } })
+          )
+            .setOrigin(0.5, 0)
+            .setDepth(DEPTH_UI + 11),
+    );
+    const lh = texts.reduce((s, o) => s + (o ? o.height + 8 : 32), 0);
+    const PH = 46 + lh + (buttons.length ? 64 : 10);
     const px = W / 2 - PW / 2;
-    const py = Math.max(MAP_TOP + 60, (MAP_TOP + MAP_BOTTOM) / 2 - PH / 2);
+    const py = Math.max(12, Math.min(H - 12 - PH, Math.max(MAP_TOP + 60, (MAP_TOP + MAP_BOTTOM) / 2 - PH / 2)));
     if (blocking)
       this.add
         .rectangle(0, 0, W, H, 0x000000, 0.5)
@@ -131,8 +143,9 @@ export class MapScene extends Phaser.Scene {
         .setInteractive();
     scroll(this, px, py, PW, PH);
     let y = py + 30;
-    for (const l of lines) {
-      if (l.locked) {
+    for (const [k, l] of lines.entries()) {
+      const o = texts[k];
+      if (!o) {
         // verschlossenes Kästchen: Angabe noch unbekannt
         const bw = 300;
         const g = this.add.graphics().setDepth(DEPTH_UI + 11);
@@ -144,10 +157,7 @@ export class MapScene extends Phaser.Scene {
         y += 32;
         continue;
       }
-      const o = l.title
-        ? title(this, W / 2, y, l.t, 22, l.color ?? COLOR.gold)
-        : text(this, W / 2, y, l.t, l.size ?? 16, l.color ?? COLOR.text, { align: 'center', wordWrap: { width: PW - 40 } });
-      o.setOrigin(0.5, 0).setDepth(DEPTH_UI + 11);
+      o.setY(y);
       y += o.height + 8;
     }
     if (!blocking) button(this, px + PW - 24, py + 34, 26, 26, '×', () => closePop(this), { size: 16 }).container.setDepth(DEPTH_UI + 12);
@@ -261,7 +271,7 @@ export class MapScene extends Phaser.Scene {
         ROW - 6,
         `${a ? archName(a.id, run.faction) : t('map.aSquad')} · ${rankName(r)} → ${rankName(r + 1)}`,
         () => {
-          promote(q);
+          useForge(run, q);
           saveRun(run);
           sfx.play('pick');
           this.scene.restart();

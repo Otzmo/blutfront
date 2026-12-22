@@ -1,7 +1,11 @@
 // Zugriff des Core auf das Spielerprofil (Ruhm, Freischaltungen). Der Core kennt keinen Speicher:
 // die Plattform setzt beim Start ihren Speicher über `useProfileStore` ein (src/platform/save.ts).
 import type { Profile } from './run';
-import { emptyProfile } from './save';
+
+export const PROFILE_VERSION = 3;
+export function emptyProfile(): Profile {
+  return { version: PROFILE_VERSION, best: { menschen: 0, orks: 0 }, campaigns: 0 };
+}
 
 export interface ProfileStore {
   load(): Profile;

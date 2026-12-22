@@ -21,7 +21,7 @@ import { setTextSize } from './gfx/ui';
 import { getLanguage, setLanguage, setMissingHandler, systemLanguage, t } from './i18n';
 import { fitHires, installHires, watchHires } from './gfx/hires';
 import { installParticleShare, setQuality } from './gfx/quality';
-import { installCjkWrap, loadLangFonts } from './gfx/langSupport';
+import { applyPageLanguage, installCjkWrap, loadLangFonts } from './gfx/langSupport';
 import { setNoticeText } from './platform/storage';
 import { installErrorHandlers } from './ui/errorScreen';
 import { mergeBindings } from './input/actions';
@@ -40,6 +40,7 @@ installErrorHandlers(() => ({
   copy: t('error.copy'),
   copied: t('error.copied'),
 }));
+applyPageLanguage();
 setNoticeText((n) => t(`notice.${n}`));
 setBindings(mergeBindings(getSettings().keys));
 setTextSize(getSettings().textSize ?? 100);

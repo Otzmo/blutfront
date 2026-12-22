@@ -1,6 +1,7 @@
 // Zeichnet das Gelände einer Welle: Bodentextur je Zelle und Requisiten, nach y sortiert.
 import { MOBILE, MOBILE_PANEL_SCALE } from './mobile';
 import Phaser from 'phaser';
+import { whileActive } from './sceneEvents';
 import { CELL, GRID } from '../core/types';
 import {
   T_BARROW,
@@ -68,8 +69,7 @@ function fadeOverUnits(scene: Phaser.Scene, props: Phaser.GameObjects.Image[], f
       p.setAlpha(p.alpha + (target - p.alpha) * 0.25);
     }
   };
-  scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, tick));
+  whileActive(scene, Phaser.Scenes.Events.UPDATE, tick);
 }
 
 /** Requisiten des Geländes auf das Feld setzen (der Boden darunter ist schon gemalt: groundArt). */

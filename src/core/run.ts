@@ -98,6 +98,8 @@ export interface CampaignState {
   bannerChoice?: BannerId[];
   /** Preisnachlass des Helden ('*' = alle Trupparten). */
   cheap?: { arch: string; pct: number };
+  /** In der Schmiede angekommen, der Trupp ist noch nicht gewählt. */
+  forge?: boolean;
 }
 
 /** Höchstzahl eigener Trupps, in Kampagne und Wellen-Modus (Wunsch des Nutzers). */

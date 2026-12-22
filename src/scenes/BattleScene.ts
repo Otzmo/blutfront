@@ -4,7 +4,7 @@ import { menuButton } from '../gfx/settings';
 import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_DECAL, DEPTH_FX, DEPTH_UI } from '../gfx/field';
 import { H, milliToScreen, PANEL_TOP, W } from '../gfx/iso';
-import { button, COLOR, fadeTo, markObjects, panel, text, title, wrapScaled, type Button } from '../gfx/ui';
+import { button, COLOR, fadeTo, fitBox, markObjects, panel, text, title, wrapScaled, type Button } from '../gfx/ui';
 import { RING_DEPTH } from '../gfx/units';
 import { ensureUnitTexture, WALK_FRAMES } from '../gfx/unitArt';
 import { screenToCell } from '../gfx/iso';
@@ -12,6 +12,7 @@ import { terrainInfo } from '../gfx/terrainView';
 import { CONDITIONS, type ConditionId } from '../content/effects';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
 import { sceneActions } from '../gfx/focus';
+import { whileActive } from '../gfx/sceneEvents';
 import { MOBILE, MOBILE_PANEL_SCALE } from '../gfx/mobile';
 import { simulate } from '../core/simulate';
 import { EV_STRIDE, TICK_RATE, type BattleResult, type BattleSetup, type Side, type SquadStats } from '../core/types';
@@ -191,7 +192,7 @@ export class BattleScene extends Phaser.Scene {
       run.campaign ? campaignShort(run) : t('wave.label', { n: run.wave }),
       M ? (run.campaign ? 19 : 24) : run.campaign ? 16 : 20,
     ).setOrigin(0, 0.5);
-    if (vet) text(this, 18, yc + 14, t('battle.enemyVet', { pct: vet }), M ? 15 : 12, COLOR.bad).setOrigin(0, 0.5);
+    if (vet) text(this, 18, yc + 14, t('battle.enemyVet', { pct: vet }), M ? 15 : 13, COLOR.bad).setOrigin(0, 0.5);
     // Einstellungen ohne Neuaufbau: die Schlacht liefe sonst von vorn; neue Sprache gilt ab dem nächsten Bildschirm
     menuButton(this, M ? 172 : 168, yc, M ? 38 : 30, () => undefined);
 
@@ -292,7 +293,7 @@ export class BattleScene extends Phaser.Scene {
         return true;
       },
     });
-    this.events.on(Phaser.Scenes.Events.UPDATE, () => this.follow());
+    whileActive(this, Phaser.Scenes.Events.UPDATE, () => this.follow());
     // Handy: Zoomen mit zwei Fingern, daher ohne Knöpfe
     if (MOBILE) return;
     const yc = PANEL_TOP + (H - PANEL_TOP - 6) / 2;
@@ -545,18 +546,6 @@ export class BattleScene extends Phaser.Scene {
       .rectangle(0, 0, W, H, 0x000000, 0.6)
       .setOrigin(0)
       .setDepth(DEPTH_UI + 10);
-    const PW = 680;
-    const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => unitName(q.unit, this.run.faction))).size);
-    const PH = 316 + rowCount * 34 + (this.run.campaign ? 24 : 0);
-    const top = H / 2 - PH / 2;
-    endBackdrop(this, win, top);
-    const fresh = markObjects(this);
-    panel(this, W / 2 - PW / 2, top, PW, PH, 0.96).setDepth(DEPTH_UI + 11);
-    const head = title(this, W / 2, top + 50, t(win ? 'battle.victory' : 'battle.defeat'), 54, win ? '#c9a45c' : '#b3241b')
-      .setOrigin(0.5)
-      .setDepth(D);
-    head.setScale(1.4).setAlpha(0);
-    this.tweens.add({ targets: head, scale: 1, alpha: 1, duration: 400, ease: 'Back.easeOut' });
     let sub: string;
     const oc = this.outcome;
     if (this.run.campaign && oc) {
@@ -599,9 +588,25 @@ export class BattleScene extends Phaser.Scene {
     } else {
       sub = t('battle.result.waveLost', { n: this.run.wave });
     }
-    text(this, W / 2, top + 92, sub, 18, COLOR.text, { align: 'center' })
+    const PW = 680;
+    const fresh = markObjects(this);
+    const subText = text(this, W / 2, 0, sub, 18, COLOR.text, { align: 'center', wordWrap: { width: PW - 48 } })
       .setOrigin(0.5, 0)
       .setDepth(D);
+    // Die Tabelle beginnt unter dem Text, das Fenster wächst mit (höchstens bis zum Bildrand).
+    fitBox(subText, PW - 48, 170);
+    const tableY = 92 + Math.max(this.run.campaign ? 84 : 60, subText.displayHeight + 14);
+    const rowCount = Math.min(6, new Set(r.squads.filter((q) => q.side === 0).map((q) => unitName(q.unit, this.run.faction))).size);
+    const PH = 316 + rowCount * 34 + tableY - 152;
+    const top = H / 2 - PH / 2;
+    endBackdrop(this, win, top);
+    panel(this, W / 2 - PW / 2, top, PW, PH, 0.96).setDepth(DEPTH_UI + 11);
+    const head = title(this, W / 2, top + 50, t(win ? 'battle.victory' : 'battle.defeat'), 54, win ? '#c9a45c' : '#b3241b')
+      .setOrigin(0.5)
+      .setDepth(D);
+    head.setScale(1.4).setAlpha(0);
+    this.tweens.add({ targets: head, scale: 1, alpha: 1, duration: 400, ease: 'Back.easeOut' });
+    subText.setY(top + 92);
 
     // ---- Schlachtbericht ----
     const agg = (side: 0 | 1) => {
@@ -622,7 +627,7 @@ export class BattleScene extends Phaser.Scene {
     };
     const mine = agg(0);
     const foes = agg(1);
-    const y0 = top + 152 + (this.run.campaign ? 24 : 0);
+    const y0 = top + tableY;
     const cols = [W / 2 - 310, W / 2 - 20, W / 2 + 70, W / 2 + 160, W / 2 + 250];
     const cols0 = ['squad', 'lost', 'dealt', 'taken', 'kills'].map((k) => t(`battle.table.${k}`));
     cols0.forEach((h, i) =>
@@ -738,18 +743,20 @@ export class BattleScene extends Phaser.Scene {
     this.showAchievements();
   }
 
-  /** Neu freigeschaltete Erfolge als Schild oben am Bildrand. */
+  /** Neu freigeschaltete Erfolge als Schilder unten links neben dem Fenster; auf dem Handy (kein Platz daneben) kurz oben. */
   private showAchievements() {
     this.newAchievements.forEach((id, i) => {
-      const y = 28 + i * 44;
+      const y = MOBILE ? 28 + i * 44 : H - 34 - i * 44;
       const c = this.add
-        .container(W / 2, y)
+        .container(MOBILE ? W / 2 : 150, y)
         .setDepth(DEPTH_UI + 14)
         .setAlpha(0);
       const label = text(this, 0, 0, t('achievement.unlocked', { name: t(`achievement.${id}.name`) }), 18, COLOR.gold).setOrigin(0.5);
       const bg = this.add.rectangle(0, 0, label.width + 48, 38, 0x1a120a, 0.94).setStrokeStyle(2, 0xc9a45c);
       c.add([bg, label]);
+      if (!MOBILE) c.setScale(Math.min(1, 284 / bg.width));
       this.tweens.add({ targets: c, alpha: 1, y: y + 6, duration: 400, delay: 900 + i * 500 });
+      if (MOBILE) this.tweens.add({ targets: c, alpha: 0, duration: 400, delay: 4500 + i * 500, onComplete: () => c.destroy() });
       this.time.delayedCall(900 + i * 500, () => sfx.play('pick'));
     });
   }

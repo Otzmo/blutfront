@@ -75,20 +75,39 @@ export function readDoc<T>(name: string, parse: (raw: unknown) => T): T | null {
     logError(`Spielstand ${name} beschädigt`, e);
   }
   // Hauptstand unlesbar: Sicherung versuchen.
+  let bak: T | null = null;
   try {
-    backend.set(`${name}.defekt`, main ?? '');
-    const bak = tryParse(backend.get(`${name}.bak`));
-    if (bak !== null) {
-      backend.set(name, JSON.stringify(bak));
-      notices.push(noticeText('backup'));
-      logWarn(`Sicherung für ${name} geladen`);
-      return bak;
-    }
+    bak = tryParse(backend.get(`${name}.bak`));
   } catch (e) {
     logError(`Sicherung von ${name} unlesbar`, e);
   }
-  notices.push(noticeText('lost'));
-  return null;
+  // Ab hier wird nur geschrieben: Scheitert das (Speicher voll), gilt die gelesene Sicherung trotzdem.
+  damaged.add(name);
+  if (bak !== null && trySet(name, JSON.stringify(bak))) damaged.delete(name);
+  trySet(`${name}.defekt`, main ?? '');
+  notices.push(noticeText(bak !== null ? 'backup' : 'lost'));
+  if (bak !== null) logWarn(`Sicherung für ${name} geladen`);
+  return bak;
+}
+
+/** Dokumente, deren Hauptstand noch beschädigt daliegt: Er darf die gute Sicherung nicht ersetzen. */
+const damaged = new Set<string>();
+
+/** Schreibt und meldet, ob es geklappt hat (Fehler landen im Protokoll). */
+function trySet(name: string, text: string): boolean {
+  try {
+    backend.set(name, text);
+    return true;
+  } catch (e) {
+    logError(`Schreiben von ${name} fehlgeschlagen`, e);
+    return false;
+  }
+}
+
+/** Bisherigen Stand als Sicherung behalten. */
+function keepBackup(name: string) {
+  const prev = damaged.has(name) ? null : backend.get(name);
+  if (prev !== null) trySet(`${name}.bak`, prev);
 }
 
 export function writeDoc(name: string, data: unknown) {
@@ -97,9 +116,9 @@ export function writeDoc(name: string, data: unknown) {
     return;
   }
   try {
-    const prev = backend.get(name);
-    if (prev !== null) backend.set(`${name}.bak`, prev);
+    keepBackup(name);
     backend.set(name, JSON.stringify(data));
+    damaged.delete(name);
   } catch (e) {
     logError(`Speichern von ${name} fehlgeschlagen`, e);
     notices.push(noticeText('writeFailed'));
@@ -108,9 +127,9 @@ export function writeDoc(name: string, data: unknown) {
 
 export function removeDoc(name: string) {
   try {
-    const prev = backend.get(name);
-    if (prev !== null) backend.set(`${name}.bak`, prev);
+    keepBackup(name);
     backend.remove(name);
+    damaged.delete(name);
   } catch (e) {
     logError(`Löschen von ${name} fehlgeschlagen`, e);
   }

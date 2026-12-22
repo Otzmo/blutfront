@@ -165,11 +165,15 @@ export function heroInfo(scene: MapScene) {
   const c = scene.run.campaign!;
   const own = archetypeById(c.leader.arch);
   const foe = archetypeById(c.rival.arch);
+  const relics = relicDefs(scene.run.relics);
   const lines: PopLine[] = [
     { t: c.leader.name, title: true },
     { t: t('map.heroLeads', { arch: own ? archName(own.id, scene.run.faction) : t('map.aSquad') }), size: 15, color: POP_DIM },
     ...heroBonuses(c.leader.bonuses).map((b) => ({ t: bonusText(b.id), size: 15, color: '#9fd27a' })),
-    ...relicDefs(scene.run.relics).map((r) => ({ t: `${r.glyph} ${relicName(r.id)}: ${relicText(r.id)}`, size: 14, color: '#e0c27a' })),
+    // Viele Relikte: nur die Namen, sonst passt das Fenster nicht ins Bild (Wirkungen stehen unter „Relikte“)
+    ...(relics.length > 3
+      ? [{ t: relics.map((r) => `${r.glyph} ${relicName(r.id)}`).join('  '), size: 14, color: '#e0c27a' }]
+      : relics.map((r) => ({ t: `${r.glyph} ${relicName(r.id)}: ${relicText(r.id)}`, size: 14, color: '#e0c27a' }))),
     { t: t('map.rival', { name: c.rival.name }), title: true, color: '#e0a090' },
     { t: t('map.rivalLeads', { arch: foe ? archName(foe.id, scene.run.enemyFaction) : t('map.aSquad') }), size: 15, color: POP_DIM },
     // Noch Unbekanntes als verschlossenes Kästchen statt „?“
@@ -326,7 +330,7 @@ function bannerCard(scene: MapScene, x: number, y: number, w: number, h: number,
   const tw = w - (tx - x) - 10;
   title(scene, tx, y + 8, bannerName(id), big ? 20 : 16, dim ? '#c8b080' : COLOR.gold).setDepth(D);
   text(scene, tx, y + (big ? 38 : 30), bannerText(id), big ? 15 : 13, COLOR.text, { wordWrap: { width: tw }, lineSpacing: -2 }).setDepth(D);
-  if (note) text(scene, tx, y + h - (big ? 28 : 20), note, big ? 13 : 12, POP_DIM).setDepth(D);
+  if (note) text(scene, tx, y + h - (big ? 28 : 20), note, 13, POP_DIM).setDepth(D);
   return { tx, tw };
 }
 
@@ -434,7 +438,7 @@ export function bannerList(scene: MapScene, page = 0) {
           sfx.play('pick');
           scene.scene.restart();
         },
-        { size: 12 },
+        { size: 13 },
       ).container.setDepth(DEPTH_UI + 12);
   });
   if (pages > 1) {

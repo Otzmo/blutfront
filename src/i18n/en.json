@@ -267,7 +267,7 @@
     "leben": "All squads +15 % health",
     "schaden": "All squads +15 % damage",
     "tempo": "All squads +15 % speed",
-    "eifer": "All squads attack 15 % faster",
+    "eifer": "All squads attack 15 % faster (shooters only with their ranged weapon)",
     "berserker": "All squads +25% damage, −10% health",
     "heldenart": "Hero's unit type +20% damage, +1 armor",
     "heldennah": "Squads near the hero +10% damage",
@@ -495,7 +495,7 @@
     },
     "3": {
       "name": "Hill",
-      "lines": ["Shooters: +25 % range", "High ground: −15 % melee damage", "Everyone −20 % speed"]
+      "lines": ["Shooters: +25 % range", "High ground: −15 % melee damage", "−20 % speed (riders and siege −25 %)"]
     },
     "4": {
       "name": "Ruins",
@@ -594,6 +594,9 @@
     "ru": "Русский",
     "zh": "中文"
   },
+  "page": {
+    "turn": "Please hold your phone sideways"
+  },
   "error": {
     "title": "An error occurred",
     "body": "The game needs to be reloaded. Your save was not overwritten. The log helps us find the problem.",
@@ -619,7 +622,7 @@
       "gaveUp": "You ended the campaign in {region}.",
       "fallen": "Your campaign ended in {region}.",
       "stats": "{n} battles won · Fame +{fame}",
-      "fameTotal": "Total fame of the {faction}: {n}. Spend fame in the Hall of Fame to unlock banners."
+      "fameTotal": "Total fame of the {faction}: {n}. Spend fame in the Hall of Fame to unlock banners, bonuses, relics and paths."
     },
     "waves": {
       "fell": "Your army of {faction} fell in wave {n}.",
@@ -737,7 +740,7 @@
         "4. Defeat: The war march ends. The highest wave per faction is saved.",
         "",
         "Gold: Dismissing in camp always refunds the full price. So feel free to try things out.",
-        "The enemy gets more gold every wave. If he has more than he can spend on 36 squads, his squads become veterans with more health and damage."
+        "The enemy gets more gold every wave. If he has more than he can spend on 12 squads, his squads become veterans with more health and damage."
       ]
     },
     "campaign": {
@@ -746,14 +749,14 @@
         "The campaign is a war march through three regions, drawn at random from eight each time (Borderlands, Blackmoor, Ash Mountains, Frost Slopes, Fields of the Dead, Scorched Plain, Riverlands, Burning Forest). Every run creates new paths. Whoever loses starts over.",
         "",
         "Start: You build your hero: name, unit type (one of the 9 unit types; its price is taken from the starting gold) and two bonuses that apply to all your squads. You unlock further bonuses in the Hall of Fame with fame. The rival is created at random: unit type, doctrine, two bonuses, banner and the weather of his fortresses. Every battle you win reveals one fact about him, before his fortress you know everything (map: “Hero and rival ▸”). His bonuses only apply in his fortresses. All his armies follow his doctrine (shares of infantry, archers, cavalry and siege); his own unit type makes up about a quarter, no unit type appears more than 3 times. He does not adapt to your army. Every battle on the map shows the enemy army’s task (⚔ main army, 🐎 vanguard with many riders, 🏹 archer post, ⚙ baggage train with catapults), so you can choose your path accordingly. He also lines up in a different battle order every time (wedge, strong flanks, deep ranks, wide line).",
-        "Map: Choose the next place on one of the paths: battle ⚔, hard battle ☠, village ⌂ (archetypes 25 % cheaper at the next recruitment), camp ▲ (everything healed for free), forge ⚒ (one squad gains a rank). At the end of every region the fortress ♜ awaits with the rival. In regions 1 and 2 he flees at half health, in region 3 he fights to the death. A rest follows the fortress.",
+        "Map: Choose the next place on one of the paths: battle ⚔, hard battle ☠, relic site ✦ (battle for a relic), event ? (an encounter with a choice), village ⌂ (archetypes 25 % cheaper at the next recruitment), camp ▲ (everything healed for free), forge ⚒ (one squad gains a rank). At the end of every region the fortress ♜ awaits with the rival. In regions 1 and 2 he flees at half health, in region 3 he fights to the death. A rest follows the fortress.",
         "Leader: He fights in every battle as his own squad (crown), is healed afterwards and must not fall, or the war march is lost.",
-        "Army: Only archetypes, at most 12 squads. Fallen figures are missing, wounded stay wounded. Healing costs gold (click a squad or ☰ → “Heal all”), in camp it is free. Dismissing brings half of the living strength.",
+        "Army: Only archetypes, at most 12 squads (13 with the extra-squad bonus). Fallen figures are missing, wounded stay wounded. Healing costs gold (click a squad or ☰ → “Heal all”), in camp it is free. Dismissing brings half of the living strength.",
         "Veterans: After surviving 2 battles a squad becomes a veteran (+10 % health and damage), after 5 elite (+20 %). Chevrons above the squad show the rank.",
         "Conditions: Many battles have weather or ground (symbol at the place), hard battles and fortresses always. They apply to both sides: rain (ranged −25 %), fog (archers 4 fields), night (archers −2 fields), scorching summer, frost, mud, black ice, dust storm (archers −15 % damage, −1 field).",
         "Fortresses: Every region has its own fortress, the place window names the rule: reinforcements after 20 s, a river with two fords, a palisade with two gaps, a gorge between rock walls, burial mounds as cover, a wagon fort, two rivers or burning strips. Archers behind palisade and wagons take −50 % ranged damage, catapults smash both.",
         "Banners: Hard battles bring a banner, fortresses one of two to choose from. A squad carries it (click the squad, “⚑”); it works within 2 fields. At most three are carried, the rest can be sold on the map for half. If the bearer falls, the banner is gone for this battle only. The enemy carries banners too.",
-        "Fame: Victories bring fame, even if the run is lost later. In the Hall of Fame (main menu) you unlock banners and hero bonuses with it, per faction. Without unlocked banners, hard battles bring more gold."
+        "Fame: Victories bring fame, even if the run is lost later. In the Hall of Fame (main menu) you unlock banners, hero bonuses, relics and paths with it, per faction. Without unlocked banners, hard battles bring more gold."
       ]
     },
     "combat": {
@@ -812,7 +815,7 @@
         "",
         "Key M mutes the sound. On touch devices a short tap triggers at once, a long press only shows the explanation. Tip for phones: in the browser “Share” → “Add to Home Screen”, then Blutfront starts like an app without browser bars."
       ],
-      "keyboard": "Keyboard: arrow keys select a button, {confirm} confirms, {back} closes windows, {undo} undoes, {help} opens this help. Change the keys in the main menu under “Controls”.",
+      "keyboard": "Keyboard: arrow keys select a button, {confirm} confirms, {back} closes windows, {undo} undoes, {help} opens this help. Change the keys under ☰ → “Controls”.",
       "pad": "Controller: the D-pad selects, {confirm} confirms, {back} closes, {tab} switches tabs. The left stick moves a pointer; {confirm} clicks with it, hold it to drag squads."
     },
     "title": "War Manual"
@@ -1314,7 +1317,7 @@
     },
     "kriegssanduhr": {
       "name": "War Hourglass",
-      "text": "All squads attack 8 % faster."
+      "text": "All squads attack 8 % faster (shooters only with their ranged weapon)."
     },
     "salbentopf": {
       "name": "Salve Pot",
@@ -1382,8 +1385,9 @@
       "hpPct": "{n} % health",
       "speedPct": "{n} % speed",
       "cdPct": "{n} % faster attacks",
+      "cdShot": "{n} % faster shots",
       "rangeAdd": "{n} tiles range",
-      "splashPct": "{n} % splash damage"
+      "splashPct": "{n} % splash radius"
     },
     "choose": "Choose path ▸",
     "chooseHint": "From Veteran on the squad can take a path. As Elite it works twice as strong. The choice is permanent.",

@@ -230,7 +230,7 @@ export function renderSelectionInner(scene: DeployScene) {
           scene.changed();
         },
         {
-          size: 12,
+          size: 13,
           font: 'body',
           onHover: hover(
             cur
@@ -285,7 +285,7 @@ export function renderSelectionInner(scene: DeployScene) {
           sfx.play('pick');
           scene.changed();
         },
-        { size: 12, font: 'body', onHover: hover(t('deploy.promoteHint', { rank: t(`rank.${next}`), pct: RANK_PCT[next] })) },
+        { size: 13, font: 'body', onHover: hover(t('deploy.promoteHint', { rank: t(`rank.${next}`), pct: RANK_PCT[next] })) },
       );
       pb.setEnabled(scene.run.gold >= pc);
       add(pb.container).setDepth(D + 3);
@@ -304,7 +304,7 @@ export function renderSelectionInner(scene: DeployScene) {
           sfx.play('click');
           showSpecChoice(scene, scene.run, own, () => scene.changed());
         },
-        { size: 12, font: 'body', primary: true, onHover: hover(t('spec.chooseHint')) },
+        { size: 13, font: 'body', primary: true, onHover: hover(t('spec.chooseHint')) },
       );
       add(sb.container).setDepth(D + 3);
       slot++;
@@ -342,7 +342,7 @@ export function renderSelectionInner(scene: DeployScene) {
       });
     for (const ln of profileDetail(l, vet, mods, extra)) {
       const tx = add(
-        text(scene, px + M, yy, ln.t, ln.head ? 14 : 12, ln.head ? COLOR.gold : (ln.color ?? COLOR.text), {
+        text(scene, px + M, yy, ln.t, ln.head ? 14 : 13, ln.head ? COLOR.gold : (ln.color ?? COLOR.text), {
           wordWrap: { width: IW },
           lineSpacing: -3,
           ...(ln.head ? { fontFamily: 'Cinzel, serif' } : {}),
