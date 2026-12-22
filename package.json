@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "build": "tsc --noEmit && vite build",
+    "build:artefakt": "tsc --noEmit && vite build --mode artefakt",
     "preview": "vite preview",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run electron:compile && npm run test:e2e",
     "balance": "vite-node scripts/balance.ts",

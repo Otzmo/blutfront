@@ -267,10 +267,10 @@
     "leben": "Toutes les escouades +15 % de vie",
     "schaden": "Toutes les escouades +15 % de dégâts",
     "tempo": "Toutes les escouades +15 % de vitesse",
-    "eifer": "Toutes les escouades attaquent 15 % plus vite (tireurs : arme à distance seulement)",
-    "berserker": "Toutes les escouades +25 % de dégâts, −10 % de vie",
-    "heldenart": "Type d'unité du héros +20 % de dégâts, +1 d'armure",
-    "heldennah": "Escouades proches du héros +10 % de dégâts",
+    "eifer": "Toutes les escouades attaquent 25 % plus vite (tireurs : arme à distance seulement)",
+    "berserker": "Toutes les escouades +40 % de dégâts, −10 % de vie",
+    "heldenart": "Type d'unité du héros +30 % de dégâts, +1 d'armure",
+    "heldennah": "Escouades proches du héros +20 % de dégâts",
     "sold": "Toutes les escouades coûtent 15 % de moins",
     "beute": "+20 % d'or à chaque bataille",
     "wundarzt": "Soins 30 % moins chers",
@@ -671,10 +671,10 @@
     "leben": "+15 % de vie",
     "schaden": "+15 % de dégâts",
     "tempo": "+15 % de vitesse",
-    "eifer": "attaque 15 % plus vite",
-    "berserker": "+25 % de dégâts, −10 % de vie",
+    "eifer": "attaque 25 % plus vite",
+    "berserker": "+40 % de dégâts, −10 % de vie",
     "heldenart": "Type du héros plus fort",
-    "heldennah": "+10 % de dégâts près du héros",
+    "heldennah": "+20 % de dégâts près du héros",
     "sold": "coûte 15 % de moins",
     "beute": "+20 % d'or",
     "wundarzt": "Soins 30 % moins chers",
@@ -1149,7 +1149,7 @@
   "difficulty": {
     "knappe": {
       "name": "Écuyer",
-      "desc": "Ennemis avec l'or normal ({pct}%). Pour commencer."
+      "desc": "Les ennemis ont {pct}% d'or. Pour commencer."
     },
     "kriegsherr": {
       "name": "Seigneur de guerre",
@@ -1293,39 +1293,39 @@
     },
     "kettenhemd": {
       "name": "Cotte de mailles bénie",
-      "text": "Escouades de corps à corps : +1 d'armure."
+      "text": "Escouades de corps à corps : +2 d'armure."
     },
     "wolfszahn": {
       "name": "Croc de loup",
-      "text": "Les escouades de corps à corps infligent 12 % de dégâts en plus."
+      "text": "Les escouades de corps à corps infligent 25 % de dégâts en plus."
     },
     "himmelspfeil": {
       "name": "Éclat de flèche céleste",
-      "text": "Les escouades à distance infligent 15 % de dégâts en plus."
+      "text": "Les escouades à distance infligent 25 % de dégâts en plus."
     },
     "ahnenschild": {
       "name": "Bouclier des ancêtres",
-      "text": "Les escouades à distance ont 15 % de vie en plus."
+      "text": "Les escouades à distance ont 30 % de vie en plus."
     },
     "goldhufeisen": {
       "name": "Fer à cheval d'or",
-      "text": "Cavalerie : 15 % plus rapide et 10 % de dégâts en plus."
+      "text": "Cavalerie : 20 % plus rapide et 20 % de dégâts en plus."
     },
     "russzahnrad": {
       "name": "Rouage couvert de suie",
-      "text": "Les engins de guerre infligent 20 % de dégâts en plus."
+      "text": "Les engins de guerre infligent 30 % de dégâts en plus."
     },
     "pilgerstab": {
       "name": "Bâton de pèlerin",
-      "text": "Toutes les escouades se déplacent 8 % plus vite."
+      "text": "Toutes les escouades se déplacent 15 % plus vite."
     },
     "kriegssanduhr": {
       "name": "Sablier de guerre",
-      "text": "Toutes les escouades attaquent 8 % plus vite (tireurs : arme à distance seulement)."
+      "text": "Toutes les escouades attaquent 12 % plus vite (tireurs : arme à distance seulement)."
     },
     "salbentopf": {
       "name": "Pot d'onguent",
-      "text": "Les soins coûtent 30 % de moins (campagne seulement)."
+      "text": "Les soins coûtent 50 % de moins (campagne seulement)."
     }
   },
   "spec": {

@@ -85,11 +85,11 @@ export const HERO_BONUSES: Bonus[] = z.array(BonusSchema).parse([
   { id: 'ruestung', fame: 0, group: 'ruestung', armorAdd: 1 },
   { id: 'leben', fame: 0, group: 'leben', hpPct: 15 },
   { id: 'schaden', fame: 0, group: 'schaden', dmgPct: 15 },
-  { id: 'tempo', fame: 6, speedPct: 15 },
-  { id: 'eifer', fame: 8, cdPct: 15 },
-  { id: 'berserker', fame: 10, group: 'schaden', dmgPct: 25, hpPct: -10 },
-  { id: 'heldenart', fame: 10, archDmgPct: 20, archArmor: 1 },
-  { id: 'heldennah', fame: 12, auraDmgPct: 10 },
+  { id: 'tempo', fame: 4, speedPct: 15 },
+  { id: 'eifer', fame: 12, cdPct: 25 },
+  { id: 'berserker', fame: 14, group: 'schaden', dmgPct: 40, hpPct: -10 },
+  { id: 'heldenart', fame: 10, archDmgPct: 30, archArmor: 1 },
+  { id: 'heldennah', fame: 5, auraDmgPct: 20 },
   { id: 'sold', fame: 8, pricePct: 15 },
   { id: 'beute', fame: 8, goldPct: 20 },
   { id: 'wundarzt', fame: 6, healOffPct: 30 },
@@ -107,9 +107,9 @@ export const REMOVED_BONUSES: Record<string, { fame: number; replace: string }> 
 const DifficultySchema = z.object({ id: z.string().min(1), enemyPct: int.positive() });
 export type Difficulty = z.infer<typeof DifficultySchema>;
 export const DIFFICULTIES: Difficulty[] = z.array(DifficultySchema).parse([
-  { id: 'knappe', enemyPct: 100 },
-  { id: 'kriegsherr', enemyPct: 108 },
-  { id: 'blutfront', enemyPct: 115 },
+  { id: 'knappe', enemyPct: 118 },
+  { id: 'kriegsherr', enemyPct: 128 },
+  { id: 'blutfront', enemyPct: 140 },
 ]);
 export const DEFAULT_DIFFICULTY = 'knappe';
 

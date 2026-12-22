@@ -5,6 +5,7 @@ import { archetypeOf } from './archetypes';
 import { loadProfile, saveProfile } from './profile';
 import { rankOf, type RunState, type Squad } from './run';
 import type { SquadPlacement } from './types';
+import { UNLOCK_ALL } from './unlockAll';
 import type { Faction } from './units';
 
 export type SpecBonus = Pick<SquadPlacement, (typeof SPEC_KEYS)[number]>;
@@ -17,7 +18,7 @@ export function specsOf(arch: string): SpecDef[] {
 /** In der Ruhmeshalle freigeschaltete Richtungen der Fraktion. */
 export function unlockedSpecs(f: Faction): string[] {
   const have = new Set(loadProfile().specs?.[f] ?? []);
-  return SPECS.filter((s) => have.has(s.id)).map((s) => s.id);
+  return SPECS.filter((s) => UNLOCK_ALL || have.has(s.id)).map((s) => s.id);
 }
 
 /** Ruhmeshalle: Richtung mit Ruhm freischalten. */

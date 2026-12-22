@@ -286,9 +286,9 @@ describe('Kampagne', () => {
   });
   it('Heldenboni wirken: Truppart des Helden, Nähe, Gold, Heilen, Truppzahl', () => {
     const hero = { name: 'Test', arch: 'schildwall', bonuses: ['heldenart', 'heldennah'] };
-    expect(heroSquadBonus(hero, A('schildwall'), false)).toMatchObject({ dmgPct: 20, armorAdd: 1 });
+    expect(heroSquadBonus(hero, A('schildwall'), false)).toMatchObject({ dmgPct: 30, armorAdd: 1 });
     expect(heroSquadBonus(hero, A('bogen'), false)).toEqual({});
-    expect(heroSquadBonus(hero, A('schildwall'), true).auraDmgPct).toBe(10);
+    expect(heroSquadBonus(hero, A('schildwall'), true).auraDmgPct).toBe(20);
     const run = newCampaign('menschen', { name: 'Test', arch: 'schildwall', bonuses: ['feldherr', 'wundarzt'] }, 7, NAMES);
     expect(maxSquads(run)).toBe(CAMPAIGN_MAX_SQUADS + 1);
     const sq = { ...run.squads[0], hp: [500, 500, 500, 500, 500, 500, 500, 500, 500] };
@@ -369,7 +369,9 @@ describe('Kampagne', () => {
     expect(easy.difficulty).toBe('knappe');
     const nd = easy.map[0][0][0];
     // bis auf Rundung genau der Stufenaufschlag
-    expect(Math.abs(enemyGold(hard, nd) - Math.floor((enemyGold(easy, nd) * difficultyOf(hard).enemyPct) / 100))).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(enemyGold(hard, nd) - Math.floor((enemyGold(easy, nd) * difficultyOf(hard).enemyPct) / difficultyOf(easy).enemyPct)),
+    ).toBeLessThanOrEqual(1);
     const old = { ...easy };
     delete old.difficulty;
     expect(difficultyOf(old).id).toBe('knappe');

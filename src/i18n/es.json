@@ -267,10 +267,10 @@
     "leben": "Todos los escuadrones +15 % de vida",
     "schaden": "Todos los escuadrones +15 % de daño",
     "tempo": "Todos los escuadrones +15 % de velocidad",
-    "eifer": "Todos los escuadrones atacan un 15 % más rápido (tiradores: solo con el arma a distancia)",
-    "berserker": "Todos los escuadrones +25 % de daño, −10 % de vida",
-    "heldenart": "Tipo de unidad del héroe +20 % de daño, +1 de armadura",
-    "heldennah": "Escuadrones cerca del héroe +10 % de daño",
+    "eifer": "Todos los escuadrones atacan un 25 % más rápido (tiradores: solo con el arma a distancia)",
+    "berserker": "Todos los escuadrones +40 % de daño, −10 % de vida",
+    "heldenart": "Tipo de unidad del héroe +30 % de daño, +1 de armadura",
+    "heldennah": "Escuadrones cerca del héroe +20 % de daño",
     "sold": "Todos los escuadrones cuestan un 15 % menos",
     "beute": "+20 % de oro en cada batalla",
     "wundarzt": "Curar cuesta un 30 % menos",
@@ -675,10 +675,10 @@
     "leben": "+15 % de vida",
     "schaden": "+15 % de daño",
     "tempo": "+15 % de velocidad",
-    "eifer": "atacan un 15 % más rápido",
-    "berserker": "+25 % de daño, −10 % de vida",
+    "eifer": "atacan un 25 % más rápido",
+    "berserker": "+40 % de daño, −10 % de vida",
     "heldenart": "Tipo del héroe más fuerte",
-    "heldennah": "+10 % de daño cerca del héroe",
+    "heldennah": "+20 % de daño cerca del héroe",
     "sold": "cuestan un 15 % menos",
     "beute": "+20 % de oro",
     "wundarzt": "Curar un 30 % más barato",
@@ -1153,7 +1153,7 @@
   "difficulty": {
     "knappe": {
       "name": "Escudero",
-      "desc": "Enemigos con oro normal ({pct}%). Para empezar."
+      "desc": "Los enemigos tienen un {pct}% de oro. Para empezar."
     },
     "kriegsherr": {
       "name": "Señor de la guerra",
@@ -1297,39 +1297,39 @@
     },
     "kettenhemd": {
       "name": "Cota de malla bendita",
-      "text": "Escuadrones cuerpo a cuerpo: +1 de armadura."
+      "text": "Escuadrones cuerpo a cuerpo: +2 de armadura."
     },
     "wolfszahn": {
       "name": "Colmillo de lobo",
-      "text": "Los escuadrones cuerpo a cuerpo hacen un 12 % más de daño."
+      "text": "Los escuadrones cuerpo a cuerpo hacen un 25 % más de daño."
     },
     "himmelspfeil": {
       "name": "Fragmento de flecha celeste",
-      "text": "Los escuadrones a distancia hacen un 15 % más de daño."
+      "text": "Los escuadrones a distancia hacen un 25 % más de daño."
     },
     "ahnenschild": {
       "name": "Escudo ancestral",
-      "text": "Los escuadrones a distancia tienen un 15 % más de vida."
+      "text": "Los escuadrones a distancia tienen un 30 % más de vida."
     },
     "goldhufeisen": {
       "name": "Herradura de oro",
-      "text": "Caballería: un 15 % más rápida y un 10 % más de daño."
+      "text": "Caballería: un 20 % más rápida y un 20 % más de daño."
     },
     "russzahnrad": {
       "name": "Engranaje tiznado",
-      "text": "Las máquinas de guerra hacen un 20 % más de daño."
+      "text": "Las máquinas de guerra hacen un 30 % más de daño."
     },
     "pilgerstab": {
       "name": "Bastón de peregrino",
-      "text": "Todos los escuadrones se mueven un 8 % más rápido."
+      "text": "Todos los escuadrones se mueven un 15 % más rápido."
     },
     "kriegssanduhr": {
       "name": "Reloj de arena de guerra",
-      "text": "Todos los escuadrones atacan un 8 % más rápido (tiradores: solo con el arma a distancia)."
+      "text": "Todos los escuadrones atacan un 12 % más rápido (tiradores: solo con el arma a distancia)."
     },
     "salbentopf": {
       "name": "Tarro de ungüento",
-      "text": "Curar cuesta un 30 % menos (solo en la campaña)."
+      "text": "Curar cuesta un 50 % menos (solo en la campaña)."
     }
   },
   "spec": {

@@ -71,8 +71,8 @@ describe('Relikte', () => {
   it('Werte: Relikte wirken je Rolle (nur Kampagne)', () => {
     const roles = newCampaign('menschen', { name: 'Test', arch: 'bogen', bonuses: ['schaden', 'leben'] }, 3, NAMES);
     roles.relics = ['blutkelch', 'kettenhemd', 'himmelspfeil'];
-    expect(relicBonus(roles, A('schildwall'))).toEqual({ dmgPct: 6, armorAdd: 1 });
-    expect(relicBonus(roles, A('bogen'))).toEqual({ dmgPct: 21 });
+    expect(relicBonus(roles, A('schildwall'))).toEqual({ dmgPct: 6, armorAdd: 2 });
+    expect(relicBonus(roles, A('bogen'))).toEqual({ dmgPct: 31 });
     const wave = newRun('menschen', 3);
     wave.relics = ['blutkelch'];
     wave.squads.push({ id: 1, unit: A('bogen'), cx: 4, cy: 10 });

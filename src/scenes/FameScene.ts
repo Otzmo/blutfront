@@ -7,15 +7,15 @@ import { H, W } from '../gfx/iso';
 import { MOBILE } from '../gfx/mobile';
 import { button, COLOR, fadeTo, panel, text, title } from '../gfx/ui';
 import { menuButton } from '../gfx/settings';
-import { HERO_BONUSES, unlockBanner, unlockHeroBonus } from '../core/campaign';
+import { HERO_BONUSES, unlockBanner, unlockedBanners, unlockedBonuses, unlockHeroBonus } from '../core/campaign';
 import { loadProfile } from '../platform/save';
 import { BANNER_IDS, BANNERS } from '../content/effects';
 import { type Faction } from '../core/units';
 import { archName, bannerName, bannerText, bonusText, factionName, relicName, relicText, specName, specText } from '../gfx/names';
 import { ARCHETYPES } from '../core/archetypes';
-import { specsOf, unlockSpec } from '../core/specs';
+import { specsOf, unlockedSpecs, unlockSpec } from '../core/specs';
 import { RELICS } from '../content/relics';
-import { unlockRelic } from '../core/relics';
+import { unlockedRelics, unlockRelic } from '../core/relics';
 import { relicIcon } from '../gfx/relicUi';
 import { t } from '../i18n';
 import { ACHIEVEMENTS } from '../content/achievements';
@@ -89,7 +89,7 @@ export class FameScene extends Phaser.Scene {
     const f = this.faction;
     const p = loadProfile();
     const fame = p.fame?.[f] ?? 0;
-    const have = new Set(p.banners?.[f] ?? []);
+    const have = new Set<string>(unlockedBanners(f));
     add(title(this, W / 2, 34, t('fame.title', { faction: factionName(f) }), 32, COLOR.gold).setOrigin(0.5));
     add(
       text(
@@ -178,7 +178,7 @@ export class FameScene extends Phaser.Scene {
       });
     } else if (this.tab === 'richtungen') {
       // Je Truppart eine Reihe: Name links, die zwei Richtungen rechts daneben
-      const haveS = new Set(p.specs?.[f] ?? []);
+      const haveS = new Set(unlockedSpecs(f));
       const RH = MOBILE ? 52 : 50;
       const LW = 170;
       const SW = (2 * CW + 20 - LW - 20) / 2;
@@ -217,7 +217,7 @@ export class FameScene extends Phaser.Scene {
         });
       });
     } else if (this.tab === 'relikte') {
-      const haveR = new Set(p.relics?.[f] ?? []);
+      const haveR = new Set(unlockedRelics(f));
       RELICS.forEach((r, k) => {
         const x = x0 + (k % cols) * (CW + 20);
         const y = y0 + Math.floor(k / cols) * (CH + 6);
@@ -256,7 +256,7 @@ export class FameScene extends Phaser.Scene {
         }
       });
     } else if (this.tab === 'boni') {
-      const haveB = new Set(p.heroBonuses?.[f] ?? []);
+      const haveB = new Set(unlockedBonuses(f));
       HERO_BONUSES.forEach((b, k) => {
         const x = x0 + (k % cols) * (CW + 20);
         const y = y0 + Math.floor(k / cols) * (CH + 6);

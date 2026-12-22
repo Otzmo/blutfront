@@ -6,6 +6,7 @@ import { loadProfile, saveProfile } from './profile';
 import { hashInts, Rng } from './rng';
 import type { RunState } from './run';
 import type { SquadPlacement } from './types';
+import { UNLOCK_ALL } from './unlockAll';
 import { unitDef, type Faction, type Loadout } from './units';
 
 export type RelicBonus = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'cdPct'>;
@@ -19,7 +20,7 @@ export function relicDefs(ids: readonly string[] | undefined): RelicDef[] {
 /** In der Ruhmeshalle freigeschaltete Relikte der Fraktion (die freien immer dabei). */
 export function unlockedRelics(f: Faction): string[] {
   const have = new Set(loadProfile().relics?.[f] ?? []);
-  return RELICS.filter((r) => r.fame === 0 || have.has(r.id)).map((r) => r.id);
+  return RELICS.filter((r) => UNLOCK_ALL || r.fame === 0 || have.has(r.id)).map((r) => r.id);
 }
 
 /** Ruhmeshalle: Relikt mit Ruhm freischalten. */
