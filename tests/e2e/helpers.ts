@@ -67,6 +67,8 @@ export async function findText(page: Page, label: string, row?: string): Promise
 export async function clickText(page: Page, label: string, row?: string): Promise<void> {
   const name = `Knopf „${label}“${row ? ` in Zeile „${row}“` : ''}`;
   await expect.poll(() => findText(page, label, row), { message: `${name} gefunden` }).not.toBeNull();
+  // Neue Knöpfe sind erst anklickbar, nachdem sie einmal gezeichnet wurden.
+  await settle(page, 0);
   const pos = (await findText(page, label, row))!;
   await page.mouse.click(pos.x, pos.y);
   await settle(page, 0);
