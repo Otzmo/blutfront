@@ -116,7 +116,7 @@ Antworten an den Nutzer immer auf Deutsch.
 ### Arbeitsablauf (wichtig)
 
 1. Änderung umsetzen, dann `npm test` und `npm run build`.
-2. **Zuerst das claude.ai-Artefakt aktualisieren** (Slug `509cfb9a-eec7-41f8-9ebc-3db7cac14d44`) mit den Dateien aus `dist/` (`publish_files`; vorher `get_artifact` für Version und Freigabe, alte gehashte Assets mit `mode: "replace"` entfernen).
+2. **Zuerst das claude.ai-Artefakt aktualisieren** (Slug `509cfb9a-eec7-41f8-9ebc-3db7cac14d44`) mit den Dateien aus `dist-artefakt/` (`npm run build:artefakt`: dort ist alles freigeschaltet, Wunsch des Nutzers; die öffentliche Version aus `npm run build` nicht) (`publish_files`; vorher `get_artifact` für Version und Freigabe, alte gehashte Assets mit `mode: "replace"` entfernen).
 3. Auf das OK des Nutzers warten. Er testet im Artefakt.
 4. **Erst nach OK** committen/pushen auf `main`. Ein Push löst das öffentliche Deployment auf GitHub Pages aus (https://otzmo.github.io/blutfront/).
 5. PvP erst bauen, wenn der Nutzer es ausdrücklich sagt.

@@ -39,6 +39,7 @@ import { specBonus } from './specs';
 import { pickEvent } from './events';
 import { RELIC_NODE_STR } from '../content/relics';
 import { loadProfile, saveProfile } from './profile';
+import { UNLOCK_ALL } from './unlockAll';
 import {
   BAL,
   BANNER_VALUE,
@@ -931,7 +932,7 @@ export function canPromote(run: RunState): boolean {
 // ---------- Banner ----------
 /** In der Ruhmeshalle freigeschaltete Banner der Fraktion. */
 export function unlockedBanners(f: Faction): BannerId[] {
-  return loadProfile().banners?.[f] ?? [];
+  return UNLOCK_ALL ? [...BANNER_IDS] : (loadProfile().banners?.[f] ?? []);
 }
 
 /** Banner, die man in diesem Lauf noch erbeuten kann: freigeschaltet, noch nicht im Besitz, und Banner einer Truppart nur, wenn sie im Heer ist. */
@@ -978,7 +979,7 @@ export function chooseBanner(run: RunState, id: BannerId) {
 /** In der Ruhmeshalle freigeschaltete Heldenboni (die freien immer dabei). */
 export function unlockedBonuses(f: Faction): string[] {
   const have = new Set(loadProfile().heroBonuses?.[f] ?? []);
-  return HERO_BONUSES.filter((b) => b.fame === 0 || have.has(b.id)).map((b) => b.id);
+  return HERO_BONUSES.filter((b) => UNLOCK_ALL || b.fame === 0 || have.has(b.id)).map((b) => b.id);
 }
 
 export function unlockHeroBonus(f: Faction, id: string): boolean {
