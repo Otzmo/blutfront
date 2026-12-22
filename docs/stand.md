@@ -352,6 +352,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Statistik und Erfolge: `persistOutcome` (`battle/playback.ts`) ruft nach jeder Schlacht `recordBattle` (`src/core/achievements.ts`) auf
 - Das zählt in `Profile.stats` (Schlachten, Siege, Niederlagen, Feinde, Gefallene, Schaden, Schaden je Truppart) und schaltet Erfolge aus `src/content/achievements.ts` frei (`Profile.achievements`, beide Felder optional, ohne Versionswechsel).
 - Jeder Erfolg braucht eine Prüfung in `CHECKS`, sonst wirft `recordBattle`.
+- Der Erfolg `eine_art` verlangt 3 Trupps derselben Truppart, höchstens so viele wie `MAX_SAME_ARCH` erlaubt.
 - Neue Erfolge erscheinen als Schilder unten links neben dem Ergebnisfenster, auf dem Handy kurz oben (`showAchievements` in `BattleScene`) und gehen an `unlockAchievement` (`platform/steam.ts`); die Kennung ist zugleich die Steam-Kennung.
 - Ruhmeshalle: dritter Reiter „Erfolge“ mit allen Erfolgen und der Statistik.
 - Texte `achievement.<id>.name/desc`.

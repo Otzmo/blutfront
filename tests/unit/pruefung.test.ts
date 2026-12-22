@@ -1,5 +1,7 @@
 // Fehler aus der großen Prüfung im Dezember 2026: Jeder Fall war einmal falsch und darf nicht wiederkommen.
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ACHIEVEMENTS } from '../../src/content/achievements';
+import { MAX_SAME_ARCH } from '../../src/content/campaign';
 import { recordBattle } from '../../src/core/achievements';
 import { archetypeById, applyCampaignResult, BOSS_STAGE, enterNode, generateRegion, newCampaign, useForge } from '../../src/core/campaign';
 import { emptyProfile, loadProfile, memoryProfileStore, raiseBest, useProfileStore } from '../../src/core/profile';
@@ -98,5 +100,11 @@ describe('Ende nach 90 Sekunden', () => {
     expect(campaignReason({ winner: 0, timeout: false }, { ...oc, campaignWon: true })).toEqual(['campaignWon']);
     expect(campaignReason({ winner: 1, timeout: false }, { ...oc, leaderFell: true })).toEqual(['leaderLost']);
     expect(waveReason({ winner: -1, timeout: false })).toEqual(['draw']);
+  });
+});
+
+describe('Erfolge', () => {
+  it('„Ein Banner, eine Art“ ist mit der Obergrenze je Truppart erreichbar', () => {
+    expect(ACHIEVEMENTS.find((a) => a.id === 'eine_art')!.n).toBeLessThanOrEqual(MAX_SAME_ARCH);
   });
 });

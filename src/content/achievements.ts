@@ -19,7 +19,7 @@ export const ACHIEVEMENTS: AchievementDef[] = z
     { id: 'ohne_verluste' },
     { id: 'knapp', n: 5 },
     { id: 'unterzahl' },
-    { id: 'eine_art', n: 6 },
+    { id: 'eine_art', n: 3 },
     { id: 'volles_heer', n: 12 },
     { id: 'elite' },
     { id: 'welle_10', n: 10 },
