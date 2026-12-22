@@ -131,3 +131,24 @@ test('Einstellungen beim Aufbruch offen gelassen: im Feldlager stürzt nichts ab
   await settle(page, 300);
   expect(errors).toEqual([]);
 });
+
+test('Neuer Feldzug: der Ruhm des alten bleibt erhalten', async ({ page }) => {
+  const r = run();
+  delete r.campaign.target;
+  r.campaign.fame = 7;
+  const errors = await openMap(page, r);
+  await page.reload();
+  await waitForScene(page, 'Menu');
+  await settle(page, 800);
+  await clickText(page, 'Neue Kampagne');
+  await clickText(page, 'Alten verwerfen?');
+  await waitForScene(page, 'CampaignSetup');
+  await settle(page, 800);
+  await clickText(page, 'Feldzug beginnen');
+  await waitForScene(page, 'Map');
+  const fame = await page.evaluate(
+    () => (JSON.parse(localStorage.getItem('blutfront.profile.v2')!) as { fame: { menschen: number } }).fame.menschen,
+  );
+  expect(fame).toBe(7);
+  expect(errors).toEqual([]);
+});

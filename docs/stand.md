@@ -318,6 +318,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 - Nebenbildschirme (`src/gfx/sceneArt.ts`): Pergament `ensureParchment`, Schriftrolle `ensureScroll`, Medaillon mit Bildnis (`ensureMedallion` + `ensureMedallionBg`, Maske), Ruhmeshalle `ensureHallBackdrop` mit Bannern `ensureHallBanner` (verhüllt = gesperrt).
 - `CampaignSetupScene`: Pergamentkarten mit großem Bildnis vor dem Menübild.
+- Beginnt man einen neuen Feldzug, während ein alter läuft, wird dessen Ruhm wie beim Aufgeben gutgeschrieben (`bankFame`).
 - `FameScene`: Halle mit Fackeln.
 - „Neuer Rekord!“ im Wellen-Modus nur, wenn die Bestmarke übertroffen wurde, nicht beim Einstellen (`raiseBest` in `core/profile.ts`).
 - `EndScene`: Sieg mit Strahlen und jubelndem Heer, Niederlage mit brennendem Feld; Bilanz auf der Schriftrolle.
