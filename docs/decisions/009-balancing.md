@@ -43,3 +43,5 @@ Der Bot spielt einfacher als ein Mensch. Sagt der Projektinhaber nach eigenen Ka
 **Alternativen:** Nach jeder Änderung nachmessen (bisher): viel Rechenzeit und ständig neue Zahlen. Automatisches Einstellen ohne Rückfrage: Der Projektinhaber verliert die Kontrolle über die Schwierigkeit.
 
 **Folgen:** Eine Messung mit 400 Kampagnen je Feld schwankt um etwa 5 Punkte; kleinere Unterschiede sagen nichts aus. Gleiche Spielwerte und Startzahlen ergeben immer genau dasselbe Ergebnis. Zwischen zwei Aufträgen kann die Schwierigkeit durch neue Inhalte von den Zielen abweichen, das ist gewollt.
+
+**Vorlage für andere Spielteile:** Wie so ein System aufgebaut wird, steht in `docs/balancing-anleitung.md`.

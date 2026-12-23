@@ -40,6 +40,10 @@ Die wichtigsten Grenzen prüft `tests/unit/architecture.test.ts`.
 │   ├── architecture.md       # diese Datei
 │   ├── stand.md              # jedes System: Verhalten, Wünsche, Dateien
 │   ├── kampagne-konzept.md
+│   ├── balancing-anleitung.md # so entsteht ein Balancing-System für einen Spielteil
+│   ├── nicht-gewollt.md      # was der Projektinhaber bewusst nicht will
+│   ├── assets-licenses.md    # Herkunft und Lizenzen aller Dateien
+│   ├── steam-checkliste.md   # vor jeder Version für Steam
 │   └── decisions/            # Entscheidungen mit Begründung
 ├── electron/                 # Desktop-App: Fenster, Dateien, Brücke zum Spiel
 ├── public/                   # Icons und App-Beschreibung (keine weiteren Bild- oder Tondateien)
@@ -109,13 +113,14 @@ Neue Ordner nur, wenn ein bestehender eindeutig nicht passt.
 
 - Logdatei im Benutzerordner, rotierend (maximale Größe begrenzt).
 - Inhalt: Spielversion, Betriebssystem, Zeit, Fehler mit Stacktrace. Keine persönlichen Daten.
-- Menüpunkt „Logordner öffnen“, damit Spieler Logs an den Support schicken können.
+- Kein Knopf dafür im Menü (Wunsch des Nutzers). Bei einem Fehler lässt sich das Protokoll im Fehlerbildschirm kopieren.
 - Unbehandelte Fehler: Log schreiben, verständlichen Fehlerbildschirm zeigen, Spielstand nicht überschreiben.
 
 ## 12. Assets
 
 - Nur Dateien mit geklärter, kommerziell nutzbarer Lizenz.
-- Jede fremde oder KI-generierte Datei mit Quelle, Lizenz und Datum in `assets-licenses.md` eintragen.
+- Jede fremde oder KI-generierte Datei mit Quelle, Lizenz und Datum in `docs/assets-licenses.md` eintragen, ebenso jedes Paket, das im Spiel ausgeliefert wird. Unklares dort als offen markieren, nie raten.
+- Grafik und Ton entstehen im Programm (`src/gfx/`, `src/audio/`), es gibt keine Bild- oder Tondateien außer den App-Symbolen. Die folgenden Punkte gelten nur, falls doch Dateien dazukommen:
 - Dateinamen: Kleinbuchstaben, Bindestriche, kein Leerzeichen (`player-idle.png`).
 - Sprites als Spritesheets/Atlas bündeln. Audio als `.ogg`, zusätzlich `.m4a` nur bei Bedarf.
 
@@ -130,6 +135,19 @@ Neue Ordner nur, wenn ein bestehender eindeutig nicht passt.
 
 Claude Code nutzt Playwright-Screenshots, um selbst zu prüfen, ob Bildschirme korrekt aussehen.
 
+### Bildschirm-Prüfung
+
+Pflicht für jeden neuen oder geänderten Bildschirm und jedes Fenster. Grund: Die große Prüfung im Dezember 2026 fand einen Absturz und mehrere unlesbare Stellen, die nur unter diesen Bedingungen auftraten.
+
+1. **Sprachen:** alle sechs, kein Text läuft über Fenster, Karte oder Knopf und keiner fehlt.
+2. **Größte Schrift:** 130 % (`textSize: 130`), auch zusammen mit den Sprachen.
+3. **Handy:** mit `?handy=1` im kleinen Querformat, ebenfalls in allen Sprachen.
+4. **Offene Fenster beim Bildschirmwechsel:** Einstellungen, Steuerung und Handbuch öffnen und offen lassen, während die Szene wechselt (z. B. beim Marsch auf der Karte). Danach Ton, Sprache, Schrift und Grafikstufe ändern: kein Fehler.
+5. **Volle Werte:** langes Heer, große Zahlen, lange Namen, viele Siege, nicht nur der frische Spielstand.
+6. **Eingabe:** Maus, Tastatur und Controller (Q/E bzw. LB/RB wirken nur im obersten Fenster); mehrfaches schnelles Klicken löst nichts doppelt aus.
+
+Was davon ein Fehler war oder leicht kaputtgeht, bekommt einen dauerhaften Playwright-Test (Beispiele: `tests/e2e/pruefung.spec.ts`, `tests/e2e/language.spec.ts`). Den Rest reicht es einmal mit Screenshots anzusehen.
+
 ## 14. Leistung
 
 - Ziel: stabile 60 FPS auf dem Steam Deck.
@@ -139,6 +157,6 @@ Claude Code nutzt Playwright-Screenshots, um selbst zu prüfen, ob Bildschirme k
 ## 15. Build und Veröffentlichung
 
 - `npm run build` erzeugt die Browser-Version, `npm run electron:build` die Desktop-Builds.
-- Versionsnummer nach Schema `MAJOR.MINOR.PATCH`, sichtbar im Hauptmenü und im Log.
-- Vor jedem Release: `npm run check`, Desktop-Build starten, Smoke-Test auf Windows und Steam Deck, alter Spielstand lädt.
+- Versionsnummer nach Schema `MAJOR.MINOR.PATCH`, sichtbar im Log, nicht im Hauptmenü (Wunsch des Nutzers).
+- Vor jeder Version für Steam: `docs/steam-checkliste.md` vollständig abarbeiten.
 - Hochladen zu Steam erfolgt erst nach ausdrücklicher Freigabe durch den Projektinhaber.
