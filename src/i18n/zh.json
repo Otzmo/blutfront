@@ -1138,7 +1138,17 @@
     "textSize": "文字大小",
     "textOnClose": "关闭此窗口后文字大小将会更改。",
     "help": "帮助",
-    "openHelp": "战争手册 ▸"
+    "openHelp": "战争手册 ▸",
+    "licenses": "许可证",
+    "openLicenses": "查看 ▸"
+  },
+  "licenses": {
+    "title": "许可证",
+    "intro": "Blutfront 使用了以下第三方组件。感谢所有创作者。许可证文本为英文原文。",
+    "phaserParts": "Phaser 内含组件",
+    "prev": "‹ 上一页",
+    "next": "下一页 ›",
+    "page": "第 {n}/{m} 页"
   },
   "difficulty": {
     "knappe": {

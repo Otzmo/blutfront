@@ -1152,7 +1152,17 @@
     "textSize": "Tamaño del texto",
     "textOnClose": "El tamaño del texto cambia al cerrar esta ventana.",
     "help": "Ayuda",
-    "openHelp": "Manual de guerra ▸"
+    "openHelp": "Manual de guerra ▸",
+    "licenses": "Licencias",
+    "openLicenses": "Ver ▸"
+  },
+  "licenses": {
+    "title": "Licencias",
+    "intro": "Blutfront utiliza estos componentes de terceros. Gracias a quienes los crearon. Los textos de las licencias están en su versión original en inglés.",
+    "phaserParts": "Partes de Phaser",
+    "prev": "‹ Atrás",
+    "next": "Siguiente ›",
+    "page": "Página {n}/{m}"
   },
   "difficulty": {
     "knappe": {

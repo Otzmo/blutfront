@@ -107,3 +107,32 @@ test('Einstellungen: Grafikstufe wirkt sofort, bleibt gespeichert und sinkt bei 
   await clickText(page, 'Grafik automatisch gesenkt, weil das Bild ruckelte.');
   expect(errors).toEqual([]);
 });
+
+test('Einstellungen: Lizenzen lesen und blättern, mit Tastatur schließbar, ohne GPL-Teil im Spiel', async ({ page }) => {
+  const errors = await freshStart(page);
+  await settle(page, 1500);
+  await clickText(page, '☰');
+  await clickText(page, 'Ansehen ▸', 'Lizenzen');
+  await expect.poll(() => findText(page, 'Seite 1/1')).not.toBeNull();
+  await page.screenshot({ path: 'test-results/lizenzen-phaser.png' });
+  await clickText(page, 'Teile in Phaser');
+  await page.screenshot({ path: 'test-results/lizenzen-teile.png' });
+  await clickText(page, 'Weiter ›');
+  await expect.poll(() => findText(page, 'Seite 1/1')).toBeNull();
+  await page.screenshot({ path: 'test-results/lizenzen-seite2.png' });
+  // Tastatur: Schließen-Knopf ist das erste Ziel, darunter die Liste
+  await page.keyboard.press('ArrowDown');
+  await settle(page, 200);
+  await page.screenshot({ path: 'test-results/lizenzen-tastatur.png' });
+  await page.keyboard.press('Escape');
+  await settle(page, 300);
+  await expect.poll(() => findText(page, 'Teile in Phaser')).toBeNull();
+  // Der Video-Ersatzteil aus Phaser (GPL) darf nicht ausgeliefert werden
+  const code = await page.evaluate(async () => {
+    const urls = [...document.querySelectorAll<HTMLScriptElement>('script[src]')].map((s) => s.src);
+    return (await Promise.all(urls.map((u) => fetch(u).then((r) => r.text())))).join('\n');
+  });
+  expect(code.length).toBeGreaterThan(500_000);
+  expect(code).not.toContain('_rvfcpolyfillmap');
+  expect(errors).toEqual([]);
+});
