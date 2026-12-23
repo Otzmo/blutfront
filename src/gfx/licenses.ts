@@ -5,8 +5,8 @@ import { t } from '../i18n';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { MOBILE } from './mobile';
-import { dimScreen } from './modal';
-import { button, COLOR, panel, text, title } from './ui';
+import { closeCorner, fullPanel } from './modal';
+import { button, COLOR, text, title } from './ui';
 
 export function openLicenses(scene: Phaser.Scene) {
   const D = DEPTH_UI + 40;
@@ -18,34 +18,21 @@ export function openLicenses(scene: Phaser.Scene) {
   const close = () => objs.forEach((o) => o.destroy());
 
   const M = MOBILE;
-  const PW = M ? W - 16 : 960;
-  const PH = M ? H - 12 : 620;
-  const x0 = (W - PW) / 2;
-  const y0 = (H - PH) / 2;
-  add(dimScreen(scene, D));
-  add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
-  add(
-    scene.add
-      .zone(x0, y0, PW, PH)
-      .setOrigin(0)
-      .setInteractive()
-      .setDepth(D + 1),
-  );
-  add(title(scene, x0 + 24, y0 + 14, t('licenses.title'), 26)).setDepth(D + 2);
-  const X = M ? 48 : 30;
-  add(button(scene, x0 + PW - X / 2 - 11, y0 + X / 2 + 13, X, X, '×', close, { size: M ? 26 : 18 }).container).setDepth(D + 3);
-  const intro = add(
-    text(scene, x0 + 24, y0 + 54, t('licenses.intro'), M ? 18 : 15, COLOR.dim, { wordWrap: { width: PW - 60 - X } }).setDepth(D + 2),
-  );
+  const { cover, frame } = fullPanel(scene, D);
+  add(cover);
+  add(frame);
+  add(title(scene, 28, 14, t('licenses.title'), 26)).setDepth(D + 2);
+  add(closeCorner(scene, D + 3, close));
+  const intro = add(text(scene, 28, 54, t('licenses.intro'), M ? 18 : 16, COLOR.dim, { wordWrap: { width: W - 130 } }).setDepth(D + 2));
 
-  const top = Math.max(y0 + 92, intro.y + intro.height + 12);
+  const top = Math.max(92, intro.y + intro.height + 12);
   const BW = M ? 270 : 220;
   const BH = M ? 56 : 38;
   const NAV = M ? 48 : 34;
-  const left = x0 + 24 + BW + 24;
-  const inner = x0 + PW - 28 - left;
-  const navY = y0 + PH - 18 - NAV / 2;
-  const body = add(text(scene, left, top, '', M ? 20 : 15, COLOR.text, { wordWrap: { width: inner }, lineSpacing: 2 }).setDepth(D + 2));
+  const left = 28 + BW + 24;
+  const inner = W - 28 - left;
+  const navY = H - 18 - NAV / 2;
+  const body = add(text(scene, left, top, '', M ? 20 : 17, COLOR.text, { wordWrap: { width: inner }, lineSpacing: 2 }).setDepth(D + 2));
   // So viele Zeilen passen auf eine Seite (gemessen, wegen der einstellbaren Schriftgröße)
   const one = body.setText('X').height;
   const perPage = Math.max(1, Math.floor((navY - NAV / 2 - 10 - top - one) / (body.setText('X\nX').height - one)) + 1);
@@ -74,7 +61,7 @@ export function openLicenses(scene: Phaser.Scene) {
   );
 
   const tabs = LICENSES.map((l, i) => {
-    const b = button(scene, x0 + 24 + BW / 2, top + BH / 2 + i * (BH + 8), BW, BH, l.name ?? t(`licenses.${l.id}`), () => show(i), {
+    const b = button(scene, 28 + BW / 2, top + BH / 2 + i * (BH + 8), BW, BH, l.name ?? t(`licenses.${l.id}`), () => show(i), {
       size: M ? 20 : 15,
       font: 'body',
     });

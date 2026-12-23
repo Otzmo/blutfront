@@ -148,7 +148,7 @@ test('Fenster aus der Leiste verdecken die Karte', async ({ page }) => {
     await clickText(page, label);
     expect(await state(page), label).toEqual(blocked);
     if (label === '☰') {
-      for (const sub of ['Anpassen ▸', 'Kriegshandbuch ▸']) {
+      for (const sub of ['Anpassen ▸', 'Kriegshandbuch ▸', 'Ansehen ▸']) {
         await clickText(page, sub);
         expect(await state(page), sub).toEqual(blocked);
         await clickText(page, '×');
