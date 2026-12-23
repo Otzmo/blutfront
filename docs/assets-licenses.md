@@ -16,7 +16,11 @@ Lizenzen aus den Lizenzdateien der installierten Pakete.
 | Schrift Cinzel (`@fontsource/cinzel`) | 5.3.1 | Titel | SIL Open Font License 1.1 | The Cinzel Project Authors |
 | Schrift EB Garamond (`@fontsource/eb-garamond`) | 5.3.1 | Fließtext, Kyrillisch | SIL Open Font License 1.1 | The EB Garamond Project Authors |
 
-In Phaser stecken kleinere fremde Teile mit eigenen Hinweisen im Quelltext, unter anderem Matter.js (Liam Brummitt), Earcut (Mapbox, ISC), Simplify (Vladimir Agafonkin, BSD-artig) und ein Audio-Ersatzteil von Chris Wilson (Apache 2.0).
+Electron legt `LICENSE.electron.txt` und `LICENSES.chromium.html` in den fertigen Programmordner (Linux-Paket geprüft am 23. Dezember 2026).
+
+Die Lizenztexte stehen im Spiel unter Einstellungen → Lizenzen (`src/content/licenses/`, Entscheidung `docs/decisions/010-lizenzen.md`).
+
+In Phaser stecken kleinere fremde Teile, unter anderem Matter.js, Earcut, RBush und Simplify.js (MIT, ISC, BSD, EDL). Vollständige Liste: `src/content/licenses/phaser-parts.txt`. Der Video-Ersatzteil `rvfc-polyfill` (GPL 3.0) wird beim Build entfernt. Das Audio-Ersatzteil von Chris Wilson (Apache 2.0) liegt nur im Quelltext von Phaser, nicht in der ausgelieferten Datei.
 
 Chinesische Schrift und die Ersatzschrift Georgia kommen vom Gerät des Spielers und werden nicht mitgeliefert.
 Werkzeuge nur für die Entwicklung (Vite, TypeScript, Vitest, Playwright, ESLint, Prettier, electron-builder) stehen nicht im Spiel und deshalb nicht hier.
@@ -40,8 +44,7 @@ Es gibt keine gekauften oder heruntergeladenen Bilder, Töne oder Musikstücke i
 
 | Punkt | Was fehlt |
 |---|---|
-| Lizenztexte im Spiel | Der Browser-Build enthält sie nicht. MIT und Open Font License verlangen, dass Urheberhinweis und Lizenztext mitgeliefert werden. Vor dem Verkauf einbauen, einschließlich der Teile in Phaser |
-| Lizenzdateien von Electron und Chromium | Im fertigen Desktop-Paket prüfen, dass sie dabei sind |
+| Einzelne Angaben in Phaser-Teilen | Lizenztext von Gavin Kistner nicht abrufbar (Urheber und Link stehen im Spiel); klasse/vecmath nennen nur „BSD-2-Clause“ ohne eigene Copyright-Zeile |
 | steamworks.js | Noch nicht eingebaut. Beim Einbau hier eintragen, auch die Steam-Bibliothek von Valve |
 
 ## Neue Einträge
