@@ -2,7 +2,7 @@
 // Jede Änderung gilt sofort und wird gespeichert. Werte werden in den Zeilen aktualisiert (kein Neuaufbau),
 // damit der Fokus beim Controller auf dem Knopf bleibt.
 import Phaser from 'phaser';
-import { dimScreen } from './modal';
+import { closeCorner, fullPanel } from './modal';
 import { sfx, type Volume } from '../audio/sfx';
 import { getLanguage, LANGS, setLanguage, t } from '../i18n';
 import { applyPageLanguage, loadLangFonts } from './langSupport';
@@ -15,7 +15,7 @@ import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { getQuality, onQuality, setQuality, wasLowered } from './quality';
 import { nextQuality } from './qualityMath';
-import { button, COLOR, getTextSize, panel, setTextSize, text, TEXT_SIZES, title } from './ui';
+import { button, COLOR, getTextSize, setTextSize, text, TEXT_SIZES, title } from './ui';
 
 /** `onRebuild`: Bildschirm neu aufbauen, wenn Sprache oder Schriftgröße geändert wurden (beim Schließen). */
 export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void } = {}) {
@@ -39,19 +39,13 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   const PH = 110 + ROWS * ROW;
   const x0 = (W - PW) / 2;
   const y0 = (H - PH) / 2;
-  const dim = add(dimScreen(scene, D));
+  const { cover, frame } = fullPanel(scene, D);
+  add(cover);
+  add(frame);
   // Beim Schließen und auch, wenn die Szene mit offenem Fenster wechselt: nichts darf mehr zerstörte Knöpfe beschriften
-  dim.once(Phaser.GameObjects.Events.DESTROY, () => offs.forEach((f) => f()));
-  add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
-  add(
-    scene.add
-      .zone(x0, y0, PW, PH)
-      .setOrigin(0)
-      .setInteractive()
-      .setDepth(D + 1),
-  );
+  cover.once(Phaser.GameObjects.Events.DESTROY, () => offs.forEach((f) => f()));
   add(title(scene, x0 + 24, y0 + 14, t('settings.title'), 26)).setDepth(D + 2);
-  add(button(scene, x0 + PW - 26, y0 + 28, 30, 30, '×', () => close(), { size: 18 }).container).setDepth(D + 3);
+  add(closeCorner(scene, D + 3, () => close()));
   const note = add(
     text(scene, x0 + PW / 2, y0 + PH - 26, '', 14, COLOR.dim)
       .setOrigin(0.5)
@@ -171,10 +165,7 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   label(10, 'settings.help');
   btn(colCtl, rowY(10), 214, t('settings.openHelp'), () => {
     close(true);
-    // Mit der Maus erst nach dem Loslassen öffnen, sonst schließt das Loslassen das Handbuch gleich wieder
-    const open = () => scene.time.delayedCall(0, () => openHelp(scene));
-    if (scene.input.activePointer.isDown) scene.input.once(Phaser.Input.Events.POINTER_UP, open);
-    else open();
+    openHelp(scene);
   });
 
   // Lizenzen der fremden Bausteine

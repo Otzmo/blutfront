@@ -9,8 +9,9 @@ import type { RunState } from '../core/run';
 import { num, t } from '../i18n';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
+import { fullPanel } from './modal';
 import { archName, bannerName, rankName, relicName } from './names';
-import { button, COLOR, markObjects, panel, text, title } from './ui';
+import { button, COLOR, markObjects, text, title } from './ui';
 
 const signed = (n: number) => (n > 0 ? '+' : '−') + num(Math.abs(n));
 
@@ -74,8 +75,7 @@ export function showEvent(scene: Phaser.Scene, run: RunState, save: (run: RunSta
   const PH = 200 + choices.length * ROW;
   const px = W / 2 - PW / 2;
   const py = Math.max(10, H / 2 - PH / 2 - 20);
-  scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setDepth(D).setInteractive();
-  panel(scene, px, py, PW, PH, 0.97).setDepth(D + 1);
+  fullPanel(scene, D);
   // Zeichen des Ereignisses in einem Siegel
   const g = scene.add.graphics().setDepth(D + 2);
   g.fillStyle(0x000000, 0.4).fillCircle(px + 62, py + 64, 38);

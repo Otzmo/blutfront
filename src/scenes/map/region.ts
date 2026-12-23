@@ -26,6 +26,7 @@ import {
   MH,
   ROMAN,
   TOK,
+  nodeArt,
   Pt,
   Curve,
   dashed,
@@ -182,7 +183,7 @@ export function drawRegion(scene: MapScene) {
       }
       const img = scene.L(
         scene.add
-          .image(p.x, p.y + 22, boss ? `mn_boss${r}` : `mn_${nd.t}`)
+          .image(p.x, p.y + 22, nodeArt(nd.t, r))
           .setOrigin(0.5, boss ? 112 / 130 : 80 / 96)
           .setScale(sc),
       );

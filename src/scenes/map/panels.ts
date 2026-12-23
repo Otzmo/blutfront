@@ -6,6 +6,7 @@ import { DEPTH_UI } from '../../gfx/field';
 import { menuButton } from '../../gfx/settings';
 import { H, W } from '../../gfx/iso';
 import { MOBILE } from '../../gfx/mobile';
+import { closeCorner, coverScreen } from '../../gfx/modal';
 import { askTwice, button, COLOR, fadeTo, fitBox, icon, markObjects, panel, text, title } from '../../gfx/ui';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { archetypeOf } from '../../core/archetypes';
@@ -39,7 +40,7 @@ import { bossName, bossRuleText, formationName, formationText, nodeDesc, nodeNam
 import { clearRun, saveRun } from '../../platform/save';
 import { maxSquads } from '../../core/run';
 import type { MapScene } from '../MapScene';
-import { MAP_BOTTOM, skulls, armyHint } from './shared';
+import { MAP_BOTTOM, skulls, armyHint, nodeArt } from './shared';
 
 /** Grauer Text in Fenstern auf der Karte: heller als COLOR.dim, damit er auf dem Braun lesbar bleibt. */
 export const POP_DIM = '#bcae94';
@@ -222,6 +223,7 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
         },
       ],
       [],
+      { art: nodeArt(nd.t, r) },
     );
     return;
   }
@@ -298,14 +300,18 @@ export function showNode(scene: MapScene, stage: number, node: number, open: boo
   }
   const btns = open ? [{ label: t(isBattle(nd.t) ? 'map.march' : 'map.moveHere'), primary: true, on: () => scene.go(stage, node) }] : [];
   if (!open) lines.push({ t: t('map.unreachable'), color: POP_DIM, size: 14 });
-  scene.popup(lines, btns);
+  scene.popup(lines, btns, { art: nodeArt(nd.t, r) });
 }
 
-/** Fenster als Schriftrolle: Pergament mit zwei Holzstäben und Siegel. */
-export function scroll(scene: MapScene, x: number, y: number, w: number, h: number) {
+/** Fenster als Schriftrolle über den ganzen Bildschirm: Pergament mit zwei Holzstäben und Siegel. */
+export function scroll(scene: MapScene) {
+  coverScreen(scene, DEPTH_UI + 9);
+  const x = 40;
+  const y = 4;
+  const w = W - 2 * x;
+  const h = H - 2 * y;
   const g = scene.add.graphics().setDepth(DEPTH_UI + 10);
-  g.fillStyle(0x000000, 0.45).fillRect(x + 8, y + 12, w, h - 4);
-  g.fillStyle(0x2e2419, 0.98).fillRect(x, y + 8, w, h - 16);
+  g.fillStyle(0x2e2419, 1).fillRect(x, y + 8, w, h - 16);
   g.fillStyle(0x3a2e20, 0.55).fillRect(x + 10, y + 18, w - 20, h - 36);
   g.lineStyle(1, 0x7a6040, 0.7).strokeRect(x + 7, y + 15, w - 14, h - 30);
   for (const ry of [y + 7, y + h - 7]) {
@@ -376,20 +382,15 @@ export function bannerChoice(scene: MapScene) {
   closePop(scene);
   scene.popBlocking = true;
   const fresh = markObjects(scene);
-  const PW = 960;
+  const PW = 1100;
   const PH = 330;
   const px = W / 2 - PW / 2;
-  const py = Math.max(8, H / 2 - PH / 2 - 40);
-  scene.add
-    .rectangle(0, 0, W, H, 0x000000, 0.55)
-    .setOrigin(0)
-    .setDepth(DEPTH_UI + 9)
-    .setInteractive();
-  scroll(scene, px, py, PW, PH);
+  const py = H / 2 - PH / 2 - 20;
+  scroll(scene);
   title(scene, W / 2, py + 22, t('map.fortressLoot'), 24, COLOR.gold)
     .setOrigin(0.5, 0)
     .setDepth(DEPTH_UI + 11);
-  text(scene, W / 2, py + 56, t('map.chooseBanner'), 14, POP_DIM, { wordWrap: { width: PW - 120 }, align: 'center' })
+  text(scene, W / 2, py + 62, t('map.chooseBanner'), 14, POP_DIM, { wordWrap: { width: PW - 120 }, align: 'center' })
     .setOrigin(0.5, 0)
     .setDepth(DEPTH_UI + 11);
   const cw = (PW - 100) / 2;
@@ -425,22 +426,18 @@ export function bannerList(scene: MapScene, page = 0) {
   scene.popBlocking = true;
   const fresh = markObjects(scene);
   const PW = 1100;
-  const PH = 610;
+  const PH = H - 20;
   const px = W / 2 - PW / 2;
-  const py = Math.max(8, H / 2 - PH / 2 - 30);
+  const py = 10;
   const PER = 10;
   const pages = Math.max(1, Math.ceil(items.length / PER));
   page = Math.min(page, pages - 1);
-  scene.add
-    .rectangle(0, 0, W, H, 0x000000, 0.5)
-    .setOrigin(0)
-    .setDepth(DEPTH_UI + 9)
-    .setInteractive();
-  scroll(scene, px, py, PW, PH);
+  scroll(scene);
+  closeCorner(scene, DEPTH_UI + 12, () => closePop(scene), 84);
   title(scene, W / 2, py + 22, t('map.yourBanners'), 22, COLOR.gold)
     .setOrigin(0.5, 0)
     .setDepth(DEPTH_UI + 11);
-  text(scene, W / 2, py + 52, t('map.bannerRules', { max: MAX_CARRIED, gold: Math.floor(BANNER_VALUE / 2) }), 14, POP_DIM)
+  text(scene, W / 2, py + 58, t('map.bannerRules', { max: MAX_CARRIED, gold: Math.floor(BANNER_VALUE / 2) }), 14, POP_DIM)
     .setOrigin(0.5, 0)
     .setDepth(DEPTH_UI + 11);
   if (!items.length)
@@ -448,7 +445,7 @@ export function bannerList(scene: MapScene, page = 0) {
       .setOrigin(0.5, 0)
       .setDepth(DEPTH_UI + 11);
   const cw = (PW - 100) / 2;
-  const ch = 86;
+  const ch = 100;
   items.slice(page * PER, (page + 1) * PER).forEach(({ id, own }, k) => {
     const x = px + 40 + (k % 2) * (cw + 20);
     const y = py + 84 + Math.floor(k / 2) * (ch + 8);
