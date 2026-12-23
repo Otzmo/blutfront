@@ -35,7 +35,7 @@ Stand 22. Dezember 2026, aus der großen Prüfung und der Vorbereitung der Steam
 | ☐ | Steam-Anbindung einbauen (bisher Platzhalter, braucht die App-ID) | C |
 | ☐ | Erfolge erst nach der Schlacht an Steam melden, bisher stehen sie schon zu Beginn fest und würden den Ausgang verraten | C |
 | ☐ | Rechtschreibprüfung in Electron abschalten, sie fragt vermutlich beim Start bei Google an | C |
-| ☐ | Lizenztexte ins Spiel aufnehmen, Herkunft der App-Symbole klären | C |
+| ☐ | Lizenztexte ins Spiel aufnehmen | C |
 | ☐ | Entscheiden: Bleiben die kostenlose Vollversion im Browser und der öffentliche Programmcode? | P |
 | ☐ | Entscheiden: Erscheinungstermin | P |
 | ☐ | Fremde Spieler haben das Spiel getestet | P |

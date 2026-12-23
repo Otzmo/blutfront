@@ -1,6 +1,6 @@
 # Herkunft und Lizenzen
 
-Alles Fremde und KI-Erzeugte, das mit dem Spiel ausgeliefert oder in der Werbung gezeigt wird. Stand: 22. Dezember 2026.
+Alles Fremde und KI-Erzeugte, das mit dem Spiel ausgeliefert oder in der Werbung gezeigt wird. Stand: 23. Dezember 2026.
 Eingetragen wird nur, was sich belegen lässt. Unklares steht unter „Offen“. Das ist eine Bestandsliste, keine Rechtsberatung.
 
 ## Fremde Bausteine im Spiel
@@ -31,6 +31,7 @@ Vom Projektinhaber am 22. Dezember 2026 für die Steam-Angabe bestätigt: Grafik
 | Musik und Geräusche | `src/audio/` | Entstehen im Programm, keine Tondateien | Claude (Code) | Dezember 2026 |
 | Texte auf Deutsch | `src/i18n/de.json` | Geschrieben mit KI | Claude | Dezember 2026 |
 | Übersetzungen (en, fr, es, ru, zh) | `src/i18n/` | Übersetzt mit KI, nicht von Muttersprachlern geprüft | Claude | Dezember 2026 |
+| App-Symbole (gekreuzte Schwerter) | `public/icon-180.png`, `icon-192.png`, `icon-512.png` | Bilddateien, von Claude erstellt (Angabe des Projektinhabers, 23. Dezember 2026) | Claude | Dezember 2026 |
 | Steam-Bilder, Trailer | Projektordner, nicht im Repository | Aus Spielszenen und Spielgrafik zusammengesetzt, Schriften wie im Spiel | Claude (Code) | 22. Dezember 2026 |
 
 Es gibt keine gekauften oder heruntergeladenen Bilder, Töne oder Musikstücke im Repository. Die einzigen Bilddateien sind die App-Symbole.
@@ -39,7 +40,6 @@ Es gibt keine gekauften oder heruntergeladenen Bilder, Töne oder Musikstücke i
 
 | Punkt | Was fehlt |
 |---|---|
-| App-Symbole `public/icon-180.png`, `icon-192.png`, `icon-512.png` | Seit 19. Dezember 2026 im Repository, von Claude eingecheckt. Wie sie erstellt wurden, ist nirgends festgehalten. Vor dem Verkauf klären oder neu aus dem Programm erzeugen |
 | Lizenztexte im Spiel | Der Browser-Build enthält sie nicht. MIT und Open Font License verlangen, dass Urheberhinweis und Lizenztext mitgeliefert werden. Vor dem Verkauf einbauen, einschließlich der Teile in Phaser |
 | Lizenzdateien von Electron und Chromium | Im fertigen Desktop-Paket prüfen, dass sie dabei sind |
 | steamworks.js | Noch nicht eingebaut. Beim Einbau hier eintragen, auch die Steam-Bibliothek von Valve |
