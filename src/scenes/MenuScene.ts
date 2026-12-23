@@ -21,6 +21,7 @@ import { t } from '../i18n';
 import { menuButton } from '../gfx/settings';
 import { takeNotices } from '../platform/storage';
 import { desktop } from '../platform/desktop';
+import { syncAchievements } from '../platform/steam';
 
 /** Spielbare Fraktionen. Vorerst nur die Menschen (Wunsch des Nutzers); die Orks erscheinen nur als Gegner. */
 const PLAYABLE: Faction[] = ['menschen'];
@@ -285,6 +286,7 @@ export class MenuScene extends Phaser.Scene {
 
     this.faction = PLAYABLE[0];
     const profile = loadProfile();
+    syncAchievements(profile.achievements ?? []);
     const M = MOBILE;
     const f = this.faction;
 

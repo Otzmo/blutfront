@@ -15,3 +15,12 @@ export function unlockAchievement(id: string): void {
   }
   desktop.steam.unlock(id);
 }
+
+/**
+ * Alle schon erreichten Erfolge erneut melden (Hauptmenü). Holt nach, was offen blieb, weil das Spiel mitten in der
+ * gezeigten Schlacht beendet wurde oder Steam fehlte. Schon freigeschaltete Erfolge ändert Steam nicht.
+ */
+export function syncAchievements(ids: readonly string[]): void {
+  if (!steamAvailable()) return;
+  for (const id of ids) unlockAchievement(id);
+}

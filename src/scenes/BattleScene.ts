@@ -24,6 +24,7 @@ import { t } from '../i18n';
 import { sfx, type SoundName } from '../audio/sfx';
 import { battleSeed, type RunState } from '../core/run';
 import { getSettings, loadRun } from '../platform/save';
+import { unlockAchievement } from '../platform/steam';
 import { currentWave } from '../core/waves';
 import { battlePlacements, battleWave, regionsOf, RIVAL_ID, type CampaignOutcome } from '../core/campaign';
 import { breathPuff } from '../gfx/atmosphere';
@@ -141,6 +142,7 @@ export class BattleScene extends Phaser.Scene {
     this.res = null;
     this.reportTab = null;
     this.outcome = null;
+    this.newAchievements = [];
     this.sprites = [];
     this.rings = [];
     this.projs = [];
@@ -750,8 +752,9 @@ export class BattleScene extends Phaser.Scene {
     this.showAchievements();
   }
 
-  /** Neu freigeschaltete Erfolge als Schilder unten links neben dem Fenster; auf dem Handy (kein Platz daneben) kurz oben. */
+  /** Neue Erfolge an Steam melden und zeigen: als Schilder unten links neben dem Fenster; auf dem Handy (kein Platz daneben) kurz oben. */
   private showAchievements() {
+    for (const id of this.newAchievements) unlockAchievement(id);
     this.newAchievements.forEach((id, i) => {
       const y = MOBILE ? 28 + i * 44 : H - 34 - i * 44;
       const c = this.add

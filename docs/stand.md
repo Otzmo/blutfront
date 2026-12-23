@@ -361,6 +361,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Das zählt in `Profile.stats` (Schlachten, Siege, Niederlagen, Feinde, Gefallene, Schaden, Schaden je Truppart) und schaltet Erfolge aus `src/content/achievements.ts` frei (`Profile.achievements`, beide Felder optional, ohne Versionswechsel).
 - Jeder Erfolg braucht eine Prüfung in `CHECKS`, sonst wirft `recordBattle`.
 - Der Erfolg `eine_art` verlangt 3 Trupps derselben Truppart, höchstens so viele wie `MAX_SAME_ARCH` erlaubt.
-- Neue Erfolge erscheinen als Schilder unten links neben dem Ergebnisfenster, auf dem Handy kurz oben (`showAchievements` in `BattleScene`) und gehen an `unlockAchievement` (`platform/steam.ts`); die Kennung ist zugleich die Steam-Kennung.
+- Neue Erfolge erscheinen als Schilder unten links neben dem Ergebnisfenster, auf dem Handy kurz oben (`showAchievements` in `BattleScene`). Die Kennung ist zugleich die Steam-Kennung.
+- An Steam gehen sie erst mit diesem Fenster (`unlockAchievement` in `platform/steam.ts`), nicht schon beim Speichern vor der gezeigten Schlacht: Sonst verriete die Steam-Meldung den Ausgang. Wer das Spiel mitten in der Schlacht beendet, verliert nichts: Das Hauptmenü meldet alle erreichten Erfolge erneut (`syncAchievements`). Test `tests/e2e/erfolge.spec.ts`.
 - Ruhmeshalle: dritter Reiter „Erfolge“ mit allen Erfolgen und der Statistik.
 - Texte `achievement.<id>.name/desc`.

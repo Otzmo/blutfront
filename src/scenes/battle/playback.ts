@@ -11,7 +11,6 @@ import { clearRun, loadProfile, saveProfile, saveRun } from '../../platform/save
 import { applyCampaignResult, bankFame } from '../../core/campaign';
 import { raiseBest } from '../../core/profile';
 import { recordBattle } from '../../core/achievements';
-import { unlockAchievement } from '../../platform/steam';
 import { crash, impale } from './effects';
 import { playIntro, endIntro } from './intro';
 import { unitScreen } from './hud';
@@ -19,6 +18,7 @@ import { createSpread } from './spread';
 import type { BattleScene } from '../BattleScene';
 
 // Ergebnis sofort speichern, damit ein Neuladen eine Niederlage nicht ungeschehen macht.
+// Neue Erfolge meldet erst das Ergebnisfenster an Steam (showAchievements), sonst verrieten sie den Ausgang.
 export function persistOutcome(scene: BattleScene, r: BattleResult) {
   const run = scene.run;
   if (run.campaign) {
@@ -32,7 +32,6 @@ export function persistOutcome(scene: BattleScene, r: BattleResult) {
     const profile = loadProfile();
     scene.newAchievements = recordBattle(profile, { win: scene.outcome.win, r, run, outcome: scene.outcome });
     saveProfile(profile);
-    for (const id of scene.newAchievements) unlockAchievement(id);
     return;
   }
   const profile = loadProfile();
@@ -48,7 +47,6 @@ export function persistOutcome(scene: BattleScene, r: BattleResult) {
     clearRun();
   }
   saveProfile(profile);
-  for (const id of scene.newAchievements) unlockAchievement(id);
 }
 
 export function startPlayback(scene: BattleScene, r: BattleResult) {
