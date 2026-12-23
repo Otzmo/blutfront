@@ -1144,7 +1144,17 @@
     "textSize": "Text size",
     "textOnClose": "The text size changes when you close this window.",
     "help": "Help",
-    "openHelp": "War Manual ▸"
+    "openHelp": "War Manual ▸",
+    "licenses": "Licenses",
+    "openLicenses": "View ▸"
+  },
+  "licenses": {
+    "title": "Licenses",
+    "intro": "Blutfront uses these third-party components. Thanks to everyone who created them.",
+    "phaserParts": "Parts of Phaser",
+    "prev": "‹ Back",
+    "next": "Next ›",
+    "page": "Page {n}/{m}"
   },
   "difficulty": {
     "knappe": {

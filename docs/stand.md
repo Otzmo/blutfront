@@ -187,7 +187,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Einstellungen
 
-- Einstellungen: Fenster `src/gfx/settings.ts` (Lautstärke Gesamt/Musik/Effekte 0–10, Ton, Sprache, Schriftgröße 100/115/130 %, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe), erreichbar über den Knopf ☰ (`menuButton` in `settings.ts`): oben rechts in Hauptmenü, Ruhmeshalle, Feldzugwahl und Endbildschirm, in der Leiste von Karte und Schlacht (in der Schlacht ohne Neuaufbau), im Feldlager über dessen ☰-Menü.
+- Einstellungen: Fenster `src/gfx/settings.ts` (Lautstärke Gesamt/Musik/Effekte 0–10, Ton, Sprache, Schriftgröße 100/115/130 %, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe, Lizenzen), erreichbar über den Knopf ☰ (`menuButton` in `settings.ts`): oben rechts in Hauptmenü, Ruhmeshalle, Feldzugwahl und Endbildschirm, in der Leiste von Karte und Schlacht (in der Schlacht ohne Neuaufbau), im Feldlager über dessen ☰-Menü.
 - Eigene Ton- und „?“-Knöpfe, den Sprachknopf und den Knopf „Fehlerprotokoll“ gibt es nicht mehr (Wunsch des Nutzers Dezember 2026); Ton, Sprache und Hilfe liegen nur in den Einstellungen, Tasten M und F1/H wirken weiter.
 - Solange Einstellungen, Steuerung oder Handbuch offen sind, steht die Schlacht still: Die Fenster decken über `coverScreen` den ganzen Bildschirm ab (überall im Spiel, auch in Menü und Schlacht), `BattleScene.update` fragt `windowOpen` (`gfx/modal.ts`).
 - Wechselt die Szene mit offenem Einstellungsfenster (z. B. beim Aufbruch auf der Karte), meldet sich das Fenster beim Zerstören seines Hintergrunds ab (`dim.once(DESTROY)`), sonst stürzt das Spiel beim nächsten Tastendruck ab.
@@ -195,6 +195,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Einstellungen `volume`, `shake`, `textSize` (optional, ohne Versionswechsel).
 - Schriftgröße: `text()`, `title()`, `button()` in `ui.ts` rechnen über `fpx()`; Knopftexte schrumpfen auf Knopfbreite; enge feste Stellen mit `fitBox` (nie kleiner als normal; mit `min` auch darunter, z. B. Bannerliste). Trupp-Profil und Einheitenkarten im Handbuch schrumpfen, bis sie in ihr Fenster passen.
 - Sprache oder Schriftgröße geändert: der Bildschirm baut sich beim Schließen neu auf (`onRebuild`).
+- Lizenzen (Wunsch des Nutzers 23. Dezember 2026): Fenster `src/gfx/licenses.ts`, links die fremden Bausteine, rechts der Lizenztext zum Durchblättern (englisches Original aus `src/content/licenses/`, Liste und Umbruch in `src/content/licenses.ts`). Der Build entfernt einen GPL-Teil aus Phaser (`vite.config.ts`). Entscheidung `docs/decisions/010-lizenzen.md`, Test `tests/unit/licenses.test.ts`.
 - Test `tests/e2e/settings.spec.ts`.
 
 ### Texte und Sprachen

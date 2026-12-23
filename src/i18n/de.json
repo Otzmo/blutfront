@@ -1144,7 +1144,17 @@
     "textSize": "Schriftgröße",
     "textOnClose": "Die Schriftgröße wechselt beim Schließen.",
     "help": "Hilfe",
-    "openHelp": "Kriegshandbuch ▸"
+    "openHelp": "Kriegshandbuch ▸",
+    "licenses": "Lizenzen",
+    "openLicenses": "Ansehen ▸"
+  },
+  "licenses": {
+    "title": "Lizenzen",
+    "intro": "Blutfront nutzt diese fremden Bausteine. Danke an alle, die sie geschaffen haben. Die Lizenztexte stehen im englischen Original.",
+    "phaserParts": "Teile in Phaser",
+    "prev": "‹ Zurück",
+    "next": "Weiter ›",
+    "page": "Seite {n}/{m}"
   },
   "difficulty": {
     "knappe": {

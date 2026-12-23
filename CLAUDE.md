@@ -117,6 +117,7 @@ Kampagne in Zahlen: `docs/kampagne-konzept.md`. Wo ältere Abschnitte der Archit
 - Umbauten auf Branch, Artefakt zum Testen, nach `main` nur auf ausdrückliche Ansage: `docs/decisions/003-arbeitsablauf.md`.
 - Spielstände überleben Updates: `docs/decisions/004-spielstaende.md`. Format und Migrationen `src/core/save.ts`, Ablage mit Sicherung `src/platform/storage.ts`, Zugriff `src/platform/save.ts`, Protokoll `src/platform/logging.ts`, Fehlerbildschirm `src/ui/errorScreen.ts`.
 - Eingabe, Bildschirm, Desktop, Ton: Entscheidungen 005 bis 008.
+- Lizenztexte im Spiel, neue oder aktualisierte Bausteine: `docs/decisions/010-lizenzen.md`.
 - Balancing der Kampagne (Ziele, Ablauf, nur auf Auftrag): `docs/decisions/009-balancing.md`. Ein Balancing-System für einen anderen Spielteil erstellen: `docs/balancing-anleitung.md`.
 - Was der Nutzer bewusst nicht will: `docs/nicht-gewollt.md`. Nichts davon erneut vorschlagen oder einbauen.
 - Herkunft und Lizenzen aller Dateien: `docs/assets-licenses.md`. Prüfliste vor jeder Steam-Version: `docs/steam-checkliste.md`.

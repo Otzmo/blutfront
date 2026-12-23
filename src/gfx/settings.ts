@@ -1,4 +1,4 @@
-// Fenster „Einstellungen“: Lautstärken, Ton, Sprache, Schriftgröße, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe.
+// Fenster „Einstellungen“: Lautstärken, Ton, Sprache, Schriftgröße, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe, Lizenzen.
 // Jede Änderung gilt sofort und wird gespeichert. Werte werden in den Zeilen aktualisiert (kein Neuaufbau),
 // damit der Fokus beim Controller auf dem Knopf bleibt.
 import Phaser from 'phaser';
@@ -10,6 +10,7 @@ import { isFullscreen, onFullscreenChange, setFullscreen } from '../platform/dis
 import { getSettings, updateSettings } from '../platform/save';
 import { openControls } from './controls';
 import { openHelp } from './help';
+import { openLicenses } from './licenses';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
 import { getQuality, onQuality, setQuality, wasLowered } from './quality';
@@ -26,13 +27,13 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   };
   const offs: (() => void)[] = [];
   let rebuild = false;
-  /** `toSub`: es öffnet gleich ein anderes Fenster (Steuerung, Hilfe); dann nicht neu aufbauen, sonst verschwände es mit. */
+  /** `toSub`: es öffnet gleich ein anderes Fenster (Steuerung, Hilfe, Lizenzen); dann nicht neu aufbauen, sonst verschwände es mit. */
   const close = (toSub = false) => {
     objs.forEach((o) => o.destroy());
     if (rebuild && !toSub) opts.onRebuild?.();
   };
 
-  const ROWS = 11;
+  const ROWS = 12;
   const ROW = 44;
   const PW = 640;
   const PH = 110 + ROWS * ROW;
@@ -165,6 +166,13 @@ export function openSettings(scene: Phaser.Scene, opts: { onRebuild?: () => void
   btn(colCtl, rowY(10), 214, t('settings.openHelp'), () => {
     close(true);
     openHelp(scene);
+  });
+
+  // Lizenzen der fremden Bausteine
+  label(11, 'settings.licenses');
+  btn(colCtl, rowY(11), 214, t('settings.openLicenses'), () => {
+    close(true);
+    openLicenses(scene);
   });
 }
 
