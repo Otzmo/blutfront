@@ -8,8 +8,9 @@ import { t } from '../i18n';
 import { sfx } from '../audio/sfx';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
+import { closeCorner, fullPanel } from './modal';
 import { relicName, relicText } from './names';
-import { button, COLOR, markObjects, panel, text, title } from './ui';
+import { button, COLOR, markObjects, text, title } from './ui';
 
 /** Bild eines Relikts: goldene Fassung, Edelstein in der Farbe des Relikts, Zeichen darauf. */
 export function relicIcon(scene: Phaser.Scene, x: number, y: number, size: number, id: string, dim = false): Phaser.GameObjects.Container {
@@ -60,12 +61,11 @@ export function showRelicChoice(scene: Phaser.Scene, run: RunState, save: (run: 
   const PH = 320;
   const px = W / 2 - PW / 2;
   const py = H / 2 - PH / 2 - 30;
-  scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setDepth(D).setInteractive();
-  panel(scene, px, py, PW, PH, 0.97).setDepth(D + 1);
+  fullPanel(scene, D);
   title(scene, W / 2, py + 26, t('relic.chooseTitle'), 26, COLOR.gold)
     .setOrigin(0.5, 0)
     .setDepth(D + 2);
-  text(scene, W / 2, py + 62, t('relic.chooseHint'), 15, COLOR.dim, { align: 'center', wordWrap: { width: PW - 100 } })
+  text(scene, W / 2, py + 68, t('relic.chooseHint'), 15, COLOR.dim, { align: 'center', wordWrap: { width: PW - 100 } })
     .setOrigin(0.5, 0)
     .setDepth(D + 2);
   const cw = (PW - 100) / 2;
@@ -98,16 +98,16 @@ export function showRelicList(scene: Phaser.Scene, run: RunState) {
   const own = relicDefs(run.relics);
   const cols = 2;
   const rows = Math.max(1, Math.ceil(own.length / cols));
-  const CH = 86;
-  const PW = 900;
+  const CH = 100;
+  const PW = 1100;
   const PH = Math.min(H - 40, 150 + rows * (CH + 8));
   const px = W / 2 - PW / 2;
   const py = H / 2 - PH / 2;
-  const close = () => {
-    for (const o of fresh()) o.destroy();
-  };
-  scene.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setDepth(D).setInteractive();
-  panel(scene, px, py, PW, PH, 0.97).setDepth(D + 1);
+  // Nur die eigenen Teile schließen: Kommt das Heer inzwischen an, bleibt dessen Fenster stehen
+  let objs: Phaser.GameObjects.GameObject[] = [];
+  const close = () => objs.forEach((o) => o.destroy());
+  fullPanel(scene, D);
+  closeCorner(scene, D + 3, close);
   title(scene, W / 2, py + 22, t('relic.listTitle', { n: own.length }), 24, COLOR.gold)
     .setOrigin(0.5, 0)
     .setDepth(D + 2);
@@ -123,4 +123,5 @@ export function showRelicList(scene: Phaser.Scene, run: RunState) {
     relicCard(scene, px + 40 + (k % cols) * (cw + 20), py + 64 + Math.floor(k / cols) * (CH + 8), cw, CH, r.id, D + 2);
   });
   button(scene, W / 2, py + PH - 36, 200, 42, t('map.close'), close, { size: 16 }).container.setDepth(D + 3);
+  objs = fresh();
 }

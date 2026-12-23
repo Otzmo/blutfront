@@ -28,6 +28,9 @@ export interface Link {
   opt: boolean;
 }
 
+/** Bild (Textur) einer Ortsart; Festungen sehen je Region anders aus. */
+export const nodeArt = (type: string, region: number) => (type === 'boss' ? `mn_boss${region}` : `mn_${type}`);
+
 /** Erzähltext zum Kapitelbeginn. */
 export function story(run: RunState, r: number): string {
   const c = run.campaign!;

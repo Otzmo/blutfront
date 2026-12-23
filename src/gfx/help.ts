@@ -1,10 +1,10 @@
 // Hilfe: Regelseiten als Fenster über der aktuellen Szene.
 import { MOBILE } from './mobile';
 import Phaser from 'phaser';
-import { dimScreen } from './modal';
+import { closeCorner, fullPanel } from './modal';
 import { DEPTH_UI } from './field';
 import { H, W } from './iso';
-import { button, COLOR, panel, text, title } from './ui';
+import { button, COLOR, text, title } from './ui';
 import { loadoutCost } from '../core/units';
 import { ARCHETYPES } from '../core/archetypes';
 import { MOVE_CHOICES, moveName, moveText, pathAttackText, pathHoldText, pathText } from './orderText';
@@ -336,43 +336,30 @@ export function openHelp(scene: Phaser.Scene, start = 0) {
   // Seiteninhalt (`page`) liegt nicht in `objs` und muss mit weg
   let page: Phaser.GameObjects.GameObject[] = [];
   const close = () => [...objs, ...page].forEach((o) => o.destroy());
-  const dim = add(dimScreen(scene, D));
+  const { cover, frame } = fullPanel(scene, D);
+  add(cover);
+  add(frame);
   // Gilt auch, wenn die Szene wechselt und das Fenster mit ihr verschwindet
-  dim.once(Phaser.GameObjects.Events.DESTROY, () => (openNow = false));
-  dim.on('pointerup', close);
-  // Handy: fast der ganze Bildschirm, größere Schrift und Reiter
+  cover.once(Phaser.GameObjects.Events.DESTROY, () => (openNow = false));
+  // Handy: größere Schrift und Reiter
   const M = MOBILE;
-  const PW = M ? W - 16 : 900;
-  const PH = M ? H - 12 : 600;
-  const FS = M ? 22 : 16;
-  const TW = Math.min(M ? 196 : 134, Math.floor((PW - 48) / PAGES.length) - 6);
-  const x0 = (W - PW) / 2;
-  const y0 = (H - PH) / 2;
-  add(panel(scene, x0, y0, PW, PH, 0.98)).setDepth(D + 1);
-  add(
-    scene.add
-      .zone(x0, y0, PW, PH)
-      .setOrigin(0)
-      .setInteractive()
-      .setDepth(D + 1),
-  );
-  add(title(scene, x0 + 24, y0 + 14, t('help.title'), M ? 30 : 28)).setDepth(D + 2);
-  add(
-    button(scene, x0 + PW - (M ? 34 : 26), y0 + (M ? 34 : 28), M ? 48 : 30, M ? 48 : 30, '×', close, { size: M ? 26 : 18 }).container,
-  ).setDepth(D + 3);
+  const FS = M ? 22 : 19;
+  const TW = Math.min(196, Math.floor((W - 48) / PAGES.length) - 6);
+  add(title(scene, 24, 14, t('help.title'), M ? 30 : 28)).setDepth(D + 2);
+  add(closeCorner(scene, D + 3, close));
   // Inhalt der aktuellen Seite; wird beim Reiterwechsel neu aufgebaut
   const padd = <T extends Phaser.GameObjects.GameObject>(o: T): T => {
     page.push(o);
     (o as unknown as { setDepth(d: number): void }).setDepth(D + 2);
     return o;
   };
-  const top = y0 + (M ? 116 : 104);
-  const bottom = y0 + PH - 18;
-  const left = x0 + 28;
-  const inner = PW - 56;
+  const top = 124;
+  const bottom = H - 18;
+  const left = 28;
+  const inner = W - 56;
   const tabs = PAGES.map((pg, i) => {
-    const b = button(scene, x0 + 24 + TW / 2 + i * (TW + 6), y0 + (M ? 84 : 76), TW, M ? 44 : 30, pageName(pg), () => show(i), {
-      size: M ? 19 : 15,
+    const b = button(scene, 24 + TW / 2 + i * (TW + 6), 90, TW, M ? 44 : 38, pageName(pg), () => show(i), {
+      size: M ? 19 : 17,
     });
     add(b.container).setDepth(D + 3);
     return b;

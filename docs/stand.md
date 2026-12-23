@@ -93,7 +93,8 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Kartengrafik `src/gfx/mapArt.ts`: gemalte Landschaft je Region (`makeNoise`/`paintLand`), Bilder der Ortsarten `mn_*`, Nebel, Wolken, Krähen.
 - `MapScene` legt alles Kartige in den Container `layer` (Maske aufs Kartenrechteck, zoomt im Kameraflug). Wege geschwungen (`curve`), die Heerfigur marschiert (`go` → `arrive`), Nebel nach Entfernung.
 - Kapitelbeginn: Erzähltext vor der dunkel durchscheinenden Landschaft und Kameraflug (`intro`/`flyover`, gemerkt unter `blutfront.chapterSeen`).
-- Fenster als Schriftrolle (`scroll`), Umgebungston `sfx.ambience`. Grauer Text in Kartenfenstern nutzt das hellere `POP_DIM`. Die Heerleiste zeigt freie Plätze bis `maxSquads` als blasse Ringe.
+- **Alle Fenster, die auf der Karte aufgehen, füllen den Bildschirm** (Wunsch des Nutzers, 23. Dezember 2026): dahinter ist nichts zu sehen und nichts anklickbar, bis das Fenster zu ist. Bausteine in `gfx/modal.ts`: `coverScreen` (undurchsichtige Fläche, fängt Klicks), `fullPanel` (Holzfenster), `closeCorner` („×“ oben rechts). Neue Kartenfenster immer damit bauen. `MapScene.popup` vergrößert die Schrift, solange der Text passt, und zeigt mit `art` das Bild des Ortes. Test `tests/e2e/kartenfenster.spec.ts`.
+- Fenster als Schriftrolle über den ganzen Bildschirm (`scroll`), Umgebungston `sfx.ambience`. Grauer Text in Kartenfenstern nutzt das hellere `POP_DIM`. Die Heerleiste zeigt freie Plätze bis `maxSquads` als blasse Ringe.
 
 **Spielstand und Simulation**
 
@@ -188,7 +189,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 - Einstellungen: Fenster `src/gfx/settings.ts` (Lautstärke Gesamt/Musik/Effekte 0–10, Ton, Sprache, Schriftgröße 100/115/130 %, Grafik, Vollbild, Kamerawackeln, Steuerung, Hilfe), erreichbar über den Knopf ☰ (`menuButton` in `settings.ts`): oben rechts in Hauptmenü, Ruhmeshalle, Feldzugwahl und Endbildschirm, in der Leiste von Karte und Schlacht (in der Schlacht ohne Neuaufbau), im Feldlager über dessen ☰-Menü.
 - Eigene Ton- und „?“-Knöpfe, den Sprachknopf und den Knopf „Fehlerprotokoll“ gibt es nicht mehr (Wunsch des Nutzers Dezember 2026); Ton, Sprache und Hilfe liegen nur in den Einstellungen, Tasten M und F1/H wirken weiter.
-- Solange Einstellungen, Steuerung oder Handbuch offen sind, steht die Schlacht still: Die Fenster dunkeln über `dimScreen` ab, `BattleScene.update` fragt `windowOpen` (`gfx/modal.ts`).
+- Solange Einstellungen, Steuerung oder Handbuch offen sind, steht die Schlacht still: Die Fenster decken über `coverScreen` den ganzen Bildschirm ab (überall im Spiel, auch in Menü und Schlacht), `BattleScene.update` fragt `windowOpen` (`gfx/modal.ts`).
 - Wechselt die Szene mit offenem Einstellungsfenster (z. B. beim Aufbruch auf der Karte), meldet sich das Fenster beim Zerstören seines Hintergrunds ab (`dim.once(DESTROY)`), sonst stürzt das Spiel beim nächsten Tastendruck ab.
 - Feldzugwahl: Held, Boni und Schwierigkeit bleiben beim Neuaufbau nach Sprach- oder Schriftwechsel erhalten.
 - Einstellungen `volume`, `shake`, `textSize` (optional, ohne Versionswechsel).
