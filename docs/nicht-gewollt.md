@@ -32,7 +32,7 @@ Nur aufnehmen, was er wirklich gesagt oder bestätigt hat, mit Datum. Reine tech
 | Nicht gewollt | Stattdessen | Seit |
 |---|---|---|
 | Balancing oder Messung nebenbei oder zur Kontrolle | Nur auf ausdrücklichen Auftrag, Wellen-Modus getrennt | 22.12.2026 |
-| Übernahme auf `main` ohne Ansage | Erst Artefakt, dann auf seine Ansage | 22.12.2026 |
+| Nachfragen vor der Übernahme auf `main` | Fertige, geprüfte Änderungen direkt auf `main` | 24.12.2026 |
 | Automatisch gebaute Desktop-Pakete auf GitHub | Nur von Hand gestartet | Dezember 2026 |
 | Fragebogen für Tester | – | 22.12.2026 |
 

@@ -85,7 +85,7 @@ Nie „fertig“ melden, wenn ein Punkt fehlt. Stattdessen offen sagen, was fehl
 - `main` ist immer lauffähig. Größere Features auf Branch `feat/<name>`, Fehlerbehebungen auf `fix/<name>`.
 - Ein Commit pro abgeschlossener Aufgabe, Nachricht auf Deutsch: `feat: …`, `fix: …`, `refactor: …`, `test: …`, `docs: …`.
 - Vor riskanten Änderungen committen, damit zurückgesetzt werden kann.
-- Nach erfolgreichem `npm run check` den Branch auf GitHub pushen. Auf `main` nur, wenn der Nutzer es ausdrücklich sagt.
+- Nach erfolgreichem `npm run check` fertige Änderungen direkt auf `main` pushen, ohne zu fragen (Wunsch des Nutzers, 24. Dezember 2026).
 - Nie: Force-Push auf `main`, Historie umschreiben, Zugangsdaten/Steam-Schlüssel/`.env` committen.
 
 ## Arbeitsablauf
@@ -95,10 +95,10 @@ Der einzige gültige Ablauf, Begründung in Entscheidung 003.
 1. Betroffene Systeme im Code und in `docs/` prüfen, auch `docs/nicht-gewollt.md`.
 2. Einfachste passende Lösung kurz vorschlagen. Bei Spieldesign-Fragen erst Rückmeldung abwarten.
 3. In kleinen Schritten auf einem Branch umsetzen.
-4. `npm run check` ausführen, Fehler beheben, committen, Branch pushen.
+4. `npm run check` ausführen, Fehler beheben, committen.
 5. Änderungen am Spiel: **zuerst das claude.ai-Artefakt aktualisieren** (Slug `509cfb9a-eec7-41f8-9ebc-3db7cac14d44`) mit den Dateien aus `dist-artefakt/` (`npm run build:artefakt`: dort ist alles freigeschaltet, Wunsch des Nutzers; die öffentliche Version aus `npm run build` nicht). Mit `publish_files`; vorher `get_artifact` für Version und Freigabe, alte gehashte Assets mit `mode: "replace"` entfernen. Reine Änderungen an Doku und Regeln brauchen kein neues Artefakt.
-6. Zusammenfassung an den Projektinhaber (siehe Kommunikation). Er testet im Artefakt; auf sein OK warten.
-7. **Auf `main` pushen oder mergen nur, wenn der Nutzer es ausdrücklich sagt** (Wunsch des Nutzers, 22. Dezember 2026). Ein „gefällt mir“ zum Artefakt reicht nicht, im Zweifel fragen. Ein Push auf `main` löst das öffentliche Deployment auf GitHub Pages aus (https://otzmo.github.io/blutfront/).
+6. **Direkt auf `main` pushen, ohne zu fragen** (Wunsch des Nutzers, 24. Dezember 2026), aber nur nach fehlerfreiem `npm run check`. Ein Push auf `main` löst das öffentliche Deployment auf GitHub Pages aus (https://otzmo.github.io/blutfront/).
+7. Zusammenfassung an den Projektinhaber (siehe Kommunikation). Er testet im Artefakt oder auf der öffentlichen Seite; gefällt ihm etwas nicht, wird es danach geändert oder zurückgenommen.
 
 Vor jeder Version für Steam zusätzlich `docs/steam-checkliste.md` abarbeiten.
 
@@ -114,7 +114,7 @@ Kampagne in Zahlen: `docs/kampagne-konzept.md`. Wo ältere Abschnitte der Archit
 
 - Menüs in Phaser statt HTML: `docs/decisions/001-darstellung.md`.
 - Simulation mit 20 Ticks/s: `docs/decisions/002-simulationstakt.md`.
-- Umbauten auf Branch, Artefakt zum Testen, nach `main` nur auf ausdrückliche Ansage: `docs/decisions/003-arbeitsablauf.md`.
+- Umbauten auf Branch, nach bestandenen Prüfungen Artefakt aktualisieren und direkt auf `main`: `docs/decisions/003-arbeitsablauf.md`.
 - Spielstände überleben Updates: `docs/decisions/004-spielstaende.md`. Format und Migrationen `src/core/save.ts`, Ablage mit Sicherung `src/platform/storage.ts`, Zugriff `src/platform/save.ts`, Protokoll `src/platform/logging.ts`, Fehlerbildschirm `src/ui/errorScreen.ts`.
 - Eingabe, Bildschirm, Desktop, Ton: Entscheidungen 005 bis 008.
 - Lizenztexte im Spiel, neue oder aktualisierte Bausteine: `docs/decisions/010-lizenzen.md`.
