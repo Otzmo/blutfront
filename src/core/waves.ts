@@ -9,6 +9,7 @@ import { armyValue, GOLD_PER_WIN, START_GOLD, type RunState } from './run';
 import { BAL, MAX_SAME_ARCH } from '../content/campaign';
 import { archetypeOf } from './archetypes';
 import { withEventPct } from './events';
+import { waveHasRiver, waveRegion } from './regions';
 
 /** Art des Gegnerheers im Wellen-Modus (bestimmt, welche Truppen er bevorzugt). */
 export type WaveKind = 'horde' | 'schuetzen' | 'sturm' | 'gemischt' | 'geschuetz';
@@ -126,6 +127,8 @@ export interface WaveOpts {
   /** Preis je Ausrüstung (z. B. Rabatt des Rivalen). */
   price?: (l: Loadout) => number;
   terrainKinds?: TerrainId[];
+  /** Fluss mit zwei Furten in der Mitte (Wellen-Modus). */
+  river?: boolean;
   /** Kein Veteranenbonus aus übrigem Gold. */
   noVet?: boolean;
   /** Zufalls-Schlüssel, damit verschiedene Schlachten gleicher Stufe verschieden ausfallen. */
@@ -150,7 +153,7 @@ export function generateWave(seed: number, wave: number, _faction: Faction, scou
   const sc = wave >= 3 ? scout(scouted) : null;
   const counterPct = Math.min(100, (wave - 2) * 20);
 
-  const terrain = generateTerrain(opts.salt !== undefined ? hashInts(seed, opts.salt) : seed, wave, opts.terrainKinds);
+  const terrain = generateTerrain(opts.salt !== undefined ? hashInts(seed, opts.salt) : seed, wave, opts.terrainKinds, opts.river);
   const price = opts.price ?? archetypePrice;
   const chosen: Loadout[] = [];
   let left = budget;
@@ -384,7 +387,11 @@ export function placeAsPlayer(
  */
 export function currentWave(run: RunState): Wave {
   const budget = withEventPct(Math.max(enemyBudget(run.wave), Math.floor(((armyValue(run) + run.gold) * BAL.floorPct) / 100)), run);
-  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, { budget });
+  return generateWave(run.seed, run.wave, run.enemyFaction, run.scouted, {
+    budget,
+    terrainKinds: waveRegion(run.seed, run.wave).terrain,
+    river: waveHasRiver(run.seed, run.wave),
+  });
 }
 
 /** Ausgang einer gewonnenen Welle im Wellen-Modus: Gold und nächste Welle.

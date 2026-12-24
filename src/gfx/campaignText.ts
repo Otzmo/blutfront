@@ -1,5 +1,6 @@
 // Sichtbare Texte zur Kampagne (Regionen, Orte, Rivale, Ergebnisse) aus den Sprachdateien.
-import { BAL, CAMPAIGN_REGIONS, doctrineOf, nodeAt, REGIONS_BY, regionsOf, rivalKnown, type BossRule } from '../core/campaign';
+import { BAL, CAMPAIGN_REGIONS, doctrineOf, nodeAt, REGIONS_BY, regionsOf, rivalKnown } from '../core/campaign';
+import { waveRegion, type BossRule } from '../core/regions';
 import { CAMPAIGN_DISCOUNT_PCT } from '../core/run';
 import { FIRE_PCT } from '../core/terrain';
 import type { CampaignState, NodeType, RunState } from '../core/run';
@@ -7,6 +8,8 @@ import type { Faction } from '../content/ids';
 import { t, tList } from '../i18n';
 import { bannerName, bannerText, bonusText, condName, doctrineName, doctrineText } from './names';
 
+/** Name der Region der nächsten Welle (Wellen-Modus). */
+export const waveRegionName = (run: RunState) => t(`region.${waveRegion(run.seed, run.wave).id}.name`);
 export const regionName = (run: RunState, i: number) => t(`region.${regionsOf(run)[i].id}.name`);
 /** Name einer Region ohne Spielstand (Endbildschirm); `id` fehlt bei alten Ergebnissen: feste Reihenfolge. */
 export const regionNameOf = (f: Faction, i: number, id?: string) => t(`region.${id ?? REGIONS_BY[f][i].id}.name`);
@@ -42,7 +45,7 @@ export function campaignShort(run: RunState): string {
 
 export function battleLabel(run: RunState): string {
   const c = run.campaign;
-  if (!c) return t('wave.label', { n: run.wave });
+  if (!c) return `${t('wave.label', { n: run.wave })} · ${waveRegionName(run)}`;
   const [stage, node] = c.target ?? [0, 0];
   const nd = nodeAt(c, stage, node);
   return nd.t === 'boss' ? bossName(run, c.region) : `${nodeName(nd.t)} · ${regionName(run, c.region)}`;

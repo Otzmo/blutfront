@@ -7,7 +7,7 @@ import { ensureUnitTexture, UNIT_ORIGIN_Y, UNIT_SCALE } from './unitArt';
 
 /**
  * Licht der Region auf den Figuren (Farbton, multipliziert): Grenzmark warmes Abendlicht, Schwarzmoor kühles Zwielicht,
- * Aschberge rote Glut, Wellen-Modus neutral. Gesetzt von `drawField`, genutzt von `unitImage` und nach Trefferblitzen.
+ * Aschberge rote Glut, ohne Region neutral. Gesetzt von `drawField`, genutzt von `unitImage` und nach Trefferblitzen.
  */
 // Frosthang kühl, Totenfelder fahl, Ebene warm-hell, Flussland weich, Brennender Forst Feuerschein.
 const LIGHT = [0xfff0dc, 0xdce4f4, 0xfff0e8, 0xffffff, 0xe4ecff, 0xe2e6d4, 0xfff4dc, 0xf4f8ec, 0xffece0];

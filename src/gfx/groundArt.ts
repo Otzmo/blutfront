@@ -21,6 +21,7 @@ import { PX, PY } from './iso';
 import { makeNoise } from './mapArt';
 import { Rng } from '../core/rng';
 import { regionsOf } from '../core/campaign';
+import { waveRegion } from '../core/regions';
 import type { RunState } from '../core/run';
 
 type Ctx = CanvasRenderingContext2D;
@@ -29,7 +30,7 @@ export const GH = FIELD * PY;
 const NML0 = (Math.max(...ENEMY_ROWS) + 1) * CELL;
 const NML1 = Math.min(...PLAYER_ROWS) * CELL;
 
-/** Bodenstil: 0 Grenzmark (Gras), 1 Moor, 2 Asche, 3 Schlachtfeld in der Dämmerung (Wellen-Modus), 4–8 weitere Regionen
+/** Bodenstil: 0 Grenzmark (Gras), 1 Moor, 2 Asche, 3 Schlachtfeld in der Dämmerung (ohne Spielstand), 4–8 weitere Regionen
  *  (`src/gfx/regionStyle.ts`). */
 export type GroundStyle = RegionStyle;
 
@@ -164,10 +165,11 @@ function ramp(stops: [number, number][], h: number): number[] {
   return hex(stops[stops.length - 1][1]);
 }
 
-/** Bodenstil zum Spielstand: Kampagne nach Region, Wellen-Modus Schlachtfeld in der Dämmerung. */
+/** Bodenstil zum Spielstand: Region der Kampagne oder der Welle, ohne Spielstand Schlachtfeld in der Dämmerung. */
 export function groundStyleFor(run: RunState | null | undefined): GroundStyle {
-  const c = run?.campaign;
-  if (!run || !c) return 3;
+  if (!run) return 3;
+  const c = run.campaign;
+  if (!c) return styleOfRegion(waveRegion(run.seed, run.wave));
   const R = regionsOf(run)[c.region];
   return R ? styleOfRegion(R) : 3;
 }
@@ -422,12 +424,13 @@ function paint(ctx: Ctx, style: GroundStyle, terrain: TerrainId[] | undefined, s
         c = mix(c, [16, 14, 12], (1 - sstep(0.75, 1.15, ds)) * sstep(0.85, 1.1, d) * 0.45);
       }
       if (snow) {
-        // Schneedecke in Flecken, im zertrampelten Niemandsland dünner
+        // Schneedecke in Flecken, im zertrampelten Niemandsland dünner, auf dem Wasser keine
         const cover =
           sstep(0.4, 0.56, hN(wx / 2 + 13, wy / 2, 3)) *
           (1 - band * 0.6) *
           (1 - (terrain && has(T_CLIFF) ? weight(T_CLIFF, wx, wy) : 0) * 0.5) *
-          (1 - (has(T_RUINS) ? weight(T_RUINS, wx, wy) : 0) * 0.65);
+          (1 - (has(T_RUINS) ? weight(T_RUINS, wx, wy) : 0) * 0.65) *
+          (1 - (has(T_RIVER) ? sstep(0.3, 0.5, stream(wx, wy)) : 0));
         c = mix(c, [168, 178, 190], cover * 0.85);
       }
       if (ash) {

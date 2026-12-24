@@ -25,7 +25,8 @@ import { currentWave, type Wave } from '../core/waves';
 import { MOVE_CHOICES, moveName, moveText, ordersText, pathAttackText, pathHoldText, pathText } from '../gfx/orderText';
 import { t } from '../i18n';
 import { condName, condText } from '../gfx/names';
-import { bossRuleText } from '../gfx/campaignText';
+import { bossRuleText, waveRegionName } from '../gfx/campaignText';
+import { T_RIVER } from '../core/terrain';
 import { baseLabel, Sel, PW, M, IW, fitW } from './deploy/shared';
 import { renderSelection, unitName } from './deploy/selection';
 import { buildCamp, refreshCamp } from './deploy/camp';
@@ -165,13 +166,18 @@ export class DeployScene extends Phaser.Scene {
       orderBadge(this, c.x, c.y - 30, sq.orders);
     }
 
-    // Bedingung und Sonderregel der Bossschlacht oben anzeigen
+    // Bedingung, Sonderregel der Bossschlacht oder Region der Welle oben anzeigen
     const notes: string[] = [];
     if (this.wave.condition) {
       const cd = CONDITIONS[this.wave.condition];
       notes.push(`${cd.icon} ${condName(cd.id)}: ${condText(cd.id)}`);
     }
     const cc = run.campaign;
+    if (!cc) {
+      // Wellen-Modus: Region der Welle, dazu der Fluss
+      notes.push(waveRegionName(run));
+      if (this.wave.terrain.includes(T_RIVER)) notes.push(bossRuleText('fluss'));
+    }
     if (cc?.target && nodeAt(cc, cc.target[0], cc.target[1]).t === 'boss') notes.push(bossRuleText(regionsOf(this.run)[cc.region].boss));
     if (notes.length)
       text(this, W / 2, 8, notes.join('   ·   '), MOBILE ? 17 : 14, '#a8d8f0', { backgroundColor: '#0a0c10cc', padding: { x: 10, y: 4 } })

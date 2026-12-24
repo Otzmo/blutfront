@@ -120,12 +120,12 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Regionen
 
-- Regionen (Wunsch des Nutzers Dezember 2026; Konzept und Tabelle in `docs/kampagne-konzept.md`, „Acht Regionen“): 8 Regionen in `REGION_POOL` (`src/core/campaign.ts`: Grenzmark, Schwarzmoor, Aschberge, Frosthang, Totenfelder, Sengende Ebene, Flussland, Brennender Forst), jede Kampagne zieht 3 (`pickRegions`, gespeichert in `CampaignState.regions`, optional; alte Spielstände behalten die feste Reihenfolge `REGIONS_BY` über `campaignRegions`/`regionsOf`).
+- Regionen (Wunsch des Nutzers Dezember 2026; Konzept und Tabelle in `docs/kampagne-konzept.md`, „Acht Regionen“): 8 Regionen in `REGION_POOL` (`src/core/regions.ts`: Grenzmark, Schwarzmoor, Aschberge, Frosthang, Totenfelder, Sengende Ebene, Flussland, Brennender Forst), jede Kampagne zieht 3 (`pickRegions`, gespeichert in `CampaignState.regions`, optional; alte Spielstände behalten die feste Reihenfolge `REGIONS_BY` über `campaignRegions`/`regionsOf`).
 - Neues Wetter Staubsturm (`staubsturm`).
 - Bildstil je Region in `src/gfx/regionStyle.ts` (Boden, Licht, Figurenlicht `LIGHT` in `gfx/units.ts`, Wetter, Kartenlandschaft, Requisiten in `regionProps.ts`).
 - Festungsname Kapitel 1/2 je Region (`boss.<region>`), Kapitel 3 `boss.final`; Erzähltext `map.story.start/<region>/final`.
 - Texte gibt es nur für die Kampagne der Menschen (eine Ork-Kampagne gibt es nicht; ihre Texte im Dezember 2026 auf Wunsch des Nutzers gelöscht).
-- Tests `tests/unit/regions.test.ts`, `tests/e2e/regions.spec.ts`.
+- Tests `tests/unit/regions.test.ts`, `tests/e2e/regions.spec.ts`; Wellen-Modus `tests/unit/waveRegions.test.ts`, `tests/e2e/wellenRegionen.spec.ts`.
 
 ### Relikte
 
@@ -162,6 +162,10 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 - Ausnahme: Relikte, Ereignisse und Banner gibt es nur in der Kampagne. Alte Wellen-Spielstände behalten Relikte ohne Wirkung; offene Relikt-Wahlen und Ereignisse werden nicht gezeigt.
 - `run.ts`: Startgold `START_GOLD` 600 wie in der Kampagne, Gold, Anwerben, Entlassen mit voller Erstattung, Spielstand `blutfront.run.v2`, Profil mit bester Welle je Fraktion.
 - `waves.ts`: endlose Wellen. Gegner-Befehle ab Welle 2 je nach Einheit, ab Welle 3 Konter gegen `run.scouted` (Heer der letzten gewonnenen Schlacht).
+- **Jede Welle eine andere Region** (Wunsch des Nutzers, 24. Dezember 2026): `waveRegion` in `regions.ts` mischt alle acht zufällig, erst danach wird neu gemischt, nie zweimal dieselbe hintereinander. Ergibt sich aus Seed und Welle, steht nicht im Spielstand.
+- Aussehen und Geländestücke kommen aus der Region (Tabelle „Acht Regionen“). Das Wetter der Region und die Sonderregeln der Festungen gelten im Wellen-Modus nicht.
+- Fluss mit zwei Furten in der Mitte (`waveHasRiver`): im Flussland immer, sonst in `WAVE_RIVER_PCT` = 20 % der Wellen. Er liegt zufällig in Reihe 5 oder 6, damit keine Seite immer näher am Wasser steht; alle Geländestücke bleiben daneben vollständig.
+- Name der Region und Hinweis auf den Fluss stehen oben im Feldlager, der Name auch in der Ansage vor der Schlacht. Nach dieser Änderung wurde nicht neu gemessen oder balanciert (nur auf Auftrag).
 - Gegnergold wächst jede Welle und ist nie kleiner als `BAL.floorPct` des eigenen Heereswerts plus ungenutztes Gold (`currentWave`).
 - Gegner höchstens 12 Trupps (`MAX_SQUADS`), übriges Gold macht sie zu Veteranen. Eigenes Heer höchstens 12 (`CAMPAIGN_MAX_SQUADS`; Wunsch des Nutzers Dezember 2026); alte Spielstände mit mehr Trupps behalten sie, werben aber nicht mehr an.
 
@@ -173,7 +177,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Gelände
 
-- `src/core/terrain.ts` – Gelände je Rasterzelle: pro Welle genau ein 3×3-Stück je Art (Wald, Sumpf, Hügel, Ruinen) an zufälliger Stelle, mindestens zwei freie Felder Abstand untereinander.
+- `src/core/terrain.ts` – Gelände je Rasterzelle: pro Schlacht die 3×3-Stücke der Region (ohne Angabe je eins aus Wald, Sumpf, Hügel, Ruinen) an zufälliger Stelle, mindestens zwei freie Felder Abstand untereinander.
 - Karte 12×12 Zellen: Gegner Reihen 0–2, Niemandsland 3–8, Spieler 9–11.
 
 ### Simulation

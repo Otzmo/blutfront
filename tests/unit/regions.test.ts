@@ -1,15 +1,7 @@
 // Regionen: Vorrat, Zufallswahl je Kampagne, Festungen der neuen Regionen, Feuer und Staubsturm.
 import { describe, expect, it } from 'vitest';
-import {
-  campaignRegions,
-  campaignWave,
-  CAMPAIGN_REGIONS,
-  newCampaign,
-  pickRegions,
-  REGION_POOL,
-  REGIONS_BY,
-  regionsOf,
-} from '../../src/core/campaign';
+import { campaignRegions, campaignWave, CAMPAIGN_REGIONS, newCampaign, pickRegions, REGIONS_BY, regionsOf } from '../../src/core/campaign';
+import { REGION_POOL } from '../../src/core/regions';
 import { simulate } from '../../src/core/simulate';
 import {
   addBarrows,

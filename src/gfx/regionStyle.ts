@@ -1,7 +1,7 @@
 // Bildstil je Region: eine Nummer für Boden, Licht, Wetter und Kartenlandschaft.
-// 0 Grenzmark, 1 Schwarzmoor, 2 Aschberge, 3 Wellen-Modus (nur Schlachtfeld), 4 Frosthang, 5 Totenfelder,
+// 0 Grenzmark, 1 Schwarzmoor, 2 Aschberge, 3 Dämmerung (nur Schlachtfeld, ohne Spielstand), 4 Frosthang, 5 Totenfelder,
 // 6 Sengende Ebene, 7 Flussland, 8 Brennender Forst.
-import type { RegionDef, RegionId } from '../core/campaign';
+import type { RegionDef, RegionId } from '../core/regions';
 
 export type RegionStyle = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 

@@ -1,21 +1,9 @@
 // Kampagne: Weltkarte mit drei von acht Regionen, Anführer und Rivale, bleibende Verluste, Veteranen.
 // Konzept: docs/kampagne-konzept.md
 import { hashInts, Rng } from './rng';
-import { BANNER_IDS, BANNERS, bannerFits, CONDITION_IDS, type BannerId, type ConditionId } from '../content/effects';
-import {
-  addBarrows,
-  addCanyon,
-  addFire,
-  addPalisade,
-  addRiver,
-  addTwoRivers,
-  addWagons,
-  T_FOREST,
-  T_HILL,
-  T_RUINS,
-  T_SWAMP,
-  type TerrainId,
-} from './terrain';
+import { BANNER_IDS, BANNERS, bannerFits, CONDITION_IDS, type BannerId } from '../content/effects';
+import { addBarrows, addCanyon, addFire, addPalisade, addRiver, addTwoRivers, addWagons, type TerrainId } from './terrain';
+import { REGION_BY_ID, REGIONS_START, shuffledRegions, type BossRule, type RegionDef, type RegionId } from './regions';
 import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, type BattleResult, type SquadPlacement } from './types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
 import { archetypeCost, archetypeOf, ARCHETYPES, type ArchetypeDef } from './archetypes';
@@ -179,90 +167,21 @@ export function heroBonuses(ids: string[]): Bonus[] {
   return ids.map((id) => BONUS_BY_ID.get(id)).filter((b): b is Bonus => !!b);
 }
 
-// ---------- Regionen ----------
-export type BossRule = 'verstaerkung' | 'fluss' | 'palisade' | 'schlucht' | 'grabhuegel' | 'wagenburg' | 'zweifluss' | 'feuer';
-export type RegionId = 'grenzmark' | 'schwarzmoor' | 'aschberge' | 'frosthang' | 'totenfelder' | 'steppe' | 'flussland' | 'brandforst';
-/** Eine Gegend; Name, Land, Erzähltext und Festung stehen in den Sprachdateien (`region.<id>`, `map.story`, `boss`). */
-export interface RegionDef {
-  id: RegionId;
-  /** Geländestücke einer Schlacht (je Eintrag ein 3×3-Stück). */
-  terrain: TerrainId[];
-  /** Mögliche Bedingungen dieser Gegend. */
-  conds: ConditionId[];
-  /** Besonderheit der Festung am Ende der Region. */
-  boss: BossRule;
-}
-
-const GRENZMARK: RegionDef = {
-  id: 'grenzmark',
-  terrain: [T_FOREST, T_FOREST, T_HILL, T_SWAMP],
-  conds: ['regen', 'nebel', 'nacht', 'frost', 'glatteis'],
-  boss: 'verstaerkung',
-};
-const SCHWARZMOOR: RegionDef = {
-  id: 'schwarzmoor',
-  terrain: [T_SWAMP, T_SWAMP, T_FOREST, T_RUINS],
-  conds: ['regen', 'nebel', 'schlamm', 'nacht'],
-  boss: 'fluss',
-};
-const ASCHBERGE: RegionDef = {
-  id: 'aschberge',
-  terrain: [T_HILL, T_HILL, T_RUINS, T_RUINS],
-  conds: ['glutsommer', 'nacht', 'nebel', 'frost', 'glatteis'],
-  boss: 'palisade',
-};
-const FROSTHANG: RegionDef = {
-  id: 'frosthang',
-  terrain: [T_HILL, T_HILL, T_FOREST, T_RUINS],
-  conds: ['frost', 'glatteis', 'nebel', 'nacht'],
-  boss: 'schlucht',
-};
-const TOTENFELDER: RegionDef = {
-  id: 'totenfelder',
-  terrain: [T_RUINS, T_RUINS, T_SWAMP, T_HILL],
-  conds: ['nebel', 'nacht', 'regen'],
-  boss: 'grabhuegel',
-};
-const STEPPE: RegionDef = {
-  id: 'steppe',
-  // fast offen: nur zwei Stücke, gut für Reiter und Schützen
-  terrain: [T_HILL, T_RUINS],
-  conds: ['glutsommer', 'staubsturm', 'nacht'],
-  boss: 'wagenburg',
-};
-const FLUSSLAND: RegionDef = {
-  id: 'flussland',
-  terrain: [T_SWAMP, T_SWAMP, T_FOREST, T_FOREST],
-  conds: ['regen', 'schlamm', 'nebel'],
-  boss: 'zweifluss',
-};
-const BRANDFORST: RegionDef = {
-  id: 'brandforst',
-  terrain: [T_FOREST, T_FOREST, T_FOREST, T_RUINS],
-  conds: ['nacht', 'glutsommer', 'nebel'],
-  boss: 'feuer',
-};
-
-/** Alle Regionen; jede Kampagne zieht drei davon (Wunsch des Nutzers Dezember 2026). */
-export const REGION_POOL: RegionDef[] = [GRENZMARK, SCHWARZMOOR, ASCHBERGE, FROSTHANG, TOTENFELDER, STEPPE, FLUSSLAND, BRANDFORST];
-export const REGION_BY_ID = new Map(REGION_POOL.map((r) => [r.id, r]));
+// ---------- Regionen (Vorrat und Gelände: regions.ts) ----------
 /** Regionen je Kampagne. */
 export const CAMPAIGN_REGIONS = 3;
 
 /** Feste Reihenfolge alter Spielstände (vor der Zufallswahl): die Menschen ziehen ins Orkland, die Orks in die Grenzmark. */
 export const REGIONS_BY: Record<Faction, RegionDef[]> = {
-  menschen: [GRENZMARK, SCHWARZMOOR, ASCHBERGE],
-  orks: [ASCHBERGE, SCHWARZMOOR, GRENZMARK],
+  menschen: [...REGIONS_START],
+  orks: [...REGIONS_START].reverse(),
 };
 /** Drei verschiedene Regionen zufällig aus dem Vorrat. */
 export function pickRegions(seed: number): RegionId[] {
   const rng = new Rng(hashInts(seed, 0x7e610));
-  const ids = REGION_POOL.map((r) => r.id);
-  for (let i = ids.length - 1; i > 0; i--) {
-    const j = rng.int(i + 1);
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-  }
-  return ids.slice(0, CAMPAIGN_REGIONS);
+  return shuffledRegions(rng)
+    .slice(0, CAMPAIGN_REGIONS)
+    .map((r) => r.id);
 }
 /** Regionen einer Kampagne; alte Spielstände ohne `regions` behalten die feste Reihenfolge. */
 export function campaignRegions(faction: Faction, c?: CampaignState): RegionDef[] {

@@ -158,11 +158,13 @@ export const TERRAIN: Record<TerrainId, TerrainDef> = {
 /** Lebenspunkte eines Palisadenstücks. */
 export const PALISADE_HP = 200;
 
-/** Bossort: Fluss quer über das Niemandsland mit zwei Furten. */
-export function addRiver(t: TerrainId[], seed: number): TerrainId[] {
+/** Die beiden mittleren Reihen des Felds: 5 liegt etwas näher am Feind, 6 etwas näher am Spieler. */
+const MIDDLE_ROWS = [GRID / 2 - 1, GRID / 2];
+
+/** Bossort (und manche Wellen): Fluss quer über das Niemandsland mit zwei Furten. */
+export function addRiver(t: TerrainId[], seed: number, row = MIDDLE_ROWS[0]): TerrainId[] {
   const rng = new Rng(hashInts(seed, 0x51f));
   const out = [...t];
-  const row = 5;
   const a = 1 + rng.int(3);
   const b = GRID - 3 - rng.int(3);
   for (let x = 0; x < GRID; x++) out[row * GRID + x] = x === a || x === a + 1 || x === b || x === b + 1 ? T_FORD : T_RIVER;
@@ -268,14 +270,17 @@ export function emptyTerrain(): TerrainId[] {
 }
 
 /** Gelände einer Welle: je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen an zufälliger Stelle.
- *  Zwischen zwei Stücken liegen immer mindestens zwei freie Felder. */
+ *  Zwischen zwei Stücken liegen immer mindestens zwei freie Felder.
+ *  Mit `river` fließt ein Fluss mit zwei Furten durch die Mitte; Fluss und Ufer bleiben frei von Stücken, damit er keins
+ *  überdeckt. Er liegt mal in der einen, mal in der anderen mittleren Reihe, damit keine Seite immer näher am Wasser steht. */
 export const PIECE_SIZE = 3;
 export const PIECE_GAP = 2;
 
-export function generateTerrain(seed: number, wave: number, pieceKinds?: TerrainId[]): TerrainId[] {
+export function generateTerrain(seed: number, wave: number, pieceKinds?: TerrainId[], river = false): TerrainId[] {
   const rng = new Rng(hashInts(seed, wave, 0x7e44a1));
   const kinds: TerrainId[] = pieceKinds ? [...pieceKinds] : [T_FOREST, T_SWAMP, T_HILL, T_RUINS];
   const span = GRID - PIECE_SIZE + 1;
+  const riverRow = river ? MIDDLE_ROWS[hashInts(seed, wave, 0x51a) % 2] : -1;
   let t = emptyTerrain();
   for (let attempt = 0; attempt < 50; attempt++) {
     t = emptyTerrain();
@@ -284,6 +289,7 @@ export function generateTerrain(seed: number, wave: number, pieceKinds?: Terrain
       // alle Ecken, die genug Abstand zu den bisherigen Stücken haben
       const free: [number, number][] = [];
       for (let y0 = 0; y0 < span; y0++) {
+        if (river && y0 <= riverRow + 1 && y0 + PIECE_SIZE > riverRow - 1) continue;
         for (let x0 = 0; x0 < span; x0++) {
           const ok = pieces.every(
             ([px, py]) =>
@@ -310,5 +316,5 @@ export function generateTerrain(seed: number, wave: number, pieceKinds?: Terrain
     }
     break;
   }
-  return t;
+  return river ? addRiver(t, hashInts(seed, wave), riverRow) : t;
 }

@@ -296,7 +296,7 @@ Einzeln gemessen nach dem Umbau (600 bis 1200 Schlachten, Zuwachs in Punkten):
 - Alte Wellen-Spielstände: vorhandene Relikte bleiben im Spielstand, wirken aber nicht; eine offene Relikt-Wahl oder ein offenes Ereignis wird nicht mehr gezeigt.
 
 ## Acht Regionen (Dezember 2026, Wunsch des Nutzers)
-- Jede Kampagne zieht **3 von 8 Regionen** zufällig (`pickRegions` in `src/core/campaign.ts`, Vorrat `REGION_POOL`), festgehalten in `CampaignState.regions` (optional, ohne Versionswechsel). Alte Spielstände ohne Angabe behalten Grenzmark, Schwarzmoor, Aschberge (`campaignRegions`).
+- Jede Kampagne zieht **3 von 8 Regionen** zufällig (`pickRegions` in `src/core/campaign.ts`, Vorrat `REGION_POOL` in `src/core/regions.ts`), festgehalten in `CampaignState.regions` (optional, ohne Versionswechsel). Alte Spielstände ohne Angabe behalten Grenzmark, Schwarzmoor, Aschberge (`campaignRegions`).
 - Jede Region hat Geländestücke, Wetter und eine eigene **Festung** (`RegionDef.boss`, Gelände über `bossTerrain`). Die Stärke der Festung hängt weiter vom Kapitel ab (`BAL.bossStr`), im letzten Kapitel ist es immer die Feste des Rivalen (Kampf bis zum Tod).
 - Festungsnamen: Kapitel 1 und 2 je Region (`boss.<region>`), Kapitel 3 `boss.final`. Erzähltext: Auftakt (`map.story.start`), Text der Region, im letzten Kapitel der Rivale (`…final`).
 
@@ -311,7 +311,8 @@ Einzeln gemessen nach dem Umbau (600 bis 1200 Schlachten, Zuwachs in Punkten):
 | Flussland | Sumpf, Sumpf, Wald, Wald | Regen, Schlamm, Nebel | Zwei Flüsse mit je zwei Furten (`addTwoRivers`) |
 | Brennender Forst | Wald, Wald, Wald, Ruinen | Nacht, Glutsommer, Nebel | Drei brennende Streifen à 3 Felder: jede Sekunde 5 % des vollen Lebens (`addFire`, `T_FIRE`, `FIRE_PCT`) |
 
+- Der Wellen-Modus nutzt seit dem 24. Dezember 2026 Aussehen und Gelände derselben Tabelle, jede Welle eine andere Region (`docs/stand.md`, „Wellen-Modus“).
 - Neues Wetter **Staubsturm**: Schützen −15 % Schaden und −1 Feld Reichweite (auch als Rivalenwetter möglich).
 - Diese Werte (Feuer 5 %, Staubsturm −15 % / −1 Feld) sind Spielregeln der neuen Festungen, nicht nachgemessen; Balancing nur auf Auftrag.
-- Darstellung: Bildstil je Region `src/gfx/regionStyle.ts` (0–2 alt, 3 Wellen-Modus, 4–8 neu): Boden `groundArt.ts`, Licht und Wetter `atmosphere.ts`, Kartenlandschaft `paintLand`/`drawRegionIcon` in `mapArt.ts`, Requisiten (Fels, Wagen, Grabstein, Flammen) `regionProps.ts`.
+- Darstellung: Bildstil je Region `src/gfx/regionStyle.ts` (0–2 alt, 3 Dämmerung ohne Spielstand, 4–8 neu): Boden `groundArt.ts`, Licht und Wetter `atmosphere.ts`, Kartenlandschaft `paintLand`/`drawRegionIcon` in `mapArt.ts`, Requisiten (Fels, Wagen, Grabstein, Flammen) `regionProps.ts`.
 - Tests `tests/unit/regions.test.ts`, `tests/e2e/regions.spec.ts`.
