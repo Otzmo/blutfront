@@ -171,13 +171,27 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Gegner-KI
 
-- `placeEnemy` bewertet jedes Feld nach Rolle, Gelände und dem Weg durchs Niemandsland: zähe Trupps vorn, Schützen hinter eigenen Nahkämpfern und auf Hügel, Ruinen oder Wald, Reiter auf die Flanke mit dem freieren Weg, Kriegsgerät hinten.
+- `placeEnemy` bewertet jedes Feld nach Rolle, Gelände und dem Weg durchs Niemandsland: zähe Trupps vorn, Schützen hinter eigenen Nahkämpfern und auf Hügel oder im Wald, Nahkämpfer zu Fuß gern in Ruinen und Wald und gegen viele Reiter im Sumpf, Reiter auf die Flanke mit dem freieren Weg, Kriegsgerät hinten.
 - `enemyOrders` gibt Befehle nach Einheit, Platz und Gelände: Schützen immer „Auf Reichweite“, Reiter in der Mitte immer als abwartende Reserve (`npm run ai-strength`: Siegquote der KI 64 → 70 %). Schützen im Gelände „Halten“ zu lassen hat geschadet.
 - Eigene automatische Aufstellung: `autoplace.ts`.
 
 ### Gelände
 
 - `src/core/terrain.ts` – Gelände je Rasterzelle: pro Schlacht die 3×3-Stücke der Region (ohne Angabe je eins aus Wald, Sumpf, Hügel, Ruinen) an zufälliger Stelle, mindestens zwei freie Felder Abstand untereinander.
+- **Wirkung je Truppenart** (Wunsch des Nutzers, 24. Dezember 2026): Jeder Trupp ist Infanterie oder Reiter und dazu Nahkampf oder Fernkampf (`troopGroups`), beide Wirkungen gelten zusammen. Je Gelände ein Vorteil und ein Nachteil, sonst nichts; Ebene neutral. Tabelle `TERRAIN_EFFECTS`, Abfrage `groundOn`:
+
+| Gelände | Vorteil | Nachteil |
+|---|---|---|
+| Toter Wald | Infanterie −40 % Fernkampfschaden erlitten | Reiter −50 % Tempo |
+| Sumpf | Infanterie +20 % Schaden gegen Reiter | Reiter −60 % Tempo |
+| Hügel | Fernkampf +25 % Reichweite | Infanterie −30 % Tempo |
+| Ruinen, Grabhügel | Nahkampf −50 % Fernkampfschaden erlitten | Reiter −65 % Tempo |
+| Furt | Reiter nur −30 % Tempo | Infanterie −50 % Tempo |
+
+- Die Steinschleuder zählt im Gelände wie Reiter mit Fernkampf (Wunsch des Nutzers, 24. Dezember 2026), ist sonst aber kein Reiter: Boni gegen Reiter, auch der im Sumpf, wirken nicht gegen sie. Im Handbuch steht sie extra.
+- Es zählt immer, wo die Figur selbst steht (beim Sumpf der Angreifer). Fluss, Felswand, Palisade, Wagen und Feuer wirken wie bisher auf alle.
+- Die Geländetexte im Spiel entstehen aus der Tabelle (`terrainLines`, im Trupp-Profil nur die eigenen Wirkungen: `terrainLinesFor`, beide `campaignText.ts`; Wortteile unter `ground` in den Sprachdateien). Das Handbuch erklärt die Kategorien auf einer eigenen Seite.
+- Tests `tests/unit/terrainEffects.test.ts`, `tests/e2e/gelaende.spec.ts`. Nach dieser Änderung wurde nicht neu gemessen oder balanciert (nur auf Auftrag).
 - Karte 12×12 Zellen: Gegner Reihen 0–2, Niemandsland 3–8, Spieler 9–11.
 
 ### Simulation
@@ -220,7 +234,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Bedienung
 
-- Bedienung: `src/gfx/help.ts` (Kriegshandbuch, öffnet über die Einstellungen, das ☰-Menü des Feldlagers oder Taste F1/H; Textseiten in zwei Spalten mit goldenen Stichwörtern aus „Stichwort: Text“, Einheiten als 3×3-Karten mit Mensch und Ork, Gelände als Karten mit kleinem Bild, Befehle mit Bildzeichen `moveIcon` aus `orderIcons.ts`; zu lange Seiten werden kleiner gesetzt), `src/gfx/orderIcons.ts` (Befehlsabzeichen über Trupps mit Bildzeichen für die Bewegung, auch beim Gegner), `src/gfx/orderText.ts` (Befehlstexte aus den Sprachdateien).
+- Bedienung: `src/gfx/help.ts` (Kriegshandbuch, öffnet über die Einstellungen, das ☰-Menü des Feldlagers oder Taste F1/H; Textseiten in zwei Spalten mit goldenen Stichwörtern aus „Stichwort: Text“, Einheiten als 3×3-Karten mit Mensch und Ork, Kategorien als vier Karten mit Trupps und Geländewirkung und einem Streifen für die Steinschleuder, Gelände als Karten mit kleinem Bild, Befehle mit Bildzeichen `moveIcon` aus `orderIcons.ts`; zu lange Seiten werden kleiner gesetzt), `src/gfx/orderIcons.ts` (Befehlsabzeichen über Trupps mit Bildzeichen für die Bewegung, auch beim Gegner), `src/gfx/orderText.ts` (Befehlstexte aus den Sprachdateien).
 - Feldlager: Mehrfachauswahl (Umschalt+Klick, Rahmen) zum gemeinsamen Verschieben und Befehligen, Rückgängig (Knopf und Strg+Z, Schnappschuss von Gold/Trupps).
 - Schlacht: Klick auf eine Figur zeigt Trupp, Befehl und Verluste; Schützen wechseln sichtbar die Figur im Nahkampf.
 - Touch in `button()` (`ui.ts`): kurzes Antippen löst sofort aus, langes Drücken zeigt nur die Erklärung (bis zum nächsten Antippen).

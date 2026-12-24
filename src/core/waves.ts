@@ -1,7 +1,7 @@
 import type { ConditionId } from '../content/effects';
 // Gegnerwellen: die KI kauft mit ihrem Gold Trupps der 9 Trupparten.
 import { hashInts, Rng } from './rng';
-import { generateTerrain, speedPctOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, TERRAIN, type TerrainId } from './terrain';
+import { generateTerrain, groundOn, T_FOREST, T_HILL, T_RUINS, T_SWAMP, type TerrainId, type TroopKind } from './terrain';
 import { ENEMY_ROWS, GRID, MAX_SQUADS, type Orders, type SquadPlacement } from './types';
 import { loadoutCost, unitDef, type Faction, type Loadout, type Role } from './units';
 import { ARCHETYPE_LOADOUTS, archetypePrice } from './archetypes';
@@ -245,25 +245,28 @@ function slotOf(l: Loadout): Slot {
 
 /**
  * Wie schwer der Weg durch das Niemandsland in Spalte cx ist (0 = frei).
- * Zählt Sumpf, Wald und Ruinen nach Tempoverlust; Reiter und Gerät leiden stärker.
+ * Zählt den Tempoverlust, den das Gelände dort für diesen Trupp bedeutet.
  */
-function laneCost(terrain: TerrainId[], cx: number, base: Loadout['base']): number {
+function laneCost(terrain: TerrainId[], cx: number, unit: TroopKind): number {
   let c = 0;
   for (let cy = FRONT + 1; cy < GRID - ENEMY_ROWS.length; cy++) {
     const t = terrain[cy * GRID + cx];
-    c += 100 - speedPctOn(t, base);
-    if (base !== 'fuss' && TERRAIN[t].noCharge) c += 20;
+    c += 100 - groundOn(t, unit).speed;
   }
   return c;
 }
 
+/** Für die Wahl der Reiterflanke zählt nur das Tempo der Reiter. */
+const RIDER: TroopKind = { base: 'reiter', projectile: 'none' };
+
 /**
  * Aufstellung der Gegner-KI wie ein Feldherr:
  * - Schilde und schwere Rüstung vorn in der Mitte, dahinter die übrigen Nahkämpfer,
- * - Schützen direkt hinter eigenen Nahkämpfern, gern auf Hügel (Reichweite), Ruinen oder Wald (Deckung),
+ * - Schützen direkt hinter eigenen Nahkämpfern, gern auf Hügel (Reichweite) oder im Wald (Deckung),
  * - Reiter an einer Flanke mit freier Bahn (kein Sumpf, Wald, keine Ruinen davor), gegen viele Schützen auch verteilt,
  * - Kriegsgerät hinten in der Mitte, gern auf dem Hügel,
- * - Nahkämpfer meiden Bahnen durch Sumpf; gegen viele Reiter stehen Speere an den Flanken.
+ * - Nahkämpfer zu Fuß gern in Ruinen und Wald (Deckung), nicht auf dem Hügel (Tempo); gegen viele Reiter gern im Sumpf,
+ *   Speere an den Flanken.
  * Jede Zelle wird bewertet, der Trupp nimmt die beste freie. Etwas Zufall sorgt für Abwechslung.
  */
 function placeEnemy(
@@ -278,7 +281,7 @@ function placeEnemy(
   const at = (cx: number, cy: number) => taken.get(`${cx},${cy}`);
   const mid2 = GRID - 1; // doppelte Mitte (2·5,5)
   // Reiter-Flanke: die Seite mit der freieren Bahn
-  const flankCost = (cols: number[]) => cols.reduce((sum, c) => sum + laneCost(terrain, c, 'reiter'), 0);
+  const flankCost = (cols: number[]) => cols.reduce((sum, c) => sum + laneCost(terrain, c, RIDER), 0);
   const left = [0, 1, 2, 3];
   const right = [GRID - 1, GRID - 2, GRID - 3, GRID - 4];
   const cavSide = flankCost(left) + rng.int(30) < flankCost(right) + rng.int(30) ? -1 : 1;
@@ -291,14 +294,15 @@ function placeEnemy(
     const t = terrain[cy * GRID + cx];
     const center = Math.abs(2 * cx - mid2); // 1..11, klein = Mitte
     let v = rng.int(jitter);
-    if (t === T_SWAMP) v -= 45;
+    if (t === T_SWAMP) v += l.base !== 'fuss' ? -45 : manyRiders ? 20 : 5;
     if (slot === 'front') {
       const tough = l.shield || l.armor === 'schwer';
       v += cy === FRONT ? (tough ? 60 : 40) : cy === MID ? 15 : 0;
       v -= Math.floor(center / 2);
-      v -= Math.floor(laneCost(terrain, cx, 'fuss') / 8);
-      if (t === T_HILL) v += 12;
-      if (t === T_FOREST) v += 6;
+      v -= Math.floor(laneCost(terrain, cx, unitDef(l)) / 8);
+      if (t === T_RUINS) v += 15;
+      if (t === T_FOREST) v += 12;
+      if (t === T_HILL) v -= 10;
       // Speere gegen viele Reiter an die Flanken
       if (manyRiders && (unitDef(l).bonusVs.reiter ?? 100) > 100) v += center * 4;
     } else if (slot === 'schuetzen') {
@@ -309,15 +313,15 @@ function placeEnemy(
       else if (cy === MID && !at(cx, FRONT)) v -= 15; // ungedeckt
       v -= center * 2;
       if (t === T_HILL) v += 40;
-      if (t === T_RUINS) v += 30;
       if (t === T_FOREST) v += 22;
     } else if (slot === 'reiter') {
       v += cy === FRONT ? 20 : cy === MID ? 25 : 5;
       const side = Math.sign(2 * cx - mid2);
       const wantSide = splitCav ? (idx % 2 === 0 ? cavSide : -cavSide) : cavSide;
       v += side === wantSide ? center * 6 : -center * 2;
-      v -= Math.floor(laneCost(terrain, cx, 'reiter') / 3);
+      v -= Math.floor(laneCost(terrain, cx, unitDef(l)) / 3);
       if (t === T_FOREST || t === T_RUINS) v -= 45;
+      if (t === T_HILL && l.ranged) v += 20;
     } else {
       v += cy === BACK ? 45 : cy === MID ? 10 : -30;
       v -= center * 4;

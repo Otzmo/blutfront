@@ -4,7 +4,7 @@ import { hit } from './simDamage';
 import { cellCenter, coveringWall, terrainAt } from './simField';
 import { moveFigure } from './simMove';
 import type { Battle, Figure, Situation } from './simState';
-import { TERRAIN } from './terrain';
+import { groundOn } from './terrain';
 import { EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, PROJ_CODES } from './types';
 import { MELEE_SWITCH } from './units';
 
@@ -47,11 +47,11 @@ function shootingRange(f: Figure, weaponRange: number, groundPct: number): numbe
 function assess(battle: Battle, f: Figure, target: Figure, inMelee: boolean): Situation {
   const weapon = inMelee ? f.def.melee! : f.def;
   const ranged = weapon.projectile !== 'none';
-  const ground = TERRAIN[terrainAt(battle.field, f.x, f.y)];
+  const ground = groundOn(terrainAt(battle.field, f.x, f.y), f.def);
   const dx = target.x - f.x;
   const dy = target.y - f.y;
   const dist = distance(dx, dy);
-  const reach = (ranged ? shootingRange(f, weapon.range, ground.rangePct) : weapon.range + f.def.radius) + target.def.radius;
+  const reach = (ranged ? shootingRange(f, weapon.range, ground.range) : weapon.range + f.def.radius) + target.def.radius;
   const minRange = inMelee ? 0 : f.def.minRange;
   return { target, dx, dy, dist, inMelee, weapon, ranged, reach, minRange, inRange: dist <= reach && dist >= minRange, ground };
 }
@@ -95,7 +95,7 @@ function attack(battle: Battle, f: Figure, s: Situation): void {
   const mods = f.squad.modifiers;
   const { weapon } = s;
   f.cooldown = Math.max(1, idiv(weapon.cooldown * mods.cooldown, 100));
-  const charging = weapon.charge > 0 && f.moveTicks >= CHARGE_TICKS && !s.ground.noCharge && !mods.noCharge;
+  const charging = weapon.charge > 0 && f.moveTicks >= CHARGE_TICKS && !mods.noCharge;
   f.moveTicks = 0;
   let damage = idiv(weapon.damage * f.damagePct, 100);
   if (charging) damage = idiv(damage * idiv(weapon.charge * (100 + mods.charge), 100), 100);

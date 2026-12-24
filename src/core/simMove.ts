@@ -2,7 +2,7 @@
 import { clamp, distance, idiv, isqrt } from './intMath';
 import { FIELD_MAX, isBlockedAt, routeAround, terrainAt } from './simField';
 import { FlankPhase, type Battle, type Figure, type Situation } from './simState';
-import { speedPctOn } from './terrain';
+import { groundOn } from './terrain';
 
 /** Schützen, die Abstand halten, weichen Nahkämpfern aus, die näher als das sind. */
 const KITE_DIST = 2600;
@@ -19,7 +19,7 @@ const BUCKET = 1500;
 const BUCKETS = Math.ceil(FIELD_MAX / BUCKET) + 1;
 
 function currentSpeed(battle: Battle, f: Figure): number {
-  const groundPct = speedPctOn(terrainAt(battle.field, f.x, f.y), f.def.base);
+  const groundPct = groundOn(terrainAt(battle.field, f.x, f.y), f.def).speed;
   const slowed = f.slowUntil > battle.tick ? 100 - f.slowPct : 100;
   return Math.max(1, idiv(idiv(idiv(f.def.speed * groundPct, 100) * f.squad.modifiers.speed, 100) * slowed, 100));
 }

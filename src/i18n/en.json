@@ -428,7 +428,7 @@
     "fluss": "A river splits the field, only two fords lead across.",
     "palisade": "A palisade with two gaps protects the enemy; catapults smash it.",
     "schlucht": "Rock walls block the field, only a narrow gorge leads through.",
-    "grabhuegel": "Burial mounds are scattered across no man's land and give cover like ruins.",
+    "grabhuegel": "Burial mounds are scattered across no man's land and work like ruins: cover for melee fighters, while cavalry is slowed.",
     "wagenburg": "A wagon fort protects the enemy, with openings only at the far edges; catapults smash the wagons.",
     "zweifluss": "Two rivers split the field, each with only two fords.",
     "feuer": "Burning strips in no man's land: anyone walking through loses {pct} % health every second."
@@ -486,28 +486,23 @@
       "lines": ["Nothing special."]
     },
     "1": {
-      "name": "Dead forest",
-      "lines": ["Cover: −40 % ranged damage", "Infantry −15 % speed", "Riders and machines −50 % speed"]
+      "name": "Dead forest"
     },
     "2": {
-      "name": "Swamp",
-      "lines": ["Infantry −45 % speed", "Riders and machines −60 % speed"]
+      "name": "Swamp"
     },
     "3": {
-      "name": "Hill",
-      "lines": ["Shooters: +25 % range", "High ground: −15 % melee damage", "−20 % speed (riders and siege −25 %)"]
+      "name": "Hill"
     },
     "4": {
-      "name": "Ruins",
-      "lines": ["Strong cover: −50 % ranged damage", "Infantry −25 % speed", "Riders and machines −65 % speed"]
+      "name": "Ruins"
     },
     "5": {
       "name": "River",
       "lines": ["Impassable, only across the fords", "Shooters fire across it"]
     },
     "6": {
-      "name": "Ford",
-      "lines": ["Infantry −50 % speed", "Riders and machines −55 % speed", "In the water: +10 % melee damage taken"]
+      "name": "Ford"
     },
     "7": {
       "name": "Palisade",
@@ -522,13 +517,29 @@
       "lines": ["Impassable, only through the openings", "Behind it: −50 % ranged damage", "Catapults smash it"]
     },
     "10": {
-      "name": "Burial mound",
-      "lines": ["Strong cover: −50 % ranged damage", "Foot troops −25 % speed", "Cavalry and engines −65 % speed"]
+      "name": "Burial mound"
     },
     "11": {
       "name": "Fire",
       "lines": ["Every second −{pct} % health for each figure inside"]
     }
+  },
+  "ground": {
+    "group": {
+      "infanterie": "Infantry",
+      "reiter": "Cavalry",
+      "nahkampf": "Melee",
+      "fernkampf": "Ranged"
+    },
+    "effect": {
+      "speed": "{n} % speed",
+      "rangedTaken": "{n} % ranged damage taken",
+      "range": "{n} % range",
+      "vsRiders": "{n} % damage against cavalry"
+    },
+    "sep": ", ",
+    "line": "{name}: {text}",
+    "none": "no effect on this squad"
   },
   "formation": {
     "keil": {
@@ -784,10 +795,24 @@
       "card": "Orcs: {orc} · {cost} gold",
       "vs": "Strong vs {strong} · weak vs {weak}"
     },
+    "groups": {
+      "name": "Categories",
+      "lines": [
+        "Every squad belongs to two categories: it is infantry or cavalry, and it fights in melee or at range. On terrain, both effects apply together.",
+        ""
+      ],
+      "desc": {
+        "infanterie": "All squads on foot.",
+        "reiter": "All mounted squads.",
+        "nahkampf": "Fight hand to hand.",
+        "fernkampf": "Shoot from a distance.",
+        "steinschleuder": "Belongs to none of the four categories. On terrain it counts as ranged cavalry. Only it can smash palisades and wagons."
+      }
+    },
     "terrain": {
       "name": "Terrain",
       "lines": [
-        "Every wave has one 3×3 patch each of forest, swamp, hill and ruins in a random place. Clicking a field shows its effect.",
+        "What counts is where a squad is standing right now. Every terrain has one advantage and one drawback, only the plain is neutral. Anyone not listed fights there as usual. Clicking a field shows its effect. The catapult counts as ranged cavalry.",
         ""
       ]
     },

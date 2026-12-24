@@ -428,7 +428,7 @@
     "fluss": "Ein Fluss teilt das Feld, nur zwei Furten führen hinüber.",
     "palisade": "Eine Palisade mit zwei Lücken schützt den Feind; Steinschleudern zerschlagen sie.",
     "schlucht": "Felswände sperren das Feld, nur eine enge Schlucht führt hindurch.",
-    "grabhuegel": "Grabhügel liegen verstreut im Niemandsland und geben Deckung wie Ruinen.",
+    "grabhuegel": "Grabhügel liegen verstreut im Niemandsland und wirken wie Ruinen: Deckung für Nahkämpfer, Reiter werden langsam.",
     "wagenburg": "Eine Wagenburg schützt den Feind, Durchgänge nur ganz außen; Steinschleudern zerschlagen die Wagen.",
     "zweifluss": "Zwei Flüsse teilen das Feld, über jeden führen nur zwei Furten.",
     "feuer": "Brennende Streifen im Niemandsland: Wer hindurchgeht, verliert jede Sekunde {pct} % Leben."
@@ -486,28 +486,23 @@
       "lines": ["Keine Besonderheiten."]
     },
     "1": {
-      "name": "Toter Wald",
-      "lines": ["Deckung: −40 % Fernkampfschaden", "Fußtruppen −15 % Tempo", "Reiter und Gerät −50 % Tempo"]
+      "name": "Toter Wald"
     },
     "2": {
-      "name": "Sumpf",
-      "lines": ["Fußtruppen −45 % Tempo", "Reiter und Gerät −60 % Tempo"]
+      "name": "Sumpf"
     },
     "3": {
-      "name": "Hügel",
-      "lines": ["Schützen: +25 % Reichweite", "Höhenvorteil: −15 % Nahkampfschaden", "−20 % Tempo (Reiter und Kriegsgerät −25 %)"]
+      "name": "Hügel"
     },
     "4": {
-      "name": "Ruinen",
-      "lines": ["Starke Deckung: −50 % Fernkampfschaden", "Fußtruppen −25 % Tempo", "Reiter und Gerät −65 % Tempo"]
+      "name": "Ruinen"
     },
     "5": {
       "name": "Fluss",
       "lines": ["Unpassierbar, nur über die Furten", "Schützen schießen darüber hinweg"]
     },
     "6": {
-      "name": "Furt",
-      "lines": ["Fußtruppen −50 % Tempo", "Reiter und Gerät −55 % Tempo", "Im Wasser: +10 % Nahkampfschaden erlitten"]
+      "name": "Furt"
     },
     "7": {
       "name": "Palisade",
@@ -522,13 +517,29 @@
       "lines": ["Unpassierbar, nur durch die Durchgänge", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
     },
     "10": {
-      "name": "Grabhügel",
-      "lines": ["Starke Deckung: −50 % Fernkampfschaden", "Fußtruppen −25 % Tempo", "Reiter und Gerät −65 % Tempo"]
+      "name": "Grabhügel"
     },
     "11": {
       "name": "Feuer",
       "lines": ["Jede Sekunde −{pct} % Leben für jede Figur darin"]
     }
+  },
+  "ground": {
+    "group": {
+      "infanterie": "Infanterie",
+      "reiter": "Reiter",
+      "nahkampf": "Nahkampf",
+      "fernkampf": "Fernkampf"
+    },
+    "effect": {
+      "speed": "{n} % Tempo",
+      "rangedTaken": "{n} % Fernkampfschaden erlitten",
+      "range": "{n} % Reichweite",
+      "vsRiders": "{n} % Schaden gegen Reiter"
+    },
+    "sep": ", ",
+    "line": "{name}: {text}",
+    "none": "keine Wirkung auf diesen Trupp"
   },
   "formation": {
     "keil": {
@@ -784,10 +795,24 @@
       "card": "Orks: {orc} · {cost} Gold",
       "vs": "Stark gegen {strong} · schwach gegen {weak}"
     },
+    "groups": {
+      "name": "Kategorien",
+      "lines": [
+        "Jeder Trupp gehört zu zwei Kategorien: Er ist Infanterie oder Reiter, und er kämpft im Nahkampf oder im Fernkampf. Im Gelände gelten beide Wirkungen zusammen.",
+        ""
+      ],
+      "desc": {
+        "infanterie": "Alle Trupps zu Fuß.",
+        "reiter": "Alle berittenen Trupps.",
+        "nahkampf": "Kämpfen Mann gegen Mann.",
+        "fernkampf": "Schießen aus der Entfernung.",
+        "steinschleuder": "Gehört zu keiner der vier Kategorien. Im Gelände zählt sie wie Reiter mit Fernkampf. Nur sie zerschlägt Palisaden und Wagen."
+      }
+    },
     "terrain": {
       "name": "Gelände",
       "lines": [
-        "Jede Welle liegen je ein 3×3-Stück Wald, Sumpf, Hügel und Ruinen an zufälliger Stelle. Klick auf ein Feld zeigt seine Wirkung.",
+        "Es zählt, wo ein Trupp gerade steht. Jedes Gelände hat einen Vorteil und einen Nachteil, nur die Ebene ist neutral. Wer nicht genannt ist, kämpft dort ganz normal. Klick auf ein Feld zeigt seine Wirkung. Die Steinschleuder zählt wie Reiter mit Fernkampf.",
         ""
       ]
     },

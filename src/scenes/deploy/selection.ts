@@ -22,7 +22,7 @@ import { type BannerId } from '../../content/effects';
 import { RANK_PCT } from '../../content/campaign';
 import { ensureUnitTexture } from '../../gfx/unitArt';
 import { DEFAULT_ORDERS, GRID } from '../../core/types';
-import { TERRAIN } from '../../core/terrain';
+import { groundOn } from '../../core/terrain';
 import { loadoutCost, unitDef } from '../../core/units';
 import { archetypeOf } from '../../core/archetypes';
 import { addBonus, relicBonus, relicSum } from '../../core/relics';
@@ -47,7 +47,7 @@ import {
   specText,
   weaponName,
 } from '../../gfx/names';
-import { terrainLines, terrainName } from '../../gfx/campaignText';
+import { terrainLinesFor, terrainName } from '../../gfx/campaignText';
 import type { DeployScene } from '../DeployScene';
 import { DetailLine, StatMods, profileDetail, PW, M, IW, ZONE_Y1, PANEL_Y, sidePanelX, fitW } from './shared';
 import { drawRange, terrainAt } from './placement';
@@ -117,7 +117,7 @@ export function renderSelectionInner(scene: DeployScene) {
   const vet = sel.enemy?.vet ?? (sel.squad ? RANK_PCT[rankOf(sel.squad)] : 0);
   const d = unitDef(l);
   const tId = terrainAt(scene, cx, cy);
-  drawRange(scene, d, cx, cy, sel.side, TERRAIN[tId].rangePct);
+  drawRange(scene, d, cx, cy, sel.side, groundOn(tId, d).range);
 
   const right = cy >= GRID / 2;
   const px = sidePanelX(right, PW);
@@ -333,7 +333,7 @@ export function renderSelectionInner(scene: DeployScene) {
     const banner = enemy ? sel.enemy!.banner : csq?.banner;
     if (banner) extra.push({ t: t('deploy.bannerNote', { name: bannerName(banner), text: bannerText(banner) }), color: '#e0c27a' });
     if (tId !== 0)
-      extra.push({ t: t('deploy.terrainNote', { name: terrainName(tId), lines: terrainLines(tId).join(', ') }), color: '#9fbf7a' });
+      extra.push({ t: t('deploy.terrainNote', { name: terrainName(tId), lines: terrainLinesFor(tId, d).join(' · ') }), color: '#9fbf7a' });
     const arch = archetypeOf(l);
     if (arch)
       extra.push({
@@ -360,8 +360,9 @@ export function renderSelectionInner(scene: DeployScene) {
       }
     };
     place(1);
-    // Große Schrift oder lange Übersetzung: die Liste schrumpft, bis sie über der Leiste endet (am Handy schrumpft das ganze Fenster)
-    for (let k = 0.96; !MOBILE && yy > PANEL_TOP - 16 && k > 0.55; k -= 0.04) place(k);
+    // Große Schrift oder lange Übersetzung: die Liste schrumpft, bis sie über der Leiste (am Handy: im Rahmen) endet
+    const limit = MOBILE ? ZONE_Y1 - 6 : PANEL_TOP - 16;
+    for (let k = 0.96; yy > limit && k > 0.55; k -= 0.04) place(k);
     return yy;
   };
   if (enemy) {

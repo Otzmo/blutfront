@@ -2,7 +2,15 @@
 import { BAL, CAMPAIGN_REGIONS, doctrineOf, nodeAt, REGIONS_BY, regionsOf, rivalKnown } from '../core/campaign';
 import { waveRegion, type BossRule } from '../core/regions';
 import { CAMPAIGN_DISCOUNT_PCT } from '../core/run';
-import { FIRE_PCT } from '../core/terrain';
+import {
+  FIRE_PCT,
+  TERRAIN_EFFECTS,
+  troopGroups,
+  type GroundEffect,
+  type TerrainId,
+  type TroopGroup,
+  type TroopKind,
+} from '../core/terrain';
 import type { CampaignState, NodeType, RunState } from '../core/run';
 import type { Faction } from '../content/ids';
 import { t, tList } from '../i18n';
@@ -31,7 +39,29 @@ export function nodeDesc(n: NodeType): string {
   });
 }
 export const terrainName = (id: number) => t(`terrain.${id}.name`);
-export const terrainLines = (id: number) => tList(`terrain.${id}.lines`).map((l) => l.replace('{pct}', String(FIRE_PCT)));
+export const groupName = (g: TroopGroup) => t(`ground.group.${g}`);
+const signedPct = (pct: number) => `${pct < 100 ? '−' : '+'}${Math.abs(pct - 100)}`;
+/** Wirkung eines Geländes auf eine Gruppe, z. B. „−50 % Tempo“; leer, wenn es keine gibt. */
+export function groundEffectText(id: TerrainId, g: TroopGroup): string {
+  const e = TERRAIN_EFFECTS[id]?.[g] ?? {};
+  return (Object.keys(e) as (keyof GroundEffect)[]).map((k) => t(`ground.effect.${k}`, { n: signedPct(e[k]!) })).join(t('ground.sep'));
+}
+const groundLine = (id: TerrainId, g: TroopGroup) => t('ground.line', { name: groupName(g), text: groundEffectText(id, g) });
+/** Erklärung einer Geländeart: Wirkungen aus den Regeln (`TERRAIN_EFFECTS`), bei Sperren und Feuer ein fester Text. */
+export function terrainLines(id: TerrainId): string[] {
+  const effects = TERRAIN_EFFECTS[id];
+  if (effects) return (Object.keys(effects) as TroopGroup[]).map((g) => groundLine(id, g));
+  return tList(`terrain.${id}.lines`).map((l) => l.replace('{pct}', String(FIRE_PCT)));
+}
+/** Nur das, was für diesen Trupp gilt, ohne Namen der Kategorie. */
+export function terrainLinesFor(id: TerrainId, unit: TroopKind): string[] {
+  const effects = TERRAIN_EFFECTS[id];
+  if (!effects) return terrainLines(id);
+  const lines = troopGroups(unit)
+    .filter((g) => effects[g])
+    .map((g) => groundEffectText(id, g));
+  return lines.length ? lines : [t('ground.none')];
+}
 export const formationName = (id: string) => t(`formation.${id}.name`);
 export const formationText = (id: string) => t(`formation.${id}.text`);
 

@@ -428,7 +428,7 @@
     "fluss": "Une rivière coupe le champ, seuls deux gués la traversent.",
     "palisade": "Une palissade à deux brèches protège l'ennemi ; les catapultes la brisent.",
     "schlucht": "Des parois rocheuses barrent le champ, seule une gorge étroite permet de passer.",
-    "grabhuegel": "Des tertres funéraires parsèment le no man's land et protègent comme des ruines.",
+    "grabhuegel": "Des tertres funéraires parsèment le no man's land et agissent comme des ruines : couvert pour la mêlée, cavalerie ralentie.",
     "wagenburg": "Un camp de chariots protège l'ennemi, avec des ouvertures seulement aux bords ; les catapultes brisent les chariots.",
     "zweifluss": "Deux rivières coupent le champ, chacune avec seulement deux gués.",
     "feuer": "Des bandes en feu dans le no man's land : quiconque les traverse perd {pct} % de vie chaque seconde."
@@ -486,32 +486,23 @@
       "lines": ["Rien de particulier."]
     },
     "1": {
-      "name": "Forêt morte",
-      "lines": ["Couvert : −40 % de dégâts à distance", "Infanterie −15 % de vitesse", "Cavaliers et engins −50 % de vitesse"]
+      "name": "Forêt morte"
     },
     "2": {
-      "name": "Marais",
-      "lines": ["Infanterie −45 % de vitesse", "Cavaliers et engins −60 % de vitesse"]
+      "name": "Marais"
     },
     "3": {
-      "name": "Colline",
-      "lines": ["Tireurs : +25 % de portée", "Hauteur : −15 % de dégâts au corps à corps", "−20 % de vitesse (cavaliers et engins −25 %)"]
+      "name": "Colline"
     },
     "4": {
-      "name": "Ruines",
-      "lines": ["Couvert solide : −50 % de dégâts à distance", "Infanterie −25 % de vitesse", "Cavaliers et engins −65 % de vitesse"]
+      "name": "Ruines"
     },
     "5": {
       "name": "Rivière",
       "lines": ["Infranchissable, seulement par les gués", "Les tireurs tirent par-dessus"]
     },
     "6": {
-      "name": "Gué",
-      "lines": [
-        "Infanterie −50 % de vitesse",
-        "Cavaliers et engins −55 % de vitesse",
-        "Dans l'eau : +10 % de dégâts au corps à corps subis"
-      ]
+      "name": "Gué"
     },
     "7": {
       "name": "Palissade",
@@ -526,13 +517,29 @@
       "lines": ["Infranchissable, seulement par les ouvertures", "Derrière : −50 % de dégâts à distance", "Les catapultes le brisent"]
     },
     "10": {
-      "name": "Tertre funéraire",
-      "lines": ["Couvert solide : −50 % de dégâts à distance", "Infanterie −25 % de vitesse", "Cavalerie et engins −65 % de vitesse"]
+      "name": "Tertre funéraire"
     },
     "11": {
       "name": "Feu",
       "lines": ["Chaque seconde −{pct} % de vie pour chaque figurine à l'intérieur"]
     }
+  },
+  "ground": {
+    "group": {
+      "infanterie": "Infanterie",
+      "reiter": "Cavalerie",
+      "nahkampf": "Mêlée",
+      "fernkampf": "Tir"
+    },
+    "effect": {
+      "speed": "{n} % de vitesse",
+      "rangedTaken": "{n} % de dégâts à distance subis",
+      "range": "{n} % de portée",
+      "vsRiders": "{n} % de dégâts contre la cavalerie"
+    },
+    "sep": ", ",
+    "line": "{name} : {text}",
+    "none": "aucun effet sur cette escouade"
   },
   "formation": {
     "keil": {
@@ -788,10 +795,24 @@
       "card": "Orques : {orc} · {cost} or",
       "vs": "Fort contre {strong} · faible contre {weak}"
     },
+    "groups": {
+      "name": "Catégories",
+      "lines": [
+        "Chaque escouade appartient à deux catégories : elle est d'infanterie ou de cavalerie, et elle combat en mêlée ou au tir. Sur un terrain, les deux effets s'appliquent ensemble.",
+        ""
+      ],
+      "desc": {
+        "infanterie": "Toutes les escouades à pied.",
+        "reiter": "Toutes les escouades montées.",
+        "nahkampf": "Combattent au corps à corps.",
+        "fernkampf": "Tirent à distance.",
+        "steinschleuder": "N'appartient à aucune des quatre catégories. Sur un terrain, elle compte comme une cavalerie de tir. Elle seule brise palissades et chariots."
+      }
+    },
     "terrain": {
       "name": "Terrain",
       "lines": [
-        "Chaque vague a une zone 3×3 de forêt, de marais, de colline et de ruines à un endroit aléatoire. Cliquer sur une case montre son effet.",
+        "Ce qui compte, c'est l'endroit où l'escouade se trouve. Chaque terrain a un avantage et un inconvénient, seule la plaine est neutre. Qui n'est pas cité y combat normalement. Cliquer sur une case montre son effet. La catapulte compte comme une cavalerie de tir.",
         ""
       ]
     },

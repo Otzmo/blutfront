@@ -3,7 +3,7 @@ import { idiv, isqrt } from './intMath';
 import { coveringWall, damageWall, terrainAt } from './simField';
 import { triggerRevenge } from './simModifiers';
 import type { Battle, Figure, Projectile } from './simState';
-import { FIRE_PCT, T_FIRE, TERRAIN } from './terrain';
+import { FIRE_PCT, groundOn, T_FIRE } from './terrain';
 import { EV_WALL, TICK_RATE } from './types';
 
 /** Halbe Breite der Durchschlagslinie. */
@@ -28,13 +28,14 @@ export function computeDamage(battle: Battle, attacker: Figure, victim: Figure, 
   const raw = idiv(idiv(base * bonusPct, 100) * luckPct, 100);
   const armor = Math.max(0, victim.def.armor + victimMods.armor);
   let damage = Math.max(idiv(raw, 5) + 1, raw - armor * (attacker.def.base === 'reiter' ? 3 : 2));
-  const ground = TERRAIN[terrainAt(field, victim.x, victim.y)];
+  const ground = groundOn(terrainAt(field, victim.x, victim.y), victim.def);
   if (ranged) {
     damage = idiv(damage * ground.rangedTaken, 100);
     damage = idiv(damage * victim.def.rangedTakenPct, 100);
     damage = idiv(damage * Math.max(0, victimMods.rangedTaken), 100);
     if (coveringWall(field, attacker, victim) >= 0) damage = idiv(damage, 2);
-  } else damage = idiv(damage * ground.meleeTaken, 100);
+  }
+  if (victim.def.base === 'reiter') damage = idiv(damage * groundOn(terrainAt(field, attacker.x, attacker.y), attacker.def).vsRiders, 100);
   damage = idiv(damage * victimMods.taken, 100);
   return Math.max(1, damage);
 }

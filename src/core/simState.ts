@@ -4,7 +4,7 @@ import { archetypeOf } from './archetypes';
 import { formation } from './formation';
 import { clamp, idiv } from './intMath';
 import { Rng } from './rng';
-import type { TerrainDef } from './terrain';
+import type { GroundEffect } from './terrain';
 import { createField, FIELD_MAX, type BattleField } from './simField';
 import {
   GRID,
@@ -191,7 +191,7 @@ export interface Situation {
   reach: number;
   minRange: number;
   inRange: boolean;
-  ground: TerrainDef;
+  ground: GroundEffect;
 }
 
 interface ProjectileBase {

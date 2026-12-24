@@ -1,7 +1,7 @@
 // Gelände: eine Art pro Rasterzelle (GRID × GRID). Rein deterministisch.
 import { hashInts, Rng } from './rng';
 import { GRID } from './types';
-import type { BaseType } from './units';
+import type { BaseType, Projectile } from './units';
 
 export const T_PLAIN = 0;
 export const T_FOREST = 1;
@@ -10,7 +10,7 @@ export const T_HILL = 3;
 export const T_RUINS = 4;
 /** Fluss: unpassierbar. */
 export const T_RIVER = 5;
-/** Furt: langsam, kein Ansturm. */
+/** Furt: langsam, für Reiter weniger. */
 export const T_FORD = 6;
 /** Palisade: unpassierbar, Deckung für die Seite dahinter, Steinschleudern zerstören sie. */
 export const T_PALISADE = 7;
@@ -18,7 +18,7 @@ export const T_PALISADE = 7;
 export const T_CLIFF = 8;
 /** Wagen der Wagenburg: wie die Palisade (unpassierbar, Deckung, Steinschleudern zerstören sie). */
 export const T_WAGON = 9;
-/** Grabhügel: Deckung wie Ruinen. */
+/** Grabhügel: wirkt wie Ruinen. */
 export const T_BARROW = 10;
 /** Brennender Boden: begehbar, kostet aber jede Sekunde Leben (`FIRE_PCT`). */
 export const T_FIRE = 11;
@@ -29,132 +29,68 @@ export const isBlocked = (t: TerrainId) => t === T_RIVER || t === T_CLIFF || isW
 /** Schaden durch Feuer: Prozent des vollen Lebens je Sekunde für jede Figur im brennenden Feld. */
 export const FIRE_PCT = 5;
 
-export interface TerrainDef {
-  id: TerrainId;
-  /** Tempo in Prozent für Fußtruppen bzw. Reiter und Gerät. */
-  speedFoot: number;
-  speedMounted: number;
-  /** Ankommender Fernkampfschaden in Prozent (Deckung). */
+/**
+ * Wer vom Gelände betroffen ist (Wunsch des Nutzers, 24. Dezember 2026): Jeder Trupp ist Infanterie oder Reiter und
+ * dazu Nahkampf oder Fernkampf, beide Wirkungen gelten zusammen. Die Steinschleuder ist
+ * weder Infanterie noch Reiter, zählt im Gelände aber wie Reiter mit Fernkampf.
+ */
+export type TroopGroup = 'infanterie' | 'reiter' | 'nahkampf' | 'fernkampf';
+
+/** Wirkung auf den Trupp, der in diesem Gelände steht; alles in Prozent, 100 = normal. */
+export interface GroundEffect {
+  speed: number;
+  /** Ankommender Fernkampfschaden. */
   rangedTaken: number;
-  /** Ankommender Nahkampfschaden in Prozent. */
-  meleeTaken: number;
-  /** Reichweite für Schützen in Prozent. */
-  rangePct: number;
-  /** Kein Ansturm aus diesem Gelände heraus. */
-  noCharge: boolean;
+  /** Reichweite von Schüssen. */
+  range: number;
+  /** Eigener Schaden gegen Reiter. */
+  vsRiders: number;
 }
 
-export const TERRAIN: Record<TerrainId, TerrainDef> = {
-  0: {
-    id: 0,
-    speedFoot: 100,
-    speedMounted: 100,
-    rangedTaken: 100,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: false,
-  },
-  1: {
-    id: 1,
-    speedFoot: 85,
-    speedMounted: 50,
-    rangedTaken: 60,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: true,
-  },
-  2: {
-    id: 2,
-    speedFoot: 55,
-    speedMounted: 40,
-    rangedTaken: 100,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: true,
-  },
-  3: {
-    id: 3,
-    speedFoot: 80,
-    speedMounted: 75,
-    rangedTaken: 100,
-    meleeTaken: 85,
-    rangePct: 125,
-    noCharge: false,
-  },
-  4: {
-    id: 4,
-    speedFoot: 75,
-    speedMounted: 35,
-    rangedTaken: 50,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: false,
-  },
-  5: {
-    id: 5,
-    speedFoot: 0,
-    speedMounted: 0,
-    rangedTaken: 100,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: true,
-  },
-  6: {
-    id: 6,
-    speedFoot: 50,
-    speedMounted: 45,
-    rangedTaken: 100,
-    meleeTaken: 110,
-    rangePct: 100,
-    noCharge: true,
-  },
-  7: {
-    id: 7,
-    speedFoot: 0,
-    speedMounted: 0,
-    rangedTaken: 100,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: true,
-  },
-  8: {
-    id: 8,
-    speedFoot: 0,
-    speedMounted: 0,
-    rangedTaken: 100,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: true,
-  },
-  9: {
-    id: 9,
-    speedFoot: 0,
-    speedMounted: 0,
-    rangedTaken: 100,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: true,
-  },
-  // Grabhügel: dieselben Werte wie Ruinen.
-  10: {
-    id: 10,
-    speedFoot: 75,
-    speedMounted: 35,
-    rangedTaken: 50,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: false,
-  },
-  11: {
-    id: 11,
-    speedFoot: 100,
-    speedMounted: 100,
-    rangedTaken: 100,
-    meleeTaken: 100,
-    rangePct: 100,
-    noCharge: false,
-  },
+const RUINS: Partial<Record<TroopGroup, Partial<GroundEffect>>> = {
+  nahkampf: { rangedTaken: 50 },
+  reiter: { speed: 35 },
 };
+
+/** Je Gelände ein Vorteil und ein Nachteil. Was hier fehlt, wirkt auf niemanden. */
+export const TERRAIN_EFFECTS: Partial<Record<TerrainId, Partial<Record<TroopGroup, Partial<GroundEffect>>>>> = {
+  [T_FOREST]: { infanterie: { rangedTaken: 60 }, reiter: { speed: 50 } },
+  [T_SWAMP]: { infanterie: { vsRiders: 120 }, reiter: { speed: 40 } },
+  [T_HILL]: { fernkampf: { range: 125 }, infanterie: { speed: 70 } },
+  [T_RUINS]: RUINS,
+  // Die Furt bremst alle, Reiter aber deutlich weniger: Das ist ihr Vorteil.
+  [T_FORD]: { reiter: { speed: 70 }, infanterie: { speed: 50 } },
+  [T_BARROW]: RUINS,
+};
+
+/** Was für die Gruppen eines Trupps zählt (passt auf `UnitDef`). */
+export interface TroopKind {
+  base: BaseType;
+  projectile: Projectile;
+}
+
+export function troopGroups(k: TroopKind): TroopGroup[] {
+  return [k.base === 'fuss' ? 'infanterie' : 'reiter', k.projectile === 'none' ? 'nahkampf' : 'fernkampf'];
+}
+
+const NORMAL: GroundEffect = { speed: 100, rangedTaken: 100, range: 100, vsRiders: 100 };
+const merged = new Map<string, GroundEffect>();
+
+/** Gesamte Wirkung eines Geländes auf einen Trupp (Infanterie/Reiter und Nah-/Fernkampf zusammen). */
+export function groundOn(t: TerrainId, k: TroopKind): GroundEffect {
+  const effects = TERRAIN_EFFECTS[t];
+  if (!effects) return NORMAL;
+  const key = `${t}|${k.base}|${k.projectile === 'none'}`;
+  let e = merged.get(key);
+  if (!e) {
+    e = { ...NORMAL };
+    // Die beiden Gruppen eines Trupps ändern nie denselben Wert (Test in terrainEffects.test.ts).
+    for (const g of troopGroups(k)) Object.assign(e, effects[g]);
+    merged.set(key, e);
+  }
+  return e;
+}
+
 /** Lebenspunkte eines Palisadenstücks. */
 export const PALISADE_HP = 200;
 
@@ -258,11 +194,6 @@ export function addFire(t: TerrainId[], seed: number): TerrainId[] {
     for (let x = x0; x < x0 + 3; x++) out[row * GRID + x] = T_FIRE;
   });
   return out;
-}
-
-export function speedPctOn(t: TerrainId, base: BaseType): number {
-  const d = TERRAIN[t];
-  return base === 'fuss' ? d.speedFoot : d.speedMounted;
 }
 
 export function emptyTerrain(): TerrainId[] {

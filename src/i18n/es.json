@@ -428,7 +428,7 @@
     "fluss": "Un río divide el campo, solo dos vados lo cruzan.",
     "palisade": "Una empalizada con dos huecos protege al enemigo; las catapultas la destrozan.",
     "schlucht": "Paredes de roca cierran el campo, solo un desfiladero estrecho lo atraviesa.",
-    "grabhuegel": "Túmulos funerarios salpican la tierra de nadie y dan cobertura como ruinas.",
+    "grabhuegel": "Túmulos funerarios salpican la tierra de nadie y funcionan como ruinas: cobertura para el cuerpo a cuerpo, y la caballería va más lenta.",
     "wagenburg": "Un campamento de carros protege al enemigo, con aberturas solo en los extremos; las catapultas destrozan los carros.",
     "zweifluss": "Dos ríos dividen el campo, cada uno con solo dos vados.",
     "feuer": "Franjas en llamas en la tierra de nadie: quien las cruza pierde un {pct} % de vida cada segundo."
@@ -486,36 +486,23 @@
       "lines": ["Nada especial."]
     },
     "1": {
-      "name": "Bosque muerto",
-      "lines": ["Cobertura: −40 % de daño a distancia", "Infantería −15 % de velocidad", "Jinetes y máquinas −50 % de velocidad"]
+      "name": "Bosque muerto"
     },
     "2": {
-      "name": "Ciénaga",
-      "lines": ["Infantería −45 % de velocidad", "Jinetes y máquinas −60 % de velocidad"]
+      "name": "Ciénaga"
     },
     "3": {
-      "name": "Colina",
-      "lines": [
-        "Tiradores: +25 % de alcance",
-        "Terreno alto: −15 % de daño cuerpo a cuerpo",
-        "−20 % de velocidad (jinetes y máquinas −25 %)"
-      ]
+      "name": "Colina"
     },
     "4": {
-      "name": "Ruinas",
-      "lines": ["Cobertura fuerte: −50 % de daño a distancia", "Infantería −25 % de velocidad", "Jinetes y máquinas −65 % de velocidad"]
+      "name": "Ruinas"
     },
     "5": {
       "name": "Río",
       "lines": ["Infranqueable, solo por los vados", "Los tiradores disparan por encima"]
     },
     "6": {
-      "name": "Vado",
-      "lines": [
-        "Infantería −50 % de velocidad",
-        "Jinetes y máquinas −55 % de velocidad",
-        "En el agua: +10 % de daño cuerpo a cuerpo recibido"
-      ]
+      "name": "Vado"
     },
     "7": {
       "name": "Empalizada",
@@ -530,13 +517,29 @@
       "lines": ["Infranqueable, solo por las aberturas", "Detrás: −50 % de daño a distancia", "Las catapultas lo destrozan"]
     },
     "10": {
-      "name": "Túmulo",
-      "lines": ["Cobertura fuerte: −50 % de daño a distancia", "Infantería −25 % de velocidad", "Caballería y máquinas −65 % de velocidad"]
+      "name": "Túmulo"
     },
     "11": {
       "name": "Fuego",
       "lines": ["Cada segundo −{pct} % de vida para cada figura dentro"]
     }
+  },
+  "ground": {
+    "group": {
+      "infanterie": "Infantería",
+      "reiter": "Caballería",
+      "nahkampf": "Cuerpo a cuerpo",
+      "fernkampf": "A distancia"
+    },
+    "effect": {
+      "speed": "{n} % de velocidad",
+      "rangedTaken": "{n} % de daño a distancia recibido",
+      "range": "{n} % de alcance",
+      "vsRiders": "{n} % de daño contra caballería"
+    },
+    "sep": ", ",
+    "line": "{name}: {text}",
+    "none": "sin efecto en este escuadrón"
   },
   "formation": {
     "keil": {
@@ -792,10 +795,24 @@
       "card": "Orcos: {orc} · {cost} de oro",
       "vs": "Fuerte contra {strong} · débil contra {weak}"
     },
+    "groups": {
+      "name": "Categorías",
+      "lines": [
+        "Cada escuadrón pertenece a dos categorías: es infantería o caballería, y lucha cuerpo a cuerpo o a distancia. En el terreno se aplican ambos efectos a la vez.",
+        ""
+      ],
+      "desc": {
+        "infanterie": "Todos los escuadrones a pie.",
+        "reiter": "Todos los escuadrones montados.",
+        "nahkampf": "Luchan cuerpo a cuerpo.",
+        "fernkampf": "Disparan desde lejos.",
+        "steinschleuder": "No pertenece a ninguna de las cuatro categorías. En el terreno cuenta como caballería a distancia. Solo ella destroza empalizadas y carros."
+      }
+    },
     "terrain": {
       "name": "Terreno",
       "lines": [
-        "Cada oleada tiene una zona de 3×3 de bosque, ciénaga, colina y ruinas en un lugar al azar. Al hacer clic en una casilla se ve su efecto.",
+        "Cuenta dónde está el escuadrón en cada momento. Cada terreno tiene una ventaja y una desventaja, solo la llanura es neutral. Quien no aparece lucha allí con normalidad. Al hacer clic en una casilla se ve su efecto. La catapulta cuenta como caballería a distancia.",
         ""
       ]
     },
