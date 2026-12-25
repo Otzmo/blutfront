@@ -48,7 +48,8 @@ export function buildCamp(scene: DeployScene) {
   scene.armyText = text(scene, x, T + (M ? 50 : 43), '', 13, COLOR.dim);
   next(ARMY_W);
   // Anwerben: ein Knopf öffnet die Liste der Archetypen
-  const bw = 3 * (M ? 96 : 86) + 16;
+  // Am Handy schmaler, wenn „Alle heilen“ dazukommt, sonst bleibt für „Zum Kampf!“ kein Platz
+  const bw = M && run.campaign ? 176 : 3 * (M ? 96 : 86) + 16;
   scene.archBtn = button(scene, next(bw), yc, bw, h, '', () => showArchetypePicker(scene), { size: 14 });
   const a1 = scene.add
     .text(0, -h / 4 + 1, t('deploy.recruitBtn'), {
@@ -68,9 +69,10 @@ export function buildCamp(scene: DeployScene) {
       color: COLOR.text,
     })
     .setOrigin(0.5);
+  for (const line of [a1, a2]) line.setScale(Math.min(1, (bw - 14) / line.width));
   scene.archBtn.container.addAt([a1, a2], 2);
   const fs = M ? 17 : 14;
-  const aw = M ? 122 : 110;
+  const aw = M ? 116 : 110;
   button(
     scene,
     next(aw),
@@ -86,7 +88,7 @@ export function buildCamp(scene: DeployScene) {
   );
   const uw = M ? 96 : 86;
   scene.undoBtn = button(scene, next(uw), yc, uw, h, t('deploy.undo'), () => scene.undo(), { size: fs });
-  const pw = M ? 132 : 116;
+  const pw = M ? 124 : 116;
   scene.plansBtn = button(
     scene,
     next(pw),
@@ -329,7 +331,8 @@ export function toggleMore(scene: DeployScene) {
 
 export function refreshCamp(scene: DeployScene) {
   const run = scene.run;
-  scene.goldText.setText(t('map.gold', { n: run.gold }));
+  scene.goldText.setText(t('map.gold', { n: run.gold })).setScale(1);
+  scene.goldText.setScale(Math.min(1, (ARMY_W - 21) / scene.goldText.width));
   const value = run.squads.reduce((s, q) => s + squadValue(q), 0);
   scene.armyText.setText(t('deploy.army', { n: run.squads.length, max: maxSquads(scene.run), value })).setScale(1);
   scene.armyText.setScale(Math.min(1, ARMY_W / scene.armyText.width));

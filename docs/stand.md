@@ -245,7 +245,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Handy und Zoom
 
-- Handy-Modus (`src/gfx/mobile.ts`, `MOBILE` = Touch und kleiner Bildschirm, zum Testen `?handy=1`): größere Leisten im Feldlager und in der Schlacht, Knopf „Gegner ▸“ statt Gegner-Übersicht (`showEnemyList`), kein Maus-Hinweis unten.
+- Handy-Modus (`src/gfx/mobile.ts`, `MOBILE` = Touch und kleiner Bildschirm, zum Testen `?handy=1`): größere Leisten im Feldlager und in der Schlacht, Knopf „Gegner ▸“ statt Gegner-Übersicht (`showEnemyList`), kein Maus-Hinweis unten. In der Kampagne ist „Anwerben“ schmaler, damit neben „Alle heilen“ genug Platz für „Zum Kampf!“ bleibt (Test in `tests/e2e/pruefung.spec.ts`).
 - Auswahlfenster werden mit `wrapScaled`/`wrapAdd` (`ui.ts`) als vergrößerter Container an den Rand gelegt (`finishPanel`/`padd` in `DeployScene`, Objekte unter `DEPTH_UI` wie Feldbeschriftungen bleiben draußen).
 - Zoom: `setupZoom` (`src/gfx/zoomCam.ts`) in Schlacht und Feldlager (`enabled: true`; Feldlager seit Dezember 2026 auf Wunsch des Nutzers, `src/scenes/deploy/zoom.ts`: Mausrad, zwei Finger, rechte Maustaste verschiebt, Q/E bzw. LB/RB wenn kein Trupp-Fenster offen ist, Knöpfe − / + unten links über der Leiste, Zurück zeigt alles, wenn kein Fenster offen ist; der Feldzeiger hält die Ansicht über `zc.reveal` mit).
 - Schlacht: Mausrad, Zwei-Finger-Zoom, Knöpfe − / + in der Leiste (nicht auf dem Handy), Q/E bzw. LB/RB, ziehen oder Pfeiltasten verschieben, Esc/Zurück zeigt alles

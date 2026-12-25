@@ -195,3 +195,44 @@ test('Aufgeben: die Rückfrage verfällt, und ein laufender Marsch belebt den Fe
   expect(await page.evaluate(() => localStorage.getItem('blutfront.campaign.v1'))).toBeNull();
   expect(errors).toEqual([]);
 });
+
+for (const [language, label] of [
+  ['de', 'Zum Kampf!'],
+  ['fr', 'Au combat !'],
+] as const) {
+  test(`Handy, Kampagne auf ${language}: „Zum Kampf!“ ist groß genug, Gold bleibt lesbar`, async ({ page }) => {
+    const r = run();
+    r.campaign.target = [(r.campaign.stage as number) + 1, 0];
+    (r as unknown as { gold: number }).gold = 12345;
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.addInitScript(
+      ([run, settings]) => {
+        localStorage.setItem('blutfront.campaign.v1', run);
+        localStorage.setItem('blutfront.settings', settings);
+      },
+      [JSON.stringify(r), JSON.stringify({ version: 1, muted: true, mode: 'kampagne', language, textSize: 130 })] as const,
+    );
+    await page.goto('/?handy=1');
+    await waitForScene(page, 'Menu');
+    await settle(page, 800);
+    await page.evaluate(() => {
+      const g = (window as unknown as { __game: { scene: { stop(k: string): void; start(k: string): void } } }).__game;
+      g.scene.stop('Menu');
+      g.scene.start('Deploy');
+    });
+    await waitForScene(page, 'Deploy');
+    await settle(page, 1000);
+    await page.screenshot({ path: `test-results/handy-leiste-${language}.png` });
+    expect(await findText(page, label)).not.toBeNull();
+    const size = await page.evaluate(() => {
+      type T = { type: string; displayWidth: number; scaleX: number };
+      const s = (window as unknown as { __game: { scene: { getScene(k: string): unknown } } }).__game.scene.getScene('Deploy') as {
+        fight: { container: { list: T[] } };
+        goldText: T;
+      };
+      return { fight: s.fight.container.list.find((o) => o.type === 'Text')!.scaleX, gold: s.goldText.displayWidth };
+    });
+    expect(size.fight).toBeGreaterThan(0.75);
+    expect(size.gold).toBeLessThanOrEqual(107);
+  });
+}
