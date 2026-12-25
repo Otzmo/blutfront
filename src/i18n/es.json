@@ -1089,8 +1089,6 @@
     "damage": "Daño {dmg} por golpe, cada {cd} · {dps} por s y figura",
     "range": "Alcance {n} casillas",
     "rangeMin": "Alcance {min}–{max} casillas (no alcanza nada más cerca)",
-    "charge": "Carga: el primer golpe tras tomar impulso hace ×{n} de daño",
-    "breakthrough": "Arrollar: la carga golpea a todos en un radio de {n} casillas",
     "splash": "Daño de área: radio {n} casillas",
     "pierce": "Perforación: alcanza todo en una línea de {n} casillas",
     "bonus": "Bonificación: {list}",
@@ -1107,7 +1105,6 @@
       "dmg": "+{n} % de daño",
       "hp": "+{n} % de vida",
       "speed": "+{n} % de velocidad",
-      "charge": "+{n} % de daño de carga",
       "splash": "+{n} % de radio de área",
       "cd": "ataca un {n} % más rápido",
       "range": "+{n} casillas de alcance"

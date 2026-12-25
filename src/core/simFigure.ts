@@ -8,9 +8,6 @@ import { groundOn } from './terrain';
 import { EV_CLEAVE, EV_LOB, EV_MELEE, EV_SHOT, PROJ_CODES } from './types';
 import { MELEE_SWITCH } from './units';
 
-/** So viele Ticks Anlauf braucht ein Ansturm. */
-const CHARGE_TICKS = 15;
-
 /** Nächster lebender Feind; Waffen mit Mindestabstand nehmen den nächsten außerhalb davon, wenn es einen gibt. */
 function chooseTarget(battle: Battle, f: Figure, inMelee: boolean): void {
   const minRange2 = inMelee ? 0 : f.def.minRange * f.def.minRange;
@@ -57,10 +54,10 @@ function assess(battle: Battle, f: Figure, target: Figure, inMelee: boolean): Si
 }
 
 /** Hieb: trifft das Ziel oder als Rundumschlag alle in der Nähe. */
-function strike(battle: Battle, f: Figure, s: Situation, damage: number, charging: boolean): void {
+function strike(battle: Battle, f: Figure, s: Situation, damage: number): void {
   const { tick, events, projectiles } = battle;
   const { x, y } = s.target;
-  const radius = (charging && s.weapon.weapon.breakthrough) || s.weapon.splash;
+  const radius = s.weapon.splash;
   if (radius > 0) {
     events.push(tick, f.index, EV_CLEAVE, x, y, tick);
     projectiles.push({ kind: 'area', arrive: tick, attacker: f, damage, x, y, radius, ranged: false, wall: -1 });
@@ -95,17 +92,14 @@ function attack(battle: Battle, f: Figure, s: Situation): void {
   const mods = f.squad.modifiers;
   const { weapon } = s;
   f.cooldown = Math.max(1, idiv(weapon.cooldown * mods.cooldown, 100));
-  const charging = weapon.charge > 0 && f.moveTicks >= CHARGE_TICKS && !mods.noCharge;
-  f.moveTicks = 0;
   let damage = idiv(weapon.damage * f.damagePct, 100);
-  if (charging) damage = idiv(damage * idiv(weapon.charge * (100 + mods.charge), 100), 100);
   const pct = 100 + mods.damage + (s.ranged ? mods.rangedDamage : mods.meleeDamage);
   const first = f.hasStruck ? 0 : (f.squad.perks.firstStrike ?? 0);
   f.hasStruck = true;
   if (first) damage = idiv(damage * (100 + first), 100);
   if (pct !== 100) damage = Math.max(1, idiv(damage * pct, 100));
   if (s.ranged) shoot(battle, f, s, damage);
-  else strike(battle, f, s, damage, charging);
+  else strike(battle, f, s, damage);
 }
 
 /** Ein Tick einer Figur. Schaden wird nur gesammelt, damit die Reihenfolge der Figuren keine Seite bevorzugt. */

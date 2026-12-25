@@ -132,12 +132,9 @@ const WEATHER: Record<ConditionId, Effect> = {
   schlamm: (m, squad) => {
     if (squad.def.base !== 'reiter') return;
     m.speed -= 30;
-    m.noCharge = true;
   },
   glatteis: (m, squad) => {
-    const { base } = squad.def;
-    if (base === 'reiter' || base === 'geraet') m.noCharge = true;
-    if (base === 'reiter') m.meleeDamage -= 15;
+    if (squad.def.base === 'reiter') m.meleeDamage -= 15;
   },
   // Sand in den Augen: Schützen treffen schlechter und sehen nicht so weit.
   staubsturm: (m, squad) => {

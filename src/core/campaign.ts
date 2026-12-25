@@ -420,7 +420,7 @@ export function healAll(run: RunState) {
 }
 
 // ---------- Boni ----------
-type StatBonus = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'chargePct' | 'splashPct' | 'cdPct' | 'rangeAdd'>;
+type StatBonus = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'splashPct' | 'cdPct' | 'rangeAdd'>;
 const STAT_KEYS = ['armorAdd', 'dmgPct', 'hpPct', 'speedPct', 'cdPct'] as const;
 /** Werte-Boni eines Helden (gelten für alle Trupps; ohne Preisnachlass). */
 export function commanderBonus(h: HeroDef): StatBonus {

@@ -161,7 +161,6 @@ export function reviveSquads(battle: Battle): void {
       f.target = null;
       f.retargetIn = 0;
       f.cooldown = f.def.cooldown;
-      f.moveTicks = 0;
       f.lastAttacker = null;
     }
     squad.remaining = squad.figures.length;

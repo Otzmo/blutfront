@@ -35,8 +35,10 @@ function randomArmy(rng: Rng, enemy: boolean): SquadPlacement[] {
     if (rng.int(8) === 0) squad.auraDmgPct = 10;
     if (rng.int(6) === 0) squad.arrive = 40 + rng.int(200);
     if (rng.int(3) === 0) {
-      const bonus = rng.pick(['armorAdd', 'dmgPct', 'hpPct', 'speedPct', 'chargePct', 'splashPct', 'cdPct'] as const);
-      squad[bonus] = 1 + rng.int(20);
+      // `null` hält die Zufallsfolge gleich (früher stand hier der gestrichene Ansturm).
+      const bonus = rng.pick(['armorAdd', 'dmgPct', 'hpPct', 'speedPct', null, 'splashPct', 'cdPct'] as const);
+      const value = 1 + rng.int(20);
+      if (bonus) squad[bonus] = value;
     }
     if (rng.int(8) === 0) squad.rangeAdd = 1000;
     if (id === 0 && rng.int(3) === 0) squad.leader = enemy && rng.int(2) ? 'flee' : 'hold';

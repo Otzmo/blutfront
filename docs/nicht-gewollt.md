@@ -12,6 +12,7 @@ Nur aufnehmen, was er wirklich gesagt oder bestätigt hat, mit Datum. Reine tech
 | Ork-Kampagne, spielbare Orks | Orks sind nur Gegner | Dezember 2026 |
 | Eigene Einheiten oder Werte für Orks | Gleiche Einheiten wie die Menschen mit anderen Namen | Dezember 2026 |
 | Zielbefehle, bevorzugte Ziele, Verbände, Leibwache als Befehl | Jeder Trupp greift den nächsten Feind an, den er treffen kann | Dezember 2026 |
+| Ansturm (mehr Schaden beim ersten Treffer nach Anlauf) | Anlaufen gibt keinen Bonus | 25.12.2026 |
 | Relikte, Ereignisse und Banner im Wellen-Modus | Gibt es nur in der Kampagne | Dezember 2026 |
 | Mehr als 3 Trupps je Truppart, mehr als 12 Trupps im Wellen-Modus | Feste Grenzen | Dezember 2026 |
 

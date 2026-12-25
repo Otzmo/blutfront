@@ -1089,8 +1089,6 @@
     "damage": "Dégâts {dmg} par coup, toutes les {cd} · {dps} par s et figurine",
     "range": "Portée {n} cases",
     "rangeMin": "Portée {min}–{max} cases (ne touche rien de plus proche)",
-    "charge": "Charge : le premier coup après un élan inflige ×{n} dégâts",
-    "breakthrough": "Percée : la charge touche tous ceux dans un rayon de {n} cases",
     "splash": "Dégâts de zone : rayon {n} cases",
     "pierce": "Perforation : touche tout sur une ligne de {n} cases",
     "bonus": "Bonus : {list}",
@@ -1107,7 +1105,6 @@
       "dmg": "+{n} % de dégâts",
       "hp": "+{n} % de vie",
       "speed": "+{n} % de vitesse",
-      "charge": "+{n} % de dégâts de charge",
       "splash": "+{n} % de rayon de zone",
       "cd": "attaque {n} % plus vite",
       "range": "+{n} cases de portée"

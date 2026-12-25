@@ -1089,8 +1089,6 @@
     "damage": "Damage {dmg} per hit, every {cd} · {dps} per s and figure",
     "range": "Range {n} fields",
     "rangeMin": "Range {min}–{max} fields (hits nothing closer)",
-    "charge": "Charge: first hit after a run-up deals ×{n} damage",
-    "breakthrough": "Breakthrough: the charge hits everyone within {n} fields",
     "splash": "Area damage: radius {n} fields",
     "pierce": "Pierce: hits everything along a {n}-field line",
     "bonus": "Bonus: {list}",
@@ -1107,7 +1105,6 @@
       "dmg": "+{n} % damage",
       "hp": "+{n} % health",
       "speed": "+{n} % speed",
-      "charge": "+{n} % charge damage",
       "splash": "+{n} % area radius",
       "cd": "attacks {n} % faster",
       "range": "+{n} fields range"

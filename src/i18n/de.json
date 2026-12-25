@@ -1089,8 +1089,6 @@
     "damage": "Schaden {dmg} je Treffer, alle {cd} · {dps} je s und Figur",
     "range": "Reichweite {n} Felder",
     "rangeMin": "Reichweite {min}–{max} Felder (trifft nichts Näheres)",
-    "charge": "Ansturm: erster Treffer nach Anlauf ×{n} Schaden",
-    "breakthrough": "Durchbruch: Ansturm trifft alle im Umkreis von {n} Feldern",
     "splash": "Flächenschaden: Umkreis {n} Felder",
     "pierce": "Durchschlag: trifft alles auf {n} Feldern Linie",
     "bonus": "Bonus: {list}",
@@ -1107,7 +1105,6 @@
       "dmg": "+{n} % Schaden",
       "hp": "+{n} % Leben",
       "speed": "+{n} % Tempo",
-      "charge": "+{n} % Ansturmschaden",
       "splash": "+{n} % Flächenradius",
       "cd": "greift {n} % schneller an",
       "range": "+{n} Felder Reichweite"

@@ -25,7 +25,7 @@ Wünsche des Nutzers sind als solche gekennzeichnet und gelten, bis er etwas and
 - Ältere Befehle (Ziele, `stellung`, `hinterhalt`) deutet `squadOrders` in `run.ts` um.
 - Der Gegner bekommt Befehle von `enemyOrders` in `waves.ts` (keine Flanke).
 - Im Feldlager Knopf „Alle entlassen“ (mit Rückfrage), Knopf „Nochmal“ und Reiter „Befehle“ (Bewegung mit Unterwahl, Übernehmen für gleiche Truppart oder Grundtyp).
-- Reiter „Profil“ und „Befehle“ im Trupp-Fenster; Profil und Feind-Auswahl zeigen das ausführliche Profil `profileDetail` in `DeployScene` (Werte je Waffe, Rüstungswirkung, Ansturm, Boni gegen Grundtypen, Veteranen, Befehlshaber-Boni, Anführer, Banner, Gelände).
+- Reiter „Profil“ und „Befehle“ im Trupp-Fenster; Profil und Feind-Auswahl zeigen das ausführliche Profil `profileDetail` in `DeployScene` (Werte je Waffe, Rüstungswirkung, Boni gegen Grundtypen, Veteranen, Befehlshaber-Boni, Anführer, Banner, Gelände).
 - Knopf „Feindpläne“ unter dem Feld (`renderPlans`) zeichnet die besonderen Bewegungen aller Gegner; die Gegnerliste (`showEnemyList`) zeigt je Truppart eine Karte mit großem Bild, Anzahl und Bewegung.
 - Im Trupp-Fenster steht unter dem Namen die Rolle der Truppart (`archDesc`), nicht die Ausrüstung; die Bewegungsknöpfe sind groß und tragen ihr Bildzeichen.
 - Beim gewählten Trupp zeigt `drawIntent` in `DeployScene` auf dem Feld, was er vorhat (Pfeil, Haltebalken, gezeichneter Weg).
@@ -34,7 +34,7 @@ Wünsche des Nutzers sind als solche gekennzeichnet und gelten, bis er etwas and
 
 - Archetypen (`src/content/archetypes.ts`: Ausrüstung, Werte, Preis aus der Tabelle des Nutzers; Namen und Texte in den Sprachdateien; `src/core/archetypes.ts`: Zuordnung und Preise): Es gibt nur noch diese 9 Trupparten (Schildwall, Schlächter, Speerträger mit Speer und Schild, Bogen, Armbrust, Jäger, Ritter, Reiterschützen, Steinschleuder; Orks mit eigenen Namen, gleichen Werten).
 - Kein freies Ausrüsten mehr, kein Haken im Menü.
-- `unitDef` überschreibt für Archetypen Leben, Rüstung, Tempo, Schaden, Abklingzeit, Reichweite und Boni mit `ARCH_STATS` (kein Ansturm), `loadoutCost` gibt ihren Preis.
+- `unitDef` überschreibt für Archetypen Leben, Rüstung, Tempo, Schaden, Abklingzeit, Reichweite und Boni mit `ARCH_STATS`, `loadoutCost` gibt ihren Preis.
 - Spieler wirbt über „Anwerben ▸“ (`showArchetypePicker`) an; Gegner kauft nur Archetypen.
 - Trupps mit anderer Ausrüstung fallen beim Laden aus dem Spielstand.
 - Das Waffensystem in `units.ts` bleibt als Unterbau (Grafik, Namen, Bewegungsart der Fernkampfwaffen).

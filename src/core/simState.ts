@@ -43,8 +43,6 @@ export interface Modifiers {
   /** Zusätzliche Reichweite in Milli-Feldern und Obergrenze der Sicht (0 = keine). */
   range: number;
   maxRange: number;
-  charge: number;
-  noCharge: boolean;
   heals: boolean;
   /** Wetterfahne: Das Wetter wirkt nicht. */
   ignoresWeather: boolean;
@@ -62,8 +60,6 @@ export function resetModifiers(m: Modifiers, damage: number): void {
   m.cooldown = 100;
   m.range = 0;
   m.maxRange = 0;
-  m.charge = 0;
-  m.noCharge = false;
   m.heals = false;
   m.ignoresWeather = false;
 }
@@ -157,8 +153,6 @@ export interface Figure {
   /** Ticks bis zur nächsten Zielwahl bzw. bis zum nächsten Angriff. */
   retargetIn: number;
   cooldown: number;
-  /** Ticks in Bewegung seit dem letzten Angriff (Anlauf für den Ansturm). */
-  moveTicks: number;
   /** Kämpfte im letzten Tick mit der Nahkampfwaffe. */
   wasInMelee: boolean;
   /** Hat in dieser Schlacht schon angegriffen (Relikte mit starkem erstem Angriff). */
@@ -230,7 +224,7 @@ export interface Battle {
 
 /** Feste Boni eines Trupps (Anführer, Rivale) in die Werte einrechnen. */
 function withFixedBonuses(d: UnitDef, sq: SquadPlacement): UnitDef {
-  if (!sq.armorAdd && !sq.speedPct && !sq.rangeAdd && !sq.cdPct && !sq.chargePct && !sq.splashPct) return d;
+  if (!sq.armorAdd && !sq.speedPct && !sq.rangeAdd && !sq.cdPct && !sq.splashPct) return d;
   const ranged = d.projectile !== 'none';
   return {
     ...d,
@@ -238,7 +232,6 @@ function withFixedBonuses(d: UnitDef, sq: SquadPlacement): UnitDef {
     speed: idiv(d.speed * (100 + (sq.speedPct ?? 0)), 100),
     range: ranged ? d.range + (sq.rangeAdd ?? 0) : d.range,
     cooldown: Math.max(1, idiv(d.cooldown * (100 - (sq.cdPct ?? 0)), 100)),
-    charge: d.charge ? idiv(d.charge * (100 + (sq.chargePct ?? 0)), 100) : 0,
     splash: idiv(d.splash * (100 + (sq.splashPct ?? 0)), 100),
   };
 }
@@ -331,7 +324,6 @@ function addSquad(battle: Battle, side: Side, sq: SquadPlacement): void {
       target: null,
       retargetIn: 0,
       cooldown: battle.rng.int(Math.max(1, def.cooldown >> 1)), // leicht versetzte erste Angriffe
-      moveTicks: 0,
       wasInMelee: false,
       hasStruck: false,
       slowUntil: 0,

@@ -76,8 +76,8 @@ Der Rivale zieht nur Boni, die in der Schlacht oder beim Anwerben wirken (nicht 
 | Schützen | Nacht | Reichweite −2 Felder, Hinterhalte stärker |
 | Fußtruppen | Glutsommer | Fußtruppen −15 % Tempo, schwere Rüstung zusätzlich |
 | Fußtruppen | Frost | Fußtruppen −15 % Tempo, −10 % Schaden |
-| Reiter | Schlamm | Reiter −30 % Tempo, kein Anlauf |
-| Reiter | Glatteis | Reiter ohne Anlauf, Lanze/Säbel −15 % |
+| Reiter | Schlamm | Reiter −30 % Tempo |
+| Reiter | Glatteis | Reiter −15 % Nahkampfschaden |
 
 Grenzmark (30 % der Schlachten): Regen, Nebel, Nacht, Frost, Glatteis. Schwarzmoor (60 %): Regen, Nebel, Schlamm, Nacht. Aschberge (70 %): Glutsommer, Nacht, Nebel, Frost, Glatteis. Schwere Schlachten immer.
 Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
@@ -94,7 +94,7 @@ Bossschlachten immer mit einer zum Rivalen passenden Bedingung.
 | Eiserne Linie | +2 Rüstung |
 | Pfahlwall | +75 % Schaden gegen Reiter |
 | Falkenauge | Schützen +1,5 Felder Reichweite, +10 % Fernkampfschaden |
-| Sturmbanner | +20 % Tempo, +15 % Ansturmschaden |
+| Sturmbanner | +20 % Tempo, +10 % Nahkampfschaden |
 | Blutbanner | +20 % Schaden |
 | Rabenbanner | Feinde im Umkreis −30 % Schaden |
 | Wetterfahne | Bedingungen wirken nicht im Umkreis |

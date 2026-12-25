@@ -55,10 +55,9 @@ export interface SquadPlacement {
   dmgPct?: number;
   /** Anführer: 'hold' = fällt der Trupp ganz, verliert seine Seite; 'flee' = sinkt sein Leben auf die Hälfte, flieht er und seine Seite verliert. */
   leader?: 'hold' | 'flee';
-  /** Weitere Boni (Anführer/Rivale): Leben, Tempo, Ansturm, Flächenradius und Nachladen in Prozent, Reichweite in Milli-Feldern. */
+  /** Weitere Boni (Anführer/Rivale): Leben, Tempo, Flächenradius und Nachladen in Prozent, Reichweite in Milli-Feldern. */
   hpPct?: number;
   speedPct?: number;
-  chargePct?: number;
   splashPct?: number;
   /** Nachladezeit in Prozent kürzer. */
   cdPct?: number;

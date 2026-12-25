@@ -16,10 +16,7 @@ export interface DetailLine {
   head?: boolean;
   color?: string;
 }
-export type StatMods = Pick<
-  SquadPlacement,
-  'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'chargePct' | 'splashPct' | 'cdPct' | 'rangeAdd'
->;
+export type StatMods = Pick<SquadPlacement, 'armorAdd' | 'dmgPct' | 'hpPct' | 'speedPct' | 'splashPct' | 'cdPct' | 'rangeAdd'>;
 export const secs = (ticks: number) => t('deploy.seconds', { n: num(ticks / 20) });
 
 /** Ausführliches Profil: alle Werte je Waffe, Rüstungswirkung und alle Boni. Leben und Schaden mit Veteranenbonus. */
@@ -50,7 +47,6 @@ export function profileDetail(l: Loadout, vet: number, mods: StatMods, extra: De
       range: number;
       minRange: number;
       splash: number;
-      charge: number;
       bonusVs: Partial<Record<BaseType, number>>;
     },
     wid?: WeaponId,
@@ -65,8 +61,6 @@ export function profileDetail(l: Loadout, vet: number, mods: StatMods, extra: De
           ? t('profile.rangeMin', { min: fmtFields(a.minRange), max: fmtFields(a.range) })
           : t('profile.range', { n: fmtFields(a.range) }),
     });
-    if (a.charge) out.push({ t: t('profile.charge', { n: num(a.charge / 100) }) });
-    if (w?.breakthrough) out.push({ t: t('profile.breakthrough', { n: fmtFields(w.breakthrough) }) });
     if (a.splash) out.push({ t: t('profile.splash', { n: fmtFields(a.splash) }) });
     if (w?.pierce) out.push({ t: t('profile.pierce', { n: fmtFields(w.pierce) }) });
     const b = vsText(a.bonusVs);
@@ -90,7 +84,6 @@ export function profileDetail(l: Loadout, vet: number, mods: StatMods, extra: De
   if (mods.dmgPct) bon.push(t('profile.mod.dmg', { n: mods.dmgPct }));
   if (mods.hpPct) bon.push(t('profile.mod.hp', { n: mods.hpPct }));
   if (mods.speedPct) bon.push(t('profile.mod.speed', { n: mods.speedPct }));
-  if (mods.chargePct) bon.push(t('profile.mod.charge', { n: mods.chargePct }));
   if (mods.splashPct) bon.push(t('profile.mod.splash', { n: mods.splashPct }));
   if (mods.cdPct) bon.push(t('profile.mod.cd', { n: mods.cdPct }));
   if (mods.rangeAdd) bon.push(t('profile.mod.range', { n: fmtFields(mods.rangeAdd) }));

@@ -53,7 +53,6 @@ function followPath(battle: Battle, f: Figure, s: Situation, speed: number, path
     f.x = x;
     f.y = y;
   }
-  f.moveTicks++;
   return true;
 }
 
@@ -79,7 +78,6 @@ function goAround(battle: Battle, f: Figure, s: Situation, speed: number): boole
     return false;
   }
   f.y += s.dy > 0 ? speed : -speed;
-  f.moveTicks++;
   return true;
 }
 
@@ -116,7 +114,6 @@ export function moveFigure(battle: Battle, f: Figure, s: Situation): void {
   if (keepsAway && s.target.def.projectile === 'none' && s.dist < KITE_DIST) stepToTarget(battle, f, s, -speed, speed);
   else if (s.dist < s.minRange) stepToTarget(battle, f, s, -Math.min(speed, s.minRange - s.dist), speed);
   else if (!s.inRange) {
-    f.moveTicks++;
     stepToTarget(battle, f, s, Math.min(speed, s.dist - s.reach + 1), speed);
   }
 }

@@ -41,8 +41,6 @@ export interface WeaponDef {
   twoHanded?: boolean;
   /** Durchschlag: Bolzen trifft alles auf einer Linie dieser Länge ab dem Ziel. */
   pierce?: number;
-  /** Streitwagen: Ansturm trifft alle Gegner in diesem Umkreis. */
-  breakthrough?: number;
   /** Berittene Schützen: haben eine eigene Bewegung (Text fürs Profil: i18n `weapon.<id>.move`). */
   move?: boolean;
   /** Berittene Schützen: weichen Nahkämpfern aus. */
@@ -154,7 +152,6 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
   streitwagen: W({
     id: 'streitwagen',
     base: 'geraet',
-    breakthrough: 900,
     radius: 600,
     role: 'kavallerie',
   }),
@@ -175,7 +172,6 @@ export interface Attack {
   projectile: Projectile;
   projSpeed: number;
   splash: number;
-  charge: number;
   bonusVs: Partial<Record<BaseType, number>>;
 }
 
@@ -200,7 +196,6 @@ export interface UnitDef {
   projectile: Projectile;
   projSpeed: number;
   splash: number;
-  charge: number;
   bonusVs: Partial<Record<BaseType, number>>;
   /** Prozent des Fernkampfschadens, der ankommt (Schild). */
   rangedTakenPct: number;
@@ -251,7 +246,7 @@ export function unitDef(l: Loadout): UnitDef {
   const main = atk(a.ranged ?? a.melee);
   // Schützen und Fernkampf-Maschinen wechseln im Nahkampf auf ihre Nahkampfwaffe (Maschinen: die Mannschaft).
   const meleeWeapon = l.base === 'geraet' ? WEAPONS.schwert : m;
-  const melee: Attack | null = a.ranged ? { weapon: meleeWeapon, ...atk(a.melee), projectile: 'none', projSpeed: 0, charge: 0 } : null;
+  const melee: Attack | null = a.ranged ? { weapon: meleeWeapon, ...atk(a.melee), projectile: 'none', projSpeed: 0 } : null;
   const def: UnitDef = {
     base: l.base,
     weapon: w,
@@ -266,7 +261,6 @@ export function unitDef(l: Loadout): UnitDef {
     radius: m.radius ?? b.radius,
     projectile: w.projectile,
     projSpeed: w.projSpeed,
-    charge: 0,
     rangedTakenPct: l.shield ? SHIELD_RANGED_PCT : 100,
   };
   cache.set(key, def);
