@@ -69,10 +69,10 @@ const NAMES: Record<RegionId, string> = {
   brandforst: 'Der Brennende Forst',
 };
 
-test('Wellen-Modus: jede Region mit Namen, der Fluss wird angesagt', async ({ page }) => {
-  test.setTimeout(240_000);
-  const errors = await startWaves(page);
-  for (const R of REGION_POOL) {
+// Je Region ein eigener Test: Alle zusammen dauern auf den langsamen Rechnern von GitHub zu lange.
+for (const R of REGION_POOL) {
+  test(`Wellen-Modus: Region ${R.id} mit Namen, der Fluss wird angesagt`, async ({ page }) => {
+    const errors = await startWaves(page);
     for (const river of R.id === 'flussland' ? [true] : [false, true]) {
       await openWave(page, seedFor(R.id, river));
       const n = await note(page, NAMES[R.id]);
@@ -80,9 +80,9 @@ test('Wellen-Modus: jede Region mit Namen, der Fluss wird angesagt', async ({ pa
       expect(n!.text.includes('Ein Fluss teilt das Feld'), R.id).toBe(river);
       await page.screenshot({ path: `test-results/welle-${R.id}${river ? '-fluss' : ''}.png` });
     }
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
+}
 
 // Größte Schrift, am Rechner und auf dem Handy: Hinweis mit Fluss und Ansage vor der Schlacht passen ins Bild.
 for (const lang of ['de', 'en', 'fr', 'es', 'ru', 'zh'] as const) {
