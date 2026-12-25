@@ -28,31 +28,31 @@ const badTexts = (page: Page) =>
       .map((o) => `${o.scaleX.toFixed(2)} ${o.text}`);
   });
 
-for (const lang of ['de', 'en', 'fr', 'es', 'ru', 'zh'] as const) {
-  test(`Handbuch auf ${lang}: Kategorien und Gelände passen auf die Seite`, async ({ page }) => {
-    test.setTimeout(180_000);
-    const texts = JSON.parse(readFileSync(new URL(`../../src/i18n/${lang}.json`, import.meta.url), 'utf8')) as {
-      help: Record<'groups' | 'terrain', { name: string }>;
-      ground: { group: Record<string, string>; effect: Record<string, string> };
-      arch: { belagerung: { name: { menschen: string } } };
-      terrain: Record<string, { name: string }>;
-    };
-    const run = { ...newRun('menschen', 7), gold: 100_000 };
-    for (const a of ARCHETYPES.slice(0, 3)) recruitArchetype(run, a);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => {
-      if (m.type() === 'error' && m.text().includes('Text fehlt')) errors.push(m.text());
-    });
-    await page.addInitScript(
-      ([run, settings]) => {
-        localStorage.clear();
-        localStorage.setItem('blutfront.run.v2', run);
-        localStorage.setItem('blutfront.settings', settings);
-      },
-      [JSON.stringify(run), JSON.stringify({ version: 1, muted: true, mode: 'wellen', language: lang, textSize: 130 })] as const,
-    );
-    for (const phone of [false, true]) {
+for (const lang of ['de', 'en', 'fr', 'es', 'ru', 'zh'] as const)
+  for (const phone of [false, true]) {
+    test(`Handbuch auf ${lang}: Kategorien und Gelände passen auf die Seite${phone ? ' (Handy)' : ''}`, async ({ page }) => {
+      test.setTimeout(180_000);
+      const texts = JSON.parse(readFileSync(new URL(`../../src/i18n/${lang}.json`, import.meta.url), 'utf8')) as {
+        help: Record<'groups' | 'terrain', { name: string }>;
+        ground: { group: Record<string, string>; effect: Record<string, string> };
+        arch: { belagerung: { name: { menschen: string } } };
+        terrain: Record<string, { name: string }>;
+      };
+      const run = { ...newRun('menschen', 7), gold: 100_000 };
+      for (const a of ARCHETYPES.slice(0, 3)) recruitArchetype(run, a);
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error' && m.text().includes('Text fehlt')) errors.push(m.text());
+      });
+      await page.addInitScript(
+        ([run, settings]) => {
+          localStorage.clear();
+          localStorage.setItem('blutfront.run.v2', run);
+          localStorage.setItem('blutfront.settings', settings);
+        },
+        [JSON.stringify(run), JSON.stringify({ version: 1, muted: true, mode: 'wellen', language: lang, textSize: 130 })] as const,
+      );
       if (phone) await page.setViewportSize({ width: 844, height: 390 });
       await page.goto(phone ? '/?handy=1' : '/');
       await waitForScene(page, 'Menu');
@@ -111,7 +111,6 @@ for (const lang of ['de', 'en', 'fr', 'es', 'ru', 'zh'] as const) {
       expect(profile.text).not.toContain(texts.ground.effect.speed.replace('{n}', '−50'));
       await settle(page, 200);
       await page.screenshot({ path: `test-results/gelaende-feldlager-${tag}.png` });
-    }
-    expect(errors).toEqual([]);
-  });
-}
+      expect(errors).toEqual([]);
+    });
+  }

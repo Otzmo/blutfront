@@ -28,13 +28,13 @@ jobs:
       - run: npm test
 
   browser:
-    name: Browser-Tests ${{ matrix.part }}/8
+    name: Browser-Tests ${{ matrix.part }}/12
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,4 +48,4 @@ jobs:
       - run: node node_modules/electron/install.js
       # Electron braucht auf dem Server seine Sandbox-Datei mit Systemrechten.
       - run: sudo chown root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - run: npm run test:e2e -- --shard=${{ matrix.part }}/8
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/12

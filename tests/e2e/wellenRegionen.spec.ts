@@ -85,27 +85,27 @@ for (const R of REGION_POOL) {
 }
 
 // Größte Schrift, am Rechner und auf dem Handy: Hinweis mit Fluss und Ansage vor der Schlacht passen ins Bild.
-for (const lang of ['de', 'en', 'fr', 'es', 'ru', 'zh'] as const) {
-  test(`Wellen-Modus auf ${lang}: Region und Fluss passen ins Bild`, async ({ page }) => {
-    test.setTimeout(180_000);
-    const texts = JSON.parse(readFileSync(new URL(`../../src/i18n/${lang}.json`, import.meta.url), 'utf8')) as {
-      region: Record<string, { name: string }>;
-      deploy: { toBattle: string };
-    };
-    const name = texts.region.brandforst.name;
-    const run = { ...newRun('menschen', seedFor('brandforst', true)), gold: 100_000 };
-    for (let i = 0; i < 3; i++) recruitArchetype(run, ARCHETYPES[i]);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.addInitScript(
-      ([run, settings]) => {
-        localStorage.clear();
-        localStorage.setItem('blutfront.run.v2', run);
-        localStorage.setItem('blutfront.settings', settings);
-      },
-      [JSON.stringify(run), JSON.stringify({ version: 1, muted: true, mode: 'wellen', language: lang, textSize: 130 })] as const,
-    );
-    for (const phone of [false, true]) {
+for (const lang of ['de', 'en', 'fr', 'es', 'ru', 'zh'] as const)
+  for (const phone of [false, true]) {
+    test(`Wellen-Modus auf ${lang}: Region und Fluss passen ins Bild${phone ? ' (Handy)' : ''}`, async ({ page }) => {
+      test.setTimeout(180_000);
+      const texts = JSON.parse(readFileSync(new URL(`../../src/i18n/${lang}.json`, import.meta.url), 'utf8')) as {
+        region: Record<string, { name: string }>;
+        deploy: { toBattle: string };
+      };
+      const name = texts.region.brandforst.name;
+      const run = { ...newRun('menschen', seedFor('brandforst', true)), gold: 100_000 };
+      for (let i = 0; i < 3; i++) recruitArchetype(run, ARCHETYPES[i]);
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.addInitScript(
+        ([run, settings]) => {
+          localStorage.clear();
+          localStorage.setItem('blutfront.run.v2', run);
+          localStorage.setItem('blutfront.settings', settings);
+        },
+        [JSON.stringify(run), JSON.stringify({ version: 1, muted: true, mode: 'wellen', language: lang, textSize: 130 })] as const,
+      );
       if (phone) await page.setViewportSize({ width: 844, height: 390 });
       await page.goto(phone ? '/?handy=1' : '/');
       await waitForScene(page, 'Menu');
@@ -119,7 +119,6 @@ for (const lang of ['de', 'en', 'fr', 'es', 'ru', 'zh'] as const) {
       await expect.poll(() => note(page, name), { intervals: [50] }).not.toBeNull();
       expect((await note(page, name))?.fits, tag).toBe(true);
       await page.screenshot({ path: `test-results/welle-ansage-${tag}.png` });
-    }
-    expect(errors).toEqual([]);
-  });
-}
+      expect(errors).toEqual([]);
+    });
+  }
