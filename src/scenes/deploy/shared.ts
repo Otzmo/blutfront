@@ -1,7 +1,7 @@
 // Feldlager: Maße der Fenster, Hilfsfunktionen und das ausführliche Profil.
 import Phaser from 'phaser';
 import { toScreen } from '../../gfx/iso';
-import { COLOR } from '../../gfx/ui';
+import { COLOR, fpx } from '../../gfx/ui';
 import { CELL, ENEMY_ROWS, FIELD, type SquadPlacement } from '../../core/types';
 import { BASE_ORDER, WEAPONS, loadoutCost, unitDef, type BaseType, type Loadout, type WeaponId } from '../../core/units';
 import { type Squad } from '../../core/run';
@@ -120,4 +120,12 @@ export function sidePanelX(_right: boolean, w: number): number {
 export function fitW<T extends Phaser.GameObjects.Text>(t: T, w: number): T {
   if (t.width > w) t.setScale(w / t.width);
   return t;
+}
+/** Erklärtext unten im Trupp-Fenster: Die Schrift schrumpft, bis er über dem unteren Rand der Zone endet. */
+export function setExplain(t: Phaser.GameObjects.Text, s: string): void {
+  t.setText(s);
+  for (let fs = 13; fs >= 8; fs--) {
+    t.setFontSize(fpx(fs));
+    if (t.y + t.height <= ZONE_Y1 - 6) return;
+  }
 }

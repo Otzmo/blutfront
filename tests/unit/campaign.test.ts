@@ -35,7 +35,7 @@ import { addPalisade, addRiver, emptyTerrain, isBlocked } from '../../src/core/t
 import { ARCHETYPES } from '../../src/core/archetypes';
 
 const A = (id: string) => ARCHETYPES.find((a) => a.id === id)!.unit;
-const hold = { move: 'halten', wait: 10 } as const;
+const hold = { move: 'halten', start: 0 } as const;
 /** Steht je eine lebende Figur in einer gesperrten Zelle? */
 function entersWall(r: ReturnType<typeof simulate>, terrain: number[]): boolean {
   const n = r.units.length;

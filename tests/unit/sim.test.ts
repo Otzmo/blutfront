@@ -69,20 +69,20 @@ describe('Befehle', () => {
   };
 
   it('sind deterministisch', () => {
-    const o: import('../../src/core/types').Orders = { move: 'flanke', wait: 5, path: [-4000, -2000, -4000, -8000], pathHold: true };
+    const o: import('../../src/core/types').Orders = { move: 'flanke', start: 0, path: [-4000, -2000, -4000, -8000], pathHold: true };
     expect(simulate(one(o)).checksum).toBe(simulate(one(o)).checksum);
   });
 
   it('Halten bleibt stehen, Vorrücken läuft los', () => {
     const adv = simulate(one());
-    const hold = simulate(one({ move: 'halten', wait: 10 }));
+    const hold = simulate(one({ move: 'halten', start: 0 }));
     expect(meanY(adv, 40)).toBeLessThan(meanY(adv, 0) - 1000);
     expect(meanY(hold, 40)).toBe(meanY(hold, 0));
   });
 
   it('Gezeichneter Weg mit Halten: läuft den Weg ab und bleibt am Ende stehen', () => {
     const path = [-4000, -2000, -4000, -6000];
-    const r = simulate(one({ move: 'flanke', wait: 10, path, pathHold: true }));
+    const r = simulate(one({ move: 'flanke', start: 0, path, pathHold: true }));
     const n = r.units.length;
     const at = (t: number) => {
       let x = 0,
@@ -104,8 +104,50 @@ describe('Befehle', () => {
     expect(Math.abs(y1 - (y0 - 6000))).toBeLessThan(300);
   });
 
+  it('Flanke mit Wartezeit geht erst danach los und nimmt dann denselben Weg', () => {
+    const path = [-4000, -2000, -4000, -6000];
+    const now = simulate(one({ move: 'flanke', start: 0, path, pathHold: true }));
+    const late = simulate(one({ move: 'flanke', start: 5, path, pathHold: true }));
+    expect(meanY(late, 100)).toBe(meanY(late, 0));
+    expect(Math.abs(meanY(late, 180) - meanY(now, 80))).toBeLessThan(200);
+  });
+
+  it('Feind nah: wartet, bis ein Feind auf 3 Felder heran ist, und geht dann los', () => {
+    const near = simulate(one({ move: 'vorruecken', start: 'nah' }));
+    const n = near.units.length;
+    const foeY = (t: number) => {
+      const ys = near.units.flatMap((u, i) =>
+        u.side === 1 && near.frames[(t * n + i) * 3 + 2] > 0 ? [near.frames[(t * n + i) * 3 + 1]] : [],
+      );
+      return Math.max(...ys);
+    };
+    const start = meanY(near, 0);
+    let t = 0;
+    while (meanY(near, t) === start) t++;
+    const gap = start - foeY(t);
+    expect(gap).toBeGreaterThan(5000);
+    expect(gap).toBeLessThanOrEqual(6000);
+    expect(meanY(near, t + 10)).toBeLessThan(start - 300);
+  });
+
+  it('Feind nah: kommt keiner, bleibt der Trupp stehen', () => {
+    const r = simulate({
+      seed: 5,
+      sides: [
+        [{ unit: foot, cx: 5, cy: 10, orders: { move: 'flanke', start: 'nah' } }],
+        [{ unit: foot, cx: 5, cy: 1, orders: { move: 'halten', start: 0 } }],
+      ],
+    });
+    expect(r.timeout).toBe(true);
+    expect(meanY(r, r.ticks)).toBe(meanY(r, 0));
+  });
+
+  it('Halten kennt keine Startzeit', () => {
+    expect(simulate(one({ move: 'halten', start: 'nah' })).checksum).toBe(simulate(one({ move: 'halten', start: 0 })).checksum);
+  });
+
   it('Warten rückt erst nach der Wartezeit vor', () => {
-    const r = simulate(one({ move: 'warten', wait: 5 }));
+    const r = simulate(one({ move: 'vorruecken', start: 5 }));
     expect(meanY(r, 100)).toBe(meanY(r, 0));
     expect(meanY(r, 140)).toBeLessThan(meanY(r, 0) - 500);
   });
@@ -117,7 +159,7 @@ describe('Schützen', () => {
     const foot = { base: 'fuss', weapon: 'schwert', armor: 'mittel', shield: true } as const;
     const r = simulate({
       seed: 3,
-      sides: [[{ unit: archers, cx: 5, cy: 10, orders: { move: 'halten', wait: 10 } }], [{ unit: foot, cx: 5, cy: 1 }]],
+      sides: [[{ unit: archers, cx: 5, cy: 10, orders: { move: 'halten', start: 0 } }], [{ unit: foot, cx: 5, cy: 1 }]],
     });
     let shots = 0,
       melee = 0;

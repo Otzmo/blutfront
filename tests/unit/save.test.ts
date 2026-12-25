@@ -49,6 +49,19 @@ describe('Spielstände: alte Beispiele laden', () => {
     // Wut wird Schaden; Schaden doppelt wird Rüstung
     expect(run.campaign?.rival.bonuses).toEqual(['schaden', 'ruestung']);
   });
+  it('Wellen-Modus Version 4: Befehle bekommen eine Startzeit', () => {
+    const run = parseRun(fixture('run-wellen-v4-befehle.json'));
+    expect(run.version).toBe(RUN_VERSION);
+    expect(run.squads.map((q) => q.orders)).toEqual([
+      { move: 'vorruecken', start: 5 },
+      { move: 'abstand', start: 0 },
+      { move: 'flanke', start: 0, path: [-4000, -2000, -4000, -8000], pathHold: true },
+      { move: 'halten', start: 0 },
+      undefined,
+      { move: 'halten', start: 0 },
+      { move: 'vorruecken', start: 15 },
+    ]);
+  });
   it('Profil Version 2: gestrichene Heldenboni fallen weg, Ruhm wird erstattet', () => {
     const p = parseProfile(fixture('profile-v2.json'));
     expect(p.version).toBe(PROFILE_VERSION);

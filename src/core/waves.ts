@@ -103,7 +103,7 @@ function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wav
   const d = unitDef(l);
   const t = terrain[q.cy * GRID + q.cx];
   const flank = Math.abs(2 * q.cx - (GRID - 1)) >= 6;
-  const o: Orders = { move: 'vorruecken', wait: 10 };
+  const o: Orders = { move: 'vorruecken', start: 0 };
   const roll = rng.int(100);
   if (l.base === 'geraet') {
     if (d.projectile !== 'none' && (t === T_HILL || roll >= 70)) o.move = 'halten';
@@ -111,11 +111,10 @@ function enemyOrders(rng: Rng, q: { unit: Loadout; cx: number; cy: number }, wav
     o.move = 'abstand';
   } else if (l.base === 'reiter') {
     if (!flank) {
-      o.move = 'warten';
-      o.wait = roll < 25 ? 5 : 10;
+      o.start = roll < 25 ? 5 : 10;
     }
-  } else if ((t === T_FOREST && roll < 60) || roll < 8) o.move = 'warten';
-  return o.move === 'vorruecken' ? undefined : o;
+  } else if ((t === T_FOREST && roll < 60) || roll < 8) o.start = 10;
+  return o.move === 'vorruecken' && o.start === 0 ? undefined : o;
 }
 
 /** Vorgaben für Kampagnenschlachten. */

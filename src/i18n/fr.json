@@ -483,7 +483,9 @@
   "terrain": {
     "0": {
       "name": "Plaine",
-      "lines": ["Rien de particulier."]
+      "lines": [
+        "Rien de particulier."
+      ]
     },
     "1": {
       "name": "Forêt morte"
@@ -499,29 +501,45 @@
     },
     "5": {
       "name": "Rivière",
-      "lines": ["Infranchissable, seulement par les gués", "Les tireurs tirent par-dessus"]
+      "lines": [
+        "Infranchissable, seulement par les gués",
+        "Les tireurs tirent par-dessus"
+      ]
     },
     "6": {
       "name": "Gué"
     },
     "7": {
       "name": "Palissade",
-      "lines": ["Infranchissable, seulement par les brèches", "Derrière : −50 % de dégâts à distance", "Les catapultes la brisent"]
+      "lines": [
+        "Infranchissable, seulement par les brèches",
+        "Derrière : −50 % de dégâts à distance",
+        "Les catapultes la brisent"
+      ]
     },
     "8": {
       "name": "Paroi rocheuse",
-      "lines": ["Infranchissable, seulement par la gorge", "Les unités à distance tirent par-dessus"]
+      "lines": [
+        "Infranchissable, seulement par la gorge",
+        "Les unités à distance tirent par-dessus"
+      ]
     },
     "9": {
       "name": "Chariot",
-      "lines": ["Infranchissable, seulement par les ouvertures", "Derrière : −50 % de dégâts à distance", "Les catapultes le brisent"]
+      "lines": [
+        "Infranchissable, seulement par les ouvertures",
+        "Derrière : −50 % de dégâts à distance",
+        "Les catapultes le brisent"
+      ]
     },
     "10": {
       "name": "Tertre funéraire"
     },
     "11": {
       "name": "Feu",
-      "lines": ["Chaque seconde −{pct} % de vie pour chaque figurine à l'intérieur"]
+      "lines": [
+        "Chaque seconde −{pct} % de vie pour chaque figurine à l'intérieur"
+      ]
     }
   },
   "ground": {
@@ -714,21 +732,14 @@
       "name": "Tenir",
       "text": "Tenir : reste en place toute la bataille et n'attaque que ce qui vient à portée."
     },
-    "warten": {
-      "name": "Attendre",
-      "text": "Attendre, puis avancer : reste sur place pendant {wait} (mais attaque ce qui vient à portée), puis avance."
-    },
     "abstand": {
       "name": "Garder la distance",
       "text": "Garder la distance : n'avance que jusqu'à avoir des ennemis à portée et recule devant les combattants au corps à corps. Escouades à distance seulement."
     },
     "flanke": {
       "name": "Flanc",
-      "text": "Flanc : s'écarte d'abord vers le bord de carte le plus proche, avance le long de celui-ci puis attaque par le côté. Si un ennemi s'approche avant, elle combat aussitôt. Vous pouvez aussi tracer le chemin vous-même et faire tenir l'escouade à la fin."
+      "text": "Flanc : s'écarte d'abord vers le bord de carte le plus proche, avance le long de celui-ci puis attaque par le côté. Si un ennemi s'approche avant, elle combat aussitôt."
     },
-    "waitChosen": "les secondes choisies",
-    "waitSeconds": "{n} secondes",
-    "waitShort": "Attendre {n} s",
     "path": {
       "draw": "Chemin personnel : cliquez sur « Tracer le chemin » puis faites glisser sur le terrain le chemin que doit suivre l'escouade (il part de l'escouade). Si l'escouade est déplacée, le chemin la suit.",
       "attack": "Attaquer à la fin : l'escouade suit le chemin jusqu'à ce qu'un ennemi soit à moins d'environ 2 cases, vienne à portée, ou que 30 secondes soient passées, puis attaque.",
@@ -737,6 +748,16 @@
       "ownHoldText": "Flanc sur chemin personnel, tient à la fin : parcourt le chemin tracé et y reste.",
       "own": "Flanc (chemin perso)",
       "ownHold": "Chemin perso, tient"
+    },
+    "start": {
+      "now": "Tout de suite",
+      "near": "Ennemi proche",
+      "nowText": "Tout de suite : l'escouade part dès le début de la bataille.",
+      "afterText": "Après {n} secondes : l'escouade attend puis part. En attendant, elle attaque ce qui vient à portée.",
+      "nearText": "Ennemi proche : l'escouade attend qu'un ennemi entre dans le cercle sur le terrain. Si aucun ne vient, elle reste sur place. En attendant, elle attaque ce qui vient à portée.",
+      "shortAfter": "{order}, après {n} s",
+      "shortNear": "{order}, si ennemi proche",
+      "help": "Quand partir : tout de suite, après 5, 10 ou 15 secondes, ou quand un ennemi est proche (le cercle vert sur le terrain montre la distance ; si aucun ne vient, l'escouade reste sur place). Cela vaut pour tous les ordres sauf Tenir. En attendant, l'escouade attaque ce qui vient à portée."
     }
   },
   "help": {
@@ -819,7 +840,7 @@
     "orders": {
       "name": "Ordres",
       "lines": [
-        "Chaque escouade attaque toujours l'ennemi le plus proche. Vous lui donnez un ordre de mouvement (camp → cliquer sur l'escouade → « Ordres »). Un insigne au-dessus de l'escouade montre le mouvement, une flèche sur le terrain montre ce que prévoit l'escouade choisie. L'ennemi donne aussi des ordres à ses escouades – vous les voyez avant la bataille : en insignes, en touchant un ennemi, dans la liste des ennemis et avec le bouton « Plans ennemis » pour tous à la fois. Vous pouvez donc les contrer exprès.",
+        "Chaque escouade attaque toujours l'ennemi le plus proche. Vous lui donnez des ordres en deux étapes : ce qu'elle fait et quand elle part (camp → cliquer sur l'escouade → « Ordres »). Un insigne au-dessus de l'escouade montre le mouvement et l'attente, une flèche sur le terrain montre ce que prévoit l'escouade choisie. L'ennemi donne aussi des ordres à ses escouades – vous les voyez avant la bataille : en insignes, en touchant un ennemi, dans la liste des ennemis et avec le bouton « Plans ennemis » pour tous à la fois. Vous pouvez donc les contrer exprès.",
         "",
         "MOUVEMENT"
       ]
@@ -994,7 +1015,7 @@
     "autoplace": "Déployer",
     "undo": "Annuler",
     "enemyPlans": "Plans ennemis",
-    "enemyPlansHint": "Montre les plans spéciaux de l'ennemi : flèche = attendre ou garder la distance, barre = tient la position.\nInsignes d'ordre au-dessus des escouades : mouvement.",
+    "enemyPlansHint": "Montre les plans spéciaux de l'ennemi : flèche = chemin (pointillé = attend d'abord), barre = tient la position.\nInsignes d'ordre au-dessus des escouades : mouvement et attente.",
     "enemyBtn": "Ennemis ▸",
     "enemySummary": "{gold} or · {n} escouades",
     "veterans": " · vétérans +{pct} %",
@@ -1045,7 +1066,7 @@
     "reallyAll": "Vraiment tout renvoyer ?",
     "dismissGroup": "Renvoyer la sélection (+{gold} or)",
     "movement": "Mouvement",
-    "duration": "Durée :",
+    "start": "Quand partir ?",
     "path": "Chemin :",
     "dragOnField": "Glissez sur le terrain",
     "cancel": "Annuler",
@@ -1063,6 +1084,7 @@
     "plansPlain": "Plans ennemis : tous avancent sur l'ennemi le plus proche (les ordres commencent à la vague 2)",
     "plans": "Plans ennemis : {list}",
     "after": "après {n} s",
+    "whenNear": "si ennemi proche",
     "keepsRange": "garde la distance",
     "holdsHere": "tient ici",
     "pathShort": "Le chemin était trop court. Faites-le glisser de l'escouade à travers le terrain.",

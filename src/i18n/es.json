@@ -483,7 +483,9 @@
   "terrain": {
     "0": {
       "name": "Llanura",
-      "lines": ["Nada especial."]
+      "lines": [
+        "Nada especial."
+      ]
     },
     "1": {
       "name": "Bosque muerto"
@@ -499,29 +501,45 @@
     },
     "5": {
       "name": "Río",
-      "lines": ["Infranqueable, solo por los vados", "Los tiradores disparan por encima"]
+      "lines": [
+        "Infranqueable, solo por los vados",
+        "Los tiradores disparan por encima"
+      ]
     },
     "6": {
       "name": "Vado"
     },
     "7": {
       "name": "Empalizada",
-      "lines": ["Infranqueable, solo por los huecos", "Detrás: −50 % de daño a distancia", "Las catapultas la destrozan"]
+      "lines": [
+        "Infranqueable, solo por los huecos",
+        "Detrás: −50 % de daño a distancia",
+        "Las catapultas la destrozan"
+      ]
     },
     "8": {
       "name": "Pared de roca",
-      "lines": ["Infranqueable, solo por el desfiladero", "Las unidades a distancia disparan por encima"]
+      "lines": [
+        "Infranqueable, solo por el desfiladero",
+        "Las unidades a distancia disparan por encima"
+      ]
     },
     "9": {
       "name": "Carro",
-      "lines": ["Infranqueable, solo por las aberturas", "Detrás: −50 % de daño a distancia", "Las catapultas lo destrozan"]
+      "lines": [
+        "Infranqueable, solo por las aberturas",
+        "Detrás: −50 % de daño a distancia",
+        "Las catapultas lo destrozan"
+      ]
     },
     "10": {
       "name": "Túmulo"
     },
     "11": {
       "name": "Fuego",
-      "lines": ["Cada segundo −{pct} % de vida para cada figura dentro"]
+      "lines": [
+        "Cada segundo −{pct} % de vida para cada figura dentro"
+      ]
     }
   },
   "ground": {
@@ -714,21 +732,14 @@
       "name": "Mantener",
       "text": "Mantener: se queda en su sitio toda la batalla y solo ataca lo que entra en su alcance."
     },
-    "warten": {
-      "name": "Esperar",
-      "text": "Esperar y luego avanzar: se queda quieto durante {wait} (pero ataca lo que entre en su alcance) y después avanza."
-    },
     "abstand": {
       "name": "Mantener distancia",
       "text": "Mantener distancia: solo avanza hasta tener enemigos a su alcance y retrocede ante los combatientes cuerpo a cuerpo. Solo escuadrones a distancia."
     },
     "flanke": {
       "name": "Flanco",
-      "text": "Flanco: primero se abre hacia el borde del mapa más cercano, avanza por él y luego ataca por el lado. Si un enemigo se acerca antes, combate de inmediato. También puedes dibujar tú el camino y hacer que el escuadrón se mantenga al final."
+      "text": "Flanco: primero se abre hacia el borde del mapa más cercano, avanza por él y luego ataca por el lado. Si un enemigo se acerca antes, combate de inmediato."
     },
-    "waitChosen": "los segundos elegidos",
-    "waitSeconds": "{n} segundos",
-    "waitShort": "Esperar {n} s",
     "path": {
       "draw": "Camino propio: haz clic en «Dibujar camino» y arrastra por el campo el camino que debe seguir el escuadrón (empieza en el escuadrón). Si el escuadrón se mueve, el camino se mueve con él.",
       "attack": "Atacar al final: el escuadrón sigue el camino hasta que un enemigo esté a menos de unas 2 casillas, entre en su alcance o pasen 30 segundos, y entonces ataca.",
@@ -737,6 +748,16 @@
       "ownHoldText": "Flanco por camino propio, se mantiene al final: recorre el camino dibujado y se queda allí.",
       "own": "Flanco (camino propio)",
       "ownHold": "Camino propio, se mantiene"
+    },
+    "start": {
+      "now": "Enseguida",
+      "near": "Enemigo cerca",
+      "nowText": "Enseguida: el escuadrón se pone en marcha al empezar la batalla.",
+      "afterText": "Tras {n} segundos: el escuadrón espera y luego se pone en marcha. Mientras espera, ataca lo que entre en su alcance.",
+      "nearText": "Enemigo cerca: el escuadrón espera hasta que un enemigo entre en el círculo del campo. Si no viene ninguno, se queda quieto. Mientras espera, ataca lo que entre en su alcance.",
+      "shortAfter": "{order}, tras {n} s",
+      "shortNear": "{order}, con enemigo cerca",
+      "help": "Cuándo empieza: enseguida, tras 5, 10 o 15 segundos, o cuando un enemigo está cerca (el círculo verde del campo muestra a qué distancia; si no viene ninguno, el escuadrón se queda quieto). Vale para todas las órdenes excepto Mantener. Mientras espera, el escuadrón ataca lo que entre en su alcance."
     }
   },
   "help": {
@@ -819,7 +840,7 @@
     "orders": {
       "name": "Órdenes",
       "lines": [
-        "Cada escuadrón ataca siempre al enemigo más cercano. Tú le das una orden de movimiento (campamento → clic en el escuadrón → «Órdenes»). Una insignia sobre el escuadrón muestra el movimiento, una flecha en el campo muestra lo que planea el escuadrón elegido. El enemigo también da órdenes a sus escuadrones – las ves antes de la batalla: como insignias, al tocar a un enemigo, en la lista de enemigos y con el botón «Planes enemigos» para todos a la vez. Así puedes contrarrestarlos a propósito.",
+        "Cada escuadrón ataca siempre al enemigo más cercano. Tú le das órdenes en dos pasos: qué hace y cuándo empieza (campamento → clic en el escuadrón → «Órdenes»). Una insignia sobre el escuadrón muestra el movimiento y la espera, una flecha en el campo muestra lo que planea el escuadrón elegido. El enemigo también da órdenes a sus escuadrones – las ves antes de la batalla: como insignias, al tocar a un enemigo, en la lista de enemigos y con el botón «Planes enemigos» para todos a la vez. Así puedes contrarrestarlos a propósito.",
         "",
         "MOVIMIENTO"
       ]
@@ -994,7 +1015,7 @@
     "autoplace": "Desplegar",
     "undo": "Deshacer",
     "enemyPlans": "Planes enemigos",
-    "enemyPlansHint": "Muestra los planes especiales del enemigo: flecha = esperar o mantener distancia, barra = mantiene la posición.\nInsignias de orden sobre los escuadrones: movimiento.",
+    "enemyPlansHint": "Muestra los planes especiales del enemigo: flecha = camino (discontinua = primero espera), barra = mantiene la posición.\nInsignias de orden sobre los escuadrones: movimiento y espera.",
     "enemyBtn": "Enemigos ▸",
     "enemySummary": "{gold} de oro · {n} escuadrones",
     "veterans": " · veteranos +{pct} %",
@@ -1045,7 +1066,7 @@
     "reallyAll": "¿Despedir de verdad a todos?",
     "dismissGroup": "Despedir selección (+{gold} de oro)",
     "movement": "Movimiento",
-    "duration": "Tiempo:",
+    "start": "¿Cuándo empieza?",
     "path": "Camino:",
     "dragOnField": "Arrastra en el campo",
     "cancel": "Cancelar",
@@ -1063,6 +1084,7 @@
     "plansPlain": "Planes enemigos: todos avanzan hacia el enemigo más cercano (las órdenes empiezan en la oleada 2)",
     "plans": "Planes enemigos: {list}",
     "after": "tras {n} s",
+    "whenNear": "si hay enemigo cerca",
     "keepsRange": "mantiene distancia",
     "holdsHere": "se mantiene aquí",
     "pathShort": "El camino era demasiado corto. Arrástralo desde el escuadrón por el campo.",

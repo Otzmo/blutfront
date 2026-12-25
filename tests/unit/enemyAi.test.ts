@@ -17,7 +17,8 @@ describe('Befehle der Gegner-KI', () => {
           expect(q.orders?.move, `Seed ${seed}`).toBe('abstand');
         } else if (q.unit.base === 'reiter' && Math.abs(2 * q.cx - (GRID - 1)) < 6) {
           reserve++;
-          expect(q.orders?.move, `Seed ${seed}`).toBe('warten');
+          expect(q.orders?.move, `Seed ${seed}`).toBe('vorruecken');
+          expect([5, 10], `Seed ${seed}`).toContain(q.orders?.start);
         }
       }
     }

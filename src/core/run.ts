@@ -3,7 +3,7 @@ import type { BannerId, ConditionId } from '../content/effects';
 import { BAL, HERO_BONUSES, MAX_SAME_ARCH, RANK_XP } from '../content/campaign';
 import { hashInts } from './rng';
 import { archetypeCost, archetypeOf, type ArchetypeDef } from './archetypes';
-import { DEFAULT_ORDERS, GRID, MOVE_ORDERS, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
+import { DEFAULT_ORDERS, GRID, PLAYER_ROWS, type Orders, type SquadPlacement } from './types';
 import { loadoutCost, otherFaction, unitDef, type Faction, type Loadout } from './units';
 
 /** Startgold im Wellen-Modus (Dezember 2026 wie in der Kampagne 600, vorher 500). */
@@ -113,7 +113,7 @@ export function squadValue(sq: Squad): number {
 }
 
 /** Version des Spielstands (Format und Migrationen: `save.ts`). */
-export const RUN_VERSION = 4;
+export const RUN_VERSION = 5;
 
 export interface RunState {
   version: typeof RUN_VERSION;
@@ -289,14 +289,11 @@ export function placements(run: RunState): SquadPlacement[] {
     }));
 }
 
-/** Befehle eines Trupps; Befehle aus älteren Fassungen (Ziele, Halten mit Verfolgen, Hinterhalt) werden umgedeutet. */
+/** Befehle eines Trupps als eigene Kopie; ohne Befehle gilt „Vorrücken, sofort“. */
 export function squadOrders(s: Squad): Orders {
   const o = s.orders;
   if (!o) return { ...DEFAULT_ORDERS };
-  const m: string = o.move;
-  const move: Orders['move'] =
-    m === 'stellung' ? 'halten' : m === 'hinterhalt' ? 'warten' : MOVE_ORDERS.includes(o.move) ? o.move : 'vorruecken';
-  const out: Orders = { move, wait: o.wait === 5 || o.wait === 15 ? o.wait : 10 };
+  const out: Orders = { move: o.move, start: o.start };
   if (o.path?.length) out.path = [...o.path];
   if (o.pathHold) out.pathHold = true;
   return out;

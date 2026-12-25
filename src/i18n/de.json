@@ -483,7 +483,9 @@
   "terrain": {
     "0": {
       "name": "Ebene",
-      "lines": ["Keine Besonderheiten."]
+      "lines": [
+        "Keine Besonderheiten."
+      ]
     },
     "1": {
       "name": "Toter Wald"
@@ -499,29 +501,45 @@
     },
     "5": {
       "name": "Fluss",
-      "lines": ["Unpassierbar, nur über die Furten", "Schützen schießen darüber hinweg"]
+      "lines": [
+        "Unpassierbar, nur über die Furten",
+        "Schützen schießen darüber hinweg"
+      ]
     },
     "6": {
       "name": "Furt"
     },
     "7": {
       "name": "Palisade",
-      "lines": ["Unpassierbar, nur durch die Lücken", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
+      "lines": [
+        "Unpassierbar, nur durch die Lücken",
+        "Dahinter: −50 % Fernkampfschaden",
+        "Steinschleudern zerschlagen sie"
+      ]
     },
     "8": {
       "name": "Felswand",
-      "lines": ["Unpassierbar, nur durch die Schlucht", "Schützen schießen darüber hinweg"]
+      "lines": [
+        "Unpassierbar, nur durch die Schlucht",
+        "Schützen schießen darüber hinweg"
+      ]
     },
     "9": {
       "name": "Wagen",
-      "lines": ["Unpassierbar, nur durch die Durchgänge", "Dahinter: −50 % Fernkampfschaden", "Steinschleudern zerschlagen sie"]
+      "lines": [
+        "Unpassierbar, nur durch die Durchgänge",
+        "Dahinter: −50 % Fernkampfschaden",
+        "Steinschleudern zerschlagen sie"
+      ]
     },
     "10": {
       "name": "Grabhügel"
     },
     "11": {
       "name": "Feuer",
-      "lines": ["Jede Sekunde −{pct} % Leben für jede Figur darin"]
+      "lines": [
+        "Jede Sekunde −{pct} % Leben für jede Figur darin"
+      ]
     }
   },
   "ground": {
@@ -714,21 +732,14 @@
       "name": "Halten",
       "text": "Halten: bleibt den ganzen Kampf stehen und greift nur an, was in Reichweite kommt."
     },
-    "warten": {
-      "name": "Abwarten",
-      "text": "Abwarten, dann vorrücken: bleibt {wait} stehen (greift aber an, was in Reichweite ist) und rückt danach vor."
-    },
     "abstand": {
       "name": "Auf Reichweite",
       "text": "Auf Reichweite bleiben: rückt nur bis zur eigenen Reichweite vor und weicht Nahkämpfern aus. Nur für Trupps mit Fernkampf."
     },
     "flanke": {
       "name": "Flanke",
-      "text": "Flanke: weicht erst seitlich zum näheren Kartenrand aus, rückt am Rand vor und greift dann von der Seite an. Kommt vorher ein Feind nah, wird sofort gekämpft. Den Weg kannst du auch selbst zeichnen und festlegen, dass der Trupp am Ende hält."
+      "text": "Flanke: weicht erst seitlich zum näheren Kartenrand aus, rückt am Rand vor und greift dann von der Seite an. Kommt vorher ein Feind nah, wird sofort gekämpft."
     },
-    "waitChosen": "die gewählten Sekunden",
-    "waitSeconds": "{n} Sekunden",
-    "waitShort": "Abwarten {n} s",
     "path": {
       "draw": "Eigener Weg: klicke „Selbst zeichnen“ und ziehe dann auf dem Feld den Weg, den der Trupp nehmen soll (Startpunkt ist der Trupp). Wird der Trupp verschoben, wandert der Weg mit.",
       "attack": "Am Ende angreifen: der Trupp folgt dem Weg, bis ein Feind näher als knapp 2 Felder ist, er in Reichweite kommt oder 30 Sekunden vorbei sind, und greift dann an.",
@@ -737,6 +748,16 @@
       "ownHoldText": "Flanke auf eigenem Weg, hält am Ende: läuft den gezeichneten Weg ab und bleibt dort stehen.",
       "own": "Flanke (eigener Weg)",
       "ownHold": "Eigener Weg, hält"
+    },
+    "start": {
+      "now": "Sofort",
+      "near": "Feind nah",
+      "nowText": "Sofort: der Trupp geht mit Beginn der Schlacht los.",
+      "afterText": "Nach {n} Sekunden: der Trupp wartet und geht dann los. Beim Warten greift er an, was in Reichweite kommt.",
+      "nearText": "Feind nah: der Trupp wartet, bis ein Feind in den Kreis auf dem Feld kommt. Kommt keiner, bleibt er stehen. Beim Warten greift er an, was in Reichweite kommt.",
+      "shortAfter": "{order}, nach {n} s",
+      "shortNear": "{order}, wenn Feind nah",
+      "help": "Wann geht es los: sofort, nach 5, 10 oder 15 Sekunden oder wenn ein Feind nah ist (der grüne Kreis auf dem Feld zeigt, wie nah; kommt keiner, bleibt der Trupp stehen). Das gilt für jeden Befehl außer Halten. Beim Warten greift der Trupp an, was in Reichweite kommt."
     }
   },
   "help": {
@@ -819,7 +840,7 @@
     "orders": {
       "name": "Befehle",
       "lines": [
-        "Jeder Trupp greift immer den nächsten Feind an. Du gibst ihm einen Bewegungsbefehl (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen die Bewegung, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht: als Abzeichen, beim Antippen eines Feindes, in der Gegnerliste und mit dem Knopf „Feindpläne“ für alle auf einmal. So kannst du gezielt kontern.",
+        "Jeder Trupp greift immer den nächsten Feind an. Du gibst ihm Befehle in zwei Stufen: was er macht und wann er losgeht (Feldlager → Trupp anklicken → „Befehle“). Über dem Trupp zeigt ein Abzeichen die Bewegung und die Wartezeit, ein Pfeil auf dem Feld zeigt beim gewählten Trupp, was er vorhat. Auch der Gegner gibt seinen Trupps Befehle – du siehst sie vor der Schlacht: als Abzeichen, beim Antippen eines Feindes, in der Gegnerliste und mit dem Knopf „Feindpläne“ für alle auf einmal. So kannst du gezielt kontern.",
         "",
         "BEWEGUNG"
       ]
@@ -994,7 +1015,7 @@
     "autoplace": "Aufstellen",
     "undo": "Zurück",
     "enemyPlans": "Feindpläne",
-    "enemyPlansHint": "Zeigt besondere Gegnerpläne: Pfeil = Abwarten oder Abstand, Balken = hält die Stellung.\nBefehlsabzeichen über den Trupps: Bewegung.",
+    "enemyPlansHint": "Zeigt besondere Gegnerpläne: Pfeil = Weg (gestrichelt = wartet erst), Balken = hält die Stellung.\nBefehlsabzeichen über den Trupps: Bewegung und Wartezeit.",
     "enemyBtn": "Gegner ▸",
     "enemySummary": "{gold} Gold · {n} Trupps",
     "veterans": " · Veteranen +{pct} %",
@@ -1045,7 +1066,7 @@
     "reallyAll": "Wirklich alle entlassen?",
     "dismissGroup": "Auswahl entlassen (+{gold} Gold)",
     "movement": "Bewegung",
-    "duration": "Dauer:",
+    "start": "Wann geht es los?",
     "path": "Weg:",
     "dragOnField": "Auf dem Feld ziehen",
     "cancel": "Abbrechen",
@@ -1063,6 +1084,7 @@
     "plansPlain": "Feindpläne: alle rücken auf den nächsten Feind vor (Befehle gibt es ab Welle 2)",
     "plans": "Feindpläne: {list}",
     "after": "nach {n} s",
+    "whenNear": "wenn Feind nah",
     "keepsRange": "bleibt auf Reichweite",
     "holdsHere": "hält hier",
     "pathShort": "Der Weg war zu kurz. Ziehe ihn vom Trupp aus über das Feld.",

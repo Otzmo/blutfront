@@ -19,16 +19,20 @@ Wünsche des Nutzers sind als solche gekennzeichnet und gelten, bis er etwas and
 ### Befehle
 
 - Befehle (`Orders` in `types.ts`, optional an `SquadPlacement` und `Squad`), vereinfacht auf Wunsch des Nutzers: kein Zielbefehl und keine bevorzugten Ziele (jeder Trupp greift den nächsten Feind an, den er treffen kann; die Jagd-Eigenschaft `hunter` des Säbels ist entfernt), keine Verbände, keine Leibwache.
-- Bewegung (`MOVE_ORDERS`): Vorrücken, Halten, Abwarten 5/10/15 s, Flanke, Auf Reichweite (nur Fernkampf).
+- Befehle in zwei Stufen (Wunsch des Nutzers, 25.12.2026): Bewegung und Startzeit, frei kombinierbar. „Abwarten“ gibt es nicht mehr als eigenen Befehl, es ist Vorrücken mit Wartezeit.
+- Stufe 1, Bewegung (`Orders.move`, `MOVE_ORDERS`): Vorrücken, Flanke, Auf Reichweite (nur Fernkampf), Halten.
+- Stufe 2, Startzeit (`Orders.start`, `ORDER_STARTS`): sofort, nach 5/10/15 s oder „Feind nah“. Halten hat keine Startzeit (`startOf` gibt dann 0).
+- „Feind nah“: Der Trupp geht los, sobald ein Feind höchstens `NEAR_START` = 6000 Milli-Felder (3 Rasterzellen) von der Truppmitte entfernt ist, und wartet danach nie wieder (`wakeSquad` in `simulate.ts`). Kommt keiner, bleibt er stehen, auch unter Beschuss aus der Ferne. Im Feldlager zeigt ein grüner Kreis die Entfernung.
+- Beim Warten greift ein Trupp an, was in Reichweite kommt (`moveFigure` in `simMove.ts`).
 - Flanke automatisch oder mit gezeichnetem Weg (`Orders.path`, bis `PATH_MAX_POINTS` = 8 Wegpunkte als Versatz in Milli-Feldern zur Startzelle, wandert beim Verschieben mit; `pathHold` = am Ende stehen bleiben und halten, sonst bei Feindnähe abbrechen und angreifen).
 - Zeichnen im Feldlager über „Selbst zeichnen“ (`pathDraw`, `addPathPoint`, `finishPath` in `DeployScene`), in der Sim `followPath` in `simMove.ts`.
-- Ältere Befehle (Ziele, `stellung`, `hinterhalt`) deutet `squadOrders` in `run.ts` um.
-- Der Gegner bekommt Befehle von `enemyOrders` in `waves.ts` (keine Flanke).
-- Im Feldlager Knopf „Alle entlassen“ (mit Rückfrage), Knopf „Nochmal“ und Reiter „Befehle“ (Bewegung mit Unterwahl, Übernehmen für gleiche Truppart oder Grundtyp).
+- Ältere Befehle (`warten`, `hinterhalt`, `stellung`) stellt `migrateRun_v4_to_v5` in `save.ts` beim Laden um (Spielstand-Version 5).
+- Der Gegner bekommt Befehle von `enemyOrders` in `waves.ts` (keine Flanke, kein „Feind nah“; sein Verhalten blieb bei der Umstellung gleich).
+- Im Feldlager Knopf „Alle entlassen“ (mit Rückfrage), Knopf „Nochmal“ und Reiter „Befehle“ (Bewegung mit Unterwahl, darunter „Wann geht es los?“, Übernehmen für gleiche Truppart oder Grundtyp).
 - Reiter „Profil“ und „Befehle“ im Trupp-Fenster; Profil und Feind-Auswahl zeigen das ausführliche Profil `profileDetail` in `DeployScene` (Werte je Waffe, Rüstungswirkung, Boni gegen Grundtypen, Veteranen, Befehlshaber-Boni, Anführer, Banner, Gelände).
 - Knopf „Feindpläne“ unter dem Feld (`renderPlans`) zeichnet die besonderen Bewegungen aller Gegner; die Gegnerliste (`showEnemyList`) zeigt je Truppart eine Karte mit großem Bild, Anzahl und Bewegung.
 - Im Trupp-Fenster steht unter dem Namen die Rolle der Truppart (`archDesc`), nicht die Ausrüstung; die Bewegungsknöpfe sind groß und tragen ihr Bildzeichen.
-- Beim gewählten Trupp zeigt `drawIntent` in `DeployScene` auf dem Feld, was er vorhat (Pfeil, Haltebalken, gezeichneter Weg).
+- Beim gewählten Trupp zeigt `drawIntent` in `DeployScene` auf dem Feld, was er vorhat (Pfeil, gestrichelt mit Wartezeit, Haltebalken, gezeichneter Weg, Kreis für „Feind nah“). Der Erklärtext unten im Fenster schrumpft bei großer Schrift (`setExplain`). Test: `tests/e2e/befehle.spec.ts`.
 
 ### Archetypen
 
@@ -234,7 +238,7 @@ Konzept und Zahlen: `docs/kampagne-konzept.md`. Regeln in `src/core/campaign.ts`
 
 ### Bedienung
 
-- Bedienung: `src/gfx/help.ts` (Kriegshandbuch, öffnet über die Einstellungen, das ☰-Menü des Feldlagers oder Taste F1/H; Textseiten in zwei Spalten mit goldenen Stichwörtern aus „Stichwort: Text“, Einheiten als 3×3-Karten mit Mensch und Ork, Kategorien als vier Karten mit Trupps und Geländewirkung und einem Streifen für die Steinschleuder, Gelände als Karten mit kleinem Bild, Befehle mit Bildzeichen `moveIcon` aus `orderIcons.ts`; zu lange Seiten werden kleiner gesetzt), `src/gfx/orderIcons.ts` (Befehlsabzeichen über Trupps mit Bildzeichen für die Bewegung, auch beim Gegner), `src/gfx/orderText.ts` (Befehlstexte aus den Sprachdateien).
+- Bedienung: `src/gfx/help.ts` (Kriegshandbuch, öffnet über die Einstellungen, das ☰-Menü des Feldlagers oder Taste F1/H; Textseiten in zwei Spalten mit goldenen Stichwörtern aus „Stichwort: Text“, Einheiten als 3×3-Karten mit Mensch und Ork, Kategorien als vier Karten mit Trupps und Geländewirkung und einem Streifen für die Steinschleuder, Gelände als Karten mit kleinem Bild, Befehle mit Bildzeichen `moveIcon` aus `orderIcons.ts`; zu lange Seiten werden kleiner gesetzt), `src/gfx/orderIcons.ts` (Befehlsabzeichen über Trupps mit Bildzeichen für die Bewegung, darüber Sanduhr mit Sekunden oder Auge für „Feind nah“, auch beim Gegner), `src/gfx/orderText.ts` (Befehlstexte aus den Sprachdateien).
 - Feldlager: Mehrfachauswahl (Umschalt+Klick, Rahmen) zum gemeinsamen Verschieben und Befehligen, Rückgängig (Knopf und Strg+Z, Schnappschuss von Gold/Trupps).
 - Schlacht: Klick auf eine Figur zeigt Trupp, Befehl und Verluste; Schützen wechseln sichtbar die Figur im Nahkampf.
 - Touch in `button()` (`ui.ts`): kurzes Antippen löst sofort aus, langes Drücken zeigt nur die Erklärung (bis zum nächsten Antippen).

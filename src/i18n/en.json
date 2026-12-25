@@ -483,7 +483,9 @@
   "terrain": {
     "0": {
       "name": "Plain",
-      "lines": ["Nothing special."]
+      "lines": [
+        "Nothing special."
+      ]
     },
     "1": {
       "name": "Dead forest"
@@ -499,29 +501,45 @@
     },
     "5": {
       "name": "River",
-      "lines": ["Impassable, only across the fords", "Shooters fire across it"]
+      "lines": [
+        "Impassable, only across the fords",
+        "Shooters fire across it"
+      ]
     },
     "6": {
       "name": "Ford"
     },
     "7": {
       "name": "Palisade",
-      "lines": ["Impassable, only through the gaps", "Behind it: −50 % ranged damage", "Catapults smash it"]
+      "lines": [
+        "Impassable, only through the gaps",
+        "Behind it: −50 % ranged damage",
+        "Catapults smash it"
+      ]
     },
     "8": {
       "name": "Rock wall",
-      "lines": ["Impassable, only through the gorge", "Ranged units shoot over it"]
+      "lines": [
+        "Impassable, only through the gorge",
+        "Ranged units shoot over it"
+      ]
     },
     "9": {
       "name": "Wagon",
-      "lines": ["Impassable, only through the openings", "Behind it: −50 % ranged damage", "Catapults smash it"]
+      "lines": [
+        "Impassable, only through the openings",
+        "Behind it: −50 % ranged damage",
+        "Catapults smash it"
+      ]
     },
     "10": {
       "name": "Burial mound"
     },
     "11": {
       "name": "Fire",
-      "lines": ["Every second −{pct} % health for each figure inside"]
+      "lines": [
+        "Every second −{pct} % health for each figure inside"
+      ]
     }
   },
   "ground": {
@@ -714,21 +732,14 @@
       "name": "Hold",
       "text": "Hold: stays in place the whole battle and only attacks what comes into range."
     },
-    "warten": {
-      "name": "Wait",
-      "text": "Wait, then advance: stays put for {wait} (but attacks whatever comes into range), then advances."
-    },
     "abstand": {
       "name": "Keep range",
       "text": "Keep range: only advances until enemies are in range and backs away from melee fighters. Ranged squads only."
     },
     "flanke": {
       "name": "Flank",
-      "text": "Flank: first swings out to the nearer map edge, advances along it and then attacks from the side. If an enemy comes close earlier, it fights at once. You can also draw the path yourself and make the squad hold at the end."
+      "text": "Flank: first swings out to the nearer map edge, advances along it and then attacks from the side. If an enemy comes close earlier, it fights at once."
     },
-    "waitChosen": "the chosen seconds",
-    "waitSeconds": "{n} seconds",
-    "waitShort": "Wait {n} s",
     "path": {
       "draw": "Own path: click “Draw path” and then drag the path the squad should take across the field (it starts at the squad). If the squad is moved, the path moves with it.",
       "attack": "Attack at the end: the squad follows the path until an enemy is closer than about 2 fields, comes into range, or 30 seconds have passed, then attacks.",
@@ -737,6 +748,16 @@
       "ownHoldText": "Flank on own path, holds at the end: walks the drawn path and stays there.",
       "own": "Flank (own path)",
       "ownHold": "Own path, holds"
+    },
+    "start": {
+      "now": "At once",
+      "near": "Enemy near",
+      "nowText": "At once: the squad sets off when the battle begins.",
+      "afterText": "After {n} seconds: the squad waits and then sets off. While waiting it attacks whatever comes into range.",
+      "nearText": "Enemy near: the squad waits until an enemy enters the circle on the field. If none comes, it stays put. While waiting it attacks whatever comes into range.",
+      "shortAfter": "{order}, after {n} s",
+      "shortNear": "{order}, when enemy near",
+      "help": "When does it start: at once, after 5, 10 or 15 seconds, or when an enemy is near (the green circle on the field shows how near; if none comes, the squad stays put). This applies to every order except Hold. While waiting, the squad attacks whatever comes into range."
     }
   },
   "help": {
@@ -819,7 +840,7 @@
     "orders": {
       "name": "Orders",
       "lines": [
-        "Every squad always attacks the nearest enemy. You give it a movement order (camp → click squad → “Orders”). A badge above the squad shows the movement, an arrow on the field shows what the selected squad intends. The enemy gives his squads orders too – you see them before the battle: as badges, when tapping an enemy, in the enemy list and with the “Enemy plans” button for all at once. So you can counter on purpose.",
+        "Every squad always attacks the nearest enemy. You give it orders in two steps: what it does and when it starts (camp → click squad → “Orders”). A badge above the squad shows the movement and the waiting time, an arrow on the field shows what the selected squad intends. The enemy gives his squads orders too – you see them before the battle: as badges, when tapping an enemy, in the enemy list and with the “Enemy plans” button for all at once. So you can counter on purpose.",
         "",
         "MOVEMENT"
       ]
@@ -994,7 +1015,7 @@
     "autoplace": "Deploy",
     "undo": "Undo",
     "enemyPlans": "Enemy plans",
-    "enemyPlansHint": "Shows special enemy plans: arrow = wait or keep range, bar = holds position.\nOrder badges above the squads: movement.",
+    "enemyPlansHint": "Shows special enemy plans: arrow = path (dashed = waits first), bar = holds position.\nOrder badges above the squads: movement and waiting time.",
     "enemyBtn": "Enemies ▸",
     "enemySummary": "{gold} gold · {n} squads",
     "veterans": " · veterans +{pct} %",
@@ -1045,7 +1066,7 @@
     "reallyAll": "Really dismiss all?",
     "dismissGroup": "Dismiss selection (+{gold} gold)",
     "movement": "Movement",
-    "duration": "Time:",
+    "start": "When does it start?",
     "path": "Path:",
     "dragOnField": "Drag on the field",
     "cancel": "Cancel",
@@ -1063,6 +1084,7 @@
     "plansPlain": "Enemy plans: all advance on the nearest enemy (orders start in wave 2)",
     "plans": "Enemy plans: {list}",
     "after": "after {n} s",
+    "whenNear": "when enemy near",
     "keepsRange": "keeps range",
     "holdsHere": "holds here",
     "pathShort": "The path was too short. Drag it from the squad across the field.",

@@ -12,12 +12,12 @@ import { missingPermille, rankOf } from '../../core/campaign';
 import { BANNER_RADIUS, BANNERS, bannerFits } from '../../content/effects';
 import { archetypeOf } from '../../core/archetypes';
 import { orderBadge } from '../../gfx/orderIcons';
-import { FIELD, PATH_MAX_POINTS, GRID } from '../../core/types';
+import { DEFAULT_ORDERS, FIELD, PATH_MAX_POINTS, GRID } from '../../core/types';
 import { type TerrainId } from '../../core/terrain';
 import { type UnitDef } from '../../core/units';
 import { isPlayerCell, setOrders, squadOrders, type Squad } from '../../core/run';
 import { saveRun } from '../../platform/save';
-import { moveName } from '../../gfx/orderText';
+import { moveName, ordersShort } from '../../gfx/orderText';
 import { t } from '../../i18n';
 import type { DeployScene } from '../DeployScene';
 import { renderSelection } from './selection';
@@ -55,14 +55,14 @@ export function renderPlans(scene: DeployScene) {
   scene.plansBtn.setActive(scene.showPlans);
   if (!scene.showPlans) return;
   for (const e of scene.wave.squads) {
-    // Einfaches Vorrücken zeigt schon das Abzeichen; Pfeile nur für besondere Bewegungen.
-    if ((e.orders?.move ?? 'vorruecken') !== 'vorruecken') scene.drawIntent(e, 1, scene.planG, null);
+    // Pfeile nur für besondere Befehle, nicht für sofortiges Vorrücken.
+    if (e.orders && (e.orders.move !== 'vorruecken' || e.orders.start !== 0)) scene.drawIntent(e, 1, scene.planG, null);
   }
   // Zusammenfassung, damit der Knopf auch ohne besondere Pläne etwas zeigt
   const count = new Map<string, number>();
   const inc = (k: string) => count.set(k, (count.get(k) ?? 0) + 1);
   for (const e of scene.wave.squads) {
-    inc(moveName(e.orders?.move ?? 'vorruecken'));
+    inc(ordersShort(e.orders ?? DEFAULT_ORDERS));
   }
   const parts = [...count].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n}× ${k}`);
   const plain = count.size === 1 && count.has(moveName('vorruecken'));

@@ -77,8 +77,10 @@ export interface BattleSquad {
 
   // Befehl
   move: MoveOrder;
-  /** Abwarten: bis zu diesem Tick. */
+  /** Geht erst nach diesem Tick los (0 = sofort). */
   waitUntil: number;
+  /** Wartet noch, bis ein Feind nah ist. */
+  waitsForEnemy: boolean;
   /** Flanke: Seitenrand (x), zu dem ausgewichen wird. */
   flankX: number;
   /** Gezeichneter Flankenweg (Versatz zum Startplatz als x, y, x, y, …) oder null. */
@@ -270,7 +272,8 @@ function createSquad(index: number, side: Side, sq: SquadPlacement, def: UnitDef
       ...(orders ? { orders } : {}),
     },
     move: orders && MOVE_ORDERS.includes(orders.move) ? orders.move : 'vorruecken',
-    waitUntil: orders ? clamp(orders.wait | 0, 0, 15) * TICK_RATE : 0,
+    waitUntil: typeof orders?.start === 'number' ? clamp(orders.start | 0, 0, 15) * TICK_RATE : 0,
+    waitsForEnemy: orders?.start === 'nah',
     // Zum näheren Seitenrand ausweichen.
     flankX: sq.cx * 2 + 1 < GRID ? FLANK_EDGE : FIELD_MAX - FLANK_EDGE,
     path,

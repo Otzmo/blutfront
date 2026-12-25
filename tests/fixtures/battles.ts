@@ -4,14 +4,17 @@ import { ARCH_STATS } from '../../src/content/archetypes';
 import { BANNER_IDS, ConditionIdSchema } from '../../src/content/effects';
 import { Rng } from '../../src/core/rng';
 import * as T from '../../src/core/terrain';
-import { GRID, MOVE_ORDERS, type BattleSetup, type Orders, type SquadPlacement } from '../../src/core/types';
+import { GRID, type BattleSetup, type Orders, type SquadPlacement } from '../../src/core/types';
 
 const CONDITIONS = [undefined, ...ConditionIdSchema.options];
 const BARRIERS = [(t: T.TerrainId[]) => t, T.addRiver, T.addPalisade, T.addCanyon, T.addTwoRivers, T.addWagons, T.addBarrows, T.addFire];
 
 function randomOrders(rng: Rng): Orders {
-  const move = rng.pick(MOVE_ORDERS);
-  const orders: Orders = { move, wait: rng.pick([5, 10, 15] as const) };
+  // Reihenfolge und Zufallszahlen wie vor den zweistufigen Befehlen, damit die festgehaltenen Schlachten vergleichbar bleiben.
+  const pick = rng.pick(['vorruecken', 'halten', 'warten', 'abstand', 'flanke'] as const);
+  const wait = rng.pick([5, 10, 15] as const);
+  const move = pick === 'warten' ? 'vorruecken' : pick;
+  const orders: Orders = { move, start: pick === 'warten' ? wait : 0 };
   if (move === 'flanke' && rng.int(2)) {
     orders.path = Array.from({ length: 2 * (1 + rng.int(8)) }, () => (rng.int(24) - 12) * 1000);
     orders.pathHold = rng.int(2) === 0;

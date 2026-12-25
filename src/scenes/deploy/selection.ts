@@ -49,7 +49,7 @@ import {
 } from '../../gfx/names';
 import { terrainLinesFor, terrainName } from '../../gfx/campaignText';
 import type { DeployScene } from '../DeployScene';
-import { DetailLine, StatMods, profileDetail, PW, M, IW, ZONE_Y1, PANEL_Y, sidePanelX, fitW } from './shared';
+import { DetailLine, StatMods, profileDetail, PW, M, IW, ZONE_Y1, PANEL_Y, sidePanelX, fitW, setExplain } from './shared';
 import { drawRange, terrainAt } from './placement';
 
 /** Reiter im Trupp-Fenster wechseln (Schultertasten / Q, E). */
@@ -204,7 +204,7 @@ export function renderSelectionInner(scene: DeployScene) {
   // Erklärung beim Darüberfahren: auf der Befehlsseite im Erklärtext unten
   let stats: Phaser.GameObjects.Text | null = null;
   const hover = (msg: string) => (on: boolean) => {
-    if (ordersTab) stats?.setText(on ? msg : scene.ordersBase);
+    if (ordersTab && stats) setExplain(stats, on ? msg : scene.ordersBase);
   };
   if (own) {
     const cost = csq ? healCost(csq, scene.run.campaign?.leader, relicSum(scene.run, 'healOffPct')) : 0;
@@ -455,7 +455,7 @@ export function renderSelectionInner(scene: DeployScene) {
   y += 34;
   if (ordersTab) {
     y = scene.renderOrders(sq, px, y, D, add, stats);
-    stats.setPosition(px + M, y);
+    setExplain(stats.setPosition(px + M, y).setColor('#d8cdb8'), scene.ordersBase);
     frame(y + 108);
     return;
   }
@@ -525,6 +525,6 @@ export function renderGroup(scene: DeployScene) {
   );
   add(dis.container).setDepth(D + 2);
   y += 32;
-  stats.setPosition(px + M, y);
+  setExplain(stats.setPosition(px + M, y).setColor('#d8cdb8'), scene.ordersBase);
   drawFrame(scene, px, py, y + 108 - py, COLOR.goldHex, right);
 }

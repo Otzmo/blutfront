@@ -8,14 +8,14 @@ import { isArchetype } from './archetypes';
 import { BOSS_STAGE, CAMPAIGN_REGIONS } from './campaign';
 import { emptyProfile, PROFILE_VERSION } from './profile';
 import { isPlayerCell, RUN_VERSION, type CampaignState, type Profile, type RunState } from './run';
-import { MOVE_ORDERS, type Orders } from './types';
+import { MOVE_ORDERS, ORDER_STARTS, type Orders } from './types';
 import { isValidLoadout, migrateLoadout, removedRefund, type Loadout } from './units';
 
 const int = z.number().int();
 
 const OrdersSchema: z.ZodType<Orders> = z.object({
   move: z.enum(MOVE_ORDERS as [Orders['move'], ...Orders['move'][]]),
-  wait: z.union([z.literal(5), z.literal(10), z.literal(15)]),
+  start: z.literal(ORDER_STARTS),
   path: z.array(int).optional(),
   pathHold: z.boolean().optional(),
 });
@@ -139,6 +139,28 @@ export function migrateRun_v3_to_v4(raw: Record<string, unknown>): Record<string
   return out;
 }
 
+/**
+ * Version 4 → 5: Befehle in zwei Stufen. Aus „Abwarten n s“ (früher auch `hinterhalt`) wird Vorrücken mit Startzeit, aus
+ * `stellung` Halten; alle anderen Bewegungen gehen sofort los.
+ */
+export function migrateRun_v4_to_v5(raw: Record<string, unknown>): Record<string, unknown> {
+  const out = structuredClone(raw);
+  out.version = 5;
+  if (!Array.isArray(out.squads)) return out;
+  for (const q of out.squads as Record<string, unknown>[]) {
+    const o = q?.orders as Record<string, unknown> | undefined;
+    if (!o || typeof o !== 'object') continue;
+    const { move, wait, ...rest } = o;
+    const waits = move === 'warten' || move === 'hinterhalt';
+    q.orders = {
+      ...rest,
+      move: move === 'stellung' ? 'halten' : MOVE_ORDERS.includes(move as Orders['move']) ? move : 'vorruecken',
+      start: waits ? (wait === 5 || wait === 15 ? wait : 10) : 0,
+    };
+  }
+  return out;
+}
+
 /** Passt der Ort im Feldzug zur Karte? Sonst ließe sich weder Karte noch Hauptmenü zeigen. */
 function checkCampaign(c: CampaignState): void {
   const fail = (what: string): never => {
@@ -179,6 +201,7 @@ export function parseRun(raw: unknown): RunState {
   let obj = z.looseObject({}).parse(raw) as Record<string, unknown>;
   if (obj.version === 2) obj = migrateRun_v2_to_v3(obj);
   if (obj.version === 3) obj = migrateRun_v3_to_v4(obj);
+  if (obj.version === 4) obj = migrateRun_v4_to_v5(obj);
   const loose = z.looseObject({ version: z.literal(RUN_VERSION), squads: z.array(z.looseObject({ unit: z.looseObject({}) })) }).parse(obj);
   const run = structuredClone(loose) as unknown as RunState & { gold: number; scouted?: Loadout[] };
   for (const q of run.squads) {

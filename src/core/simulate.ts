@@ -18,7 +18,7 @@ import { actFigure } from './simFigure';
 import { updateModifiers } from './simModifiers';
 import { leaveBarriers, separateFigures } from './simMove';
 import { createBattle, type Battle, type BattleSquad } from './simState';
-import { MAX_TICKS, TICK_RATE, type BattleResult, type BattleSetup } from './types';
+import { MAX_TICKS, NEAR_START, TICK_RATE, type BattleResult, type BattleSetup } from './types';
 
 /** Banner des Feldschers: Promille des vollen Lebens je Sekunde. */
 const HEAL_PERMILLE = 50;
@@ -49,6 +49,16 @@ function updateSquad(squad: BattleSquad): void {
   squad.centerY = squad.present ? idiv(y, squad.present) : 0;
 }
 
+/** Startzeit „Feind nah“: Kommt ein Feind nah genug an die Truppmitte, geht der ganze Trupp los und wartet nie wieder. */
+function wakeSquad(battle: Battle, squad: BattleSquad): void {
+  if (!squad.waitsForEnemy || !squad.present) return;
+  squad.waitsForEnemy = !battle.sides[squad.side === 0 ? 1 : 0].some((e) => {
+    const dx = e.x - squad.centerX;
+    const dy = e.y - squad.centerY;
+    return e.alive && dx * dx + dy * dy <= NEAR_START * NEAR_START;
+  });
+}
+
 function healFigures(battle: Battle): void {
   if (battle.tick % TICK_RATE !== 0) return;
   for (const f of battle.figures) {
@@ -61,6 +71,7 @@ function runTick(battle: Battle): void {
   startFigures(battle);
   reviveSquads(battle);
   for (const squad of battle.squads) updateSquad(squad);
+  for (const squad of battle.squads) wakeSquad(battle, squad);
   updateModifiers(battle);
   healFigures(battle);
   for (const f of battle.figures) if (f.alive) actFigure(battle, f);

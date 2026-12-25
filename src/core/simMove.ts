@@ -1,4 +1,4 @@
-// Bewegung der Figuren: Befehle (vorrücken, halten, abwarten, Flanke, auf Reichweite), Umwege um Sperren, Gedränge.
+// Bewegung der Figuren: Befehle (vorrücken, halten, Flanke, auf Reichweite) und ihre Startzeit, Umwege um Sperren, Gedränge.
 import { clamp, distance, idiv, isqrt } from './intMath';
 import { FIELD_MAX, isBlockedAt, routeAround, terrainAt } from './simField';
 import { FlankPhase, type Battle, type Figure, type Situation } from './simState';
@@ -103,12 +103,12 @@ export function moveFigure(battle: Battle, f: Figure, s: Situation): void {
   const speed = currentSpeed(battle, f);
   // Schützen im Nahkampf greifen immer an, gleich welcher Befehl gilt.
   let order = s.inMelee ? 'vorruecken' : squad.move;
-  if (order === 'warten' && battle.tick > squad.waitUntil) order = 'vorruecken';
+  if (!s.inMelee && (squad.waitsForEnemy || battle.tick <= squad.waitUntil)) return;
   if (order === 'flanke') {
     if (squad.path ? followPath(battle, f, s, speed, squad.path) : goAround(battle, f, s, speed)) return;
     order = squad.holdAfterPath ? 'halten' : 'vorruecken';
   }
-  if (order === 'halten' || order === 'warten' || s.dist <= 0) return;
+  if (order === 'halten' || s.dist <= 0) return;
 
   const keepsAway = !s.inMelee && (f.def.weapon.kite === true || (order === 'abstand' && s.ranged));
   if (keepsAway && s.target.def.projectile === 'none' && s.dist < KITE_DIST) stepToTarget(battle, f, s, -speed, speed);

@@ -1,6 +1,6 @@
-// Kleine Abzeichen über einem Trupp: Bewegungsbefehl als Bildzeichen.
+// Kleine Abzeichen über einem Trupp: Bewegungsbefehl als Bildzeichen, darüber die Startzeit.
 import Phaser from 'phaser';
-import { DEFAULT_ORDERS, type Orders } from '../core/types';
+import { DEFAULT_ORDERS, startOf, type Orders } from '../core/types';
 
 const GOLD = 0xe0c27a;
 const DARK = 0x1a1412;
@@ -22,10 +22,6 @@ function drawMove(g: Phaser.GameObjects.Graphics, o: Orders) {
       shield();
       g.strokePath();
       break;
-    case 'warten': // Sanduhr
-      g.fillTriangle(-4, -5, 4, -5, 0, 0);
-      g.fillTriangle(-4, 5, 4, 5, 0, 0);
-      break;
     case 'abstand': // Pfeil mit Sperrbalken: bis auf Reichweite
       g.lineBetween(0, 6, 0, -1);
       g.fillTriangle(0, -4, -3, 0, 3, 0);
@@ -43,10 +39,11 @@ function drawMove(g: Phaser.GameObjects.Graphics, o: Orders) {
   }
 }
 
-/** Abzeichen für den Bewegungsbefehl eines Trupps; bei „Vorrücken“ null. */
+/** Abzeichen für die Befehle eines Trupps: Bewegung, darüber Sanduhr mit Sekunden oder Auge (Feind nah). „Sofort vorrücken“ hat keins. */
 export function orderBadge(scene: Phaser.Scene, x: number, y: number, o: Orders | undefined): Phaser.GameObjects.Container | null {
   const ord = o ?? DEFAULT_ORDERS;
-  if (ord.move === 'vorruecken') return null;
+  const start = startOf(ord);
+  if (ord.move === 'vorruecken' && start === 0) return null;
   const c = scene.add.container(x, y).setDepth(9000).setScale(0.8).setAlpha(0.92);
   const parts: Phaser.GameObjects.GameObject[] = [];
   const bg = scene.add.graphics();
@@ -56,10 +53,25 @@ export function orderBadge(scene: Phaser.Scene, x: number, y: number, o: Orders 
   const icon = scene.add.graphics();
   drawMove(icon, ord);
   parts.push(icon);
-  if (ord.move === 'warten') {
-    parts.push(
-      scene.add.text(0, 9, `${ord.wait}`, { fontFamily: '"EB Garamond", serif', fontSize: '10px', color: '#e0c27a' }).setOrigin(0.5, 0.2),
-    );
+  if (start !== 0) {
+    const tag = scene.add.graphics();
+    tag.fillStyle(DARK, 0.85).fillRoundedRect(-14, -25, 28, 15, 5);
+    tag.lineStyle(1, 0x8a7246, 1).strokeRoundedRect(-14, -25, 28, 15, 5);
+    tag.fillStyle(GOLD, 1);
+    parts.push(tag);
+    if (start === 'nah') {
+      // Auge: hält nach dem Feind Ausschau
+      tag.lineStyle(1.5, GOLD, 1).strokeEllipse(0, -17.5, 17, 9);
+      tag.fillCircle(0, -17.5, 2.6);
+    } else {
+      tag.fillTriangle(-11, -22.5, -4, -22.5, -7.5, -17.5);
+      tag.fillTriangle(-11, -12.5, -4, -12.5, -7.5, -17.5);
+      parts.push(
+        scene.add
+          .text(5, -17.5, `${start}`, { fontFamily: '"EB Garamond", serif', fontSize: '13px', fontStyle: '700', color: '#e0c27a' })
+          .setOrigin(0.5),
+      );
+    }
   }
   c.add(parts);
   return c;

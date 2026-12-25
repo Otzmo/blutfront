@@ -4,7 +4,7 @@ import { addWeather } from '../gfx/atmosphere';
 import { sfx } from '../audio/sfx';
 import { groundStyleFor } from '../gfx/groundArt';
 import { drawField, DEPTH_FX, DEPTH_UI } from '../gfx/field';
-import { cellCenter, cellCorners, screenToCell, toScreen, W } from '../gfx/iso';
+import { cellCenter, cellCorners, RX, RY, screenToCell, toScreen, W } from '../gfx/iso';
 import { button, COLOR, text, wrapAdd, type Button, type Wrap } from '../gfx/ui';
 import { MOBILE } from '../gfx/mobile';
 import { setupZoom, type ZoomCam } from '../gfx/zoomCam';
@@ -16,18 +16,28 @@ import { BANNERS, CONDITIONS } from '../content/effects';
 import { ensureUnitTexture } from '../gfx/unitArt';
 import { terrainInfo } from '../gfx/terrainView';
 import { dashLine, moveIcon, orderBadge } from '../gfx/orderIcons';
-import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, PLAYER_ROWS, type Orders } from '../core/types';
+import { DEFAULT_ORDERS, ENEMY_ROWS, GRID, NEAR_START, PLAYER_ROWS, startOf, type OrderStart, type Orders } from '../core/types';
 import { unitDef, type Loadout } from '../core/units';
 import { autoPlace } from '../core/autoplace';
 import { isPlayerCell, sameLoadout, setOrders, squadOrders, type RunState, type Squad } from '../core/run';
 import { loadRun, saveRun } from '../platform/save';
 import { currentWave, type Wave } from '../core/waves';
-import { MOVE_CHOICES, moveName, moveText, ordersText, pathAttackText, pathHoldText, pathText } from '../gfx/orderText';
+import {
+  MOVE_CHOICES,
+  moveName,
+  moveText,
+  ordersText,
+  pathAttackText,
+  pathHoldText,
+  pathText,
+  startName,
+  startText,
+} from '../gfx/orderText';
 import { t } from '../i18n';
 import { condName, condText } from '../gfx/names';
 import { bossRuleText, waveRegionName } from '../gfx/campaignText';
 import { T_RIVER } from '../core/terrain';
-import { baseLabel, Sel, PW, M, IW, fitW } from './deploy/shared';
+import { baseLabel, Sel, PW, M, IW, fitW, setExplain } from './deploy/shared';
 import { renderSelection, unitName } from './deploy/selection';
 import { buildCamp, refreshCamp } from './deploy/camp';
 import { dropSquad, renderPlans, renderSquads, squadAt, addPathPoint, finishPath } from './deploy/placement';
@@ -235,7 +245,7 @@ export class DeployScene extends Phaser.Scene {
     return o;
   }
 
-  /** Befehlsseite: Bewegung (mit Unterwahl). Mit `group` für mehrere Trupps. Gibt die Unterkante zurück. */
+  /** Befehlsseite in zwei Stufen: Bewegung (mit Unterwahl) und Startzeit. Mit `group` für mehrere Trupps. Gibt die Unterkante zurück. */
   renderOrders(
     sq: Squad,
     px: number,
@@ -249,8 +259,10 @@ export class DeployScene extends Phaser.Scene {
     const o = squadOrders(sq);
     const base = ordersText(o) + (this.ordersNote ? `\n${this.ordersNote}` : '');
     this.ordersBase = base;
-    const explain = (txt?: string) => stats.setText(txt ?? base).setColor(txt ? COLOR.text : '#d8cdb8');
-    explain();
+    const explain = (txt?: string) => {
+      stats.setColor(txt ? COLOR.text : '#d8cdb8');
+      setExplain(stats, txt ?? base);
+    };
     const done = () => {
       sfx.play('pick');
       this.record();
@@ -317,22 +329,8 @@ export class DeployScene extends Phaser.Scene {
     const ox = px + M + LW;
     const ow = IW - LW;
     const w2 = (ow - 6) / 2;
-    const rowLabel = (s: string) =>
-      add(
-        text(this, px + M, y + BH / 2, s, 13, COLOR.dim)
-          .setOrigin(0, 0.5)
-          .setDepth(D + 1),
-      );
-    if (o.move === 'warten') {
-      rowLabel(t('deploy.duration'));
-      const w3 = (ow - 12) / 3;
-      ([5, 10, 15] as const).forEach((sec, i) => {
-        opt(t('deploy.seconds', { n: sec }), ox + i * (w3 + 6), w3, o.wait === sec, moveText('warten', sec), () =>
-          apply({ ...o, wait: sec }),
-        );
-      });
-      y += ROWH + 4;
-    } else if (o.move === 'flanke') {
+    const rowLabel = (s: string) => add(fitW(text(this, px + M, y + BH / 2, s, 13, COLOR.dim).setOrigin(0, 0.5), LW - 4).setDepth(D + 1));
+    if (o.move === 'flanke') {
       const drawing = this.pathDraw !== null && this.pathDraw.members[0] === members[0];
       const has = !!o.path?.length;
       rowLabel(t('deploy.path'));
@@ -372,6 +370,24 @@ export class DeployScene extends Phaser.Scene {
         });
         y += ROWH + 4;
       }
+    }
+    // Startzeit; wer hält, geht nie los
+    if (o.move !== 'halten') {
+      y += 2;
+      heading(t('deploy.start'), y);
+      y += 22;
+      const row = (starts: OrderStart[]) => {
+        const w = (IW - 6 * (starts.length - 1)) / starts.length;
+        starts.forEach((s, i) =>
+          opt(startName(s), px + M + i * (w + 6), w, o.start === s, startText(s), () => {
+            if (o.start !== s) apply({ ...o, start: s });
+          }),
+        );
+        y += ROWH;
+      };
+      row([0, 'nah']);
+      row([5, 10, 15]);
+      y += 4;
     }
     y += 4;
     if (group) return y;
@@ -423,7 +439,8 @@ export class DeployScene extends Phaser.Scene {
     const wy = q.cy * 2 + 1;
     const front = side === 0 ? 6.4 : 17.6; // vorderste Reihe des Feindes
     const P = (x: number, yy: number) => toScreen(x, yy);
-    const arrow = (pts: { x: number; y: number }[], dashed = false) => {
+    const wait = startOf(o);
+    const arrow = (pts: { x: number; y: number }[], dashed = wait !== 0) => {
       g.lineStyle(2.5, col, 0.85);
       for (let i = 1; i < pts.length; i++) {
         if (dashed) dashLine(g, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, 7);
@@ -460,13 +477,15 @@ export class DeployScene extends Phaser.Scene {
       );
     };
     const start = wy + dir * 1.3;
+    // Startzeit: gestrichelter Pfeil mit Beschriftung über seinem Anfang, bei „Feind nah“ dazu der Kreis, der ihn weckt
+    if (wait !== 0) label(wait === 'nah' ? t('deploy.whenNear') : t('deploy.after', { n: wait }), wx - 0.7, start + dir * 2, true);
+    if (wait === 'nah' && labels) {
+      const c = P(wx, wy);
+      g.lineStyle(2, 0x9fbf7a, 0.9).strokeEllipse(c.x, c.y, (NEAR_START / 500) * RX, (NEAR_START / 500) * RY);
+    }
     switch (o.move) {
       case 'halten':
         bar(wx, start);
-        break;
-      case 'warten':
-        arrow([P(wx, start), P(wx, front)], true);
-        label(t('deploy.after', { n: o.wait }), wx, start + dir * 1.2);
         break;
       case 'abstand': {
         const d = unitDef(q.unit);

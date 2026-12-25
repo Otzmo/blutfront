@@ -19,7 +19,7 @@ import {
   type TroopGroup,
 } from '../core/terrain';
 import { ARCHETYPES } from '../core/archetypes';
-import { MOVE_CHOICES, moveName, moveText, pathAttackText, pathHoldText, pathText } from './orderText';
+import { MOVE_CHOICES, moveName, moveText, pathAttackText, pathHoldText, pathText, startHelp } from './orderText';
 import { moveIcon } from './orderIcons';
 import { ensureUnitTexture } from './unitArt';
 import { ensureTrees, treeKeys } from './groundArt';
@@ -357,16 +357,16 @@ function terrainCards(a: Area, lead: string) {
   });
 }
 
-/** Befehle: Einleitung, dann je Bewegung eine Zeile mit Bildzeichen; dazu der gezeichnete Weg. */
+/** Befehle: Einleitung, dann je Bewegung eine Zeile mit Bildzeichen; dazu die Startzeit und der gezeichnete Weg. */
 function orderRows(a: Area, lead: string) {
   // „Name: Erklärung“ → Name als Überschrift, Erklärung darunter
   const split = (s: string) => {
-    const m = /^([^:]{2,40}):\s*(.*)$/s.exec(s);
+    const m = /^([^:：]{2,40})[:：]\s*(.*)$/s.exec(s);
     return m ? { head: m[1], body: m[2] } : { head: '', body: s };
   };
   const rows: { icon: (typeof MOVE_CHOICES)[number] | null; head: string; body: string }[] = [
     ...MOVE_CHOICES.map((m) => ({ icon: m, head: moveName(m), body: split(moveText(m)).body })),
-    ...[pathText(), pathAttackText(), pathHoldText()].map((s) => ({ icon: null, ...split(s) })),
+    ...[startHelp(), pathText(), pathAttackText(), pathHoldText()].map((s) => ({ icon: null, ...split(s) })),
   ];
   const IC = 34;
   // Schrift so lange verkleinern, bis alles ins Fenster passt

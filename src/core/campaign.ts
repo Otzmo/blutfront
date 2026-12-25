@@ -539,7 +539,7 @@ export function campaignWave(run: RunState): Wave {
   });
   if (task?.id === 'posten') {
     // Schützenposten: die Schützen halten ihre Stellung.
-    for (const q of w.squads) if (q.unit.ranged && q.unit.base === 'fuss') q.orders = { move: 'halten', wait: 10 };
+    for (const q of w.squads) if (q.unit.ranged && q.unit.base === 'fuss') q.orders = { move: 'halten', start: 0 };
   }
   if (reinf) {
     // Verstärkung: kommt nach 20 s an beiden Rändern hinten an.
@@ -557,7 +557,7 @@ export function campaignWave(run: RunState): Wave {
         cx: k % 2 ? GRID - 1 : 0,
         cy: ENEMY_ROWS[Math.floor(k / 2) % ENEMY_ROWS.length],
         arrive: REINF_TICK,
-        orders: { move: 'vorruecken', wait: 10 },
+        orders: { move: 'vorruecken', start: 0 },
       });
     });
   }
@@ -633,9 +633,9 @@ function addRival(w: Wave, c: CampaignState, a: ArchetypeDef) {
     id: RIVAL_ID,
     leader: c.region === 2 ? 'hold' : 'flee',
     banner: rival.banner,
-    orders: { move: 'halten', wait: 10 },
+    orders: { move: 'halten', start: 0 },
   });
-  w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, orders: { move: 'halten', wait: 10 } });
+  w.squads.push({ ...base, cx, cy: front, id: RIVAL_ID - 1, orders: { move: 'halten', start: 0 } });
   w.leaderName = rival.name;
 }
 

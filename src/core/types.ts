@@ -77,12 +77,15 @@ export interface SquadPlacement {
 }
 
 /** Bewegungsbefehl. Ziel ist immer der nächste Feind. */
-export type MoveOrder = 'vorruecken' | 'halten' | 'warten' | 'abstand' | 'flanke';
+export type MoveOrder = 'vorruecken' | 'halten' | 'abstand' | 'flanke';
+
+/** Wann ein Trupp losgeht: 0 = sofort, 5/10/15 = nach so vielen Sekunden, 'nah' = wenn ein Feind nah ist (`NEAR_START`). */
+export type OrderStart = 0 | 5 | 10 | 15 | 'nah';
 
 export interface Orders {
   move: MoveOrder;
-  /** Wartezeit in Sekunden für „Warten, dann vorrücken“. */
-  wait: 5 | 10 | 15;
+  /** Startzeit; bei „Halten“ ohne Wirkung, weil der Trupp nie losgeht. */
+  start: OrderStart;
   /** Flanke mit gezeichnetem Weg: Wegpunkte als [x, y, x, y, …] in Milli-Feldern, relativ zur Mitte der Startzelle (höchstens 8 Punkte). */
   path?: number[];
   /** Am Ende des gezeichneten Wegs stehen bleiben und halten (sonst danach angreifen). */
@@ -90,8 +93,14 @@ export interface Orders {
 }
 export const PATH_MAX_POINTS = 8;
 
-export const MOVE_ORDERS: readonly MoveOrder[] = ['vorruecken', 'halten', 'warten', 'abstand', 'flanke'];
-export const DEFAULT_ORDERS: Orders = { move: 'vorruecken', wait: 10 };
+export const MOVE_ORDERS: readonly MoveOrder[] = ['vorruecken', 'halten', 'abstand', 'flanke'];
+export const ORDER_STARTS: readonly OrderStart[] = [0, 5, 10, 15, 'nah'];
+export const DEFAULT_ORDERS: Orders = { move: 'vorruecken', start: 0 };
+/** Startzeit „Feind nah“: Ein Feind ist höchstens so weit von der Truppmitte entfernt (Milli-Felder, 3 Rasterzellen). */
+export const NEAR_START = 6000;
+
+/** Wirksame Startzeit: Wer hält, geht nie los und wartet deshalb auf nichts. */
+export const startOf = (o: Orders): OrderStart => (o.move === 'halten' ? 0 : o.start);
 
 /** Höchstzahl an Trupps je Seite im Feld. */
 export const MAX_SQUADS = 12;

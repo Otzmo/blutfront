@@ -24,7 +24,7 @@ import { ARCHETYPES } from '../../src/core/archetypes';
 import { EV_STRIDE, EV_WALL, GRID } from '../../src/core/types';
 
 const A = (id: string) => ARCHETYPES.find((a) => a.id === id)!.unit;
-const hold = { move: 'halten', wait: 10 } as const;
+const hold = { move: 'halten', start: 0 } as const;
 const NAMES = ['Rivale A', 'Rivale B'];
 const hero = { name: 'Test', arch: 'bogen', bonuses: ['ruestung', 'leben'] };
 const row = (t: TerrainId[], r: number) => t.slice(r * GRID, (r + 1) * GRID);
